@@ -1977,16 +1977,22 @@ const DEFAULT_PANEL_LAYOUTS = {
   }
 };
 
+// 소켓 배치는 세션(현재 탭)에서만 유지되고, 새로고침/재접속하면 항상
+// DEFAULT_PANEL_LAYOUTS(관리자가 깃허브에 고정해 둔 공식값)로 되돌아간다.
+// 공식값을 바꾸려면 DEFAULT_PANEL_LAYOUTS 자체를 수정해서 배포해야 한다.
+const sessionPanelOverrides = {};
+try {
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith("panel_layout_v9_")) localStorage.removeItem(k);
+  }
+} catch (e) {}
 function getPanelLayout(dNum) {
-  const key = `panel_layout_v9_${dNum}`;
-  try {
-    const raw = localStorage.getItem(key);
-    if (raw) return JSON.parse(raw);
-  } catch (e) {}
-  return JSON.parse(JSON.stringify(DEFAULT_PANEL_LAYOUTS[dNum] || DEFAULT_PANEL_LAYOUTS["01"]));
+  const src = sessionPanelOverrides[dNum] || DEFAULT_PANEL_LAYOUTS[dNum] || DEFAULT_PANEL_LAYOUTS["01"];
+  return JSON.parse(JSON.stringify(src));
 }
 function savePanelLayout(dNum, layout) {
-  localStorage.setItem(`panel_layout_v9_${dNum}`, JSON.stringify(layout));
+  sessionPanelOverrides[dNum] = JSON.parse(JSON.stringify(layout));
 }
 
 let socketEditCtx = null;
@@ -3641,15 +3647,16 @@ const STORAGE_KEY = "elec_sim_state_v1";
 
 function exportState() {
   const labels = {};
-  const panelLayouts = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (k && (k.startsWith("lbl_") || k.startsWith("tape_"))) {
       labels[k] = localStorage.getItem(k);
-    } else if (k && k.startsWith("panel_layout_v9_")) {
-      panelLayouts[k] = localStorage.getItem(k);
     }
   }
+  const panelLayouts = {};
+  Object.entries(sessionPanelOverrides).forEach(([dNum, layout]) => {
+    panelLayouts[`panel_layout_v9_${dNum}`] = JSON.stringify(layout);
+  });
   return {
     version: 1,
     drawing: currentDrawing(),
@@ -3670,7 +3677,9 @@ function applyState(state) {
   }
   if (state.panelLayouts && typeof state.panelLayouts === "object") {
     for (const [k, v] of Object.entries(state.panelLayouts)) {
-      localStorage.setItem(k, v);
+      const m = k.match(/^panel_layout_v9_(.+)$/);
+      if (!m) continue;
+      try { sessionPanelOverrides[m[1]] = JSON.parse(v); } catch (e) {}
     }
     const cfg = DRAWINGS[currentDrawing()];
     if (cfg && cfg.ready) renderPanelDevices(currentDrawing());
