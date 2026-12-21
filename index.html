@@ -1815,7 +1815,7 @@ const DRAWINGS = {
 };
 for (let i = 3; i <= 18; i++) {
   const num = String(i).padStart(2, "0");
-  DRAWINGS[num] = { ready: false, title: `도면 ${num}번 (준비중)`, presetWires: [], answerKey: [] };
+  DRAWINGS[num] = { ready: true, title: `도면 ${num}번 (기구 배치 편집 가능)`, presetWires: [], answerKey: [] };
 }
 
 /* ---------- 도면 선택 ---------- */
@@ -3641,10 +3641,13 @@ const STORAGE_KEY = "elec_sim_state_v1";
 
 function exportState() {
   const labels = {};
+  const panelLayouts = {};
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (k && (k.startsWith("lbl_") || k.startsWith("tape_"))) {
       labels[k] = localStorage.getItem(k);
+    } else if (k && k.startsWith("panel_layout_v9_")) {
+      panelLayouts[k] = localStorage.getItem(k);
     }
   }
   return {
@@ -3654,7 +3657,8 @@ function exportState() {
     wires: wires.map(w => ({ from: w.from, to: w.to, stroke: w.stroke, width: w.width, path: w.path })),
     saddles: saddles.slice(),
     extLinks: extLinks.slice(),
-    labels
+    labels,
+    panelLayouts
   };
 }
 
@@ -3663,6 +3667,13 @@ function applyState(state) {
   if (state.drawing && dSel.querySelector(`option[value="${state.drawing}"]`)) {
     dSel.value = state.drawing;
     updateNotReadyOverlay();
+  }
+  if (state.panelLayouts && typeof state.panelLayouts === "object") {
+    for (const [k, v] of Object.entries(state.panelLayouts)) {
+      localStorage.setItem(k, v);
+    }
+    const cfg = DRAWINGS[currentDrawing()];
+    if (cfg && cfg.ready) renderPanelDevices(currentDrawing());
   }
   if (state.labels && typeof state.labels === "object") {
     for (const [k, v] of Object.entries(state.labels)) {
