@@ -444,6 +444,7 @@
       <button id="loadJsonBtn" class="btn-file" title="저장된 .json 파일 불러오기">📂 불러오기</button>
       <input id="loadJsonInput" type="file" accept=".json" style="display:none;" />
       <button id="loadPreset01Btn" style="border-color:#22c55e; color:#86efac;" title="도면 01번 정답 배선 즉시 불러오기">📥 정답 회로 불러오기</button>
+      <button id="exportLayoutBtn" style="border-color:#f59e0b; color:#fcd34d;" title="현재 기구 배치를 영구 기본값 코드로 내보내기 (관리자용)">⚙ 배치 고정값 내보내기</button>
     </div>
     <div class="controls" id="saddle-tools" style="display:none;">
       <button id="openExtBtn" style="border-color:#facc15; color:#facc15;">⚡ 제어함 외부배선</button>
@@ -1744,6 +1745,17 @@
       </div>
     </div>
   </div>
+  <div id="layout-export-modal" class="modal-overlay">
+    <div class="modal-box" style="width:460px;">
+      <h3>관리자: 기구 배치 고정값 코드 내보내기</h3>
+      <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:8px;">지금 보이는 배치를 영구 기본값으로 고정하려면, 아래 코드를 복사해서 Claude에게 "이 코드로 OO번 기본값을 고정해줘"라고 전달하세요. Claude가 소스코드에 반영하고 깃허브에 배포하면, 이후 모두에게 새로고침 시 이 배치가 기본값으로 보입니다.</div>
+      <textarea id="layout-export-text" readonly style="width:100%; height:180px; font-family:monospace; font-size:11px; background:#0f172a; color:#e2e8f0; border:1px solid #475569; border-radius:6px; padding:8px; resize:vertical;"></textarea>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="layout-export-close">닫기</button>
+        <button class="btn-save" id="layout-export-copy">복사</button>
+      </div>
+    </div>
+  </div>
   <div id="strip-modal" class="modal-overlay">
     <div class="modal-box strip-modal-box">
       <h3 id="strip-modal-title">단자대 라벨 일괄 수정</h3>
@@ -1974,8 +1986,33 @@ const DEFAULT_PANEL_LAYOUTS = {
     tb5r: ["L1","L2","L3","PE","","SS","A","M","",""],
     tb6l: ["PB0","공통","PB1","공통","","U2","V2","W2","PE",""],
     tb6r: ["E1","E2","E3","","","U1","V1","W1","PE",""]
-  }
+  },
+  "03": { top: ["MCCB", "EOCR", "F", "X", "FR"], bot: ["T", "FLS", "MC1", "MC2"] },
+  "04": { top: ["MCCB", "EOCR", "FR", "X", "F"], bot: ["FLS", "MC1", "MC2", "T"] },
+  "05": { top: ["EOCR", "F", "MCCB", "FR", "X"], bot: ["MC1", "MC2", "FLS", "T"] },
+  "06": { top: ["EOCR", "MCCB", "F", "X", "FR"], bot: ["FLS", "T", "MC1", "MC2"] },
+  "07": { top: ["F", "MCCB", "EOCR", "X", "FR"], bot: ["MC1", "MC2", "T", "FLS"] },
+  "08": { top: ["MCCB", "F", "EOCR", "FR", "X"], bot: ["FLS", "T", "MC1", "MC2"] },
+  "09": { top: ["MCCB", "EOCR", "F", "FR", "X"], bot: ["T", "MC1", "MC2", "FLS"] },
+  "10": { top: ["MCCB", "EOCR", "F", "X2", "X1"], bot: ["T2", "MC1", "MC2", "T1"] },
+  "11": { top: ["EOCR", "MCCB", "F", "X2", "X1"], bot: ["MC1", "MC2", "T2", "T1"] },
+  "12": { top: ["F", "MCCB", "EOCR", "X1", "X2"], bot: ["T2", "T1", "MC1", "MC2"] },
+  "13": { top: ["EOCR", "MCCB", "F", "X1", "X2"], bot: ["T1", "MC1", "MC2", "T2"] },
+  "14": { top: ["F", "MCCB", "EOCR", "X2", "X1"], bot: ["T2", "T1", "MC1", "MC2"] },
+  "15": { top: ["MCCB", "EOCR", "F", "X2", "X1"], bot: ["T2", "MC1", "MC2", "T1"] },
+  "16": { top: ["MCCB", "EOCR", "X1", "X2", "F"], bot: ["T2", "MC1", "MC2", "T1"] },
+  "17": { top: ["MCCB", "F", "EOCR", "X1", "X2"], bot: ["MC1", "MC2", "T1", "T2"] },
+  "18": { top: ["MCCB", "EOCR", "F", "X1", "X2"], bot: ["T2", "MC1", "MC2", "T1"] }
 };
+for (let i = 3; i <= 18; i++) {
+  const num = String(i).padStart(2, "0");
+  if (!DEFAULT_PANEL_LAYOUTS[num].tb5l) {
+    DEFAULT_PANEL_LAYOUTS[num].tb5l = DEFAULT_PANEL_LAYOUTS["01"].tb5l;
+    DEFAULT_PANEL_LAYOUTS[num].tb5r = DEFAULT_PANEL_LAYOUTS["01"].tb5r;
+    DEFAULT_PANEL_LAYOUTS[num].tb6l = DEFAULT_PANEL_LAYOUTS["01"].tb6l;
+    DEFAULT_PANEL_LAYOUTS[num].tb6r = DEFAULT_PANEL_LAYOUTS["01"].tb6r;
+  }
+}
 
 // 소켓 배치는 세션(현재 탭)에서만 유지되고, 새로고침/재접속하면 항상
 // DEFAULT_PANEL_LAYOUTS(관리자가 깃허브에 고정해 둔 공식값)로 되돌아간다.
@@ -2239,6 +2276,7 @@ function renderPanelDevices(dNum) {
   const layout = getPanelLayout(dNum);
   drawTerminalStrip(dev, "TB5_L", 150, 56, layout.tb5l, Array(10).fill("CTRL"), 182);
   drawTerminalStrip(dev, "TB5_R", 490, 56, layout.tb5r, ["L1","L2","L3","PE","CTRL","CTRL","CTRL","CTRL","CTRL","CTRL"], 182);
+  el("text", { x: 824, y: 101, "text-anchor": "start", "font-size": 20, "font-weight": "800", fill: "#1f2937" }, dev).textContent = "TB5";
 
   // 상단열: 좌(90)~우(870) 끝열 고정 후 중간 간격 자동 균등 분배
   const topItems = layoutRowItems(layout.top, 90, 870);
@@ -2262,6 +2300,7 @@ function renderPanelDevices(dNum) {
 
   drawTerminalStrip(dev, "TB6_L", 150, 748, layout.tb6l, ["CTRL","CTRL","CTRL","CTRL","CTRL","L1","L2","L3","PE","CTRL"], 708);
   drawTerminalStrip(dev, "TB6_R", 490, 748, layout.tb6r, ["CTRL","CTRL","CTRL","CTRL","CTRL","L1","L2","L3","PE","CTRL"], 708);
+  el("text", { x: 824, y: 793, "text-anchor": "start", "font-size": 20, "font-weight": "800", fill: "#1f2937" }, dev).textContent = "TB6";
 }
 renderPanelDevices("01");
 
@@ -3745,6 +3784,30 @@ document.getElementById("saveJsonBtn").addEventListener("click", () => {
   a.click();
   URL.revokeObjectURL(a.href);
   setStatus(`저장 완료: ${a.download}`);
+});
+
+// 관리자: 현재 기구 배치를 DEFAULT_PANEL_LAYOUTS 코드로 내보내기
+document.getElementById("exportLayoutBtn").addEventListener("click", () => {
+  const dNum = currentDrawing();
+  const layout = getPanelLayout(dNum);
+  const arr = (a) => `[${a.map(v => JSON.stringify(v)).join(", ")}]`;
+  const code = `"${dNum}": {\n  top: ${arr(layout.top)},\n  bot: ${arr(layout.bot)},\n  tb5l: ${arr(layout.tb5l)},\n  tb5r: ${arr(layout.tb5r)},\n  tb6l: ${arr(layout.tb6l)},\n  tb6r: ${arr(layout.tb6r)}\n},`;
+  document.getElementById("layout-export-text").value = code;
+  document.getElementById("layout-export-modal").classList.add("open");
+});
+document.getElementById("layout-export-close").addEventListener("click", () => {
+  document.getElementById("layout-export-modal").classList.remove("open");
+});
+document.getElementById("layout-export-copy").addEventListener("click", async () => {
+  const ta = document.getElementById("layout-export-text");
+  try {
+    await navigator.clipboard.writeText(ta.value);
+    setStatus("배치 코드가 클립보드에 복사되었습니다.");
+  } catch (e) {
+    ta.select();
+    document.execCommand("copy");
+    setStatus("배치 코드가 복사되었습니다.");
+  }
 });
 
 // JSON 파일 불러오기
