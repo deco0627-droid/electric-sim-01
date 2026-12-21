@@ -1051,7 +1051,7 @@
         </div>
 
         <div class="canvas-wrap">
-          <svg id="ns-circuit" viewBox="0 0 1160 620">
+          <svg id="ns-circuit" class="ns-circuit-sheet" viewBox="0 0 1160 620">
             <text x="58" y="28" class="label" fill="#8b4513">L1</text>
             <text x="98" y="28" class="label">L2</text>
             <text x="138" y="28" class="label" fill="#6b7280">L3</text>
@@ -1431,119 +1431,12 @@
             <circle cx="985" cy="515" r="3.2" class="junction"/>
             <circle cx="1050" cy="515" r="3.2" class="junction"/>
           </svg>
-          <svg id="ns-circuit-02" viewBox="0 0 1160 620" style="display:none;">
-            <!-- ===== 주회로 (도면 02번) ===== -->
-            <text x="58" y="28" class="label" fill="#8b4513">L1</text>
-            <text x="98" y="28" class="label">L2</text>
-            <text x="138" y="28" class="label" fill="#6b7280">L3</text>
-            <text x="176" y="28" class="label" fill="#16a34a">PE</text>
-            <text x="206" y="28" class="sub-label">3P3W AC 220V</text>
-
-            <rect x="40" y="38" width="160" height="24" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-            <circle cx="65" cy="50" r="4.5" class="pin-dot"/>
-            <circle cx="105" cy="50" r="4.5" class="pin-dot"/>
-            <circle cx="145" cy="50" r="4.5" class="pin-dot"/>
-            <circle cx="185" cy="50" r="4.5" class="pin-dot"/>
-            <text x="12" y="55" class="label">TB1</text>
-
-            <path id="ns2-w-m-top1" class="wire l1" d="M65 62 V106"/>
-            <path id="ns2-w-m-top2" class="wire l2" d="M105 62 V106"/>
-            <path id="ns2-w-m-top3" class="wire l3" d="M145 62 V106"/>
-            <path class="wire pe" d="M185 62 V465.5 M185 265 H335 V465.5"/>
-
-            <text x="0" y="136" class="label">MCCB</text>
-            <g>
-              <circle cx="65" cy="110" r="4" class="pin-dot"/>
-              <circle cx="65" cy="150" r="4" class="pin-dot"/>
-              <circle cx="105" cy="110" r="4" class="pin-dot"/>
-              <circle cx="105" cy="150" r="4" class="pin-dot"/>
-              <circle cx="145" cy="110" r="4" class="pin-dot"/>
-              <circle cx="145" cy="150" r="4" class="pin-dot"/>
-              <line x1="65" y1="130" x2="155" y2="130" stroke="#0f172a" stroke-width="2" stroke-dasharray="4 3"/>
-              <g id="ns2-mccb-sw1" class="mccb-bar open"><line x1="65" y1="150" x2="77" y2="110"/></g>
-              <g id="ns2-mccb-sw2" class="mccb-bar open"><line x1="105" y1="150" x2="117" y2="110"/></g>
-              <g id="ns2-mccb-sw3" class="mccb-bar open"><line x1="145" y1="150" x2="157" y2="110"/></g>
-            </g>
-
-            <path id="ns2-w-m-e1" class="wire l1" d="M65 154 V341"/>
-            <path id="ns2-w-m-e2" class="wire l2" d="M105 154 V341"/>
-            <path id="ns2-w-m-e3" class="wire l3" d="M145 154 V341"/>
-
-            <rect x="40" y="210" width="130" height="44" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-            <text x="105" y="237" text-anchor="middle" class="label">EOCR</text>
-
-            <path id="ns2-w-m-mc1-1" class="wire l1" d="M65 315 H215 V341"/>
-            <path id="ns2-w-m-mc1-2" class="wire l2" d="M105 300 H255 V341"/>
-            <path id="ns2-w-m-mc1-3" class="wire l3" d="M145 285 H295 V341"/>
-
-            <text x="4" y="370" class="label">MC1</text>
-            <g>
-              <circle cx="65" cy="345" r="4" class="pin-dot"/><circle cx="65" cy="385" r="4" class="pin-dot"/>
-              <g id="ns2-mc1-mb1" class="mc-main-bar open"><line x1="65" y1="385" x2="77" y2="345"/><path d="M 77 345 A 6.5 6.5 0 0 0 73.3 357.5 Z"/></g>
-              <circle cx="105" cy="345" r="4" class="pin-dot"/><circle cx="105" cy="385" r="4" class="pin-dot"/>
-              <g id="ns2-mc1-mb2" class="mc-main-bar open"><line x1="105" y1="385" x2="117" y2="345"/><path d="M 117 345 A 6.5 6.5 0 0 0 113.3 357.5 Z"/></g>
-              <circle cx="145" cy="345" r="4" class="pin-dot"/><circle cx="145" cy="385" r="4" class="pin-dot"/>
-              <g id="ns2-mc1-mb3" class="mc-main-bar open"><line x1="145" y1="385" x2="157" y2="345"/><path d="M 157 345 A 6.5 6.5 0 0 0 153.3 357.5 Z"/></g>
-            </g>
-
-            <text x="315" y="370" class="label">MC2</text>
-            <g>
-              <circle cx="215" cy="345" r="4" class="pin-dot"/><circle cx="215" cy="385" r="4" class="pin-dot"/>
-              <g id="ns2-mc2-mb1" class="mc-main-bar open"><line x1="215" y1="385" x2="227" y2="345"/><path d="M 227 345 A 6.5 6.5 0 0 0 223.3 357.5 Z"/></g>
-              <circle cx="255" cy="345" r="4" class="pin-dot"/><circle cx="255" cy="385" r="4" class="pin-dot"/>
-              <g id="ns2-mc2-mb2" class="mc-main-bar open"><line x1="255" y1="385" x2="267" y2="345"/><path d="M 267 345 A 6.5 6.5 0 0 0 263.3 357.5 Z"/></g>
-              <circle cx="295" cy="345" r="4" class="pin-dot"/><circle cx="295" cy="385" r="4" class="pin-dot"/>
-              <g id="ns2-mc2-mb3" class="mc-main-bar open"><line x1="295" y1="385" x2="307" y2="345"/><path d="M 307 345 A 6.5 6.5 0 0 0 303.3 357.5 Z"/></g>
-            </g>
-
-            <path id="ns2-w-m1-out1" class="wire l1" d="M65 389 V465.5"/>
-            <path id="ns2-w-m1-out2" class="wire l2" d="M105 389 V465.5"/>
-            <path id="ns2-w-m1-out3" class="wire l3" d="M145 389 V465.5"/>
-            <rect x="50" y="458" width="146" height="22" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-            <text x="16" y="474" class="label">TB2</text>
-            <circle cx="65" cy="469" r="3.5" class="pin-dot"/><circle cx="105" cy="469" r="3.5" class="pin-dot"/><circle cx="145" cy="469" r="3.5" class="pin-dot"/><circle cx="185" cy="469" r="3.5" class="pin-dot"/>
-            <path class="wire l1" d="M65 472.5 V502 L88 527"/>
-            <path class="wire l2" d="M105 472.5 V519"/>
-            <path class="wire l3" d="M145 472.5 V502 L122 527"/>
-            <circle id="ns2-m1-circle" cx="105" cy="540" r="21" class="coil-circle"/>
-            <g id="ns2-m1-fan" class="motor-fan">
-              <path d="M105 540 C100 526, 110 522, 112 526 C113 531, 108 536, 105 540 Z" fill="#ef4444" opacity="0.55"/>
-              <path d="M105 540 C119 544, 120 553, 115 554 C110 554, 107 545, 105 540 Z" fill="#ef4444" opacity="0.55"/>
-              <path d="M105 540 C93 551, 86 544, 88 539 C91 535, 99 538, 105 540 Z" fill="#ef4444" opacity="0.55"/>
-            </g>
-            <text x="105" y="540" text-anchor="middle" dominant-baseline="central" class="label">M1</text>
-
-            <path id="ns2-w-m2-out1" class="wire l1" d="M215 389 V465.5"/>
-            <path id="ns2-w-m2-out2" class="wire l2" d="M255 389 V465.5"/>
-            <path id="ns2-w-m2-out3" class="wire l3" d="M295 389 V465.5"/>
-            <rect x="200" y="458" width="146" height="22" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-            <text x="352" y="474" class="label">TB3</text>
-            <circle cx="215" cy="469" r="3.5" class="pin-dot"/><circle cx="255" cy="469" r="3.5" class="pin-dot"/><circle cx="295" cy="469" r="3.5" class="pin-dot"/><circle cx="335" cy="469" r="3.5" class="pin-dot"/>
-            <path class="wire l1" d="M215 472.5 V502 L238 527"/>
-            <path class="wire l2" d="M255 472.5 V519"/>
-            <path class="wire l3" d="M295 472.5 V502 L272 527"/>
-            <circle id="ns2-m2-circle" cx="255" cy="540" r="21" class="coil-circle"/>
-            <g id="ns2-m2-fan" class="motor-fan">
-              <path d="M255 540 C250 526, 260 522, 262 526 C263 531, 258 536, 255 540 Z" fill="#ef4444" opacity="0.55"/>
-              <path d="M255 540 C269 544, 270 553, 265 554 C260 554, 257 545, 255 540 Z" fill="#ef4444" opacity="0.55"/>
-              <path d="M255 540 C243 551, 236 544, 238 539 C241 535, 249 538, 255 540 Z" fill="#ef4444" opacity="0.55"/>
-            </g>
-            <text x="255" y="540" text-anchor="middle" dominant-baseline="central" class="label">M2</text>
+          <svg id="ns-circuit-02" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;">
+            <!-- ===== 주회로 (01번과 동일한 공용 템플릿을 스크립트에서 주입) ===== -->
+            <g id="ns2-main-circuit-slot"></g>
 
             <!-- ===== 제어회로 (도면 02번) ===== -->
             <text x="740" y="32" text-anchor="middle" class="label" fill="#334155">도면 02번 제어회로 (EOCR트립: YL+BZ 동시 / 자동·수동 → X·T → 한시 후 FR 교대 MC1·MC2)</text>
-
-            <!-- 상단 전원 F1 / EOCR 코일 / EOCR a,b 접점 -->
-            <path id="ns2-w-f1" class="wire ctrl" d="M390 100 H440 M440 100 V135"/>
-            <rect x="424" y="72" width="32" height="14" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
-            <text x="440" y="64" text-anchor="middle" class="sub-label">F1 (2A)</text>
-
-            <!-- EOCR 코일 -->
-            <path id="ns2-w-eocr-coil" class="wire ctrl" d="M440 135 V420"/>
-            <circle id="ns2-coil-eocr" cx="440" cy="450" r="22" class="coil-circle"/>
-            <text x="440" y="446" text-anchor="middle" class="sub-label">EOCR</text>
-            <text x="440" y="460" text-anchor="middle" id="ns2-st-eocr" class="status-txt">OFF</text>
-            <path id="ns2-w-eocr-ret" class="wire ctrl" d="M440 472 V515"/>
 
             <!-- EOCR 트립(a:10-5) -> YL, BZ 동시 동작 -->
             <path id="ns2-w-eocr-a-top" class="wire ctrl" d="M440 100 H555 V140"/>
@@ -1707,6 +1600,23 @@
             <circle cx="935" cy="515" r="3.2" class="junction"/>
             <circle cx="1005" cy="515" r="3.2" class="junction"/>
           </svg>
+          <!-- 03~18번: 주회로(01번과 동일)만 우선 배치, 제어회로는 시퀀스 이미지 확보 후 블록으로 재배치 예정 -->
+          <svg id="ns-circuit-03" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns3-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-04" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns4-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-05" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns5-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-06" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns6-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-07" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns7-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-08" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns8-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-09" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns9-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-10" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns10-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-11" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns11-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-12" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns12-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-13" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns13-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-14" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns14-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-15" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns15-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-16" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns16-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-17" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns17-main-circuit-slot"></g></svg>
+          <svg id="ns-circuit-18" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns18-main-circuit-slot"></g></svg>
         </div>
 
         <div class="status-bar" id="ns-statusBar">
@@ -3062,6 +2972,179 @@ document.getElementById("ext-test-toggle").addEventListener("click", () => {
 });
 
 /* ---------- 4. 시퀀스 시뮬레이션 (주회로 + 제어회로, 신규 회로도) ---------- */
+
+// 01번에서 검증된 주회로(TB1→MCCB→EOCR→MC1/MC2→TB2/TB3→모터, FUSE→EOCR코일)를
+// id 접두사만 바꿔 모든 도면(02~18번)에 동일하게 생성하는 공용 템플릿.
+function nsMainCircuitSVG(p, opts = {}) {
+  const coilX = opts.coilX || 405;
+  const f1EndX = opts.f1EndX || 456;
+  const f2Id = opts.f2Id || `${p}-w-f2`;
+  const placeholder = !!opts.placeholder;
+  return `
+    <text x="58" y="28" class="label" fill="#8b4513">L1</text>
+    <text x="98" y="28" class="label">L2</text>
+    <text x="138" y="28" class="label" fill="#6b7280">L3</text>
+    <text x="176" y="28" class="label" fill="#16a34a">PE</text>
+    <text x="206" y="28" class="sub-label">3P3W AC 220V</text>
+    <rect x="40" y="38" width="160" height="24" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <circle cx="65" cy="50" r="4.5" class="pin-dot"/>
+    <circle cx="105" cy="50" r="4.5" class="pin-dot"/>
+    <circle cx="145" cy="50" r="4.5" class="pin-dot"/>
+    <circle cx="185" cy="50" r="4.5" class="pin-dot"/>
+    <text x="12" y="55" class="label">TB1</text>
+    <path id="${p}-w-m-top1" class="wire l1" d="M65 62 V106"/>
+    <path id="${p}-w-m-top2" class="wire l2" d="M105 62 V106"/>
+    <path id="${p}-w-m-top3" class="wire l3" d="M145 62 V106"/>
+    <path class="wire pe" d="M185 62 V465.5 M185 265 H335 V465.5"/>
+    <text x="0" y="136" class="label">MCCB</text>
+    <g id="${p}-mccb-g">
+      <circle cx="65" cy="110" r="4" class="pin-dot"/>
+      <circle cx="65" cy="150" r="4" class="pin-dot"/>
+      <circle cx="105" cy="110" r="4" class="pin-dot"/>
+      <circle cx="105" cy="150" r="4" class="pin-dot"/>
+      <circle cx="145" cy="110" r="4" class="pin-dot"/>
+      <circle cx="145" cy="150" r="4" class="pin-dot"/>
+      <line x1="65" y1="130" x2="155" y2="130" stroke="#0f172a" stroke-width="2" stroke-dasharray="4 3"/>
+      <path id="${p}-mccb-b1" class="contact-bar" d="M65 150 Q78 130 65 110" fill="none"/>
+      <path id="${p}-mccb-b2" class="contact-bar" d="M105 150 Q118 130 105 110" fill="none"/>
+      <path id="${p}-mccb-b3" class="contact-bar" d="M145 150 Q158 130 145 110" fill="none"/>
+    </g>
+    <path id="${p}-w-m-e1" class="wire l1" d="M65 154 V220"/>
+    <path id="${p}-w-m-e2" class="wire l2" d="M105 154 V220"/>
+    <path id="${p}-w-m-e3" class="wire l3" d="M145 154 V220"/>
+    <rect x="40" y="220" width="125" height="32" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <text x="82" y="241" class="label">EOCR</text>
+    <path id="${p}-w-m-mc1-1" class="wire l1" d="M65 252 V341"/>
+    <path id="${p}-w-m-mc1-2" class="wire l2" d="M105 252 V341"/>
+    <path id="${p}-w-m-mc1-3" class="wire l3" d="M145 252 V341"/>
+    <path id="${p}-w-m-mc2-1" class="wire l1" d="M65 315 H215 V341"/>
+    <path id="${p}-w-m-mc2-2" class="wire l2" d="M105 300 H255 V341"/>
+    <path id="${p}-w-m-mc2-3" class="wire l3" d="M145 285 H295 V341"/>
+    <text x="12" y="370" class="label">MC1</text>
+    <g id="${p}-mc1-main">
+      <line x1="65" y1="365" x2="152" y2="365" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <circle cx="65" cy="345" r="4" class="pin-dot"/>
+      <circle cx="65" cy="385" r="4" class="pin-dot"/>
+      <g id="${p}-mc1-mb1" class="mc-main-bar open">
+        <line x1="65" y1="385" x2="77" y2="345"/>
+        <path d="M 77.0 345.0 A 6.5 6.5 0 0 0 73.3 357.5 Z"/>
+      </g>
+      <circle cx="105" cy="345" r="4" class="pin-dot"/>
+      <circle cx="105" cy="385" r="4" class="pin-dot"/>
+      <g id="${p}-mc1-mb2" class="mc-main-bar open">
+        <line x1="105" y1="385" x2="117" y2="345"/>
+        <path d="M 117.0 345.0 A 6.5 6.5 0 0 0 113.3 357.5 Z"/>
+      </g>
+      <circle cx="145" cy="345" r="4" class="pin-dot"/>
+      <circle cx="145" cy="385" r="4" class="pin-dot"/>
+      <g id="${p}-mc1-mb3" class="mc-main-bar open">
+        <line x1="145" y1="385" x2="157" y2="345"/>
+        <path d="M 157.0 345.0 A 6.5 6.5 0 0 0 153.3 357.5 Z"/>
+      </g>
+    </g>
+    <text x="172" y="370" class="label">MC2</text>
+    <g id="${p}-mc2-main">
+      <line x1="215" y1="365" x2="302" y2="365" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <circle cx="215" cy="345" r="4" class="pin-dot"/>
+      <circle cx="215" cy="385" r="4" class="pin-dot"/>
+      <g id="${p}-mc2-mb1" class="mc-main-bar open">
+        <line x1="215" y1="385" x2="227" y2="345"/>
+        <path d="M 227.0 345.0 A 6.5 6.5 0 0 0 223.3 357.5 Z"/>
+      </g>
+      <circle cx="255" cy="345" r="4" class="pin-dot"/>
+      <circle cx="255" cy="385" r="4" class="pin-dot"/>
+      <g id="${p}-mc2-mb2" class="mc-main-bar open">
+        <line x1="255" y1="385" x2="267" y2="345"/>
+        <path d="M 267.0 345.0 A 6.5 6.5 0 0 0 263.3 357.5 Z"/>
+      </g>
+      <circle cx="295" cy="345" r="4" class="pin-dot"/>
+      <circle cx="295" cy="385" r="4" class="pin-dot"/>
+      <g id="${p}-mc2-mb3" class="mc-main-bar open">
+        <line x1="295" y1="385" x2="307" y2="345"/>
+        <path d="M 307.0 345.0 A 6.5 6.5 0 0 0 303.3 357.5 Z"/>
+      </g>
+    </g>
+    <path id="${p}-w-m1-out1" class="wire l1" d="M65 389 V465.5"/>
+    <path id="${p}-w-m1-out2" class="wire l2" d="M105 389 V465.5"/>
+    <path id="${p}-w-m1-out3" class="wire l3" d="M145 389 V465.5"/>
+    <rect x="50" y="458" width="146" height="22" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <text x="16" y="474" class="label">TB2</text>
+    <circle cx="65" cy="469" r="3.5" class="pin-dot"/>
+    <circle cx="105" cy="469" r="3.5" class="pin-dot"/>
+    <circle cx="145" cy="469" r="3.5" class="pin-dot"/>
+    <circle cx="185" cy="469" r="3.5" class="pin-dot"/>
+    <path class="wire l1" d="M65 472.5 V502 L88 527"/>
+    <path class="wire l2" d="M105 472.5 V519"/>
+    <path class="wire l3" d="M145 472.5 V502 L122 527"/>
+    <circle cx="65" cy="502" r="3.2" class="pin-dot"/>
+    <circle cx="105" cy="502" r="3.2" class="pin-dot"/>
+    <circle cx="145" cy="502" r="3.2" class="pin-dot"/>
+    <circle id="${p}-m1-circle" cx="105" cy="540" r="21" class="coil-circle"/>
+    <g id="${p}-m1-fan" class="motor-fan">
+      <path d="M105 540 C100 526, 110 522, 112 526 C113 531, 108 536, 105 540 Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M105 540 C119 544, 120 553, 115 554 C110 554, 107 545, 105 540 Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M105 540 C93 551, 86 544, 88 539 C91 535, 99 538, 105 540 Z" fill="#ef4444" opacity="0.55"/>
+    </g>
+    <text x="105" y="540" text-anchor="middle" dominant-baseline="central" class="label">M</text>
+    <path class="wire pe" d="M185 472.5 V547"/>
+    <line x1="174" y1="547" x2="196" y2="547" stroke="#0f172a" stroke-width="1.8"/>
+    <line x1="178" y1="551.5" x2="192" y2="551.5" stroke="#0f172a" stroke-width="1.8"/>
+    <line x1="182" y1="556" x2="188" y2="556" stroke="#0f172a" stroke-width="1.8"/>
+    <path id="${p}-w-m2-out1" class="wire l1" d="M215 389 V465.5"/>
+    <path id="${p}-w-m2-out2" class="wire l2" d="M255 389 V465.5"/>
+    <path id="${p}-w-m2-out3" class="wire l3" d="M295 389 V465.5"/>
+    <rect x="204" y="458" width="146" height="22" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <text x="358" y="474" class="label">TB3</text>
+    <circle cx="215" cy="469" r="3.5" class="pin-dot"/>
+    <circle cx="255" cy="469" r="3.5" class="pin-dot"/>
+    <circle cx="295" cy="469" r="3.5" class="pin-dot"/>
+    <circle cx="335" cy="469" r="3.5" class="pin-dot"/>
+    <path class="wire l1" d="M215 472.5 V502 L238 527"/>
+    <path class="wire l2" d="M255 472.5 V519"/>
+    <path class="wire l3" d="M295 472.5 V502 L272 527"/>
+    <circle cx="215" cy="502" r="3.2" class="pin-dot"/>
+    <circle cx="255" cy="502" r="3.2" class="pin-dot"/>
+    <circle cx="295" cy="502" r="3.2" class="pin-dot"/>
+    <circle id="${p}-m2-circle" cx="255" cy="540" r="21" class="coil-circle"/>
+    <g id="${p}-m2-fan" class="motor-fan">
+      <path d="M255 540 C250 526, 260 522, 262 526 C263 531, 258 536, 255 540 Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M255 540 C269 544, 270 553, 265 554 C260 554, 257 545, 255 540 Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M255 540 C243 551, 236 544, 238 539 C241 535, 249 538, 255 540 Z" fill="#ef4444" opacity="0.55"/>
+    </g>
+    <text x="255" y="540" text-anchor="middle" dominant-baseline="central" class="label">M</text>
+    <path class="wire pe" d="M335 472.5 V547"/>
+    <line x1="324" y1="547" x2="346" y2="547" stroke="#0f172a" stroke-width="1.8"/>
+    <line x1="328" y1="551.5" x2="342" y2="551.5" stroke="#0f172a" stroke-width="1.8"/>
+    <line x1="332" y1="556" x2="338" y2="556" stroke="#0f172a" stroke-width="1.8"/>
+    <path id="${p}-w-f1" class="wire l1" d="M65 180 H380 V100 H${f1EndX}"/>
+    <text x="294" y="162" text-anchor="middle" class="sub-label">FUSE</text>
+    <rect x="275" y="170" width="38" height="20" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <line x1="275" y1="190" x2="313" y2="170" stroke="#0f172a" stroke-width="2"/>
+    <path id="${f2Id}" class="wire l3" d="M145 205 H360 V515 H1110"/>
+    <rect x="275" y="195" width="38" height="20" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <line x1="275" y1="215" x2="313" y2="195" stroke="#0f172a" stroke-width="2"/>
+    <path id="${p}-w-eocr-coil" class="wire" d="M${coilX} 100 V435"/>
+    <circle id="${p}-coil-eocr" cx="${coilX}" cy="455" r="20" class="coil-circle"/>
+    <text x="${coilX}" y="449" text-anchor="middle" dominant-baseline="central" class="sub-label">EOCR</text>
+    <text id="${p}-st-eocr" x="${coilX}" y="463" text-anchor="middle" class="status-txt" style="font-size:9px;">OFF</text>
+    <path id="${p}-w-eocr-ret" class="wire" d="M${coilX} 475 V515"/>
+    ${placeholder ? `
+    <rect x="560" y="20" width="580" height="580" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 6" rx="8"/>
+    <text x="850" y="296" text-anchor="middle" font-size="16" font-weight="700" fill="#64748b">제어회로</text>
+    <text x="850" y="320" text-anchor="middle" font-size="12.5" fill="#94a3b8">시퀀스 이미지 업로드 후 배치 예정</text>` : ""}
+  `;
+}
+// 02번: 기존 주회로(점 누락 오류)를 01번과 동일한 공용 템플릿으로 교체
+(function () {
+  const slot = document.getElementById("ns2-main-circuit-slot");
+  if (slot) slot.innerHTML = nsMainCircuitSVG("ns2", { coilX: 440, f1EndX: 440, f2Id: "ns2-w-f2b" });
+})();
+// 03~18번: 주회로만 우선 생성 (제어회로는 추후 시퀀스 이미지 기반으로 배치)
+for (let ns_i = 3; ns_i <= 18; ns_i++) {
+  const nsSlot = document.getElementById(`ns${ns_i}-main-circuit-slot`);
+  if (nsSlot) nsSlot.innerHTML = nsMainCircuitSVG(`ns${ns_i}`, { placeholder: true });
+}
+
 let ns_state = {
   mccb: false, eocr: false, ssMode: "manual", fls: false, pb0: false, pb1: false,
   tOn: false, tElapsed: 0, tCoil: false, frState: false, frElapsed: 0, frTotalElapsed: 0
@@ -3149,7 +3232,7 @@ function ns_updateUI() {
     frCoil = ctrl && xCoil && ns_state.tOn;
     mc1Coil = frCoil && !ns_state.frState;
     mc2Coil = frCoil && ns_state.frState;
-  } else {
+  } else if (dNum === "01") {
     // 도면 01번 시퀀스도 (기존 유지)
     frCoil = pwr && ns_state.eocr;
     ylOn = frCoil && !ns_state.frState;
@@ -3168,6 +3251,11 @@ function ns_updateUI() {
 
     mc1Coil = (ctrl && xCoil) || manHold;
     mc2Coil = mc1Coil && ns_state.tOn;
+  } else {
+    // 03~18번: 주회로만 존재, 제어회로는 추후 시퀀스 이미지 기반으로 구성 예정
+    frCoil = false; ylOn = false; bzOn = false; flsCoilOn = false; xCoil = false;
+    manHold = false; mc1Coil = false; mc2Coil = false;
+    ns_state.tCoil = false; ns_state.tElapsed = 0; ns_state.tOn = false;
   }
 
   ["ns-w-m-top1","ns-w-m-top2","ns-w-m-top3"].forEach(id => ns_setClass(id, "live", pwr));
@@ -3265,16 +3353,12 @@ function ns_updateUI() {
   document.getElementById("ns-t-prog").textContent = `(${ns_state.tElapsed.toFixed(1)}s / ${tSet.toFixed(1)}s)`;
   document.getElementById("ns-fr-prog").textContent = `(${ns_state.frTotalElapsed.toFixed(1)}s / ${frSet.toFixed(1)}s)`;
 
-  const svg01 = document.getElementById("ns-circuit");
-  const svg02 = document.getElementById("ns-circuit-02");
-  if (svg01 && svg02) {
-    svg01.style.display = (dNum === "02") ? "none" : "block";
-    svg02.style.display = (dNum === "02") ? "block" : "none";
-  }
+  document.querySelectorAll(".ns-circuit-sheet").forEach(el => { el.style.display = "none"; });
+  const activeNsSvg = document.getElementById(dNum === "01" ? "ns-circuit" : `ns-circuit-${dNum}`);
+  if (activeNsSvg) activeNsSvg.style.display = "block";
   if (dNum === "02") {
     ["ns2-w-m-top1","ns2-w-m-top2","ns2-w-m-top3"].forEach(id => ns_setClass(id, "live", pwr));
-    ["ns2-mccb-sw1","ns2-mccb-sw2","ns2-mccb-sw3"].forEach(id => { ns_setClass(id, "closed", pwr); ns_setClass(id, "open", !pwr); });
-    ["ns2-w-m-e1","ns2-w-m-e2","ns2-w-m-e3","ns2-w-m-mc1-1","ns2-w-m-mc1-2","ns2-w-m-mc1-3"].forEach(id => ns_setClass(id, "live", pwr));
+    ["ns2-w-m-e1","ns2-w-m-e2","ns2-w-m-e3","ns2-w-m-mc1-1","ns2-w-m-mc1-2","ns2-w-m-mc1-3","ns2-w-m-mc2-1","ns2-w-m-mc2-2","ns2-w-m-mc2-3"].forEach(id => ns_setClass(id, "live", pwr));
     ["ns2-w-m1-out1","ns2-w-m1-out2","ns2-w-m1-out3"].forEach(id => ns_setClass(id, "live", pwr && mc1Coil));
     ["ns2-w-m2-out1","ns2-w-m2-out2","ns2-w-m2-out3"].forEach(id => ns_setClass(id, "live", pwr && mc2Coil));
     ["ns2-mc1-mb1","ns2-mc1-mb2","ns2-mc1-mb3"].forEach(id => { ns_setClass(id, "closed", mc1Coil); ns_setClass(id, "open", !mc1Coil); });
@@ -3286,6 +3370,7 @@ function ns_updateUI() {
 
     ns_setClass("ns2-w-f1", "live", pwr);
     ns_setClass("ns2-w-f2", "live", pwr);
+    ns_setClass("ns2-w-f2b", "live", pwr);
     ns_setClass("ns2-w-eocr-coil", "live", pwr);
     ns_setClass("ns2-w-eocr-ret", "live", pwr);
     ns_setClass("ns2-w-eocr-a-top", "live", pwr);
@@ -3356,6 +3441,25 @@ function ns_updateUI() {
     if (td2) td2.textContent = ns_state.tCoil ? `${ns_state.tElapsed.toFixed(1)}/${tSet.toFixed(1)}s` : `${tSet.toFixed(1)}s`;
     const fd2 = document.getElementById("ns2-fr-disp");
     if (fd2) fd2.textContent = frCoil ? `${ns_state.frTotalElapsed.toFixed(1)}/${frSet.toFixed(1)}s` : `${frSet.toFixed(1)}s`;
+  } else if (dNum !== "01") {
+    // 03~18번: 주회로만 애니메이션 적용 (제어회로 미구성이므로 mc1Coil/mc2Coil는 항상 꺼짐)
+    const np = `ns${parseInt(dNum, 10)}`;
+    [`${np}-w-m-top1`, `${np}-w-m-top2`, `${np}-w-m-top3`].forEach(id => ns_setClass(id, "live", pwr));
+    [`${np}-w-m-e1`, `${np}-w-m-e2`, `${np}-w-m-e3`, `${np}-w-m-mc1-1`, `${np}-w-m-mc1-2`, `${np}-w-m-mc1-3`, `${np}-w-m-mc2-1`, `${np}-w-m-mc2-2`, `${np}-w-m-mc2-3`].forEach(id => ns_setClass(id, "live", pwr));
+    [`${np}-w-m1-out1`, `${np}-w-m1-out2`, `${np}-w-m1-out3`].forEach(id => ns_setClass(id, "live", pwr && mc1Coil));
+    [`${np}-w-m2-out1`, `${np}-w-m2-out2`, `${np}-w-m2-out3`].forEach(id => ns_setClass(id, "live", pwr && mc2Coil));
+    [`${np}-mc1-mb1`, `${np}-mc1-mb2`, `${np}-mc1-mb3`].forEach(id => { ns_setClass(id, "closed", mc1Coil); ns_setClass(id, "open", !mc1Coil); });
+    [`${np}-mc2-mb1`, `${np}-mc2-mb2`, `${np}-mc2-mb3`].forEach(id => { ns_setClass(id, "closed", mc2Coil); ns_setClass(id, "open", !mc2Coil); });
+    ns_setClass(`${np}-m1-circle`, "on", pwr && mc1Coil);
+    ns_setClass(`${np}-m2-circle`, "on", pwr && mc2Coil);
+    ns_setClass(`${np}-m1-fan`, "spinning", pwr && mc1Coil);
+    ns_setClass(`${np}-m2-fan`, "spinning", pwr && mc2Coil);
+    ns_setClass(`${np}-w-f1`, "live", pwr);
+    ns_setClass(`${np}-w-f2`, "live", pwr);
+    ns_setClass(`${np}-w-eocr-coil`, "live", pwr);
+    ns_setClass(`${np}-w-eocr-ret`, "live", pwr);
+    ns_setClass(`${np}-coil-eocr`, "on", pwr);
+    ns_setText(`${np}-st-eocr`, pwr ? "ON" : "OFF", pwr);
   }
 }
 
