@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>전기기능사 도면 02번 시퀀스 시뮬레이션 v2</title>
+<style>
+  :root { --ink:#17284f; --paper:#ffffff; --live:#dc2626; --dim:#94a3b8; --panel:#f1f5f9; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Pretendard", "Malgun Gothic", sans-serif;
+    background: #0b1220; color: var(--ink); -webkit-tap-highlight-color: transparent;
+  }
+  header {
+    background: var(--ink); color: #fff; padding: 10px 16px; font-size: 15px; font-weight: 800;
+  }
+  #stage {
+    background: var(--paper); margin: 10px; border-radius: 10px; overflow: auto;
+    max-height: 68dvh; border: 1px solid #334155;
+  }
+  #d2-svg { display: block; width: 100%; min-width: 1200px; background: #fff; }
+  #d2-svg text { fill: var(--ink); font-family: inherit; }
+  #d2-svg .lbl { font-size: 14px; font-weight: 700; }
+  #d2-svg .sub { font-size: 11.5px; font-weight: 600; }
+  #d2-svg .tiny { font-size: 10.5px; }
+  #d2-svg .wire { stroke: var(--ink); stroke-width: 2; fill: none; }
+  #d2-svg .frame { stroke: var(--ink); stroke-width: 2; fill: none; }
+  #d2-svg .pin { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+  #d2-svg .dot { fill: var(--ink); }
+  #d2-svg .bar { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; transition: stroke 0.15s, transform 0.15s; }
+  #d2-svg .bar.live { stroke: var(--live); }
+  #d2-svg .coil { fill: #fff; stroke: var(--ink); stroke-width: 2; transition: fill 0.15s, stroke 0.15s; }
+  #d2-svg .coil.live { fill: #fee2e2; stroke: var(--live); }
+  #d2-svg .dashed { stroke: var(--ink); stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
+
+  #panel {
+    margin: 0 10px 14px; background: var(--panel); border-radius: 10px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row .grp-label { font-size: 11.5px; font-weight: 800; color: #475569; min-width: 86px; }
+  button.d2btn {
+    border: 1px solid #475569; background: #1e293b; color: #e2e8f0; padding: 7px 14px;
+    border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; user-select: none;
+  }
+  button.d2btn.on { background: #dc2626; border-color: #ef4444; color: #fff; }
+  button.d2btn:active { transform: scale(0.96); }
+  #d2-status { font-size: 12.5px; color: #334155; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 12px; }
+  #d2-status b.on { color: #dc2626; }
+  #d2-status b.off { color: #64748b; }
+</style>
+</head>
+<body>
+<header>⚡ 전기기능사 도면 02번 — 배선 및 배관공사 시퀀스 시뮬레이션 (v2, 참고도면 1:1 재구성)</header>
+
+<div id="stage">
+<svg id="d2-svg" viewBox="0 0 1430 700" xmlns="http://www.w3.org/2000/svg"></svg>
+</div>
+
+<div id="panel">
+  <div class="row">
+    <span class="grp-label">전원 / 보호</span>
+    <button class="d2btn" id="btn-power">⏻ 전원 OFF</button>
+    <button class="d2btn" id="btn-trip">⚠ EOCR 트립</button>
+  </div>
+  <div class="row">
+    <span class="grp-label">선택스위치 SS</span>
+    <button class="d2btn on" id="btn-ss-a">자동(A)</button>
+    <button class="d2btn" id="btn-ss-m">수동(M)</button>
+  </div>
+  <div class="row">
+    <span class="grp-label">자동 입력</span>
+    <button class="d2btn" id="btn-fls">FLS 동작</button>
+  </div>
+  <div class="row">
+    <span class="grp-label">수동 입력</span>
+    <button class="d2btn" id="btn-pb1">PB1 기동 (누르기)</button>
+    <button class="d2btn" id="btn-pb0">PB0 정지 (누르기)</button>
+  </div>
+  <div id="d2-status">전원을 켜고 시작하세요.</div>
+</div>
+
+<script>
+/* ============================================================
+   전기기능사 02번 도면 — 제어회로 SVG 블록 생성 유틸 (v2, 신규 작성)
+   ============================================================ */
+const NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("d2-svg");
+
+function h(tag, attrs) {
+  let s = `<${tag}`;
+  for (const k in attrs) if (attrs[k] !== undefined && attrs[k] !== null) s += ` ${k}="${attrs[k]}"`;
+  return s + "/>";
+}
+
+function pin(x, y) { return h("circle", { cx: x, cy: y, r: 4, class: "pin" }); }
+function dot(x, y) { return h("circle", { cx: x, cy: y, r: 3.2, class: "dot" }); }
+function wireLine(d) { return h("path", { d, class: "wire" }); }
+
+// 세로 접점 (a/b): id로 live 여부를 토글
+function vContact(id, x, y1, y2, label, side) {
+  side = side || "right";
+  const lx = side === "right" ? x + 9 : x - 9;
+  const anchor = side === "right" ? "" : ` text-anchor="end"`;
+  return pin(x, y1) + pin(x, y2) +
+    h("line", { id, x1: x, y1: y1 - 3, x2: x, y2: y2 + 3, class: "bar" }) +
+    `<text x="${lx}" y="${(y1 + y2) / 2 + 5}"${anchor} class="sub">${label}</text>`;
+}
+
+// EOCR(b) 가로형 교차접점: 모선에 직접 삽입
+function hCrossContact(id, x1, x2, y, label) {
+  const mx = (x1 + x2) / 2, hs = 4;
+  return pin(x1, y) + pin(x2, y) +
+    `<g id="${id}" class="bar">
+      <line x1="${x1 - 3}" y1="${y}" x2="${x2 + 3}" y2="${y}"/>
+      <line x1="${mx - hs}" y1="${y - hs}" x2="${mx + hs}" y2="${y + hs}" stroke-width="2"/>
+      <line x1="${mx + hs}" y1="${y - hs}" x2="${mx - hs}" y2="${y + hs}" stroke-width="2"/>
+    </g>
+    <text x="${mx}" y="${y - 11}" text-anchor="middle" class="sub">${label}</text>`;
+}
+
+// T 한시(온딜레이) 접점: 삼각형 화살표 표시
+function onDelayContact(id, x, y1, y2, label) {
+  const my = (y1 + y2) / 2;
+  return pin(x, y1) + pin(x, y2) +
+    h("line", { id, x1: x, y1: y1 - 3, x2: x, y2: y2 + 3, class: "bar" }) +
+    `<path d="M${x + 6} ${my - 7} L${x + 18} ${my} L${x + 6} ${my + 7} Z" fill="currentColor" style="color:var(--ink)"/>
+    <text x="${x + 9}" y="${y1 - 8}" class="sub">${label}</text>`;
+}
+
+// FR 다이아몬드 접점
+function diamondContact(id, x, y1, y2, label) {
+  const my = (y1 + y2) / 2;
+  return pin(x, y1) + pin(x, y2) +
+    h("line", { id, x1: x, y1: y1 - 3, x2: x, y2: y2 + 3, class: "bar" }) +
+    `<path d="M${x - 7} ${my} L${x} ${my - 9} L${x + 7} ${my} L${x} ${my + 9} Z" fill="var(--ink)"/>
+    <text x="${x + 11}" y="${my + 5}" class="sub">${label}</text>`;
+}
+
+// 코일/표시등 사각형
+function coilRect(id, x, y, w, h_, label, sub) {
+  return h("rect", { id, x: x - w / 2, y: y - h_ / 2, width: w, height: h_, class: "coil" }) +
+    `<text x="${x}" y="${y - 4}" text-anchor="middle" class="sub">${label}</text>` +
+    (sub ? `<text x="${x}" y="${y + h_ / 2 + 15}" text-anchor="middle" class="tiny" fill="#dc2626">${sub}</text>` : "");
+}
+// 코일/표시등 원
+function coilCircle(id, x, y, r, label) {
+  return h("circle", { id, cx: x, cy: y, r, class: "coil" }) +
+    `<text x="${x}" y="${y - r - 7}" text-anchor="middle" class="sub">${label}</text>`;
+}
+
+function groundSym(x, y) {
+  return `<g class="frame">
+    <line x1="${x}" y1="${y}" x2="${x}" y2="${y + 12}"/>
+    <line x1="${x - 11}" y1="${y + 12}" x2="${x + 11}" y2="${y + 12}"/>
+    <line x1="${x - 7}" y1="${y + 18}" x2="${x + 7}" y2="${y + 18}"/>
+    <line x1="${x - 3}" y1="${y + 24}" x2="${x + 3}" y2="${y + 24}"/>
+  </g>`;
+}
+
+function terminalBlock(x, y, w, labels, name) {
+  const n = labels.length, gap = w / n;
+  let out = h("rect", { x, y, width: w, height: 26, class: "frame" });
+  out += `<text x="${x - 8}" y="${y + 18}" text-anchor="end" class="lbl">${name}</text>`;
+  labels.forEach((lb, i) => {
+    const cx = x + gap * (i + 0.5);
+    out += h("circle", { cx, cy: y + 13, r: 6, class: "pin" });
+    out += `<text x="${cx}" y="${y - 6}" text-anchor="middle" class="tiny">${lb}</text>`;
+  });
+  return out;
+}
+
+// 3상 전자개폐기/차단기 블레이드 묶음 (MCCB, MC1, MC2 공용)
+function breaker3(xs, y1, y2, label) {
+  let out = "";
+  xs.forEach(x => {
+    out += pin(x, y1) + pin(x, y2);
+    out += h("line", { x1: x, y1: y1 + 3, x2: x + 13, y2: y2 - 3, class: "frame" });
+  });
+  const midY = (y1 + y2) / 2;
+  out += h("line", { x1: xs[0], y1: midY, x2: xs[xs.length - 1], y2: midY, class: "dashed" });
+  out += `<text x="${xs[0] - 14}" y="${midY + 5}" text-anchor="end" class="lbl">${label}</text>`;
+  return out;
+}
+
+function motor(cx, cy, r, label, xs, topY) {
+  let out = "";
+  xs.forEach(x => out += wireLine(`M${x} ${topY} V${cy - r + 6} L${cx} ${cy}`));
+  out += h("circle", { cx, cy, r, class: "frame" });
+  out += `<text x="${cx}" y="${cy + 6}" text-anchor="middle" class="lbl">${label}</text>`;
+  return out;
+}
+
+/* ============================================================
+   주회로 (3P3W AC 220V) — 좌측
+   ============================================================ */
+function mainCircuitSVG() {
+  const L1 = 45, L2 = 100, L3 = 155, PE1 = 207;
+  const M2u = 300, M2v = 355, M2w = 410, PE2 = 463;
+  let s = "";
+  s += terminalBlock(20, 62, 210, ["L1", "L2", "L3", "PE"], "TB1");
+  s += `<text x="248" y="80" class="lbl">3P3W AC 220V</text>`;
+  [L1, L2, L3, PE1].forEach(x => s += wireLine(`M${x} 94 V140`));
+  s += breaker3([L1, L2, L3], 140, 172, "MCCB");
+  s += wireLine(`M${PE1} 140 V172`);
+  [L1, L2, L3, PE1].forEach(x => s += wireLine(`M${x} 178 V230`));
+  s += dot(L1, 232) + dot(L2, 262);
+  // Fuse 1 (L1 분기)
+  s += wireLine(`M${L1} 232 H330`);
+  s += `<line x1="330" y1="224" x2="370" y2="240" class="frame"/><line x1="330" y1="240" x2="370" y2="224" class="frame"/>`;
+  s += wireLine(`M370 232 H430`);
+  s += `<text x="350" y="214" text-anchor="middle" class="sub">Fuse</text>`;
+  // Fuse 2 (L2 분기)
+  s += wireLine(`M${L2} 262 H370`);
+  s += `<line x1="330" y1="254" x2="370" y2="270" class="frame"/><line x1="330" y1="270" x2="370" y2="254" class="frame"/>`;
+  s += wireLine(`M370 262 H430`);
+  [L1, L2, L3].forEach(x => s += wireLine(`M${x} 232 V300`));
+  s += wireLine(`M${PE1} 232 V300`);
+  s += h("rect", { x: 30, y: 300, width: 175, height: 44, class: "frame" });
+  s += `<text x="117" y="326" text-anchor="middle" class="lbl">EOCR</text>`;
+  const EB = 344, BK1 = 410, BK2 = 445;
+  [L1, L2, L3, PE1].forEach(x => s += wireLine(`M${x} ${EB} V${BK1}`));
+  // 색상 배선 라벨 4단: 녹-황(PE), 회(L1), 흑(L2), 갈(L3) — 위에서 아래 순
+  const rows = [
+    { y: 352, from: PE1, to: PE2, label: "녹-황" },
+    { y: 369, from: L1, to: M2u, label: "회" },
+    { y: 386, from: L2, to: M2v, label: "흑" },
+    { y: 403, from: L3, to: M2w, label: "갈" }
+  ];
+  rows.forEach(r => {
+    s += dot(r.from, r.y);
+    s += wireLine(`M${r.from} ${r.y} H${r.to}`);
+    s += wireLine(`M${r.to} ${r.y} V${BK1}`);
+    s += `<text x="${(r.from + r.to) / 2}" y="${r.y - 5}" text-anchor="middle" class="tiny">${r.label}</text>`;
+  });
+  s += breaker3([L1, L2, L3], BK1, BK2, "MC1");
+  s += breaker3([M2u, M2v, M2w], BK1, BK2, "MC2");
+  s += wireLine(`M${PE1} ${BK1} V545`);
+  s += wireLine(`M${PE2} ${BK1} V545`);
+  [L1, L2, L3, M2u, M2v, M2w].forEach(x => s += wireLine(`M${x} ${BK2} V500`));
+  s += terminalBlock(20, 500, 210, ["U1", "V1", "W1", "PE"], "TB2");
+  s += terminalBlock(275, 500, 210, ["U2", "V2", "W2", "PE"], "TB3");
+  s += motor(100, 605, 36, "M1", [L1, L2, L3], 526);
+  s += motor(355, 605, 36, "M2", [M2u, M2v, M2w], 526);
+  s += groundSym(PE1, 560);
+  s += groundSym(PE2, 560);
+  return `<g id="d2-main-circuit">${s}</g>`;
+}
+
+/* ============================================================
+   제어(시퀀스)회로 — 우측 (2번 시퀀스.png 구조 1:1 반영)
+   ============================================================ */
+const X = {
+  bus: 430, eocrB1: 475, eocrB2: 515, busEnd: 1360,
+  eocrA: 500, bz: 580,
+  ssA: 700, ssM: 790,
+  flsC: 700, pb0C: 790, xHoldC: 880,
+  xAuxC: 990,
+  frMc1: 1070, frMc2: 1150,
+  mc1AuxC: 1250, mc2AuxC: 1330,
+  coilY: 480, busTopY: 55, contactTopY1: 170, contactTopY2: 210,
+  row2Y1: 250, row2Y2: 290, mergeBusY: 340, frMergeY: 335, bottomBusY: 560
+};
+
+function ctrlCircuitSVG() {
+  let s = "";
+  s += `<text x="895" y="25" text-anchor="middle" class="lbl" fill="#475569">도면 02번 제어(시퀀스)회로</text>`;
+  // 상단 모선 + EOCR(b)
+  s += wireLine(`M${X.bus} ${X.busTopY} H${X.eocrB1 - 4}`);
+  s += hCrossContact("d2-eocrB", X.eocrB1, X.eocrB2, X.busTopY, "EOCR");
+  s += wireLine(`M${X.eocrB2 + 4} ${X.busTopY} H${X.busEnd}`);
+  s += dot(X.bus, X.busTopY);
+
+  // 좌측: 전원 직결 EOCR 표시박스 + EOCR(a)->YL->BZ (EOCR(b) 이전 지점에서 직결 분기)
+  s += wireLine(`M${X.bus} ${X.busTopY} V${X.coilY - 18}`);
+  s += coilRect("d2-coil-eocr", X.bus, X.coilY, 36, 36, "EOCR");
+  s += wireLine(`M${X.bus} ${X.busTopY} H${X.eocrA}`);
+  s += wireLine(`M${X.eocrA} ${X.busTopY} V${X.contactTopY1}`);
+  s += vContact("d2-c-eocrA", X.eocrA, X.contactTopY1, X.contactTopY2, "EOCR", "left");
+  s += wireLine(`M${X.eocrA} ${X.contactTopY2} V440`);
+  s += dot(X.eocrA, 440);
+  s += wireLine(`M${X.eocrA} 440 V${X.coilY - 20}`);
+  s += coilCircle("d2-lamp-yl", X.eocrA, X.coilY, 20, "YL");
+  s += wireLine(`M${X.eocrA} 440 H${X.bz}`);
+  s += wireLine(`M${X.bz} 440 V${X.coilY - 18}`);
+  s += coilRect("d2-coil-bz", X.bz, X.coilY, 36, 36, "BZ");
+
+  // SS 선택스위치 (A/M, 실선 연동바)
+  s += `<text x="${(X.ssA + X.ssM) / 2}" y="${X.busTopY + 20}" text-anchor="middle" class="lbl">SS</text>`;
+  s += wireLine(`M${X.ssA} ${X.busTopY} V${X.contactTopY1}`);
+  s += vContact("d2-c-ssA", X.ssA, X.contactTopY1, X.contactTopY2, "A", "left");
+  s += wireLine(`M${X.ssM} ${X.busTopY} V${X.contactTopY1}`);
+  s += vContact("d2-c-ssM", X.ssM, X.contactTopY1, X.contactTopY2, "M");
+  s += h("line", { x1: X.ssA, y1: (X.contactTopY1 + X.contactTopY2) / 2, x2: X.ssM, y2: (X.contactTopY1 + X.contactTopY2) / 2, class: "frame" });
+
+  // FLS (A 아래) -> 병합모선
+  s += wireLine(`M${X.flsC} ${X.contactTopY2} V${X.row2Y1}`);
+  s += vContact("d2-c-fls", X.flsC, X.row2Y1, X.row2Y2, "FLS", "left");
+  s += wireLine(`M${X.flsC} ${X.row2Y2} V${X.mergeBusY}`);
+
+  // PB0 (M 아래, NC) -> PB1 / X자기유지 (병렬) -> 병합모선
+  s += wireLine(`M${X.pb0C} ${X.contactTopY2} V${X.row2Y1}`);
+  s += vContact("d2-c-pb0", X.pb0C, X.row2Y1, X.row2Y2, "PB0");
+  s += wireLine(`M${X.pb0C} ${X.row2Y2} V295`);
+  s += dot(X.pb0C, 295);
+  s += wireLine(`M${X.pb0C} 295 V300`);
+  s += vContact("d2-c-pb1", X.pb0C, 300, X.mergeBusY, "PB1");
+  s += wireLine(`M${X.pb0C} 295 H${X.xHoldC}`);
+  s += wireLine(`M${X.xHoldC} 295 V300`);
+  s += vContact("d2-c-xhold", X.xHoldC, 300, X.mergeBusY, "X");
+
+  // 병합모선 (FLS-또는-(PB1/X자기유지)) -> FLS코일 · X코일 · T코일
+  s += dot(X.flsC, X.mergeBusY);
+  s += dot(X.pb0C, X.mergeBusY);
+  s += dot(X.xHoldC, X.mergeBusY);
+  s += wireLine(`M${X.flsC} ${X.mergeBusY} H${X.xHoldC}`);
+  s += wireLine(`M${X.flsC} ${X.mergeBusY} V${X.coilY - 18}`);
+  s += coilRect("d2-coil-fls", X.flsC, X.coilY, 36, 36, "FLS");
+  s += wireLine(`M${X.pb0C} ${X.mergeBusY} V${X.coilY - 18}`);
+  s += coilRect("d2-coil-x", X.pb0C, X.coilY, 36, 36, "X");
+  s += wireLine(`M${X.xHoldC} ${X.mergeBusY} V${X.coilY - 18}`);
+  s += coilRect("d2-coil-t", X.xHoldC, X.coilY, 36, 36, "T", "3.0s");
+
+  // X보조(a) + T한시 -> FR
+  s += wireLine(`M${X.xAuxC} ${X.busTopY} V${X.contactTopY1}`);
+  s += vContact("d2-c-xaux", X.xAuxC, X.contactTopY1, X.contactTopY2, "X");
+  s += wireLine(`M${X.xAuxC} ${X.contactTopY2} V${X.row2Y1}`);
+  s += onDelayContact("d2-c-ton", X.xAuxC, X.row2Y1, X.row2Y2, "T");
+  s += wireLine(`M${X.xAuxC} ${X.row2Y2} V${X.coilY - 18}`);
+  s += coilRect("d2-coil-fr", X.xAuxC, X.coilY, 36, 36, "FR", "1.0s");
+
+  // FR 다이아몬드(교대) -> MC1 / MC2
+  s += dot(X.xAuxC, X.frMergeY);
+  s += wireLine(`M${X.xAuxC} ${X.frMergeY} H${X.frMc2}`);
+  s += dot(X.frMc1, X.frMergeY);
+  s += diamondContact("d2-c-frMc1", X.frMc1, X.frMergeY, X.frMergeY + 40, "FR");
+  s += wireLine(`M${X.frMc1} ${X.frMergeY + 40} V${X.coilY - 18}`);
+  s += coilRect("d2-coil-mc1", X.frMc1, X.coilY, 36, 36, "MC1");
+  s += diamondContact("d2-c-frMc2", X.frMc2, X.frMergeY, X.frMergeY + 40, "FR");
+  s += wireLine(`M${X.frMc2} ${X.frMergeY + 40} V${X.coilY - 18}`);
+  s += coilRect("d2-coil-mc2", X.frMc2, X.coilY, 36, 36, "MC2");
+
+  // MC1/MC2 보조접점(aux) -> RL/GL
+  s += wireLine(`M${X.mc1AuxC} ${X.busTopY} V${X.contactTopY1}`);
+  s += vContact("d2-c-mc1aux", X.mc1AuxC, X.contactTopY1, X.contactTopY2, "MC1");
+  s += wireLine(`M${X.mc1AuxC} ${X.contactTopY2} V${X.coilY - 20}`);
+  s += coilCircle("d2-lamp-rl", X.mc1AuxC, X.coilY, 20, "RL");
+  s += wireLine(`M${X.mc2AuxC} ${X.busTopY} V${X.contactTopY1}`);
+  s += vContact("d2-c-mc2aux", X.mc2AuxC, X.contactTopY1, X.contactTopY2, "MC2");
+  s += wireLine(`M${X.mc2AuxC} ${X.contactTopY2} V${X.coilY - 20}`);
+  s += coilCircle("d2-lamp-gl", X.mc2AuxC, X.coilY, 20, "GL");
+
+  // 하단 공통 귀환모선
+  s += wireLine(`M${X.bus} ${X.bottomBusY} H${X.mc2AuxC}`);
+  [X.bus, X.eocrA, X.bz, X.flsC, X.pb0C, X.xHoldC, X.xAuxC, X.frMc1, X.frMc2, X.mc1AuxC, X.mc2AuxC]
+    .forEach(cx => { s += dot(cx, X.bottomBusY); s += wireLine(`M${cx} ${X.coilY + 18} V${X.bottomBusY}`); });
+
+  // TB4 (E1,E2,E3) 단자대 — FLS 하단에서 접지 계통으로
+  s += wireLine(`M${X.flsC - 20} ${X.bottomBusY} V640`);
+  s += terminalBlock(X.flsC - 60, 640, 120, ["E1", "E2", "E3"], "TB4");
+  s += groundSym(X.flsC - 20, 666);
+
+  return `<g id="d2-ctrl-circuit">${s}</g>`;
+}
+
+svg.innerHTML = mainCircuitSVG() + ctrlCircuitSVG();
+
+/* ============================================================
+   시뮬레이션 상태 머신
+   ============================================================ */
+const ST = { power: false, trip: false, ss: "A", fls: false, pb0: true, pb1: false, xHold: false, tDone: false, frBlink: false };
+let tTimer = null, frTimer = null;
+
+function setBar(id, live) { const el = document.getElementById(id); if (el) el.classList.toggle("live", !!live); }
+function setCoil(id, live) { const el = document.getElementById(id); if (el) el.classList.toggle("live", !!live); }
+
+function recompute() {
+  const busLive = ST.power && !ST.trip;
+  const eocrA = ST.power && ST.trip;
+  const yl = eocrA, bz = eocrA;
+
+  const ssA = busLive && ST.ss === "A";
+  const ssM = busLive && ST.ss === "M";
+  const flsPath = ssA && ST.fls;
+  const manualPath = ssM && ST.pb0 && (ST.pb1 || ST.xHold);
+  const mergeLive = flsPath || manualPath;
+
+  ST.xHold = mergeLive;
+  const xAux = busLive && mergeLive;
+
+  if (mergeLive && !tTimer && !ST.tDone) {
+    tTimer = setTimeout(() => { ST.tDone = true; tTimer = null; recompute(); }, 3000);
+  } else if (!mergeLive) {
+    if (tTimer) { clearTimeout(tTimer); tTimer = null; }
+    ST.tDone = false;
+  }
+
+  const frEnable = xAux && ST.tDone;
+  if (frEnable && !frTimer) {
+    frTimer = setInterval(() => { ST.frBlink = !ST.frBlink; recompute(); }, 1000);
+  } else if (!frEnable && frTimer) {
+    clearInterval(frTimer); frTimer = null; ST.frBlink = false;
+  }
+
+  const mc1 = frEnable && !ST.frBlink;
+  const mc2 = frEnable && ST.frBlink;
+  const mc1Aux = busLive && mc1;
+  const mc2Aux = busLive && mc2;
+  const rl = mc1Aux, gl = mc2Aux;
+
+  setBar("d2-eocrB", busLive);
+  setCoil("d2-coil-eocr", ST.power);
+  setBar("d2-c-eocrA", eocrA);
+  setCoil("d2-lamp-yl", yl);
+  setCoil("d2-coil-bz", bz);
+  setBar("d2-c-ssA", ssA);
+  setBar("d2-c-ssM", ssM);
+  setBar("d2-c-fls", flsPath);
+  setCoil("d2-coil-fls", flsPath);
+  setBar("d2-c-pb0", busLive && ST.pb0);
+  setBar("d2-c-pb1", busLive && ssM && ST.pb1);
+  setBar("d2-c-xhold", busLive && ssM && ST.xHold);
+  setCoil("d2-coil-x", mergeLive);
+  setCoil("d2-coil-t", mergeLive);
+  setBar("d2-c-xaux", xAux);
+  setBar("d2-c-ton", ST.tDone);
+  setCoil("d2-coil-fr", frEnable);
+  setBar("d2-c-frMc1", frEnable && !ST.frBlink);
+  setBar("d2-c-frMc2", frEnable && ST.frBlink);
+  setCoil("d2-coil-mc1", mc1);
+  setCoil("d2-coil-mc2", mc2);
+  setBar("d2-c-mc1aux", mc1Aux);
+  setBar("d2-c-mc2aux", mc2Aux);
+  setCoil("d2-lamp-rl", rl);
+  setCoil("d2-lamp-gl", gl);
+
+  const st = document.getElementById("d2-status");
+  st.innerHTML = `전원 <b class="${ST.power ? "on" : "off"}">${ST.power ? "ON" : "OFF"}</b> · `
+    + `EOCR <b class="${ST.trip ? "on" : "off"}">${ST.trip ? "트립" : "정상"}</b> · `
+    + `SS <b class="off">${ST.ss}</b> · X <b class="${mergeLive ? "on" : "off"}">${mergeLive ? "ON" : "OFF"}</b> · `
+    + `T <b class="${ST.tDone ? "on" : "off"}">${ST.tDone ? "완료" : "대기"}</b> · `
+    + `FR <b class="${frEnable ? "on" : "off"}">${frEnable ? "동작" : "정지"}</b> · `
+    + `MC1 <b class="${mc1 ? "on" : "off"}">${mc1 ? "ON" : "OFF"}</b> · MC2 <b class="${mc2 ? "on" : "off"}">${mc2 ? "ON" : "OFF"}</b>`;
+}
+
+document.getElementById("btn-power").addEventListener("click", (e) => {
+  ST.power = !ST.power;
+  e.target.textContent = ST.power ? "⏻ 전원 ON" : "⏻ 전원 OFF";
+  e.target.classList.toggle("on", ST.power);
+  recompute();
+});
+document.getElementById("btn-trip").addEventListener("click", (e) => {
+  ST.trip = !ST.trip;
+  e.target.classList.toggle("on", ST.trip);
+  recompute();
+});
+document.getElementById("btn-ss-a").addEventListener("click", (e) => {
+  ST.ss = "A";
+  e.target.classList.add("on");
+  document.getElementById("btn-ss-m").classList.remove("on");
+  recompute();
+});
+document.getElementById("btn-ss-m").addEventListener("click", (e) => {
+  ST.ss = "M";
+  e.target.classList.add("on");
+  document.getElementById("btn-ss-a").classList.remove("on");
+  recompute();
+});
+document.getElementById("btn-fls").addEventListener("click", (e) => {
+  ST.fls = !ST.fls;
+  e.target.classList.toggle("on", ST.fls);
+  recompute();
+});
+const pb1Btn = document.getElementById("btn-pb1");
+["mousedown", "touchstart"].forEach(ev => pb1Btn.addEventListener(ev, (e) => { e.preventDefault(); ST.pb1 = true; pb1Btn.classList.add("on"); recompute(); }));
+["mouseup", "mouseleave", "touchend"].forEach(ev => pb1Btn.addEventListener(ev, () => { ST.pb1 = false; pb1Btn.classList.remove("on"); recompute(); }));
+const pb0Btn = document.getElementById("btn-pb0");
+["mousedown", "touchstart"].forEach(ev => pb0Btn.addEventListener(ev, (e) => { e.preventDefault(); ST.pb0 = false; pb0Btn.classList.add("on"); recompute(); }));
+["mouseup", "mouseleave", "touchend"].forEach(ev => pb0Btn.addEventListener(ev, () => { ST.pb0 = true; pb0Btn.classList.remove("on"); recompute(); }));
+
+recompute();
+</script>
+</body>
+</html>
