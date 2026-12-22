@@ -3089,7 +3089,7 @@ function ns2ControlCircuitSVG() {
     <!-- EOCR 정상(b) -> 제어 모선 전체 -->
     <path class="wire ctrl" d="M440 100 H475 V120"/>
     ${nsBlockContactEOCR("ns2-c-eocr-nc", 475, 120, 160, "nc", "EOCR(b)")}
-    <path id="ns2-w-bus-top" class="wire ctrl" d="M475 160 V100 H1390"/>
+    <path id="ns2-w-bus-top" class="wire ctrl" d="M475 160 V100 H1320"/>
 
     <!-- EOCR 트립(a) -> YL/BZ 직결 (FR 경유 없음) -->
     <path id="ns2-w-eocr-a-top" class="wire ctrl" d="M440 170 H500"/>
@@ -3138,41 +3138,41 @@ function ns2ControlCircuitSVG() {
     <path id="ns2-w-t-coil-top" class="wire ctrl" d="M900 310 V425"/>
 
     <!-- X 보조접점(3번째) + T 한시접점 -> FR 코일 -> FR 보조접점(교대) -> MC1 / MC2 -->
-    <path id="ns2-w-xa-top" class="wire ctrl" d="M1070 100 V135"/>
-    ${nsBlockContact("ns2-c-x-no", 1070, 135, 175, "no", "X")}
-    <path id="ns2-w-ton-top" class="wire ctrl" d="M1070 175 V195"/>
-    ${nsBlockContactOnDelay("ns2-c-t-on", 1070, 195, 235, "T(한시)")}
-    <path id="ns2-w-fr-coil-top" class="wire ctrl" d="M1070 235 V425"/>
-    ${nsBlockCoil("ns2-coil-fr", 1070, 450, "FR", { sub: "1.0s", subId: "ns2-fr-disp", subColor: "#d97706" })}
-    <path id="ns2-w-fr-ret" class="wire ctrl" d="M1070 470 V515"/>
+    <path id="ns2-w-xa-top" class="wire ctrl" d="M1000 100 V135"/>
+    ${nsBlockContact("ns2-c-x-no", 1000, 135, 175, "no", "X")}
+    <path id="ns2-w-ton-top" class="wire ctrl" d="M1000 175 V195"/>
+    ${nsBlockContactOnDelay("ns2-c-t-on", 1000, 195, 235, "T(한시)")}
+    <path id="ns2-w-fr-coil-top" class="wire ctrl" d="M1000 235 V425"/>
+    ${nsBlockCoil("ns2-coil-fr", 1000, 450, "FR", { sub: "1.0s", subId: "ns2-fr-disp", subColor: "#d97706" })}
+    <path id="ns2-w-fr-ret" class="wire ctrl" d="M1000 470 V515"/>
 
-    <path id="ns2-w-fr-aux-bus" class="wire ctrl" d="M1070 310 H1230"/>
-    ${nsJunctionDot(1070, 310)}${nsJunctionDot(1150, 310)}
-    ${nsBlockContactFR("ns2-c-fr-mc1", 1150, 345, 385, "nc", "FR")}
-    <path id="ns2-w-mc1-top" class="wire ctrl" d="M1150 385 V425"/>
-    ${nsBlockCoil("ns2-coil-mc1", 1150, 450, "MC1")}
-    <path id="ns2-w-mc1-ret" class="wire ctrl" d="M1150 470 V515"/>
+    <path id="ns2-w-fr-aux-bus" class="wire ctrl" d="M1000 310 H1160"/>
+    ${nsJunctionDot(1000, 310)}${nsJunctionDot(1080, 310)}
+    ${nsBlockContactFR("ns2-c-fr-mc1", 1080, 345, 385, "nc", "FR")}
+    <path id="ns2-w-mc1-top" class="wire ctrl" d="M1080 385 V425"/>
+    ${nsBlockCoil("ns2-coil-mc1", 1080, 450, "MC1")}
+    <path id="ns2-w-mc1-ret" class="wire ctrl" d="M1080 470 V515"/>
 
-    ${nsBlockContactFR("ns2-c-fr-mc2", 1230, 345, 385, "no", "FR")}
-    <path id="ns2-w-mc2-top" class="wire ctrl" d="M1230 385 V425"/>
-    ${nsBlockCoil("ns2-coil-mc2", 1230, 450, "MC2")}
-    <path id="ns2-w-mc2-ret" class="wire ctrl" d="M1230 470 V515"/>
+    ${nsBlockContactFR("ns2-c-fr-mc2", 1160, 345, 385, "no", "FR")}
+    <path id="ns2-w-mc2-top" class="wire ctrl" d="M1160 385 V425"/>
+    ${nsBlockCoil("ns2-coil-mc2", 1160, 450, "MC2")}
+    <path id="ns2-w-mc2-ret" class="wire ctrl" d="M1160 470 V515"/>
 
     <!-- 메인 모선 -> MC1(aux)/MC2(aux) -> RL/GL (접점 상태 표시등) -->
-    <path id="ns2-w-rl-top" class="wire ctrl" d="M1310 100 V135"/>
-    ${nsBlockContact("ns2-c-mc1-aux", 1310, 135, 175, "no", "MC1")}
-    <path id="ns2-w-rl-bot" class="wire ctrl" d="M1310 175 V425"/>
-    ${nsBlockCoil("ns2-lamp-rl", 1310, 450, "RL", { cls: "lamp-rl" })}
-    <path id="ns2-w-rl-ret" class="wire ctrl" d="M1310 470 V515"/>
+    <path id="ns2-w-rl-top" class="wire ctrl" d="M1240 100 V135"/>
+    ${nsBlockContact("ns2-c-mc1-aux", 1240, 135, 175, "no", "MC1")}
+    <path id="ns2-w-rl-bot" class="wire ctrl" d="M1240 175 V425"/>
+    ${nsBlockCoil("ns2-lamp-rl", 1240, 450, "RL", { cls: "lamp-rl" })}
+    <path id="ns2-w-rl-ret" class="wire ctrl" d="M1240 470 V515"/>
 
-    <path id="ns2-w-gl-top" class="wire ctrl" d="M1390 100 V135"/>
-    ${nsBlockContact("ns2-c-mc2-aux", 1390, 135, 175, "no", "MC2")}
-    <path id="ns2-w-gl-bot" class="wire ctrl" d="M1390 175 V425"/>
-    ${nsBlockCoil("ns2-lamp-gl", 1390, 450, "GL", { cls: "lamp-gl" })}
-    <path id="ns2-w-gl-ret" class="wire ctrl" d="M1390 470 V515"/>
+    <path id="ns2-w-gl-top" class="wire ctrl" d="M1320 100 V135"/>
+    ${nsBlockContact("ns2-c-mc2-aux", 1320, 135, 175, "no", "MC2")}
+    <path id="ns2-w-gl-bot" class="wire ctrl" d="M1320 175 V425"/>
+    ${nsBlockCoil("ns2-lamp-gl", 1320, 450, "GL", { cls: "lamp-gl" })}
+    <path id="ns2-w-gl-ret" class="wire ctrl" d="M1320 470 V515"/>
 
     <!-- 하단 공통 귀환선 -->
-    <path id="ns2-w-f2" class="wire ctrl" d="M440 515 H1390"/>
+    <path id="ns2-w-f2" class="wire ctrl" d="M440 515 H1320"/>
 
     <!-- 접속점 -->
     ${nsJunctionDot(440, 100)}${nsJunctionDot(440, 170)}
@@ -3180,12 +3180,12 @@ function ns2ControlCircuitSVG() {
     ${nsJunctionDot(760, 100)}${nsJunctionDot(760, 205)}
     ${nsJunctionDot(825, 310)}
     ${nsJunctionDot(900, 100)}${nsJunctionDot(900, 310)}${nsJunctionDot(950, 310)}
-    ${nsJunctionDot(1070, 100)}
-    ${nsJunctionDot(1310, 100)}${nsJunctionDot(1390, 100)}
+    ${nsJunctionDot(1000, 100)}
+    ${nsJunctionDot(1240, 100)}${nsJunctionDot(1320, 100)}
     ${nsJunctionDot(440, 515)}${nsJunctionDot(580, 515)}${nsJunctionDot(660, 515)}
     ${nsJunctionDot(760, 515)}${nsJunctionDot(825, 515)}${nsJunctionDot(900, 515)}
-    ${nsJunctionDot(1070, 515)}${nsJunctionDot(1150, 515)}${nsJunctionDot(1230, 515)}
-    ${nsJunctionDot(1310, 515)}${nsJunctionDot(1390, 515)}
+    ${nsJunctionDot(1000, 515)}${nsJunctionDot(1080, 515)}${nsJunctionDot(1160, 515)}
+    ${nsJunctionDot(1240, 515)}${nsJunctionDot(1320, 515)}
   `;
 }
 (function () {
