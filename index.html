@@ -2964,11 +2964,10 @@ function nsMainCircuitSVG(p, opts = {}) {
     <path id="${f2Id}" class="wire l3" d="M145 205 H360 V515 H1110"/>
     <rect x="275" y="195" width="38" height="20" fill="#fff" stroke="#0f172a" stroke-width="2"/>
     <line x1="275" y1="215" x2="313" y2="195" stroke="#0f172a" stroke-width="2"/>
-    <path id="${p}-w-eocr-coil" class="wire" d="M${coilX} 100 V435"/>
-    <circle id="${p}-coil-eocr" cx="${coilX}" cy="455" r="20" class="coil-circle"/>
-    <text x="${coilX}" y="449" text-anchor="middle" dominant-baseline="central" class="sub-label">EOCR</text>
-    <text id="${p}-st-eocr" x="${coilX}" y="463" text-anchor="middle" class="status-txt" style="font-size:9px;">OFF</text>
-    <path id="${p}-w-eocr-ret" class="wire" d="M${coilX} 475 V515"/>
+    <path id="${p}-w-eocr-coil" class="wire" d="M${coilX} 100 V432"/>
+    <rect id="${p}-coil-eocr" x="${coilX - 18}" y="432" width="36" height="36" class="coil-circle"/>
+    <text x="${coilX}" y="446" text-anchor="middle" class="sub-label">EOCR</text>
+    <path id="${p}-w-eocr-ret" class="wire" d="M${coilX} 468 V515"/>
     ${placeholder ? `
     <rect x="560" y="20" width="580" height="580" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 6" rx="8"/>
     <text x="850" y="296" text-anchor="middle" font-size="16" font-weight="700" fill="#64748b">제어회로</text>
@@ -3013,6 +3012,18 @@ function nsBlockContactEOCR(id, x, y1, y2, type, label, opts = {}) {
       <line x1="${x + h}" y1="${midY - h}" x2="${x - h}" y2="${midY + h}" stroke-width="2"/>
     </g>
     <text x="${lx}" y="${midY + 5}"${anchor} class="sub-label">${label}</text>`;
+}
+
+// EOCR식 가로형 대각선 교차 접점 (모선에 바로 삽입, 01번 EOCR(b) 스타일)
+function nsBlockContactEOCRH(id, x1, x2, y, label) {
+  const midX = (x1 + x2) / 2, h = 3.5;
+  return `${nsPinDot(x1, y)}${nsPinDot(x2, y)}
+    <g id="${id}" class="contact-bar nc-bar">
+      <line x1="${x1 - 3}" y1="${y}" x2="${x2 + 3}" y2="${y}"/>
+      <line x1="${midX - h}" y1="${y - h}" x2="${midX + h}" y2="${y + h}" stroke-width="2"/>
+      <line x1="${midX + h}" y1="${y - h}" x2="${midX - h}" y2="${y + h}" stroke-width="2"/>
+    </g>
+    <text x="${midX}" y="${y - 10}" text-anchor="middle" class="sub-label">${label}</text>`;
 }
 
 // FR식 다이아몬드 접점
@@ -3076,6 +3087,7 @@ function nsBlockCoilRect(id, x, y, w, h, label, opts = {}) {
   const cls = opts.cls ? ` ${opts.cls}` : "";
   let extra = "";
   if (opts.statusId) extra += `<text x="${x}" y="${y + 10}" text-anchor="middle" id="${opts.statusId}" class="status-txt">OFF</text>`;
+  if (opts.sub) extra += `<text x="${x}" y="${y + h / 2 + 18}" text-anchor="middle"${opts.subId ? ` id="${opts.subId}"` : ""} class="sub-label" fill="${opts.subColor || "#64748b"}">${opts.sub}</text>`;
   return `<rect id="${id}" x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" class="coil-circle${cls}"/>
     <text x="${x}" y="${y - 4}" text-anchor="middle" class="sub-label">${label}</text>
     ${extra}`;
@@ -3086,15 +3098,15 @@ function ns2ControlCircuitSVG() {
   return `
     <text x="900" y="32" text-anchor="middle" class="label" fill="#334155">도면 02번 제어회로 (EOCR(a)→YL·BZ / 자동(FLS) 또는 수동(PB1자기유지 X)→X·T / X+T한시→FR점멸→MC1·MC2 교대)</text>
 
-    <!-- EOCR 정상(b) -> 제어 모선 전체 -->
-    <path class="wire ctrl" d="M440 100 H475 V120"/>
-    ${nsBlockContactEOCR("ns2-c-eocr-nc", 475, 120, 160, "nc", "EOCR(b)")}
-    <path id="ns2-w-bus-top" class="wire ctrl" d="M475 160 V100 H1320"/>
+    <!-- EOCR 정상(b) -> 제어 모선 전체 (모선에 바로 삽입, 01번과 동일한 가로형) -->
+    <path class="wire ctrl" d="M440 100 H460"/>
+    ${nsBlockContactEOCRH("ns2-c-eocr-nc", 460, 500, 100, "EOCR")}
+    <path id="ns2-w-bus-top" class="wire ctrl" d="M500 100 H1320"/>
 
     <!-- EOCR 트립(a) -> YL/BZ 직결 (FR 경유 없음) -->
-    <path id="ns2-w-eocr-a-top" class="wire ctrl" d="M440 170 H500"/>
-    ${nsBlockContactEOCR("ns2-c-eocr-no", 500, 170, 210, "no", "EOCR(a)", { side: "left" })}
-    <path id="ns2-w-eocr-a-out" class="wire ctrl" d="M500 210 V230 H660"/>
+    <path id="ns2-w-eocr-a-top" class="wire ctrl" d="M440 170 H480"/>
+    ${nsBlockContact("ns2-c-eocr-no", 480, 170, 210, "no", "EOCR", { side: "left" })}
+    <path id="ns2-w-eocr-a-out" class="wire ctrl" d="M480 210 V230 H660"/>
     <path id="ns2-w-yl-top" class="wire ctrl" d="M580 230 V425"/>
     ${nsBlockCoil("ns2-lamp-yl", 580, 450, "YL", { cls: "lamp-yl" })}
     <path id="ns2-w-yl-ret" class="wire ctrl" d="M580 470 V515"/>
@@ -3103,11 +3115,12 @@ function ns2ControlCircuitSVG() {
     ${nsBlockCoilRect("ns2-coil-bz", 660, 450, 36, 36, "BZ", { cls: "bz-box" })}
     <path id="ns2-w-bz-ret" class="wire ctrl" d="M660 470 V515"/>
 
-    <!-- 자동(SS-A) -> FLS -> 병합모선 -->
+    <!-- 선택스위치 SS: A(자동)/M(수동), 실선 연동바 -->
+    <text x="830" y="76" text-anchor="middle" class="label">SS</text>
     <path id="ns2-w-ss-a-top" class="wire ctrl" d="M760 100 V135"/>
-    ${nsBlockContact("ns2-c-ss-a", 760, 135, 175, "no", "SS(A)", { side: "left" })}
+    ${nsBlockContact("ns2-c-ss-a", 760, 135, 175, "no", "A", { side: "left" })}
     <path id="ns2-w-fls-supply" class="wire ctrl" d="M760 175 V425 M760 205 H825 V230"/>
-    ${nsBlockCoilRect("ns2-coil-fls", 760, 450, 34, 36, "FLS")}
+    ${nsBlockCoilRect("ns2-coil-fls", 760, 450, 36, 36, "FLS")}
     <path id="ns2-w-fls-ret" class="wire ctrl" d="M760 470 V515"/>
     <path d="M760 490 H793" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
     <g stroke="#64748b" stroke-width="1.8" fill="none">
@@ -3117,10 +3130,9 @@ function ns2ControlCircuitSVG() {
     </g>
     ${nsBlockContact("ns2-c-fls-no", 825, 230, 270, "no", "FLS(a)", { side: "left" })}
 
-    <!-- 수동(SS-M) -> PB0 -> (PB1 || X자기유지) -->
     <path id="ns2-w-ss-m-top" class="wire ctrl" d="M900 100 V135"/>
-    ${nsBlockContact("ns2-c-ss-m", 900, 135, 175, "no", "SS(M)")}
-    <line x1="766" y1="155" x2="894" y2="155" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,4"/>
+    ${nsBlockContact("ns2-c-ss-m", 900, 135, 175, "no", "M")}
+    <line x1="760" y1="155" x2="900" y2="155" stroke="#0f172a" stroke-width="2.2"/>
     <path id="ns2-w-pb0-top" class="wire ctrl" d="M900 175 V195"/>
     ${nsBlockContactPB("ns2-c-pb0", 900, 195, 235, "nc", "PB0", { color: "#dc2626" })}
     <path id="ns2-w-pb1-top" class="wire ctrl" d="M900 235 V260 M900 255 H950 V260"/>
@@ -3129,11 +3141,11 @@ function ns2ControlCircuitSVG() {
 
     <!-- FLS(a) / PB1 / X자기유지 -> 병합모선 -> X 코일 · T 코일 (병렬) -->
     <path id="ns2-w-merge-bus" class="wire ctrl" d="M825 270 V310 H950 M900 300 V310 M950 300 V310"/>
-    ${nsBlockCoil("ns2-coil-x", 825, 450, "X")}
+    ${nsBlockCoilRect("ns2-coil-x", 825, 450, 36, 36, "X")}
     <path id="ns2-w-x-ret" class="wire ctrl" d="M825 470 V515"/>
     <path id="ns2-w-x-coil-top" class="wire ctrl" d="M825 310 V425"/>
 
-    ${nsBlockCoil("ns2-coil-t", 900, 450, "T", { sub: "3.0s", subId: "ns2-t-disp", subColor: "#dc2626" })}
+    ${nsBlockCoilRect("ns2-coil-t", 900, 450, 36, 36, "T", { sub: "3.0s", subId: "ns2-t-disp", subColor: "#dc2626" })}
     <path id="ns2-w-t-ret" class="wire ctrl" d="M900 470 V515"/>
     <path id="ns2-w-t-coil-top" class="wire ctrl" d="M900 310 V425"/>
 
@@ -3141,21 +3153,21 @@ function ns2ControlCircuitSVG() {
     <path id="ns2-w-xa-top" class="wire ctrl" d="M1000 100 V135"/>
     ${nsBlockContact("ns2-c-x-no", 1000, 135, 175, "no", "X")}
     <path id="ns2-w-ton-top" class="wire ctrl" d="M1000 175 V195"/>
-    ${nsBlockContactOnDelay("ns2-c-t-on", 1000, 195, 235, "T(한시)")}
+    ${nsBlockContactOnDelay("ns2-c-t-on", 1000, 195, 235, "T")}
     <path id="ns2-w-fr-coil-top" class="wire ctrl" d="M1000 235 V425"/>
-    ${nsBlockCoil("ns2-coil-fr", 1000, 450, "FR", { sub: "1.0s", subId: "ns2-fr-disp", subColor: "#d97706" })}
+    ${nsBlockCoilRect("ns2-coil-fr", 1000, 450, 36, 36, "FR", { sub: "1.0s", subId: "ns2-fr-disp", subColor: "#d97706" })}
     <path id="ns2-w-fr-ret" class="wire ctrl" d="M1000 470 V515"/>
 
     <path id="ns2-w-fr-aux-bus" class="wire ctrl" d="M1000 310 H1160"/>
     ${nsJunctionDot(1000, 310)}${nsJunctionDot(1080, 310)}
     ${nsBlockContactFR("ns2-c-fr-mc1", 1080, 345, 385, "nc", "FR")}
     <path id="ns2-w-mc1-top" class="wire ctrl" d="M1080 385 V425"/>
-    ${nsBlockCoil("ns2-coil-mc1", 1080, 450, "MC1")}
+    ${nsBlockCoilRect("ns2-coil-mc1", 1080, 450, 36, 36, "MC1")}
     <path id="ns2-w-mc1-ret" class="wire ctrl" d="M1080 470 V515"/>
 
     ${nsBlockContactFR("ns2-c-fr-mc2", 1160, 345, 385, "no", "FR")}
     <path id="ns2-w-mc2-top" class="wire ctrl" d="M1160 385 V425"/>
-    ${nsBlockCoil("ns2-coil-mc2", 1160, 450, "MC2")}
+    ${nsBlockCoilRect("ns2-coil-mc2", 1160, 450, 36, 36, "MC2")}
     <path id="ns2-w-mc2-ret" class="wire ctrl" d="M1160 470 V515"/>
 
     <!-- 메인 모선 -> MC1(aux)/MC2(aux) -> RL/GL (접점 상태 표시등) -->
@@ -3494,7 +3506,7 @@ function ns_updateUI() {
     ns_setClass("ns2-lamp-rl", "on", mc1Coil);
     ns_setClass("ns2-lamp-gl", "on", mc2Coil);
 
-    ns_setText("ns2-st-eocr", pwr ? "ON" : "OFF", pwr);
+    ns_setText("ns-st-eocr", pwr ? "ON" : "OFF", pwr);
     ns_setText("ns-st-fls", flsCoilOn ? "ON" : "OFF", flsCoilOn);
     ns_setText("ns-st-x", xCoil ? "ON" : "OFF", xCoil);
     ns_setText("ns-st-t", ns_state.tOn ? "ON" : (ns_state.tCoil ? `${ns_state.tElapsed.toFixed(1)}s` : "OFF"), ns_state.tCoil);
@@ -3523,7 +3535,7 @@ function ns_updateUI() {
     ns_setClass(`${np}-w-eocr-coil`, "live", pwr);
     ns_setClass(`${np}-w-eocr-ret`, "live", pwr);
     ns_setClass(`${np}-coil-eocr`, "on", pwr);
-    ns_setText(`${np}-st-eocr`, pwr ? "ON" : "OFF", pwr);
+    ns_setText("ns-st-eocr", pwr ? "ON" : "OFF", pwr);
   }
 }
 
