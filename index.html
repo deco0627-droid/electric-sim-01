@@ -1462,7 +1462,7 @@
             <circle cx="985" cy="515" r="3.2" class="junction"/>
             <circle cx="1050" cy="515" r="3.2" class="junction"/>
           </svg>
-          <svg id="ns-circuit-02" class="ns-circuit-sheet" viewBox="0 0 1460 620" style="display:none;">
+          <svg id="ns-circuit-02" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;">
             <!-- ===== 주회로 (01번과 동일한 공용 템플릿을 스크립트에서 주입) ===== -->
             <g id="ns2-main-circuit-slot"></g>
 
@@ -3047,10 +3047,10 @@ function nsMainCircuitSVG(p, opts = {}) {
     <text x="850" y="320" text-anchor="middle" font-size="12.5" fill="#94a3b8">시퀀스 이미지 업로드 후 배치 예정</text>` : ""}
   `;
 }
-// 02번: 기존 주회로(점 누락 오류)를 01번과 동일한 공용 템플릿으로 교체
+// 02번: 01번과 완전히 동일한 공용 템플릿 좌표로 주회로 생성 (기구/좌표 100% 동일)
 (function () {
   const slot = document.getElementById("ns2-main-circuit-slot");
-  if (slot) slot.innerHTML = nsMainCircuitSVG("ns2", { coilX: 440, f1EndX: 440, f2Id: "ns2-w-f2b" });
+  if (slot) slot.innerHTML = nsMainCircuitSVG("ns2", {});
 })();
 
 // ===== 제어회로 기호 블록 라이브러리 (01번 도면의 접점/코일 스타일 기준, 02~18번에서 재사용) =====
@@ -3316,8 +3316,7 @@ function cedLoadDrawing(dNum) {
     if (raw) data = JSON.parse(raw);
   } catch (e) { data = null; }
   if (!data) {
-    const coilX = dNum === "02" ? 440 : 405;
-    const seed = cedSeedFor(`ns${parseInt(dNum, 10)}`, coilX);
+    const seed = cedSeedFor(`ns${parseInt(dNum, 10)}`, 405);
     data = { blocks: JSON.parse(JSON.stringify(seed.blocks)), wires: JSON.parse(JSON.stringify(seed.wires)), locked: false };
   }
   ced.blocks = data.blocks || [];
@@ -3870,7 +3869,7 @@ function nsControlCircuitSVG(prefix, coilX) {
 }
 (function () {
   const ctrlSlot2 = document.getElementById("ns2-ctrl-circuit-slot");
-  if (ctrlSlot2) ctrlSlot2.innerHTML = nsControlCircuitSVG("ns2", 440);
+  if (ctrlSlot2) ctrlSlot2.innerHTML = nsControlCircuitSVG("ns2", 405);
 })();
 // 03~18번: 주회로 + 01번과 동일한 제어회로
 for (let ns_i = 3; ns_i <= 18; ns_i++) {
@@ -3964,7 +3963,7 @@ function ns_updateUI() {
   ns_state.frGate = frCoil;
 
   const prefix = dNum === "01" ? "ns" : `ns${parseInt(dNum, 10)}`;
-  const f2Id = prefix === "ns2" ? "ns2-w-f2b" : `${prefix}-w-f2`;
+  const f2Id = `${prefix}-w-f2`;
   const s = { pwr, ctrl, isAuto, isMan, frCoil, ylOn, bzOn, flsCoilOn, xCoil, manHold, mc1Coil, mc2Coil, f2Id };
   ns_applyMainCircuitVisuals(prefix, s);
   ns_applyControlVisuals(prefix, s);
