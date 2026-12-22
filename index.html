@@ -3107,7 +3107,7 @@ function ns2ControlCircuitSVG() {
     <path id="ns2-w-ss-a-top" class="wire ctrl" d="M760 100 V135"/>
     ${nsBlockContact("ns2-c-ss-a", 760, 135, 175, "no", "SS(A)", { side: "left" })}
     <path id="ns2-w-fls-supply" class="wire ctrl" d="M760 175 V425 M760 205 H825 V230"/>
-    ${nsBlockCoilRect("ns2-coil-fls", 760, 450, 34, 36, "FLS", { statusId: "ns2-st-fls" })}
+    ${nsBlockCoilRect("ns2-coil-fls", 760, 450, 34, 36, "FLS")}
     <path id="ns2-w-fls-ret" class="wire ctrl" d="M760 470 V515"/>
     <path d="M760 490 H793" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
     <g stroke="#64748b" stroke-width="1.8" fill="none">
@@ -3129,11 +3129,11 @@ function ns2ControlCircuitSVG() {
 
     <!-- FLS(a) / PB1 / X자기유지 -> 병합모선 -> X 코일 · T 코일 (병렬) -->
     <path id="ns2-w-merge-bus" class="wire ctrl" d="M825 270 V310 H950 M900 300 V310 M950 300 V310"/>
-    ${nsBlockCoil("ns2-coil-x", 825, 450, "X", { statusId: "ns2-st-x" })}
+    ${nsBlockCoil("ns2-coil-x", 825, 450, "X")}
     <path id="ns2-w-x-ret" class="wire ctrl" d="M825 470 V515"/>
     <path id="ns2-w-x-coil-top" class="wire ctrl" d="M825 310 V425"/>
 
-    ${nsBlockCoil("ns2-coil-t", 900, 450, "T", { statusId: "ns2-st-t", sub: "3.0s", subId: "ns2-t-disp", subColor: "#dc2626" })}
+    ${nsBlockCoil("ns2-coil-t", 900, 450, "T", { sub: "3.0s", subId: "ns2-t-disp", subColor: "#dc2626" })}
     <path id="ns2-w-t-ret" class="wire ctrl" d="M900 470 V515"/>
     <path id="ns2-w-t-coil-top" class="wire ctrl" d="M900 310 V425"/>
 
@@ -3143,19 +3143,19 @@ function ns2ControlCircuitSVG() {
     <path id="ns2-w-ton-top" class="wire ctrl" d="M1070 175 V195"/>
     ${nsBlockContactOnDelay("ns2-c-t-on", 1070, 195, 235, "T(한시)")}
     <path id="ns2-w-fr-coil-top" class="wire ctrl" d="M1070 235 V425"/>
-    ${nsBlockCoil("ns2-coil-fr", 1070, 450, "FR", { statusId: "ns2-st-fr", sub: "1.0s", subId: "ns2-fr-disp", subColor: "#d97706" })}
+    ${nsBlockCoil("ns2-coil-fr", 1070, 450, "FR", { sub: "1.0s", subId: "ns2-fr-disp", subColor: "#d97706" })}
     <path id="ns2-w-fr-ret" class="wire ctrl" d="M1070 470 V515"/>
 
     <path id="ns2-w-fr-aux-bus" class="wire ctrl" d="M1070 310 H1230"/>
     ${nsJunctionDot(1070, 310)}${nsJunctionDot(1150, 310)}
     ${nsBlockContactFR("ns2-c-fr-mc1", 1150, 345, 385, "nc", "FR")}
     <path id="ns2-w-mc1-top" class="wire ctrl" d="M1150 385 V425"/>
-    ${nsBlockCoil("ns2-coil-mc1", 1150, 450, "MC1", { statusId: "ns2-st-mc1" })}
+    ${nsBlockCoil("ns2-coil-mc1", 1150, 450, "MC1")}
     <path id="ns2-w-mc1-ret" class="wire ctrl" d="M1150 470 V515"/>
 
     ${nsBlockContactFR("ns2-c-fr-mc2", 1230, 345, 385, "no", "FR")}
     <path id="ns2-w-mc2-top" class="wire ctrl" d="M1230 385 V425"/>
-    ${nsBlockCoil("ns2-coil-mc2", 1230, 450, "MC2", { statusId: "ns2-st-mc2" })}
+    ${nsBlockCoil("ns2-coil-mc2", 1230, 450, "MC2")}
     <path id="ns2-w-mc2-ret" class="wire ctrl" d="M1230 470 V515"/>
 
     <!-- 메인 모선 -> MC1(aux)/MC2(aux) -> RL/GL (접점 상태 표시등) -->
@@ -3495,12 +3495,12 @@ function ns_updateUI() {
     ns_setClass("ns2-lamp-gl", "on", mc2Coil);
 
     ns_setText("ns2-st-eocr", pwr ? "ON" : "OFF", pwr);
-    ns_setText("ns2-st-fls", flsCoilOn ? "ON" : "OFF", flsCoilOn);
-    ns_setText("ns2-st-x", xCoil ? "ON" : "OFF", xCoil);
-    ns_setText("ns2-st-t", ns_state.tOn ? "ON" : (ns_state.tCoil ? `${ns_state.tElapsed.toFixed(1)}s` : "OFF"), ns_state.tCoil);
-    ns_setText("ns2-st-fr", frCoil ? "교대" : "OFF", frCoil);
-    ns_setText("ns2-st-mc1", mc1Coil ? "ON" : "OFF", mc1Coil);
-    ns_setText("ns2-st-mc2", mc2Coil ? "ON" : "OFF", mc2Coil);
+    ns_setText("ns-st-fls", flsCoilOn ? "ON" : "OFF", flsCoilOn);
+    ns_setText("ns-st-x", xCoil ? "ON" : "OFF", xCoil);
+    ns_setText("ns-st-t", ns_state.tOn ? "ON" : (ns_state.tCoil ? `${ns_state.tElapsed.toFixed(1)}s` : "OFF"), ns_state.tCoil);
+    ns_setText("ns-st-fr", frCoil ? "교대" : "OFF", frCoil);
+    ns_setText("ns-st-mc1", mc1Coil ? "ON" : "OFF", mc1Coil);
+    ns_setText("ns-st-mc2", mc2Coil ? "ON" : "OFF", mc2Coil);
     const td2 = document.getElementById("ns2-t-disp");
     if (td2) td2.textContent = ns_state.tCoil ? `${ns_state.tElapsed.toFixed(1)}/${tSet.toFixed(1)}s` : `${tSet.toFixed(1)}s`;
     const fd2 = document.getElementById("ns2-fr-disp");
