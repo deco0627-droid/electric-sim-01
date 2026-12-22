@@ -2983,7 +2983,7 @@ function nsMainCircuitSVG(p, opts = {}) {
 
 // ===== 제어회로 기호 블록 라이브러리 (01번 도면의 접점/코일 스타일 기준, 02~18번에서 재사용) =====
 // 좌표(x, y1~y2)만 바꿔 "붙여넣듯" 호출하면 01번과 동일한 모양의 접점/코일이 생성된다.
-function nsPinDot(x, y) { return `<circle cx="${x}" cy="${y}" r="3" class="pin-dot"/>`; }
+function nsPinDot(x, y) { return `<circle cx="${x}" cy="${y}" r="4" class="pin-dot"/>`; }
 function nsJunctionDot(x, y) { return `<circle cx="${x}" cy="${y}" r="3.2" class="junction"/>`; }
 
 // 평범한 세로 접점 (장식 없음): SS, FLS, X, T자기유지, MC보조접점 등
@@ -2995,7 +2995,7 @@ function nsBlockContact(id, x, y1, y2, type, label, opts = {}) {
   const midY = (y1 + y2) / 2;
   const fill = opts.color ? ` fill="${opts.color}"` : "";
   return `${nsPinDot(x, y1)}${nsPinDot(x, y2)}
-    <line id="${id}" class="contact-bar ${barClass}" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>
+    <line id="${id}" class="contact-bar ${barClass}" x1="${x}" y1="${y1 - 3}" x2="${x}" y2="${y2 + 3}"/>
     <text x="${lx}" y="${midY + 5}"${anchor} class="sub-label"${fill}>${label}</text>`;
 }
 
@@ -3008,7 +3008,7 @@ function nsBlockContactEOCR(id, x, y1, y2, type, label, opts = {}) {
   const anchor = side === "right" ? "" : ' text-anchor="end"';
   return `${nsPinDot(x, y1)}${nsPinDot(x, y2)}
     <g id="${id}" class="contact-bar ${barClass}">
-      <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>
+      <line x1="${x}" y1="${y1 - 3}" x2="${x}" y2="${y2 + 3}"/>
       <line x1="${x - h}" y1="${midY - h}" x2="${x + h}" y2="${midY + h}" stroke-width="2"/>
       <line x1="${x + h}" y1="${midY - h}" x2="${x - h}" y2="${midY + h}" stroke-width="2"/>
     </g>
@@ -3024,7 +3024,7 @@ function nsBlockContactFR(id, x, y1, y2, type, label, opts = {}) {
   const anchor = side === "right" ? "" : ' text-anchor="end"';
   return `${nsPinDot(x, y1)}${nsPinDot(x, y2)}
     <g id="${id}" class="contact-bar ${barClass}">
-      <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>
+      <line x1="${x}" y1="${y1 - 3}" x2="${x}" y2="${y2 + 3}"/>
       <polygon points="${x},${midY - r} ${x + r},${midY} ${x},${midY + r} ${x - r},${midY}" fill="#0f172a" stroke="none"/>
     </g>
     <text x="${lx}" y="${midY + 5}"${anchor} class="sub-label">${label}</text>`;
@@ -3040,7 +3040,7 @@ function nsBlockContactPB(id, x, y1, y2, type, label, opts = {}) {
   const fill = opts.color ? ` fill="${opts.color}"` : "";
   return `${nsPinDot(x, y1)}${nsPinDot(x, y2)}
     <g id="${id}" class="contact-bar ${barClass}">
-      <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>
+      <line x1="${x}" y1="${y1 - 3}" x2="${x}" y2="${y2 + 3}"/>
       <line x1="${x}" y1="${midY}" x2="${x + 8}" y2="${midY}"/>
     </g>
     <text x="${lx}" y="${midY + 5}"${anchor} class="sub-label"${fill}>${label}</text>`;
@@ -3054,7 +3054,7 @@ function nsBlockContactOnDelay(id, x, y1, y2, label, opts = {}) {
   const anchor = side === "right" ? "" : ' text-anchor="end"';
   return `${nsPinDot(x, y1)}${nsPinDot(x, y2)}
     <g id="${id}" class="contact-bar no-bar">
-      <line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}"/>
+      <line x1="${x}" y1="${y1 - 3}" x2="${x}" y2="${y2 + 3}"/>
       <polygon points="${x},${midY - 5.5} ${x + 7},${midY} ${x},${midY + 5.5}" fill="#0f172a" stroke="none"/>
     </g>
     <text x="${lx}" y="${midY + 5}"${anchor} class="sub-label">${label}</text>`;
@@ -3088,13 +3088,13 @@ function ns2ControlCircuitSVG() {
 
     <!-- EOCR 정상(b) -> 제어 모선 전체 -->
     <path class="wire ctrl" d="M440 100 H475 V120"/>
-    ${nsBlockContactEOCR("ns2-c-eocr-nc", 475, 120, 155, "nc", "EOCR(b)")}
-    <path id="ns2-w-bus-top" class="wire ctrl" d="M475 155 V100 H1390"/>
+    ${nsBlockContactEOCR("ns2-c-eocr-nc", 475, 120, 160, "nc", "EOCR(b)")}
+    <path id="ns2-w-bus-top" class="wire ctrl" d="M475 160 V100 H1390"/>
 
     <!-- EOCR 트립(a) -> YL/BZ 직결 (FR 경유 없음) -->
     <path id="ns2-w-eocr-a-top" class="wire ctrl" d="M440 170 H500"/>
-    ${nsBlockContactEOCR("ns2-c-eocr-no", 500, 170, 205, "no", "EOCR(a)", { side: "left" })}
-    <path id="ns2-w-eocr-a-out" class="wire ctrl" d="M500 205 V230 H660"/>
+    ${nsBlockContactEOCR("ns2-c-eocr-no", 500, 170, 210, "no", "EOCR(a)", { side: "left" })}
+    <path id="ns2-w-eocr-a-out" class="wire ctrl" d="M500 210 V230 H660"/>
     <path id="ns2-w-yl-top" class="wire ctrl" d="M580 230 V425"/>
     ${nsBlockCoil("ns2-lamp-yl", 580, 450, "YL", { cls: "lamp-yl" })}
     <path id="ns2-w-yl-ret" class="wire ctrl" d="M580 470 V515"/>
@@ -3105,8 +3105,8 @@ function ns2ControlCircuitSVG() {
 
     <!-- 자동(SS-A) -> FLS -> 병합모선 -->
     <path id="ns2-w-ss-a-top" class="wire ctrl" d="M760 100 V135"/>
-    ${nsBlockContact("ns2-c-ss-a", 760, 135, 170, "no", "SS(A)", { side: "left" })}
-    <path id="ns2-w-fls-supply" class="wire ctrl" d="M760 170 V425 M760 205 H825 V230"/>
+    ${nsBlockContact("ns2-c-ss-a", 760, 135, 175, "no", "SS(A)", { side: "left" })}
+    <path id="ns2-w-fls-supply" class="wire ctrl" d="M760 175 V425 M760 205 H825 V230"/>
     ${nsBlockCoilRect("ns2-coil-fls", 760, 450, 34, 36, "FLS", { statusId: "ns2-st-fls" })}
     <path id="ns2-w-fls-ret" class="wire ctrl" d="M760 470 V515"/>
     <path d="M760 490 H793" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
@@ -3115,20 +3115,20 @@ function ns2ControlCircuitSVG() {
       <line x1="787" y1="496" x2="799" y2="496"/>
       <line x1="790" y1="502" x2="796" y2="502"/>
     </g>
-    ${nsBlockContact("ns2-c-fls-no", 825, 230, 265, "no", "FLS(a)", { side: "left" })}
+    ${nsBlockContact("ns2-c-fls-no", 825, 230, 270, "no", "FLS(a)", { side: "left" })}
 
     <!-- 수동(SS-M) -> PB0 -> (PB1 || X자기유지) -->
     <path id="ns2-w-ss-m-top" class="wire ctrl" d="M900 100 V135"/>
-    ${nsBlockContact("ns2-c-ss-m", 900, 135, 170, "no", "SS(M)")}
-    <line x1="766" y1="152" x2="894" y2="152" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,4"/>
-    <path id="ns2-w-pb0-top" class="wire ctrl" d="M900 170 V195"/>
-    ${nsBlockContactPB("ns2-c-pb0", 900, 195, 230, "nc", "PB0", { color: "#dc2626" })}
-    <path id="ns2-w-pb1-top" class="wire ctrl" d="M900 230 V255 M900 250 H950 V255"/>
-    ${nsBlockContactPB("ns2-c-pb1", 900, 255, 290, "no", "PB1", { color: "#16a34a" })}
-    ${nsBlockContact("ns2-c-x-hold", 950, 255, 290, "no", "X")}
+    ${nsBlockContact("ns2-c-ss-m", 900, 135, 175, "no", "SS(M)")}
+    <line x1="766" y1="155" x2="894" y2="155" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,4"/>
+    <path id="ns2-w-pb0-top" class="wire ctrl" d="M900 175 V195"/>
+    ${nsBlockContactPB("ns2-c-pb0", 900, 195, 235, "nc", "PB0", { color: "#dc2626" })}
+    <path id="ns2-w-pb1-top" class="wire ctrl" d="M900 235 V260 M900 255 H950 V260"/>
+    ${nsBlockContactPB("ns2-c-pb1", 900, 260, 300, "no", "PB1", { color: "#16a34a" })}
+    ${nsBlockContact("ns2-c-x-hold", 950, 260, 300, "no", "X")}
 
     <!-- FLS(a) / PB1 / X자기유지 -> 병합모선 -> X 코일 · T 코일 (병렬) -->
-    <path id="ns2-w-merge-bus" class="wire ctrl" d="M825 265 V310 H950 M900 290 V310 M950 290 V310"/>
+    <path id="ns2-w-merge-bus" class="wire ctrl" d="M825 270 V310 H950 M900 300 V310 M950 300 V310"/>
     ${nsBlockCoil("ns2-coil-x", 825, 450, "X", { statusId: "ns2-st-x" })}
     <path id="ns2-w-x-ret" class="wire ctrl" d="M825 470 V515"/>
     <path id="ns2-w-x-coil-top" class="wire ctrl" d="M825 310 V425"/>
@@ -3139,10 +3139,10 @@ function ns2ControlCircuitSVG() {
 
     <!-- X 보조접점(3번째) + T 한시접점 -> FR 코일 -> FR 보조접점(교대) -> MC1 / MC2 -->
     <path id="ns2-w-xa-top" class="wire ctrl" d="M1070 100 V135"/>
-    ${nsBlockContact("ns2-c-x-no", 1070, 135, 170, "no", "X")}
-    <path id="ns2-w-ton-top" class="wire ctrl" d="M1070 170 V195"/>
-    ${nsBlockContactOnDelay("ns2-c-t-on", 1070, 195, 230, "T(한시)")}
-    <path id="ns2-w-fr-coil-top" class="wire ctrl" d="M1070 230 V425"/>
+    ${nsBlockContact("ns2-c-x-no", 1070, 135, 175, "no", "X")}
+    <path id="ns2-w-ton-top" class="wire ctrl" d="M1070 175 V195"/>
+    ${nsBlockContactOnDelay("ns2-c-t-on", 1070, 195, 235, "T(한시)")}
+    <path id="ns2-w-fr-coil-top" class="wire ctrl" d="M1070 235 V425"/>
     ${nsBlockCoil("ns2-coil-fr", 1070, 450, "FR", { statusId: "ns2-st-fr", sub: "1.0s", subId: "ns2-fr-disp", subColor: "#d97706" })}
     <path id="ns2-w-fr-ret" class="wire ctrl" d="M1070 470 V515"/>
 
@@ -3160,14 +3160,14 @@ function ns2ControlCircuitSVG() {
 
     <!-- 메인 모선 -> MC1(aux)/MC2(aux) -> RL/GL (접점 상태 표시등) -->
     <path id="ns2-w-rl-top" class="wire ctrl" d="M1310 100 V135"/>
-    ${nsBlockContact("ns2-c-mc1-aux", 1310, 135, 170, "no", "MC1")}
-    <path id="ns2-w-rl-bot" class="wire ctrl" d="M1310 170 V425"/>
+    ${nsBlockContact("ns2-c-mc1-aux", 1310, 135, 175, "no", "MC1")}
+    <path id="ns2-w-rl-bot" class="wire ctrl" d="M1310 175 V425"/>
     ${nsBlockCoil("ns2-lamp-rl", 1310, 450, "RL", { cls: "lamp-rl" })}
     <path id="ns2-w-rl-ret" class="wire ctrl" d="M1310 470 V515"/>
 
     <path id="ns2-w-gl-top" class="wire ctrl" d="M1390 100 V135"/>
-    ${nsBlockContact("ns2-c-mc2-aux", 1390, 135, 170, "no", "MC2")}
-    <path id="ns2-w-gl-bot" class="wire ctrl" d="M1390 170 V425"/>
+    ${nsBlockContact("ns2-c-mc2-aux", 1390, 135, 175, "no", "MC2")}
+    <path id="ns2-w-gl-bot" class="wire ctrl" d="M1390 175 V425"/>
     ${nsBlockCoil("ns2-lamp-gl", 1390, 450, "GL", { cls: "lamp-gl" })}
     <path id="ns2-w-gl-ret" class="wire ctrl" d="M1390 470 V515"/>
 
