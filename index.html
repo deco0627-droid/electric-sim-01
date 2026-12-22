@@ -1438,200 +1438,201 @@
             <!-- ===== 주회로 (01번과 동일한 공용 템플릿을 스크립트에서 주입) ===== -->
             <g id="ns2-main-circuit-slot"></g>
 
-            <!-- ===== 제어회로 (도면 02번) ===== -->
-            <text x="740" y="32" text-anchor="middle" class="label" fill="#334155">도면 02번 제어회로 (EOCR트립: YL+BZ 동시 / 자동·수동 → X·T → 한시 후 FR 교대 MC1·MC2)</text>
+            <!-- ===== 제어회로 (도면 02번, 참고 이미지 기준 재작성) ===== -->
+            <text x="800" y="32" text-anchor="middle" class="label" fill="#334155">도면 02번 제어회로 (EOCR트립 → FR 점멸로 YL·BZ / 자동(FLS)→X, 수동(PB1)→X허가+T / X→MC1, X+T한시→MC2)</text>
 
-            <!-- EOCR 트립(a:10-5) -> YL, BZ 동시 동작 -->
-            <path id="ns2-w-eocr-a-top" class="wire ctrl" d="M440 100 H555 V140"/>
-            <g id="ns2-c-eocr-no" class="contact-bar open">
-              <circle cx="555" cy="140" r="3" class="pin-dot"/>
-              <circle cx="555" cy="175" r="3" class="pin-dot"/>
-              <line x1="555" y1="175" x2="567" y2="143"/>
-            </g>
-            <text x="530" y="160" text-anchor="end" class="sub-label">EOCR(a)</text>
-            <path id="ns2-w-trip-bus" class="wire ctrl" d="M555 175 V200 M520 200 H595"/>
-            <path id="ns2-w-yl-top" class="wire ctrl" d="M520 200 V425"/>
-            <path id="ns2-w-bz-top" class="wire ctrl" d="M595 200 V425"/>
-            <circle id="ns2-lamp-yl" cx="520" cy="450" r="20" class="lamp-circle yl"/>
-            <text x="520" y="454" text-anchor="middle" class="sub-label">YL</text>
-            <circle id="ns2-coil-bz" cx="595" cy="450" r="20" class="coil-circle"/>
-            <text x="595" y="454" text-anchor="middle" class="sub-label">BZ</text>
-            <path id="ns2-w-yl-ret" class="wire ctrl" d="M520 470 V515"/>
-            <path id="ns2-w-bz-ret" class="wire ctrl" d="M595 470 V515"/>
-
-            <!-- EOCR 정상(b:10-4) -> 제어 모선 -->
-            <path class="wire ctrl" d="M555 100 H640 V120"/>
+            <!-- EOCR 정상(b) -> 제어 모선 전체 -->
+            <path class="wire ctrl" d="M440 100 H475 V120"/>
             <g id="ns2-c-eocr-nc" class="contact-bar closed">
-              <circle cx="640" cy="120" r="3" class="pin-dot"/>
-              <circle cx="640" cy="155" r="3" class="pin-dot"/>
-              <line x1="640" y1="155" x2="640" y2="120"/>
+              <circle cx="475" cy="120" r="3" class="pin-dot"/>
+              <circle cx="475" cy="155" r="3" class="pin-dot"/>
+              <line x1="475" y1="155" x2="475" y2="120"/>
             </g>
-            <text x="646" y="140" class="sub-label">EOCR(b)</text>
-            <path id="ns2-w-bus-top" class="wire ctrl" d="M640 155 V100 H1190"/>
+            <text x="481" y="140" class="sub-label">EOCR(b)</text>
+            <path id="ns2-w-bus-top" class="wire ctrl" d="M475 155 V100 H1220"/>
 
-            <!-- 자동(SS-A) -> FLS(5-6, 4-3) -> X/T 코일 -->
-            <path id="ns2-w-ss-a-top" class="wire ctrl" d="M700 100 V135"/>
-            <g id="ns2-c-ss-a" class="contact-bar open">
-              <circle cx="700" cy="135" r="3" class="pin-dot"/><circle cx="700" cy="170" r="3" class="pin-dot"/>
-              <line x1="700" y1="170" x2="712" y2="138"/>
+            <!-- EOCR 트립(a) -> FR 릴레이(점멸) -> YL/BZ -->
+            <path id="ns2-w-eocr-a-top" class="wire ctrl" d="M440 170 H500"/>
+            <g id="ns2-c-eocr-no" class="contact-bar open">
+              <circle cx="500" cy="170" r="3" class="pin-dot"/>
+              <circle cx="500" cy="205" r="3" class="pin-dot"/>
+              <line x1="500" y1="205" x2="512" y2="173"/>
             </g>
-            <text x="692" y="155" text-anchor="end" class="sub-label">SS(A)</text>
-            <path id="ns2-w-fls-supply" class="wire ctrl" d="M700 170 V425 M700 205 H755 V230"/>
-            <circle id="ns2-coil-fls" cx="700" cy="450" r="20" class="coil-circle"/>
-            <text x="700" y="446" text-anchor="middle" class="sub-label">FLS</text>
-            <text x="700" y="460" text-anchor="middle" id="ns2-st-fls" class="status-txt">OFF</text>
-            <path id="ns2-w-fls-ret" class="wire ctrl" d="M700 470 V515"/>
-            <path d="M700 490 H733" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
+            <text x="492" y="190" text-anchor="end" class="sub-label">EOCR(a)</text>
+            <path id="ns2-w-fr-trip-bus" class="wire ctrl" d="M500 205 V230 H660"/>
+            <path id="ns2-w-fr-trip-coil" class="wire ctrl" d="M500 230 V425"/>
+            <circle id="ns2-coil-fr" cx="500" cy="450" r="20" class="coil-circle"/>
+            <text x="500" y="446" text-anchor="middle" class="sub-label">FR</text>
+            <text x="500" y="460" text-anchor="middle" id="ns2-st-fr" class="status-txt">OFF</text>
+            <text x="500" y="492" text-anchor="middle" id="ns2-fr-disp" class="sub-label" fill="#d97706">1.0s</text>
+            <path id="ns2-w-fr-ret" class="wire ctrl" d="M500 470 V515"/>
+
+            <g id="ns2-c-fr-trip-yl" class="contact-bar open">
+              <circle cx="580" cy="230" r="3" class="pin-dot"/><circle cx="580" cy="265" r="3" class="pin-dot"/>
+              <line x1="580" y1="265" x2="592" y2="233"/>
+            </g>
+            <text x="598" y="250" class="sub-label">FR</text>
+            <path id="ns2-w-yl-top" class="wire ctrl" d="M580 265 V425"/>
+            <circle id="ns2-lamp-yl" cx="580" cy="450" r="20" class="lamp-circle yl"/>
+            <text x="580" y="454" text-anchor="middle" class="sub-label">YL</text>
+            <path id="ns2-w-yl-ret" class="wire ctrl" d="M580 470 V515"/>
+
+            <g id="ns2-c-fr-trip-bz" class="contact-bar open">
+              <circle cx="660" cy="230" r="3" class="pin-dot"/><circle cx="660" cy="265" r="3" class="pin-dot"/>
+              <line x1="660" y1="265" x2="672" y2="233"/>
+            </g>
+            <text x="678" y="250" class="sub-label">FR</text>
+            <path id="ns2-w-bz-top" class="wire ctrl" d="M660 265 V425"/>
+            <circle id="ns2-coil-bz" cx="660" cy="450" r="20" class="coil-circle"/>
+            <text x="660" y="454" text-anchor="middle" class="sub-label">BZ</text>
+            <path id="ns2-w-bz-ret" class="wire ctrl" d="M660 470 V515"/>
+
+            <!-- 자동(SS-A) -> FLS -> X 코일 -->
+            <path id="ns2-w-ss-a-top" class="wire ctrl" d="M760 100 V135"/>
+            <g id="ns2-c-ss-a" class="contact-bar open">
+              <circle cx="760" cy="135" r="3" class="pin-dot"/><circle cx="760" cy="170" r="3" class="pin-dot"/>
+              <line x1="760" y1="170" x2="772" y2="138"/>
+            </g>
+            <text x="752" y="155" text-anchor="end" class="sub-label">SS(A)</text>
+            <path id="ns2-w-fls-supply" class="wire ctrl" d="M760 170 V425 M760 205 H825 V230"/>
+            <circle id="ns2-coil-fls" cx="760" cy="450" r="20" class="coil-circle"/>
+            <text x="760" y="446" text-anchor="middle" class="sub-label">FLS</text>
+            <text x="760" y="460" text-anchor="middle" id="ns2-st-fls" class="status-txt">OFF</text>
+            <path id="ns2-w-fls-ret" class="wire ctrl" d="M760 470 V515"/>
+            <path d="M760 490 H793" stroke="#94a3b8" stroke-width="1.8" fill="none"/>
             <g stroke="#64748b" stroke-width="1.8" fill="none">
-              <line x1="724" y1="490" x2="742" y2="490"/>
-              <line x1="727" y1="496" x2="739" y2="496"/>
-              <line x1="730" y1="502" x2="736" y2="502"/>
+              <line x1="784" y1="490" x2="802" y2="490"/>
+              <line x1="787" y1="496" x2="799" y2="496"/>
+              <line x1="790" y1="502" x2="796" y2="502"/>
             </g>
 
             <g id="ns2-c-fls-no" class="contact-bar open">
-              <circle cx="755" cy="230" r="3" class="pin-dot"/><circle cx="755" cy="265" r="3" class="pin-dot"/>
-              <line x1="755" y1="265" x2="767" y2="233"/>
+              <circle cx="825" cy="230" r="3" class="pin-dot"/><circle cx="825" cy="265" r="3" class="pin-dot"/>
+              <line x1="825" y1="265" x2="837" y2="233"/>
             </g>
-            <text x="748" y="250" text-anchor="end" class="sub-label">FLS(a)</text>
-            <path id="ns2-w-fls-out" class="wire ctrl" d="M755 265 V355 H815"/>
+            <text x="818" y="250" text-anchor="end" class="sub-label">FLS(a)</text>
+            <path id="ns2-w-fls-out" class="wire ctrl" d="M825 265 V425"/>
+            <circle id="ns2-coil-x" cx="825" cy="450" r="20" class="coil-circle"/>
+            <text x="825" y="446" text-anchor="middle" class="sub-label">X</text>
+            <text x="825" y="460" text-anchor="middle" id="ns2-st-x" class="status-txt">OFF</text>
+            <path id="ns2-w-x-ret" class="wire ctrl" d="M825 470 V515"/>
 
-            <!-- 수동(SS-M) -> PB0 -> (PB1 || X자기유지) -> X/T 코일 -->
-            <path id="ns2-w-ss-m-top" class="wire ctrl" d="M815 100 V135"/>
+            <!-- 수동(SS-M) -> PB0 -> (PB1 || T자기유지) -> X허가 -> T 코일 -->
+            <path id="ns2-w-ss-m-top" class="wire ctrl" d="M900 100 V135"/>
             <g id="ns2-c-ss-m" class="contact-bar closed">
-              <circle cx="815" cy="135" r="3" class="pin-dot"/><circle cx="815" cy="170" r="3" class="pin-dot"/>
-              <line x1="815" y1="170" x2="815" y2="135"/>
+              <circle cx="900" cy="135" r="3" class="pin-dot"/><circle cx="900" cy="170" r="3" class="pin-dot"/>
+              <line x1="900" y1="170" x2="900" y2="135"/>
             </g>
-            <text x="822" y="155" class="sub-label">SS(M)</text>
-            <line x1="706" y1="152" x2="809" y2="152" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,4"/>
-            <path id="ns2-w-pb0-top" class="wire ctrl" d="M815 170 V195"/>
+            <text x="907" y="155" class="sub-label">SS(M)</text>
+            <line x1="766" y1="152" x2="894" y2="152" stroke="#2563eb" stroke-width="2.2" stroke-dasharray="5,4"/>
+            <path id="ns2-w-pb0-top" class="wire ctrl" d="M900 170 V195"/>
             <g id="ns2-c-pb0" class="contact-bar closed">
-              <circle cx="815" cy="195" r="3" class="pin-dot"/><circle cx="815" cy="230" r="3" class="pin-dot"/>
-              <line x1="815" y1="230" x2="815" y2="195"/>
+              <circle cx="900" cy="195" r="3" class="pin-dot"/><circle cx="900" cy="230" r="3" class="pin-dot"/>
+              <line x1="900" y1="230" x2="900" y2="195"/>
             </g>
-            <text x="822" y="215" class="sub-label">PB0</text>
-            <path id="ns2-w-pb1-top" class="wire ctrl" d="M815 230 V255 M815 250 H865 V260"/>
+            <text x="907" y="215" class="sub-label">PB0</text>
+            <path id="ns2-w-pb1-top" class="wire ctrl" d="M900 230 V255 M900 250 H950 V260"/>
             <g id="ns2-c-pb1" class="contact-bar open">
-              <circle cx="815" cy="255" r="3" class="pin-dot"/><circle cx="815" cy="290" r="3" class="pin-dot"/>
-              <line x1="815" y1="290" x2="827" y2="258"/>
+              <circle cx="900" cy="255" r="3" class="pin-dot"/><circle cx="900" cy="290" r="3" class="pin-dot"/>
+              <line x1="900" y1="290" x2="912" y2="258"/>
             </g>
-            <text x="808" y="276" text-anchor="end" class="sub-label">PB1</text>
-            <g id="ns2-c-x-hold" class="contact-bar open">
-              <circle cx="865" cy="260" r="3" class="pin-dot"/><circle cx="865" cy="295" r="3" class="pin-dot"/>
-              <line x1="865" y1="295" x2="877" y2="263"/>
+            <text x="893" y="276" text-anchor="end" class="sub-label">PB1</text>
+            <g id="ns2-c-t-hold" class="contact-bar open">
+              <circle cx="950" cy="260" r="3" class="pin-dot"/><circle cx="950" cy="295" r="3" class="pin-dot"/>
+              <line x1="950" y1="295" x2="962" y2="263"/>
             </g>
-            <text x="872" y="280" class="sub-label">X(a)</text>
-            <path id="ns2-w-x-hold-bot" class="wire ctrl" d="M865 295 V310 H815"/>
-            <path id="ns2-w-xt-bus" class="wire ctrl" d="M815 290 V355 H870 V425"/>
+            <text x="957" y="280" class="sub-label">T</text>
+            <path id="ns2-w-t-hold-bot" class="wire ctrl" d="M950 295 V310 H900"/>
+            <path id="ns2-w-manual-bus" class="wire ctrl" d="M900 290 V310"/>
 
-            <!-- X 코일 & T 코일 -->
-            <circle id="ns2-coil-x" cx="815" cy="450" r="20" class="coil-circle"/>
-            <text x="815" y="446" text-anchor="middle" class="sub-label">X</text>
-            <text x="815" y="460" text-anchor="middle" id="ns2-st-x" class="status-txt">OFF</text>
-            <path id="ns2-w-x-ret" class="wire ctrl" d="M815 470 V515"/>
+            <path id="ns2-w-x-gate-top" class="wire ctrl" d="M900 310 V335"/>
+            <g id="ns2-c-x-gate" class="contact-bar open">
+              <circle cx="900" cy="335" r="3" class="pin-dot"/><circle cx="900" cy="370" r="3" class="pin-dot"/>
+              <line x1="900" y1="370" x2="912" y2="338"/>
+            </g>
+            <text x="907" y="355" class="sub-label">X</text>
+            <path id="ns2-w-x-gate-bot" class="wire ctrl" d="M900 370 V425"/>
+            <circle id="ns2-coil-t" cx="900" cy="450" r="20" class="coil-circle"/>
+            <text x="900" y="444" text-anchor="middle" class="sub-label">T</text>
+            <text x="900" y="460" text-anchor="middle" id="ns2-st-t" class="status-txt">OFF</text>
+            <text x="900" y="492" text-anchor="middle" id="ns2-t-disp" class="sub-label" fill="#dc2626">3.0s</text>
+            <path id="ns2-w-t-ret" class="wire ctrl" d="M900 470 V515"/>
 
-            <circle id="ns2-coil-t" cx="870" cy="450" r="20" class="coil-circle"/>
-            <text x="870" y="444" text-anchor="middle" class="sub-label">T</text>
-            <text x="870" y="456" text-anchor="middle" id="ns2-st-t" class="status-txt">OFF</text>
-            <text x="870" y="492" text-anchor="middle" id="ns2-t-disp" class="sub-label" fill="#dc2626">3.0s</text>
-            <path id="ns2-w-t-ret" class="wire ctrl" d="M870 470 V515"/>
-
-            <!-- X(a) -> T(한시 a) -> FR 코일 -->
-            <path id="ns2-w-xa-top" class="wire ctrl" d="M935 100 V135"/>
+            <!-- X 접점 -> MC1 직결 / X 접점+T 한시 -> MC2 -->
+            <path id="ns2-w-xa-top" class="wire ctrl" d="M995 100 V135"/>
             <g id="ns2-c-x-no" class="contact-bar open">
-              <circle cx="935" cy="135" r="3" class="pin-dot"/><circle cx="935" cy="170" r="3" class="pin-dot"/>
-              <line x1="935" y1="170" x2="947" y2="138"/>
+              <circle cx="995" cy="135" r="3" class="pin-dot"/><circle cx="995" cy="170" r="3" class="pin-dot"/>
+              <line x1="995" y1="170" x2="1007" y2="138"/>
             </g>
-            <text x="928" y="155" text-anchor="end" class="sub-label">X(a)</text>
-            <path id="ns2-w-ton-top" class="wire ctrl" d="M935 170 V215"/>
+            <text x="1013" y="155" class="sub-label">X</text>
+            <path id="ns2-w-mc1-top" class="wire ctrl" d="M995 170 V425"/>
+            <circle id="ns2-coil-mc1" cx="995" cy="450" r="20" class="coil-circle"/>
+            <text x="995" y="446" text-anchor="middle" class="sub-label">MC1</text>
+            <text x="995" y="460" text-anchor="middle" id="ns2-st-mc1" class="status-txt">OFF</text>
+            <path id="ns2-w-mc1-ret" class="wire ctrl" d="M995 470 V515"/>
+
+            <path id="ns2-w-ton-top" class="wire ctrl" d="M995 170 H1070 V195"/>
             <g id="ns2-c-t-on" class="contact-bar open">
-              <circle cx="935" cy="215" r="3" class="pin-dot"/><circle cx="935" cy="250" r="3" class="pin-dot"/>
-              <line x1="935" y1="250" x2="947" y2="218"/>
+              <circle cx="1070" cy="195" r="3" class="pin-dot"/><circle cx="1070" cy="230" r="3" class="pin-dot"/>
+              <line x1="1070" y1="230" x2="1070" y2="195"/>
             </g>
-            <text x="928" y="236" text-anchor="end" class="sub-label">T(한시)</text>
-            <path id="ns2-w-fr-bus" class="wire ctrl" d="M935 250 V425 M935 290 H1080"/>
-            <circle id="ns2-coil-fr" cx="935" cy="450" r="20" class="coil-circle"/>
-            <text x="935" y="444" text-anchor="middle" class="sub-label">FR</text>
-            <text x="935" y="457" text-anchor="middle" id="ns2-st-fr" class="status-txt">OFF</text>
-            <text x="935" y="492" text-anchor="middle" id="ns2-fr-disp" class="sub-label" fill="#d97706">1.0s</text>
-            <path id="ns2-w-fr-ret" class="wire ctrl" d="M935 470 V515"/>
-
-            <!-- FR(b) -> MC1 & RL -->
-            <path id="ns2-w-mc1-top" class="wire ctrl" d="M1005 290 V315"/>
-            <g id="ns2-c-fr-nc" class="contact-bar closed">
-              <circle cx="1005" cy="315" r="3" class="pin-dot"/><circle cx="1005" cy="350" r="3" class="pin-dot"/>
-              <line x1="1005" y1="350" x2="1005" y2="315"/>
-            </g>
-            <text x="998" y="335" text-anchor="end" class="sub-label">FR(b)</text>
-            <path id="ns2-w-mc1-bot" class="wire ctrl" d="M1005 350 V425"/>
-            <circle id="ns2-coil-mc1" cx="1005" cy="450" r="20" class="coil-circle"/>
-            <text x="1005" y="446" text-anchor="middle" class="sub-label">MC1</text>
-            <text x="1005" y="460" text-anchor="middle" id="ns2-st-mc1" class="status-txt">OFF</text>
-            <path id="ns2-w-mc1-ret" class="wire ctrl" d="M1005 470 V515"/>
-
-            <!-- FR(a) -> MC2 & GL -->
-            <path id="ns2-w-mc2-top" class="wire ctrl" d="M1080 290 V315"/>
-            <g id="ns2-c-fr-no" class="contact-bar open">
-              <circle cx="1080" cy="315" r="3" class="pin-dot"/><circle cx="1080" cy="350" r="3" class="pin-dot"/>
-              <line x1="1080" y1="350" x2="1092" y2="318"/>
-            </g>
-            <text x="1086" y="335" class="sub-label">FR(a)</text>
-            <path id="ns2-w-mc2-bot" class="wire ctrl" d="M1080 350 V425"/>
-            <circle id="ns2-coil-mc2" cx="1080" cy="450" r="20" class="coil-circle"/>
-            <text x="1080" y="446" text-anchor="middle" class="sub-label">MC2</text>
-            <text x="1080" y="460" text-anchor="middle" id="ns2-st-mc2" class="status-txt">OFF</text>
-            <path id="ns2-w-mc2-ret" class="wire ctrl" d="M1080 470 V515"/>
+            <text x="1077" y="215" class="sub-label">T(한시)</text>
+            <path id="ns2-w-mc2-top" class="wire ctrl" d="M1070 230 V425"/>
+            <circle id="ns2-coil-mc2" cx="1070" cy="450" r="20" class="coil-circle"/>
+            <text x="1070" y="446" text-anchor="middle" class="sub-label">MC2</text>
+            <text x="1070" y="460" text-anchor="middle" id="ns2-st-mc2" class="status-txt">OFF</text>
+            <path id="ns2-w-mc2-ret" class="wire ctrl" d="M1070 470 V515"/>
 
             <!-- 메인 모선 -> MC1(aux)/MC2(aux) -> RL/GL (접점 상태 표시등) -->
-            <path id="ns2-w-rl-top" class="wire ctrl" d="M1115 100 V135"/>
+            <path id="ns2-w-rl-top" class="wire ctrl" d="M1145 100 V135"/>
             <g id="ns2-c-mc1-aux" class="contact-bar open">
-              <circle cx="1115" cy="135" r="3" class="pin-dot"/><circle cx="1115" cy="170" r="3" class="pin-dot"/>
-              <line x1="1115" y1="170" x2="1127" y2="138"/>
+              <circle cx="1145" cy="135" r="3" class="pin-dot"/><circle cx="1145" cy="170" r="3" class="pin-dot"/>
+              <line x1="1145" y1="170" x2="1157" y2="138"/>
             </g>
-            <text x="1122" y="155" class="sub-label">MC1</text>
-            <path id="ns2-w-rl-bot" class="wire ctrl" d="M1115 170 V425"/>
-            <circle id="ns2-lamp-rl" cx="1115" cy="450" r="20" class="lamp-circle rl"/>
-            <text x="1115" y="454" text-anchor="middle" class="sub-label">RL</text>
-            <path id="ns2-w-rl-ret" class="wire ctrl" d="M1115 470 V515"/>
+            <text x="1152" y="155" class="sub-label">MC1</text>
+            <path id="ns2-w-rl-bot" class="wire ctrl" d="M1145 170 V425"/>
+            <circle id="ns2-lamp-rl" cx="1145" cy="450" r="20" class="lamp-circle rl"/>
+            <text x="1145" y="454" text-anchor="middle" class="sub-label">RL</text>
+            <path id="ns2-w-rl-ret" class="wire ctrl" d="M1145 470 V515"/>
 
-            <path id="ns2-w-gl-top" class="wire ctrl" d="M1190 100 V135"/>
+            <path id="ns2-w-gl-top" class="wire ctrl" d="M1220 100 V135"/>
             <g id="ns2-c-mc2-aux" class="contact-bar open">
-              <circle cx="1190" cy="135" r="3" class="pin-dot"/><circle cx="1190" cy="170" r="3" class="pin-dot"/>
-              <line x1="1190" y1="170" x2="1202" y2="138"/>
+              <circle cx="1220" cy="135" r="3" class="pin-dot"/><circle cx="1220" cy="170" r="3" class="pin-dot"/>
+              <line x1="1220" y1="170" x2="1232" y2="138"/>
             </g>
-            <text x="1197" y="155" class="sub-label">MC2</text>
-            <path id="ns2-w-gl-bot" class="wire ctrl" d="M1190 170 V425"/>
-            <circle id="ns2-lamp-gl" cx="1190" cy="450" r="20" class="lamp-circle gl"/>
-            <text x="1190" y="454" text-anchor="middle" class="sub-label">GL</text>
-            <path id="ns2-w-gl-ret" class="wire ctrl" d="M1190 470 V515"/>
+            <text x="1227" y="155" class="sub-label">MC2</text>
+            <path id="ns2-w-gl-bot" class="wire ctrl" d="M1220 170 V425"/>
+            <circle id="ns2-lamp-gl" cx="1220" cy="450" r="20" class="lamp-circle gl"/>
+            <text x="1220" y="454" text-anchor="middle" class="sub-label">GL</text>
+            <path id="ns2-w-gl-ret" class="wire ctrl" d="M1220 470 V515"/>
 
-            <!-- 하단 공통 귀환선 (F2) -->
-            <path id="ns2-w-f2" class="wire ctrl" d="M390 515 H1190"/>
-            <rect x="406" y="508" width="28" height="14" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.8"/>
-            <text x="420" y="535" text-anchor="middle" class="sub-label">F2</text>
+            <!-- 하단 공통 귀환선 -->
+            <path id="ns2-w-f2" class="wire ctrl" d="M440 515 H1220"/>
 
             <!-- 접속점 -->
             <circle cx="440" cy="100" r="3.2" class="junction"/>
-            <circle cx="555" cy="100" r="3.2" class="junction"/>
-            <circle cx="700" cy="100" r="3.2" class="junction"/>
-            <circle cx="815" cy="100" r="3.2" class="junction"/>
-            <circle cx="935" cy="100" r="3.2" class="junction"/>
-            <circle cx="555" cy="200" r="3.2" class="junction"/>
-            <circle cx="700" cy="205" r="3.2" class="junction"/>
-            <circle cx="815" cy="355" r="3.2" class="junction"/>
-            <circle cx="935" cy="290" r="3.2" class="junction"/>
-            <circle cx="1005" cy="290" r="3.2" class="junction"/>
-            <circle cx="1115" cy="100" r="3.2" class="junction"/>
-            <circle cx="1190" cy="100" r="3.2" class="junction"/>
+            <circle cx="440" cy="170" r="3.2" class="junction"/>
+            <circle cx="500" cy="230" r="3.2" class="junction"/>
+            <circle cx="580" cy="230" r="3.2" class="junction"/>
+            <circle cx="760" cy="100" r="3.2" class="junction"/>
+            <circle cx="760" cy="205" r="3.2" class="junction"/>
+            <circle cx="900" cy="100" r="3.2" class="junction"/>
+            <circle cx="900" cy="310" r="3.2" class="junction"/>
+            <circle cx="995" cy="100" r="3.2" class="junction"/>
+            <circle cx="995" cy="170" r="3.2" class="junction"/>
+            <circle cx="1145" cy="100" r="3.2" class="junction"/>
+            <circle cx="1220" cy="100" r="3.2" class="junction"/>
             <circle cx="440" cy="515" r="3.2" class="junction"/>
-            <circle cx="520" cy="515" r="3.2" class="junction"/>
-            <circle cx="595" cy="515" r="3.2" class="junction"/>
-            <circle cx="700" cy="515" r="3.2" class="junction"/>
-            <circle cx="815" cy="515" r="3.2" class="junction"/>
-            <circle cx="870" cy="515" r="3.2" class="junction"/>
-            <circle cx="935" cy="515" r="3.2" class="junction"/>
-            <circle cx="1005" cy="515" r="3.2" class="junction"/>
-            <circle cx="1115" cy="515" r="3.2" class="junction"/>
-            <circle cx="1190" cy="515" r="3.2" class="junction"/>
+            <circle cx="500" cy="515" r="3.2" class="junction"/>
+            <circle cx="580" cy="515" r="3.2" class="junction"/>
+            <circle cx="660" cy="515" r="3.2" class="junction"/>
+            <circle cx="760" cy="515" r="3.2" class="junction"/>
+            <circle cx="825" cy="515" r="3.2" class="junction"/>
+            <circle cx="900" cy="515" r="3.2" class="junction"/>
+            <circle cx="995" cy="515" r="3.2" class="junction"/>
+            <circle cx="1070" cy="515" r="3.2" class="junction"/>
+            <circle cx="1145" cy="515" r="3.2" class="junction"/>
+            <circle cx="1220" cy="515" r="3.2" class="junction"/>
           </svg>
           <!-- 03~18번: 주회로(01번과 동일)만 우선 배치, 제어회로는 시퀀스 이미지 확보 후 블록으로 재배치 예정 -->
           <svg id="ns-circuit-03" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns3-main-circuit-slot"></g></svg>
@@ -3180,7 +3181,7 @@ for (let ns_i = 3; ns_i <= 18; ns_i++) {
 
 let ns_state = {
   mccb: false, eocr: false, ssMode: "manual", fls: false, pb0: false, pb1: false,
-  tOn: false, tElapsed: 0, tCoil: false, frState: false, frElapsed: 0, frTotalElapsed: 0
+  tOn: false, tElapsed: 0, tCoil: false, tPrev: false, frState: false, frElapsed: 0, frTotalElapsed: 0
 };
 
 function ns_toggle(key) { ns_state[key] = !ns_state[key]; ns_updateUI(); }
@@ -3191,7 +3192,7 @@ function ns_toggleSS() {
 function ns_press(key, val) { ns_state[key] = val; ns_updateUI(); }
 function ns_resetAll() {
   ns_state.mccb = false; ns_state.eocr = false; ns_state.ssMode = "manual"; ns_state.fls = false;
-  ns_state.pb0 = false; ns_state.pb1 = false; ns_state.tOn = false; ns_state.tElapsed = 0; ns_state.tCoil = false;
+  ns_state.pb0 = false; ns_state.pb1 = false; ns_state.tOn = false; ns_state.tElapsed = 0; ns_state.tCoil = false; ns_state.tPrev = false;
   ns_state.frState = false; ns_state.frElapsed = 0; ns_state.frTotalElapsed = 0;
   ns_updateUI();
 }
@@ -3244,27 +3245,26 @@ function ns_updateUI() {
   let manHold = false;
 
   if (dNum === "02") {
-    // 도면 02번 시퀀스도 기준
+    // 도면 02번 시퀀스도 기준 (참고 이미지 재작성: EOCR트립->FR점멸->YL/BZ, 자동(FLS) 또는 수동(PB1자기유지)->X, X->MC1, X+T한시->MC2)
     const eocrTrip = pwr && ns_state.eocr;
-    ylOn = eocrTrip;
-    bzOn = eocrTrip;
+    frCoil = eocrTrip && ns_state.frState;
+    ylOn = frCoil;
+    bzOn = frCoil;
 
     flsCoilOn = ctrl && isAuto;
-    const autoTrig = flsCoilOn && ns_state.fls;
-    const manTrig = ctrl && isMan && !ns_state.pb0 && (ns_state.pb1 || ns_state.xPrev);
-    manHold = manTrig;
-    xCoil = autoTrig || manTrig;
-    ns_state.xPrev = xCoil;
-
-    ns_state.tCoil = xCoil;
+    const autoX = flsCoilOn && ns_state.fls;
+    const manStart = ctrl && isMan && !ns_state.pb0 && (ns_state.pb1 || ns_state.tPrev);
+    manHold = manStart;
+    ns_state.tCoil = manStart;
+    ns_state.tPrev = manStart;
     if (!ns_state.tCoil) {
       ns_state.tElapsed = 0;
       ns_state.tOn = false;
     }
 
-    frCoil = ctrl && xCoil && ns_state.tOn;
-    mc1Coil = frCoil && !ns_state.frState;
-    mc2Coil = frCoil && ns_state.frState;
+    xCoil = ctrl && (autoX || manStart);
+    mc1Coil = xCoil;
+    mc2Coil = xCoil && ns_state.tOn;
   } else if (dNum === "01") {
     // 도면 01번 시퀀스도 (기존 유지)
     frCoil = pwr && ns_state.eocr;
@@ -3406,8 +3406,14 @@ function ns_updateUI() {
     ns_setClass("ns2-w-f2b", "live", pwr);
     ns_setClass("ns2-w-eocr-coil", "live", pwr);
     ns_setClass("ns2-w-eocr-ret", "live", pwr);
-    ns_setClass("ns2-w-eocr-a-top", "live", pwr);
-    ns_setClass("ns2-w-trip-bus", "live", ylOn);
+
+    const eocrTrip2 = pwr && ns_state.eocr;
+    const manPreGate = ctrl && isMan && !ns_state.pb0 && (ns_state.pb1 || ns_state.tPrev);
+
+    ns_setClass("ns2-w-eocr-a-top", "live", eocrTrip2);
+    ns_setClass("ns2-w-fr-trip-bus", "live", eocrTrip2);
+    ns_setClass("ns2-w-fr-trip-coil", "live", eocrTrip2);
+    ns_setClass("ns2-w-fr-ret", "live", frCoil);
     ns_setClass("ns2-w-yl-top", "live", ylOn);
     ns_setClass("ns2-w-bz-top", "live", bzOn);
     ns_setClass("ns2-w-yl-ret", "live", ylOn);
@@ -3419,23 +3425,21 @@ function ns_updateUI() {
     ns_setClass("ns2-w-fls-supply", "live", flsCoilOn);
     ns_setClass("ns2-w-fls-ret", "live", flsCoilOn);
     ns_setClass("ns2-w-fls-out", "live", flsCoilOn && ns_state.fls);
+    ns_setClass("ns2-w-x-ret", "live", xCoil);
 
     ns_setClass("ns2-w-pb0-top", "live", ctrl && isMan);
     ns_setClass("ns2-w-pb1-top", "live", ctrl && isMan && !ns_state.pb0);
-    ns_setClass("ns2-w-x-hold-bot", "live", manHold);
-    ns_setClass("ns2-w-xt-bus", "live", xCoil);
-    ns_setClass("ns2-w-x-ret", "live", xCoil);
+    ns_setClass("ns2-w-t-hold-bot", "live", manPreGate);
+    ns_setClass("ns2-w-manual-bus", "live", manPreGate);
+    ns_setClass("ns2-w-x-gate-top", "live", manPreGate);
+    ns_setClass("ns2-w-x-gate-bot", "live", manHold);
     ns_setClass("ns2-w-t-ret", "live", ns_state.tCoil);
 
     ns_setClass("ns2-w-xa-top", "live", ctrl);
-    ns_setClass("ns2-w-ton-top", "live", ctrl && xCoil);
-    ns_setClass("ns2-w-fr-bus", "live", frCoil);
-    ns_setClass("ns2-w-fr-ret", "live", frCoil);
-    ns_setClass("ns2-w-mc1-top", "live", frCoil);
-    ns_setClass("ns2-w-mc1-bot", "live", mc1Coil);
+    ns_setClass("ns2-w-mc1-top", "live", xCoil);
     ns_setClass("ns2-w-mc1-ret", "live", mc1Coil);
-    ns_setClass("ns2-w-mc2-top", "live", frCoil);
-    ns_setClass("ns2-w-mc2-bot", "live", mc2Coil);
+    ns_setClass("ns2-w-ton-top", "live", xCoil);
+    ns_setClass("ns2-w-mc2-top", "live", mc2Coil);
     ns_setClass("ns2-w-mc2-ret", "live", mc2Coil);
     ns_setClass("ns2-w-rl-top", "live", ctrl);
     ns_setClass("ns2-w-rl-bot", "live", mc1Coil);
@@ -3446,16 +3450,17 @@ function ns_updateUI() {
 
     ns_setClass("ns2-c-eocr-no", "closed", ns_state.eocr);
     ns_setClass("ns2-c-eocr-nc", "open", ns_state.eocr);
+    ns_setClass("ns2-c-fr-trip-yl", "closed", frCoil);
+    ns_setClass("ns2-c-fr-trip-bz", "closed", frCoil);
     ns_setClass("ns2-c-ss-a", "closed", isAuto);
     ns_setClass("ns2-c-ss-m", "open", !isMan);
     ns_setClass("ns2-c-fls-no", "closed", ns_state.fls);
     ns_setClass("ns2-c-pb0", "open", ns_state.pb0);
     ns_setClass("ns2-c-pb1", "closed", ns_state.pb1);
-    ns_setClass("ns2-c-x-hold", "closed", xCoil);
+    ns_setClass("ns2-c-t-hold", "closed", ns_state.tCoil);
+    ns_setClass("ns2-c-x-gate", "closed", manHold);
     ns_setClass("ns2-c-x-no", "closed", xCoil);
     ns_setClass("ns2-c-t-on", "closed", ns_state.tOn);
-    ns_setClass("ns2-c-fr-nc", "open", ns_state.frState);
-    ns_setClass("ns2-c-fr-no", "closed", ns_state.frState);
     ns_setClass("ns2-c-mc1-aux", "closed", mc1Coil);
     ns_setClass("ns2-c-mc2-aux", "closed", mc2Coil);
 
@@ -3508,9 +3513,7 @@ setInterval(() => {
   const tSet = parseFloat(document.getElementById("ns-tSetInput").value) || 3;
   const frSet = parseFloat(document.getElementById("ns-frSetInput").value) || 1;
   let dirty = false;
-  const frShouldRun = ((typeof currentDrawing === "function" ? currentDrawing() : "01") === "02")
-    ? (ns_state.mccb && !ns_state.eocr && ns_state.tOn)
-    : (ns_state.mccb && ns_state.eocr);
+  const frShouldRun = ns_state.mccb && ns_state.eocr;
   if (frShouldRun) {
     ns_state.frElapsed = (ns_state.frElapsed || 0) + 0.1;
     ns_state.frTotalElapsed = (ns_state.frTotalElapsed || 0) + 0.1;
