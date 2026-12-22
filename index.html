@@ -176,6 +176,7 @@
     }
     #sheet-sim .no-bar.closed { transform:translateX(-8px); stroke:#ef4444; }
     #sheet-sim .nc-bar.open { transform:translateX(-8px); stroke:#94a3b8; }
+    #sheet-sim .ss-bar.closed { stroke:#ef4444; }
 
     /* MC1/MC2 주회로 A접점 (우측 대각선 + 상단 반원) */
     #sheet-sim .mc-main-bar {
@@ -2987,7 +2988,7 @@ function nsJunctionDot(x, y) { return `<circle cx="${x}" cy="${y}" r="3.2" class
 
 // 평범한 세로 접점 (장식 없음): SS, FLS, X, T자기유지, MC보조접점 등
 function nsBlockContact(id, x, y1, y2, type, label, opts = {}) {
-  const barClass = type === "nc" ? "nc-bar" : "no-bar";
+  const barClass = opts.staticBar ? "ss-bar" : (type === "nc" ? "nc-bar" : "no-bar");
   const side = opts.side || "right";
   const lx = side === "right" ? x + 8 : x - 8;
   const anchor = side === "right" ? "" : ' text-anchor="end"';
@@ -3118,7 +3119,7 @@ function ns2ControlCircuitSVG() {
     <!-- 선택스위치 SS: A(자동)/M(수동), 실선 연동바 -->
     <text x="830" y="76" text-anchor="middle" class="label">SS</text>
     <path id="ns2-w-ss-a-top" class="wire ctrl" d="M760 100 V135"/>
-    ${nsBlockContact("ns2-c-ss-a", 760, 135, 175, "no", "A", { side: "left" })}
+    ${nsBlockContact("ns2-c-ss-a", 760, 135, 175, "no", "A", { side: "left", staticBar: true })}
     <path id="ns2-w-fls-supply" class="wire ctrl" d="M760 175 V425 M760 205 H825 V230"/>
     ${nsBlockCoilRect("ns2-coil-fls", 760, 450, 36, 36, "FLS")}
     <path id="ns2-w-fls-ret" class="wire ctrl" d="M760 470 V515"/>
@@ -3131,7 +3132,7 @@ function ns2ControlCircuitSVG() {
     ${nsBlockContact("ns2-c-fls-no", 825, 230, 270, "no", "FLS(a)", { side: "left" })}
 
     <path id="ns2-w-ss-m-top" class="wire ctrl" d="M900 100 V135"/>
-    ${nsBlockContact("ns2-c-ss-m", 900, 135, 175, "no", "M")}
+    ${nsBlockContact("ns2-c-ss-m", 900, 135, 175, "no", "M", { staticBar: true })}
     <line x1="760" y1="155" x2="900" y2="155" stroke="#0f172a" stroke-width="2.2"/>
     <path id="ns2-w-pb0-top" class="wire ctrl" d="M900 175 V195"/>
     ${nsBlockContactPB("ns2-c-pb0", 900, 195, 235, "nc", "PB0", { color: "#dc2626" })}
