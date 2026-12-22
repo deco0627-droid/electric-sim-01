@@ -272,6 +272,32 @@
     }
     .ext-wire { fill: none; stroke-linecap: round; stroke-linejoin: round; cursor: pointer; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.65)); }
     .ext-wire:hover { opacity: 0.7; stroke-dasharray: 6 4; }
+
+    #ced-svg { background:#fff; }
+    #ced-svg .ced-grid-line { stroke:#cbd5e1; stroke-width:1; }
+    #ced-svg .ced-grid-line.major { stroke:#94a3b8; stroke-dasharray:3 3; }
+    #ced-svg .label { font-size:13px; font-weight:700; fill:#0f172a; }
+    #ced-svg .sub-label { font-size:11px; font-weight:600; fill:#475569; }
+    #ced-svg .pin-dot { fill:#fff; stroke:#0f172a; stroke-width:2; }
+    #ced-svg .junction { fill:#0f172a; }
+    #ced-svg .contact-bar, #ced-svg .ss-bar { stroke:#0f172a; stroke-width:2.5; stroke-linecap:round; }
+    #ced-svg .coil-circle { fill:#fff; stroke:#0f172a; stroke-width:2; }
+    #ced-svg .ced-block { cursor: grab; }
+    #ced-svg .ced-block:active { cursor: grabbing; }
+    #ced-svg .ced-hit { fill: transparent; }
+    #ced-svg .ced-block:hover .ced-hit { fill: rgba(56,189,248,0.12); }
+    #ced-svg .ced-sel-box { fill:none; stroke:#38bdf8; stroke-width:2; stroke-dasharray:5 3; pointer-events:none; }
+    #ced-svg .ced-wire { fill:none; stroke:#0f172a; stroke-width:2; cursor:pointer; }
+    #ced-svg .ced-wire:hover { stroke:#38bdf8; stroke-width:3; }
+    #ced-svg .ced-wire.ced-sel { stroke:#38bdf8; stroke-width:3; stroke-dasharray:6 4; }
+    #ced-svg .ced-pending-pt { fill:#f97316; stroke:#9a3412; stroke-width:1.5; }
+    #ced-palette button { font-size:11px; padding:4px 9px; border-radius:5px; border:1px solid #475569; background:#334155; color:#e2e8f0; cursor:pointer; }
+    #ced-palette button.active { background:#0284c7; border-color:#38bdf8; color:#fff; }
+    #ced-wire-tool.active { background:#0284c7; border-color:#38bdf8; color:#fff; }
+    #ced-props label { display:block; margin-top:6px; }
+    #ced-props input, #ced-props select { width:100%; margin-top:2px; padding:4px 6px; font-size:11.5px; background:#0f172a; color:#fff; border:1px solid #475569; border-radius:4px; }
+    #ced-props .ced-prop-row { margin-bottom:6px; }
+
     .ext-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
     .ext-col { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 8px; }
     .ext-col-title { font-size: 11.5px; font-weight: 800; color: #38bdf8; margin-bottom: 6px; }
@@ -453,6 +479,7 @@
     </div>
     <div class="controls" id="sim-tools">
       <button id="gradeBtn">📝 채점하기</button>
+      <button id="openCtrlEditorBtn" style="border-color:#8b5cf6; color:#c4b5fd;" title="보조회로(제어회로) 접점/코일을 직접 배치하는 편집기 (관리자용)">🔧 보조회로 편집기</button>
     </div>
   </header>
 
@@ -1547,6 +1574,51 @@
         <button class="btn-cancel" id="ext-clear">배선 초기화</button>
         <button class="btn-save" id="ext-close">닫기</button>
       </div>
+    </div>
+  </div>
+
+  <div id="ctrl-editor-modal" class="modal-overlay">
+    <div class="modal-box ext-modal-wide" style="width:min(1360px,97vw);">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <h3 style="margin:0;">🔧 보조회로(제어회로) 블록 편집기</h3>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <label style="font-size:11.5px; color:#cbd5e1;">도면:
+            <select id="ced-drawing-select" style="margin-left:4px;"></select>
+          </label>
+          <label style="font-size:11.5px; color:#fca5a5; display:flex; align-items:center; gap:3px; cursor:pointer;">
+            <input type="checkbox" id="ced-lock-toggle" style="width:14px; height:14px;" /> 잠금(편집 금지)
+          </label>
+          <button type="button" id="ced-close" class="btn-save" style="font-size:11px; padding:3px 9px;">닫기</button>
+        </div>
+      </div>
+      <div style="font-size:11px; color:#94a3b8; margin:2px 0 6px;">⚠ 이 잠금은 실수 방지용 화면 잠금일 뿐, 실제 서버 보안 기능은 아닙니다 (정적 사이트라 누구든 다시 풀 수 있음). 작업 내용은 이 기기의 브라우저에만 저장되니, 완성되면 꼭 [내보내기]로 코드를 복사해서 전달해주세요.</div>
+
+      <div id="ced-palette" style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;"></div>
+      <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
+        <button type="button" id="ced-wire-tool" class="btn-cancel" style="font-size:11px; padding:3px 9px;">📏 배선 추가(클릭투클릭)</button>
+        <button type="button" id="ced-undo" class="btn-cancel" style="font-size:11px; padding:3px 9px;">↩ 실행취소</button>
+        <button type="button" id="ced-copy" class="btn-cancel" style="font-size:11px; padding:3px 9px;">⧉ 복사</button>
+        <button type="button" id="ced-paste" class="btn-cancel" style="font-size:11px; padding:3px 9px;">📋 붙여넣기</button>
+        <button type="button" id="ced-delete" class="btn-cancel" style="font-size:11px; padding:3px 9px;">🗑 선택 삭제</button>
+        <button type="button" id="ced-reset" class="btn-cancel" style="font-size:11px; padding:3px 9px;">⟲ 기본값으로 초기화</button>
+        <button type="button" id="ced-export-toggle" class="btn-save" style="font-size:11px; padding:3px 9px;">📤 내보내기(코드 생성)</button>
+      </div>
+
+      <div style="display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap;">
+        <div id="ced-canvas-wrap" style="flex:1 1 820px; min-width:300px; max-height:62dvh; overflow:auto; border:1px solid #334155; border-radius:8px; background:#0b1220;">
+          <svg id="ced-svg" viewBox="0 0 1460 620" style="display:block; width:100%; min-width:1000px;">
+            <g id="ced-grid-layer"></g>
+            <g id="ced-wires-layer"></g>
+            <g id="ced-blocks-layer"></g>
+            <g id="ced-overlay-layer"></g>
+          </svg>
+        </div>
+        <div id="ced-props" style="flex:0 0 220px; font-size:11.5px; color:#cbd5e1; background:#111827; border:1px solid #334155; border-radius:8px; padding:8px;">
+          <div style="color:#64748b;">블록을 클릭해서 선택하세요.</div>
+        </div>
+      </div>
+      <textarea id="ced-export-text" readonly style="display:none; width:100%; height:140px; margin-top:8px; font-family:monospace; font-size:11px; background:#0f172a; color:#e2e8f0; border:1px solid #475569; border-radius:6px; padding:8px; resize:vertical;"></textarea>
+      <div id="ced-status" style="font-size:11.5px; color:#38bdf8; font-weight:700; margin-top:6px;">블록 팔레트에서 기호를 선택한 뒤 캔버스를 클릭해 배치하세요. (Shift=세로 이동 고정, Ctrl=가로 이동 고정, Delete=삭제, Ctrl+C/V=복사-붙여넣기, Ctrl+Z=실행취소)</div>
     </div>
   </div>
 
@@ -3095,6 +3167,627 @@ function nsBlockCoilRect(id, x, y, w, h, label, opts = {}) {
 }
 
 // 도면 02번 제어회로: 블록 라이브러리로 조립 (3번 참고도면 접점 배치 기준)
+/* ================= 보조회로(제어회로) 블록 편집기 ================= */
+const CED_BLOCK_DEFS = {
+  contact:  { label: "접점(a/b)", pts: 2, orient: "v" },
+  eocr:     { label: "EOCR접점(X자)", pts: 2, orient: "v" },
+  eocrH:    { label: "EOCR가로(모선)", pts: 2, orient: "h" },
+  fr:       { label: "FR접점(◇)", pts: 2, orient: "v" },
+  pb:       { label: "PB접점", pts: 2, orient: "v" },
+  onDelay:  { label: "한시접점(T)", pts: 2, orient: "v" },
+  coil:     { label: "코일(원)", pts: 1, orient: "pt" },
+  coilRect: { label: "코일(사각)", pts: 1, orient: "pt" },
+  junction: { label: "접속점", pts: 1, orient: "pt" },
+  label:    { label: "텍스트", pts: 1, orient: "pt" }
+};
+
+function cedRenderBlock(b) {
+  switch (b.type) {
+    case "contact": return nsBlockContact(b.uid, b.x1, b.y1, b.y2, b.kind || "no", b.text || "", { side: b.side || "right", staticBar: !!b.staticBar, color: b.color });
+    case "eocr": return nsBlockContactEOCR(b.uid, b.x1, b.y1, b.y2, b.kind || "no", b.text || "EOCR", { side: b.side || "right" });
+    case "eocrH": return nsBlockContactEOCRH(b.uid, b.x1, b.x2, b.y1, b.text || "EOCR");
+    case "fr": return nsBlockContactFR(b.uid, b.x1, b.y1, b.y2, b.kind || "no", b.text || "FR");
+    case "pb": return nsBlockContactPB(b.uid, b.x1, b.y1, b.y2, b.kind || "no", b.text || "PB", { color: b.color });
+    case "onDelay": return nsBlockContactOnDelay(b.uid, b.x1, b.y1, b.y2, b.text || "T");
+    case "coil": return nsBlockCoil(b.uid, b.x1, b.y1, b.text || "", { cls: b.cls });
+    case "coilRect": return nsBlockCoilRect(b.uid, b.x1, b.y1, b.w || 36, b.h || 36, b.text || "", { cls: b.cls, sub: b.sub, subId: b.subId, subColor: b.subColor });
+    case "junction": return nsJunctionDot(b.x1, b.y1);
+    case "label": return `<text x="${b.x1}" y="${b.y1}" text-anchor="middle" class="label"${b.fill ? ` fill="${b.fill}"` : ""}>${b.text || ""}</text>`;
+    default: return "";
+  }
+}
+
+function cedBlockBBox(b) {
+  const def = CED_BLOCK_DEFS[b.type];
+  if (!def) return { x: (b.x1 || 0) - 10, y: (b.y1 || 0) - 10, w: 20, h: 20 };
+  if (def.orient === "v") {
+    const y1 = Math.min(b.y1, b.y2), y2 = Math.max(b.y1, b.y2);
+    return { x: b.x1 - 16, y: y1 - 10, w: 32, h: (y2 - y1) + 20 };
+  }
+  if (def.orient === "h") {
+    const x1 = Math.min(b.x1, b.x2), x2 = Math.max(b.x1, b.x2);
+    return { x: x1 - 6, y: b.y1 - 16, w: (x2 - x1) + 12, h: 32 };
+  }
+  if (b.type === "label") return { x: b.x1 - 44, y: b.y1 - 14, w: 88, h: 18 };
+  return { x: b.x1 - 22, y: b.y1 - 22, w: 44, h: 44 };
+}
+
+// 02번 현재 배치를 그대로 옮겨온 시드 데이터 (처음 편집기를 열 때 기본값으로 불러옴)
+const CED_SEED = {
+  "02": {
+    blocks: [
+      { uid: "ns2-c-eocr-nc", type: "eocrH", x1: 460, x2: 500, y1: 100, text: "EOCR" },
+      { uid: "ns2-c-eocr-no", type: "eocr", x1: 480, y1: 170, y2: 210, kind: "no", text: "EOCR", side: "left" },
+      { uid: "ns2-lamp-yl", type: "coil", x1: 580, y1: 450, text: "YL", cls: "lamp-yl" },
+      { uid: "ns2-coil-bz", type: "coilRect", x1: 660, y1: 450, w: 36, h: 36, text: "BZ", cls: "bz-box" },
+      { uid: "ns2-lbl-ss", type: "label", x1: 830, y1: 76, text: "SS" },
+      { uid: "ns2-c-ss-a", type: "contact", x1: 760, y1: 135, y2: 175, kind: "no", text: "A", side: "left", staticBar: true },
+      { uid: "ns2-coil-fls", type: "coilRect", x1: 760, y1: 450, w: 36, h: 36, text: "FLS" },
+      { uid: "ns2-c-fls-no", type: "contact", x1: 825, y1: 230, y2: 270, kind: "no", text: "FLS(a)", side: "left" },
+      { uid: "ns2-c-ss-m", type: "contact", x1: 900, y1: 135, y2: 175, kind: "no", text: "M", staticBar: true },
+      { uid: "ns2-c-pb0", type: "pb", x1: 900, y1: 195, y2: 235, kind: "nc", text: "PB0", color: "#dc2626" },
+      { uid: "ns2-c-pb1", type: "pb", x1: 900, y1: 260, y2: 300, kind: "no", text: "PB1", color: "#16a34a" },
+      { uid: "ns2-c-x-hold", type: "contact", x1: 950, y1: 260, y2: 300, kind: "no", text: "X" },
+      { uid: "ns2-coil-x", type: "coilRect", x1: 825, y1: 450, w: 36, h: 36, text: "X" },
+      { uid: "ns2-coil-t", type: "coilRect", x1: 900, y1: 450, w: 36, h: 36, text: "T", sub: "3.0s", subId: "ns2-t-disp", subColor: "#dc2626" },
+      { uid: "ns2-c-x-no", type: "contact", x1: 1000, y1: 135, y2: 175, kind: "no", text: "X" },
+      { uid: "ns2-c-t-on", type: "onDelay", x1: 1000, y1: 195, y2: 235, text: "T" },
+      { uid: "ns2-coil-fr", type: "coilRect", x1: 1000, y1: 450, w: 36, h: 36, text: "FR", sub: "1.0s", subId: "ns2-fr-disp", subColor: "#d97706" },
+      { uid: "ns2-c-fr-mc1", type: "fr", x1: 1080, y1: 345, y2: 385, kind: "nc", text: "FR" },
+      { uid: "ns2-coil-mc1", type: "coilRect", x1: 1080, y1: 450, w: 36, h: 36, text: "MC1" },
+      { uid: "ns2-c-fr-mc2", type: "fr", x1: 1160, y1: 345, y2: 385, kind: "no", text: "FR" },
+      { uid: "ns2-coil-mc2", type: "coilRect", x1: 1160, y1: 450, w: 36, h: 36, text: "MC2" },
+      { uid: "ns2-c-mc1-aux", type: "contact", x1: 1240, y1: 135, y2: 175, kind: "no", text: "MC1" },
+      { uid: "ns2-lamp-rl", type: "coil", x1: 1240, y1: 450, text: "RL", cls: "lamp-rl" },
+      { uid: "ns2-c-mc2-aux", type: "contact", x1: 1320, y1: 135, y2: 175, kind: "no", text: "MC2" },
+      { uid: "ns2-lamp-gl", type: "coil", x1: 1320, y1: 450, text: "GL", cls: "lamp-gl" },
+      { uid: "ns2-j1", type: "junction", x1: 440, y1: 100 }, { uid: "ns2-j2", type: "junction", x1: 440, y1: 170 },
+      { uid: "ns2-j3", type: "junction", x1: 580, y1: 230 }, { uid: "ns2-j4", type: "junction", x1: 660, y1: 230 },
+      { uid: "ns2-j5", type: "junction", x1: 760, y1: 100 }, { uid: "ns2-j6", type: "junction", x1: 760, y1: 205 },
+      { uid: "ns2-j7", type: "junction", x1: 825, y1: 310 },
+      { uid: "ns2-j8", type: "junction", x1: 900, y1: 100 }, { uid: "ns2-j9", type: "junction", x1: 900, y1: 310 },
+      { uid: "ns2-j10", type: "junction", x1: 950, y1: 310 }, { uid: "ns2-j11", type: "junction", x1: 1000, y1: 100 },
+      { uid: "ns2-j12", type: "junction", x1: 1080, y1: 310 },
+      { uid: "ns2-j13", type: "junction", x1: 1240, y1: 100 }, { uid: "ns2-j14", type: "junction", x1: 1320, y1: 100 },
+      { uid: "ns2-j15", type: "junction", x1: 440, y1: 515 }, { uid: "ns2-j16", type: "junction", x1: 580, y1: 515 },
+      { uid: "ns2-j17", type: "junction", x1: 660, y1: 515 }, { uid: "ns2-j18", type: "junction", x1: 760, y1: 515 },
+      { uid: "ns2-j19", type: "junction", x1: 825, y1: 515 }, { uid: "ns2-j20", type: "junction", x1: 900, y1: 515 },
+      { uid: "ns2-j21", type: "junction", x1: 1000, y1: 515 }, { uid: "ns2-j22", type: "junction", x1: 1080, y1: 515 },
+      { uid: "ns2-j23", type: "junction", x1: 1160, y1: 515 }, { uid: "ns2-j24", type: "junction", x1: 1240, y1: 515 },
+      { uid: "ns2-j25", type: "junction", x1: 1320, y1: 515 }
+    ],
+    wires: [
+      { uid: "ns2-w0", d: "M440 100 H460" },
+      { uid: "ns2-w-bus-top", d: "M500 100 H1320" },
+      { uid: "ns2-w-eocr-a-top", d: "M440 170 H480" },
+      { uid: "ns2-w-eocr-a-out", d: "M480 210 V230 H660" },
+      { uid: "ns2-w-yl-top", d: "M580 230 V425" },
+      { uid: "ns2-w-yl-ret", d: "M580 470 V515" },
+      { uid: "ns2-w-bz-top", d: "M660 230 V425" },
+      { uid: "ns2-w-bz-ret", d: "M660 470 V515" },
+      { uid: "ns2-w-ss-a-top", d: "M760 100 V135" },
+      { uid: "ns2-w-fls-supply", d: "M760 175 V425 M760 205 H825 V230" },
+      { uid: "ns2-w-fls-ret", d: "M760 470 V515" },
+      { uid: "ns2-w-fls-diode", raw: `<path class="wire ctrl" d="M760 490 H793" stroke="#94a3b8" stroke-width="1.8" fill="none"/><g stroke="#64748b" stroke-width="1.8" fill="none"><line x1="784" y1="490" x2="802" y2="490"/><line x1="787" y1="496" x2="799" y2="496"/><line x1="790" y1="502" x2="796" y2="502"/></g>` },
+      { uid: "ns2-w-ss-m-top", d: "M900 100 V135" },
+      { uid: "ns2-w-ss-tiebar", raw: `<line x1="760" y1="155" x2="900" y2="155" stroke="#0f172a" stroke-width="2.2"/>` },
+      { uid: "ns2-w-pb0-top", d: "M900 175 V195" },
+      { uid: "ns2-w-pb1-top", d: "M900 235 V260 M900 255 H950 V260" },
+      { uid: "ns2-w-merge-bus", d: "M825 270 V310 H950 M900 300 V310 M950 300 V310" },
+      { uid: "ns2-w-x-ret", d: "M825 470 V515" },
+      { uid: "ns2-w-x-coil-top", d: "M825 310 V425" },
+      { uid: "ns2-w-t-ret", d: "M900 470 V515" },
+      { uid: "ns2-w-t-coil-top", d: "M900 310 V425" },
+      { uid: "ns2-w-xa-top", d: "M1000 100 V135" },
+      { uid: "ns2-w-ton-top", d: "M1000 175 V195" },
+      { uid: "ns2-w-fr-coil-top", d: "M1000 235 V425" },
+      { uid: "ns2-w-fr-ret", d: "M1000 470 V515" },
+      { uid: "ns2-w-fr-aux-bus", d: "M1000 310 H1160" },
+      { uid: "ns2-w-mc1-top", d: "M1080 385 V425" },
+      { uid: "ns2-w-mc1-ret", d: "M1080 470 V515" },
+      { uid: "ns2-w-mc2-top", d: "M1160 385 V425" },
+      { uid: "ns2-w-mc2-ret", d: "M1160 470 V515" },
+      { uid: "ns2-w-rl-top", d: "M1240 100 V135" },
+      { uid: "ns2-w-rl-bot", d: "M1240 175 V425" },
+      { uid: "ns2-w-rl-ret", d: "M1240 470 V515" },
+      { uid: "ns2-w-gl-top", d: "M1320 100 V135" },
+      { uid: "ns2-w-gl-bot", d: "M1320 175 V425" },
+      { uid: "ns2-w-gl-ret", d: "M1320 470 V515" },
+      { uid: "ns2-w-f2", d: "M440 515 H1320" }
+    ],
+    locked: false
+  }
+};
+
+const ced = {
+  dNum: "02", blocks: [], wires: [], locked: false,
+  selType: null, selUid: null,
+  history: [], clipboard: null,
+  placeTool: null, placePending: null,
+  wireToolOn: false, wirePending: null,
+  uidSeq: 1
+};
+
+function cedStorageKey(dNum) { return `ctrlEditorData_${dNum}`; }
+
+function cedLoadDrawing(dNum) {
+  ced.dNum = dNum;
+  ced.selType = null; ced.selUid = null; ced.history = [];
+  ced.placeTool = null; ced.placePending = null; ced.wireToolOn = false; ced.wirePending = null;
+  document.querySelectorAll("#ced-palette button").forEach(b => b.classList.remove("active"));
+  const wireBtn = document.getElementById("ced-wire-tool");
+  if (wireBtn) wireBtn.classList.remove("active");
+  const expTa = document.getElementById("ced-export-text");
+  if (expTa) expTa.style.display = "none";
+  let data = null;
+  try {
+    const raw = localStorage.getItem(cedStorageKey(dNum));
+    if (raw) data = JSON.parse(raw);
+  } catch (e) { data = null; }
+  if (!data) {
+    const seed = CED_SEED[dNum];
+    data = seed ? { blocks: JSON.parse(JSON.stringify(seed.blocks)), wires: JSON.parse(JSON.stringify(seed.wires)), locked: false } : { blocks: [], wires: [], locked: false };
+  }
+  ced.blocks = data.blocks || [];
+  ced.wires = data.wires || [];
+  ced.locked = !!data.locked;
+  document.getElementById("ced-lock-toggle").checked = ced.locked;
+  cedRenderGrid();
+  cedRenderAll();
+  cedUpdateLockUI();
+}
+
+function cedSave() {
+  try {
+    localStorage.setItem(cedStorageKey(ced.dNum), JSON.stringify({ blocks: ced.blocks, wires: ced.wires, locked: ced.locked }));
+  } catch (e) {}
+}
+
+function cedPushHistory() {
+  ced.history.push(JSON.stringify({ blocks: ced.blocks, wires: ced.wires }));
+  if (ced.history.length > 60) ced.history.shift();
+}
+
+function cedUndo() {
+  if (!ced.history.length) { cedSetStatus("더 이상 되돌릴 작업이 없습니다."); return; }
+  const prev = JSON.parse(ced.history.pop());
+  ced.blocks = prev.blocks; ced.wires = prev.wires;
+  ced.selType = null; ced.selUid = null;
+  cedRenderAll(); cedSave();
+  cedSetStatus("실행취소했습니다.");
+}
+
+function cedSetStatus(msg) {
+  const el = document.getElementById("ced-status");
+  if (el) el.textContent = msg;
+}
+
+function cedUpdateLockUI() {
+  const disabled = ced.locked;
+  document.querySelectorAll("#ced-palette button, #ced-wire-tool, #ced-undo, #ced-copy, #ced-paste, #ced-delete, #ced-reset").forEach(b => { b.disabled = disabled; });
+  const wrap = document.getElementById("ced-canvas-wrap");
+  wrap.style.opacity = disabled ? "0.6" : "1";
+  wrap.style.pointerEvents = disabled ? "none" : "auto";
+}
+
+function cedRenderGrid() {
+  const g = document.getElementById("ced-grid-layer");
+  if (!g) return;
+  let html = "";
+  for (let x = 0; x <= 1460; x += 40) {
+    html += `<line class="ced-grid-line${x % 200 === 0 ? " major" : ""}" x1="${x}" y1="0" x2="${x}" y2="620"/>`;
+  }
+  g.innerHTML = html;
+}
+
+function cedRenderAll() {
+  cedRenderWires();
+  cedRenderBlocks();
+  cedRenderOverlay();
+  cedRenderProps();
+}
+
+function cedRenderWires() {
+  const g = document.getElementById("ced-wires-layer");
+  if (!g) return;
+  g.innerHTML = ced.wires.map(w => {
+    if (w.raw) return `<g data-wuid="${w.uid}" class="ced-wire-raw">${w.raw}</g>`;
+    return `<path data-wuid="${w.uid}" class="ced-wire${ced.selType === "wire" && ced.selUid === w.uid ? " ced-sel" : ""}" d="${w.d}"/>`;
+  }).join("");
+  g.querySelectorAll(".ced-wire, .ced-wire-raw").forEach(el => {
+    el.addEventListener("pointerdown", (ev) => { ev.stopPropagation(); cedSelect("wire", el.getAttribute("data-wuid")); });
+  });
+}
+
+function cedRenderBlocks() {
+  const g = document.getElementById("ced-blocks-layer");
+  if (!g) return;
+  g.innerHTML = ced.blocks.map(b => {
+    const bb = cedBlockBBox(b);
+    return `<g data-uid="${b.uid}" class="ced-block">${cedRenderBlock(b)}<rect class="ced-hit" x="${bb.x}" y="${bb.y}" width="${bb.w}" height="${bb.h}"/></g>`;
+  }).join("");
+  g.querySelectorAll(".ced-block").forEach(el => {
+    const uid = el.getAttribute("data-uid");
+    el.addEventListener("pointerdown", (ev) => cedOnBlockPointerDown(ev, uid));
+  });
+}
+
+function cedRenderOverlay() {
+  const g = document.getElementById("ced-overlay-layer");
+  if (!g) return;
+  let html = "";
+  if (ced.selType === "block" && ced.selUid) {
+    const b = ced.blocks.find(bb => bb.uid === ced.selUid);
+    if (b) {
+      const bb = cedBlockBBox(b);
+      html += `<rect class="ced-sel-box" x="${bb.x}" y="${bb.y}" width="${bb.w}" height="${bb.h}"/>`;
+    }
+  }
+  if (ced.placePending) html += `<circle class="ced-pending-pt" cx="${ced.placePending.x}" cy="${ced.placePending.y}" r="5"/>`;
+  if (ced.wirePending) html += `<circle class="ced-pending-pt" cx="${ced.wirePending.x}" cy="${ced.wirePending.y}" r="5"/>`;
+  g.innerHTML = html;
+}
+
+function cedSnap(v) { return Math.round(v / 10) * 10; }
+
+function cedSvgPoint(ev) {
+  const svg = document.getElementById("ced-svg");
+  const pt = svg.createSVGPoint();
+  pt.x = ev.clientX; pt.y = ev.clientY;
+  const ctm = svg.getScreenCTM();
+  if (!ctm) return { x: 0, y: 0 };
+  const loc = pt.matrixTransform(ctm.inverse());
+  return { x: cedSnap(loc.x), y: cedSnap(loc.y) };
+}
+
+function cedSelect(type, uid) {
+  ced.selType = type; ced.selUid = uid;
+  cedRenderOverlay();
+  cedRenderProps();
+  cedHighlightWireSel();
+}
+function cedHighlightWireSel() {
+  document.querySelectorAll("#ced-wires-layer .ced-wire").forEach(el => {
+    el.classList.toggle("ced-sel", ced.selType === "wire" && el.getAttribute("data-wuid") === ced.selUid);
+  });
+}
+
+function cedNewUid() {
+  let n = ced.uidSeq++;
+  let id = `ns${ced.dNum}-new${n}`;
+  while (ced.blocks.some(b => b.uid === id) || ced.wires.some(w => w.uid === id)) { n = ced.uidSeq++; id = `ns${ced.dNum}-new${n}`; }
+  return id;
+}
+
+function cedOnBlockPointerDown(ev, uid) {
+  if (ced.locked) return;
+  ev.stopPropagation();
+  if (ced.placeTool || ced.wireToolOn) return;
+  cedSelect("block", uid);
+  const b = ced.blocks.find(bb => bb.uid === uid);
+  if (!b) return;
+  const start = cedSvgPoint(ev);
+  const orig = JSON.parse(JSON.stringify(b));
+  let historyPushed = false;
+  const svg = document.getElementById("ced-svg");
+  const onMove = (mv) => {
+    if (!historyPushed) { cedPushHistory(); historyPushed = true; }
+    const p = cedSvgPoint(mv);
+    let dx = p.x - start.x, dy = p.y - start.y;
+    if (mv.shiftKey) dx = 0;
+    if (mv.ctrlKey || mv.metaKey) dy = 0;
+    const def = CED_BLOCK_DEFS[orig.type];
+    if (def && def.orient === "v") {
+      b.x1 = cedSnap(orig.x1 + dx); b.y1 = cedSnap(orig.y1 + dy); b.y2 = cedSnap(orig.y2 + dy);
+    } else if (def && def.orient === "h") {
+      b.x1 = cedSnap(orig.x1 + dx); b.x2 = cedSnap(orig.x2 + dx); b.y1 = cedSnap(orig.y1 + dy);
+    } else {
+      b.x1 = cedSnap(orig.x1 + dx); b.y1 = cedSnap(orig.y1 + dy);
+    }
+    cedRenderBlocks(); cedRenderOverlay();
+  };
+  const onUp = () => {
+    svg.removeEventListener("pointermove", onMove);
+    svg.removeEventListener("pointerup", onUp);
+    if (historyPushed) cedSave();
+  };
+  svg.addEventListener("pointermove", onMove);
+  svg.addEventListener("pointerup", onUp);
+}
+
+function cedOnCanvasClick(ev) {
+  if (ced.locked) return;
+  const p = cedSvgPoint(ev);
+  if (ced.placeTool) {
+    const def = CED_BLOCK_DEFS[ced.placeTool];
+    if (def.pts === 1) {
+      cedPushHistory();
+      const uid = cedNewUid();
+      const nb = { uid, type: ced.placeTool, x1: p.x, y1: p.y, text: ced.placeTool === "label" ? "텍스트" : "" };
+      ced.blocks.push(nb);
+      ced.placeTool = null;
+      document.querySelectorAll("#ced-palette button").forEach(b => b.classList.remove("active"));
+      cedRenderAll(); cedSave();
+      cedSelect("block", uid);
+      cedSetStatus("블록을 배치했습니다. 오른쪽 속성 패널에서 라벨/종류를 수정하세요.");
+    } else {
+      if (!ced.placePending) {
+        ced.placePending = p;
+        cedRenderOverlay();
+        cedSetStatus("두 번째 지점을 클릭하세요 (접점의 반대쪽 끝).");
+      } else {
+        cedPushHistory();
+        const uid = cedNewUid();
+        let nb;
+        if (def.orient === "h") nb = { uid, type: ced.placeTool, x1: ced.placePending.x, x2: p.x, y1: ced.placePending.y, text: "" };
+        else nb = { uid, type: ced.placeTool, x1: ced.placePending.x, y1: ced.placePending.y, y2: p.y, kind: "no", text: "" };
+        ced.blocks.push(nb);
+        ced.placePending = null; ced.placeTool = null;
+        document.querySelectorAll("#ced-palette button").forEach(b => b.classList.remove("active"));
+        cedRenderAll(); cedSave();
+        cedSelect("block", uid);
+        cedSetStatus("블록을 배치했습니다. 오른쪽 속성 패널에서 라벨/종류를 수정하세요.");
+      }
+    }
+    return;
+  }
+  if (ced.wireToolOn) {
+    if (!ced.wirePending) {
+      ced.wirePending = p;
+      cedRenderOverlay();
+      cedSetStatus("배선의 끝점을 클릭하세요.");
+    } else {
+      cedPushHistory();
+      const uid = cedNewUid();
+      const a = ced.wirePending, bpt = p;
+      let d;
+      if (a.x === bpt.x || a.y === bpt.y) d = `M${a.x} ${a.y} L${bpt.x} ${bpt.y}`;
+      else d = `M${a.x} ${a.y} V${bpt.y} H${bpt.x}`;
+      ced.wires.push({ uid, d });
+      ced.wirePending = null;
+      cedRenderAll(); cedSave();
+      cedSetStatus("배선을 추가했습니다. 계속 클릭해서 배선을 이어가거나, [배선 추가] 버튼을 다시 눌러 종료하세요.");
+    }
+    return;
+  }
+  cedSelect(null, null);
+}
+
+function cedRenderProps() {
+  const panel = document.getElementById("ced-props");
+  if (!panel) return;
+  if (ced.selType === "wire" && ced.selUid) {
+    const w = ced.wires.find(ww => ww.uid === ced.selUid);
+    panel.innerHTML = `<div style="color:#94a3b8; font-size:11px;">배선: ${w ? w.uid : ""}</div>
+      <div style="margin-top:8px; color:#64748b; font-size:10.5px;">배선은 드래그로 옮길 수 없습니다. 위치가 잘못되었으면 삭제 후 [배선 추가]로 다시 그으세요.</div>`;
+    return;
+  }
+  if (ced.selType !== "block" || !ced.selUid) {
+    panel.innerHTML = `<div style="color:#64748b;">블록을 클릭해서 선택하세요.</div>`;
+    return;
+  }
+  const b = ced.blocks.find(bb => bb.uid === ced.selUid);
+  if (!b) { panel.innerHTML = `<div style="color:#64748b;">블록을 클릭해서 선택하세요.</div>`; return; }
+  const def = CED_BLOCK_DEFS[b.type];
+  let html = `<div class="ced-prop-row"><strong>${def ? def.label : b.type}</strong></div>`;
+  html += `<label>ID<input id="ced-p-uid" value="${b.uid}" /></label>`;
+  if (b.type !== "junction") html += `<label>라벨<input id="ced-p-text" value="${b.text || ""}" /></label>`;
+  if (["contact", "eocr", "fr", "pb"].includes(b.type)) {
+    html += `<label>종류<select id="ced-p-kind"><option value="no"${b.kind !== "nc" ? " selected" : ""}>a접점(NO)</option><option value="nc"${b.kind === "nc" ? " selected" : ""}>b접점(NC)</option></select></label>`;
+  }
+  if (["contact", "eocr"].includes(b.type)) {
+    html += `<label>라벨 위치<select id="ced-p-side"><option value="right"${b.side !== "left" ? " selected" : ""}>오른쪽</option><option value="left"${b.side === "left" ? " selected" : ""}>왼쪽</option></select></label>`;
+  }
+  if (def && def.orient === "v") {
+    html += `<label>X<input id="ced-p-x1" type="number" step="10" value="${b.x1}" /></label>
+      <label>Y1<input id="ced-p-y1" type="number" step="10" value="${b.y1}" /></label>
+      <label>Y2<input id="ced-p-y2" type="number" step="10" value="${b.y2}" /></label>`;
+  } else if (def && def.orient === "h") {
+    html += `<label>X1<input id="ced-p-x1" type="number" step="10" value="${b.x1}" /></label>
+      <label>X2<input id="ced-p-x2" type="number" step="10" value="${b.x2}" /></label>
+      <label>Y<input id="ced-p-y1" type="number" step="10" value="${b.y1}" /></label>`;
+  } else {
+    html += `<label>X<input id="ced-p-x1" type="number" step="10" value="${b.x1}" /></label>
+      <label>Y<input id="ced-p-y1" type="number" step="10" value="${b.y1}" /></label>`;
+  }
+  panel.innerHTML = html;
+
+  const bindField = (id, field, isNum) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("change", () => {
+      cedPushHistory();
+      b[field] = isNum ? (parseFloat(el.value) || 0) : el.value;
+      cedRenderAll(); cedSave();
+    });
+  };
+  const uidEl = document.getElementById("ced-p-uid");
+  if (uidEl) uidEl.addEventListener("change", () => {
+    const newUid = uidEl.value.trim();
+    if (!newUid || newUid === b.uid) return;
+    if (ced.blocks.some(bb => bb.uid === newUid)) { cedSetStatus("이미 사용 중인 ID입니다."); uidEl.value = b.uid; return; }
+    cedPushHistory();
+    b.uid = newUid; ced.selUid = newUid;
+    cedRenderAll(); cedSave();
+  });
+  bindField("ced-p-text", "text");
+  bindField("ced-p-kind", "kind");
+  bindField("ced-p-side", "side");
+  bindField("ced-p-x1", "x1", true);
+  bindField("ced-p-x2", "x2", true);
+  bindField("ced-p-y1", "y1", true);
+  bindField("ced-p-y2", "y2", true);
+}
+
+function cedDeleteSelected() {
+  if (ced.locked) return;
+  if (ced.selType === "block" && ced.selUid) {
+    cedPushHistory();
+    ced.blocks = ced.blocks.filter(b => b.uid !== ced.selUid);
+    ced.selType = null; ced.selUid = null;
+    cedRenderAll(); cedSave();
+  } else if (ced.selType === "wire" && ced.selUid) {
+    cedPushHistory();
+    ced.wires = ced.wires.filter(w => w.uid !== ced.selUid);
+    ced.selType = null; ced.selUid = null;
+    cedRenderAll(); cedSave();
+  }
+}
+
+function cedCopySelected() {
+  if (ced.selType === "block" && ced.selUid) {
+    const b = ced.blocks.find(bb => bb.uid === ced.selUid);
+    if (b) { ced.clipboard = JSON.parse(JSON.stringify(b)); cedSetStatus("복사했습니다. Ctrl+V 또는 [붙여넣기]로 붙여넣으세요."); }
+  }
+}
+
+function cedPasteClipboard() {
+  if (ced.locked || !ced.clipboard) return;
+  cedPushHistory();
+  const nb = JSON.parse(JSON.stringify(ced.clipboard));
+  nb.uid = cedNewUid();
+  nb.x1 = (nb.x1 || 0) + 20;
+  if (nb.x2 !== undefined) nb.x2 += 20;
+  nb.y1 = (nb.y1 || 0) + 20;
+  if (nb.y2 !== undefined) nb.y2 += 20;
+  ced.blocks.push(nb);
+  cedRenderAll(); cedSave();
+  cedSelect("block", nb.uid);
+}
+
+function cedBlockCallText(b) {
+  const q = (s) => JSON.stringify(s || "");
+  switch (b.type) {
+    case "contact": return `nsBlockContact(${q(b.uid)}, ${b.x1}, ${b.y1}, ${b.y2}, ${q(b.kind || "no")}, ${q(b.text)}, { side: ${q(b.side || "right")}${b.staticBar ? ", staticBar: true" : ""}${b.color ? `, color: ${q(b.color)}` : ""} })`;
+    case "eocr": return `nsBlockContactEOCR(${q(b.uid)}, ${b.x1}, ${b.y1}, ${b.y2}, ${q(b.kind || "no")}, ${q(b.text)}, { side: ${q(b.side || "right")} })`;
+    case "eocrH": return `nsBlockContactEOCRH(${q(b.uid)}, ${b.x1}, ${b.x2}, ${b.y1}, ${q(b.text)})`;
+    case "fr": return `nsBlockContactFR(${q(b.uid)}, ${b.x1}, ${b.y1}, ${b.y2}, ${q(b.kind || "no")}, ${q(b.text)})`;
+    case "pb": return `nsBlockContactPB(${q(b.uid)}, ${b.x1}, ${b.y1}, ${b.y2}, ${q(b.kind || "no")}, ${q(b.text)}${b.color ? `, { color: ${q(b.color)} }` : ""})`;
+    case "onDelay": return `nsBlockContactOnDelay(${q(b.uid)}, ${b.x1}, ${b.y1}, ${b.y2}, ${q(b.text)})`;
+    case "coil": return `nsBlockCoil(${q(b.uid)}, ${b.x1}, ${b.y1}, ${q(b.text)}${b.cls ? `, { cls: ${q(b.cls)} }` : ""})`;
+    case "coilRect": {
+      const opts = [];
+      if (b.cls) opts.push(`cls: ${q(b.cls)}`);
+      if (b.sub) opts.push(`sub: ${q(b.sub)}`);
+      if (b.subId) opts.push(`subId: ${q(b.subId)}`);
+      if (b.subColor) opts.push(`subColor: ${q(b.subColor)}`);
+      return `nsBlockCoilRect(${q(b.uid)}, ${b.x1}, ${b.y1}, ${b.w || 36}, ${b.h || 36}, ${q(b.text)}${opts.length ? `, { ${opts.join(", ")} }` : ""})`;
+    }
+    case "junction": return `nsJunctionDot(${b.x1}, ${b.y1})`;
+    case "label": return JSON.stringify(`<text x="${b.x1}" y="${b.y1}" text-anchor="middle" class="label">${b.text || ""}</text>`);
+    default: return `""`;
+  }
+}
+
+function cedExportCode() {
+  const ta = document.getElementById("ced-export-text");
+  const lines = [];
+  lines.push(`function ns${ced.dNum}ControlCircuitSVG() {`);
+  lines.push("  return `");
+  ced.blocks.forEach(b => { lines.push(`    \${${cedBlockCallText(b)}}`); });
+  ced.wires.forEach(w => {
+    if (w.raw) lines.push(`    ${w.raw}`);
+    else lines.push(`    <path id="${w.uid}" class="wire ctrl" d="${w.d}"/>`);
+  });
+  lines.push("  `;");
+  lines.push("}");
+  ta.value = lines.join("\n");
+}
+
+function cedBuildPalette() {
+  const pal = document.getElementById("ced-palette");
+  pal.innerHTML = "";
+  Object.keys(CED_BLOCK_DEFS).forEach(type => {
+    const def = CED_BLOCK_DEFS[type];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = def.label;
+    btn.addEventListener("click", () => {
+      if (ced.locked) return;
+      const isActive = ced.placeTool === type;
+      document.querySelectorAll("#ced-palette button").forEach(b => b.classList.remove("active"));
+      ced.placePending = null;
+      ced.wireToolOn = false; ced.wirePending = null;
+      document.getElementById("ced-wire-tool").classList.remove("active");
+      if (isActive) { ced.placeTool = null; cedSetStatus("배치를 취소했습니다."); }
+      else {
+        ced.placeTool = type; btn.classList.add("active");
+        cedSetStatus(def.pts === 1 ? "캔버스를 클릭해 배치하세요." : "첫 번째 지점을 클릭하세요.");
+      }
+      cedRenderOverlay();
+    });
+    pal.appendChild(btn);
+  });
+}
+
+function cedOpen() {
+  const modal = document.getElementById("ctrl-editor-modal");
+  const dsel = document.getElementById("ced-drawing-select");
+  if (!dsel.options.length) {
+    for (let i = 2; i <= 18; i++) {
+      const num = String(i).padStart(2, "0");
+      const opt = document.createElement("option");
+      opt.value = num; opt.textContent = `도면 ${num}번`;
+      dsel.appendChild(opt);
+    }
+  }
+  const current = (typeof dSel !== "undefined" && dSel.value !== "01") ? dSel.value : "02";
+  dsel.value = current;
+  cedBuildPalette();
+  cedLoadDrawing(current);
+  modal.classList.add("open");
+}
+
+document.getElementById("openCtrlEditorBtn").addEventListener("click", cedOpen);
+document.getElementById("ced-close").addEventListener("click", () => {
+  document.getElementById("ctrl-editor-modal").classList.remove("open");
+});
+document.getElementById("ced-drawing-select").addEventListener("change", (e) => cedLoadDrawing(e.target.value));
+document.getElementById("ced-lock-toggle").addEventListener("change", (e) => {
+  ced.locked = e.target.checked;
+  cedSave();
+  cedUpdateLockUI();
+});
+document.getElementById("ced-undo").addEventListener("click", cedUndo);
+document.getElementById("ced-copy").addEventListener("click", cedCopySelected);
+document.getElementById("ced-paste").addEventListener("click", cedPasteClipboard);
+document.getElementById("ced-delete").addEventListener("click", cedDeleteSelected);
+document.getElementById("ced-reset").addEventListener("click", () => {
+  if (ced.locked) return;
+  if (!confirm("현재 도면의 편집 내용을 기본값으로 초기화할까요? (되돌릴 수 없습니다)")) return;
+  try { localStorage.removeItem(cedStorageKey(ced.dNum)); } catch (e) {}
+  cedLoadDrawing(ced.dNum);
+});
+document.getElementById("ced-wire-tool").addEventListener("click", () => {
+  if (ced.locked) return;
+  ced.placeTool = null; ced.placePending = null;
+  document.querySelectorAll("#ced-palette button").forEach(b => b.classList.remove("active"));
+  ced.wireToolOn = !ced.wireToolOn;
+  ced.wirePending = null;
+  document.getElementById("ced-wire-tool").classList.toggle("active", ced.wireToolOn);
+  cedSetStatus(ced.wireToolOn ? "캔버스에서 배선의 시작점을 클릭하세요." : "배선 추가 도구를 종료했습니다.");
+  cedRenderOverlay();
+});
+document.getElementById("ced-export-toggle").addEventListener("click", () => {
+  const ta = document.getElementById("ced-export-text");
+  if (ta.style.display === "none") { cedExportCode(); ta.style.display = "block"; }
+  else ta.style.display = "none";
+});
+document.getElementById("ced-svg").addEventListener("pointerdown", (ev) => {
+  if (ev.target.closest(".ced-block") || ev.target.closest(".ced-wire") || ev.target.closest(".ced-wire-raw")) return;
+  cedOnCanvasClick(ev);
+});
+document.addEventListener("keydown", (ev) => {
+  const modal = document.getElementById("ctrl-editor-modal");
+  if (!modal.classList.contains("open") || ced.locked) return;
+  const tag = (ev.target && ev.target.tagName) || "";
+  if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+  if (ev.key === "Delete" || ev.key === "Backspace") { ev.preventDefault(); cedDeleteSelected(); }
+  else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z") { ev.preventDefault(); cedUndo(); }
+  else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "c") { ev.preventDefault(); cedCopySelected(); }
+  else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "v") { ev.preventDefault(); cedPasteClipboard(); }
+});
+
 function ns2ControlCircuitSVG() {
   return `
     <text x="900" y="32" text-anchor="middle" class="label" fill="#334155">도면 02번 제어회로 (EOCR(a)→YL·BZ / 자동(FLS) 또는 수동(PB1자기유지 X)→X·T / X+T한시→FR점멸→MC1·MC2 교대)</text>
