@@ -3106,7 +3106,7 @@ function ns2ControlCircuitSVG() {
 
     <!-- EOCR 트립(a) -> YL/BZ 직결 (FR 경유 없음) -->
     <path id="ns2-w-eocr-a-top" class="wire ctrl" d="M440 170 H480"/>
-    ${nsBlockContact("ns2-c-eocr-no", 480, 170, 210, "no", "EOCR", { side: "left" })}
+    ${nsBlockContactEOCR("ns2-c-eocr-no", 480, 170, 210, "no", "EOCR", { side: "left" })}
     <path id="ns2-w-eocr-a-out" class="wire ctrl" d="M480 210 V230 H660"/>
     <path id="ns2-w-yl-top" class="wire ctrl" d="M580 230 V425"/>
     ${nsBlockCoil("ns2-lamp-yl", 580, 450, "YL", { cls: "lamp-yl" })}
