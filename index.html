@@ -294,6 +294,7 @@
     #ced-palette button { font-size:11px; padding:4px 9px; border-radius:5px; border:1px solid #475569; background:#334155; color:#e2e8f0; cursor:pointer; }
     #ced-palette button.active { background:#0284c7; border-color:#38bdf8; color:#fff; }
     #ced-wire-tool.active { background:#0284c7; border-color:#38bdf8; color:#fff; }
+    #ced-hmove-tool.active { background:#7c3aed; border-color:#a78bfa; color:#fff; }
     #ced-props label { display:block; margin-top:6px; }
     #ced-props input, #ced-props select { width:100%; margin-top:2px; padding:4px 6px; font-size:11.5px; background:#0f172a; color:#fff; border:1px solid #475569; border-radius:4px; }
     #ced-props .ced-prop-row { margin-bottom:6px; }
@@ -1596,6 +1597,7 @@
       <div id="ced-palette" style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:6px;"></div>
       <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;">
         <button type="button" id="ced-wire-tool" class="btn-cancel" style="font-size:11px; padding:3px 9px;">📏 배선 추가(클릭투클릭)</button>
+        <button type="button" id="ced-hmove-tool" class="btn-cancel" style="font-size:11px; padding:3px 9px;" title="블록을 클릭한 뒤 이동할 위치를 클릭하면 가로로만 이동합니다">↔ 좌우 이동(클릭투클릭)</button>
         <button type="button" id="ced-undo" class="btn-cancel" style="font-size:11px; padding:3px 9px;">↩ 실행취소</button>
         <button type="button" id="ced-copy" class="btn-cancel" style="font-size:11px; padding:3px 9px;">⧉ 복사</button>
         <button type="button" id="ced-paste" class="btn-cancel" style="font-size:11px; padding:3px 9px;">📋 붙여넣기</button>
@@ -3212,82 +3214,152 @@ function cedBlockBBox(b) {
   return { x: b.x1 - 22, y: b.y1 - 22, w: 44, h: 44 };
 }
 
+// 블록의 상/하 핀 y좌표 (접점류: y1=위핀, y2=아래핀 / 코일·표시등류: 중심에서 ±20)
+function cedPinY(b, pin) {
+  if (!b) return 0;
+  const def = CED_BLOCK_DEFS[b.type];
+  if (def && def.orient === "v") return pin === "top" ? b.y1 : b.y2;
+  if (b.type === "coil" || b.type === "coilRect") return pin === "top" ? b.y1 - 20 : b.y1 + 20;
+  return b.y1;
+}
+
+// 배선 d 문자열 <-> 절대좌표 점 목록(서브패스 배열) 변환. M/H/V/L 절대좌표 명령만 사용.
+function cedParsePath(d) {
+  const subpaths = [];
+  let cur = null, curX = 0, curY = 0;
+  const tokens = d.match(/[MHVLmhvl][^MHVLmhvl]*/g) || [];
+  tokens.forEach(tok => {
+    const cmd = tok[0].toUpperCase();
+    const nums = tok.slice(1).trim().split(/[\s,]+/).filter(s => s.length).map(Number);
+    if (cmd === "M") { curX = nums[0]; curY = nums[1]; cur = [{ x: curX, y: curY }]; subpaths.push(cur); }
+    else if (cmd === "H") { curX = nums[0]; cur.push({ x: curX, y: curY }); }
+    else if (cmd === "V") { curY = nums[0]; cur.push({ x: curX, y: curY }); }
+    else if (cmd === "L") { curX = nums[0]; curY = nums[1]; cur.push({ x: curX, y: curY }); }
+  });
+  return subpaths;
+}
+function cedBuildPath(subpaths) {
+  return subpaths.map(pts => {
+    let s = `M${pts[0].x} ${pts[0].y}`;
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i], prev = pts[i - 1];
+      if (p.x === prev.x && p.y !== prev.y) s += ` V${p.y}`;
+      else if (p.y === prev.y && p.x !== prev.x) s += ` H${p.x}`;
+      else if (p.x !== prev.x && p.y !== prev.y) s += ` L${p.x} ${p.y}`;
+    }
+    return s;
+  }).join(" ");
+}
+
+// 특정 블록(uid)이 이동했을 때, 그 블록의 핀에 붙어있는(attach) 배선들의 d를 현재 위치로 재계산
+function cedRecomputeAttachedWires(movedUid) {
+  const target = ced.blocks.find(b => b.uid === movedUid);
+  if (!target) return;
+  ced.wires.forEach(w => {
+    if (!w.attach || !w.attach.length || !w.d) return;
+    const subpaths = cedParsePath(w.d);
+    let touched = false;
+    w.attach.forEach(a => {
+      if (a.uid !== movedUid) return;
+      if (!subpaths[a.si] || !subpaths[a.si][a.pi]) return;
+      subpaths[a.si][a.pi].y = cedPinY(target, a.pin) + a.gap;
+      touched = true;
+    });
+    if (touched) w.d = cedBuildPath(subpaths);
+  });
+}
+
 // 01번 도면과 동일한 구조의 제어회로 시드 데이터를 임의의 도면(02~18번)에 대해 생성.
 // nsControlCircuitSVG()와 완전히 동일한 좌표 테이블을 사용하므로, 에디터에서 불러온 블록을
 // 이동/편집하면 실제 시뮬레이션 화면과 즉시 대응된다.
 function cedSeedFor(prefix, coilX) {
   const cx = coilX || 405;
   const O = (n) => cx + n;
-  return {
-    blocks: [
-      { uid: `${prefix}-c-eocr-nc`, type: "eocrH", x1: O(53), x2: O(99), y1: 100, text: "" },
-      { uid: `${prefix}-c-eocr-no`, type: "eocr", x1: O(65), y1: 255, y2: 295, kind: "no", text: "EOCR" },
-      { uid: `${prefix}-coil-fr`, type: "coil", x1: O(65), y1: 455, text: "FR", sub: "1.0s", subId: `${prefix}-fr-disp`, subColor: "#d97706" },
-      { uid: `${prefix}-c-fr-nc`, type: "fr", x1: O(120), y1: 345, y2: 385, kind: "nc", text: "FR" },
-      { uid: `${prefix}-lamp-yl`, type: "coil", x1: O(120), y1: 455, text: "YL", cls: "lamp-yl" },
-      { uid: `${prefix}-c-fr-no`, type: "fr", x1: O(180), y1: 345, y2: 385, kind: "no", text: "FR" },
-      { uid: `${prefix}-coil-bz`, type: "coilRect", x1: O(180), y1: 455, w: 36, h: 36, text: "BZ", cls: "bz-box" },
-      { uid: `${prefix}-c-ss-a`, type: "contact", x1: O(310), y1: 147, y2: 193, kind: "no", text: "A", side: "left" },
-      { uid: `${prefix}-c-ss-m`, type: "contact", x1: O(390), y1: 147, y2: 193, kind: "nc", text: "M", side: "left" },
-      { uid: `${prefix}-coil-fls`, type: "coilRect", x1: O(224), y1: 455, w: 34, h: 36, text: "FLS" },
-      { uid: `${prefix}-c-fls-no`, type: "contact", x1: O(310), y1: 275, y2: 315, kind: "no", text: "FLS" },
-      { uid: `${prefix}-coil-x`, type: "coil", x1: O(310), y1: 455, text: "X" },
-      { uid: `${prefix}-c-pb0`, type: "pb", x1: O(390), y1: 215, y2: 255, kind: "nc", text: "PB0", color: "#dc2626" },
-      { uid: `${prefix}-c-pb1`, type: "pb", x1: O(390), y1: 295, y2: 335, kind: "no", text: "PB1", color: "#16a34a" },
-      { uid: `${prefix}-c-t-hold`, type: "contact", x1: O(458), y1: 295, y2: 335, kind: "no", text: "T" },
-      { uid: `${prefix}-c-x-nc`, type: "contact", x1: O(390), y1: 380, y2: 415, kind: "nc", text: "X" },
-      { uid: `${prefix}-coil-t`, type: "coil", x1: O(390), y1: 455, text: "T", sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" },
-      { uid: `${prefix}-c-x-no`, type: "contact", x1: O(515), y1: 165, y2: 205, kind: "no", text: "X" },
-      { uid: `${prefix}-coil-mc1`, type: "coil", x1: O(515), y1: 455, text: "MC1" },
-      { uid: `${prefix}-c-t-on`, type: "onDelay", x1: O(580), y1: 375, y2: 415, text: "T" },
-      { uid: `${prefix}-coil-mc2`, type: "coil", x1: O(580), y1: 455, text: "MC2" },
-      { uid: `${prefix}-c-mc1-a`, type: "contact", x1: O(645), y1: 165, y2: 205, kind: "no", text: "MC1" },
-      { uid: `${prefix}-lamp-rl`, type: "coil", x1: O(645), y1: 455, text: "RL", cls: "lamp-rl" },
-      { uid: `${prefix}-c-mc2-a`, type: "contact", x1: O(705), y1: 165, y2: 205, kind: "no", text: "MC2" },
-      { uid: `${prefix}-lamp-gl`, type: "coil", x1: O(705), y1: 455, text: "GL", cls: "lamp-gl" }
-    ],
-    wires: [
-      { uid: `${prefix}-w-eocr-a-top`, d: `M${cx} 215 H${O(65)} V251` },
-      { uid: `${prefix}-w-bus-top`, d: `M${O(101)} 100 H${O(705)}` },
-      { uid: `${prefix}-w-fr-branch`, d: `M${O(65)} 299 V325 H${O(180)} V341` },
-      { uid: `${prefix}-w-fr-coil-line`, d: `M${O(65)} 325 V435` },
-      { uid: `${prefix}-w-fr-ret`, d: `M${O(65)} 475 V515` },
-      { uid: `${prefix}-w-yl-top`, d: `M${O(120)} 325 V341` },
-      { uid: `${prefix}-w-yl-bot`, d: `M${O(120)} 389 V435` },
-      { uid: `${prefix}-w-yl-ret`, d: `M${O(120)} 475 V515` },
-      { uid: `${prefix}-w-bz-bot`, d: `M${O(180)} 389 V435` },
-      { uid: `${prefix}-w-bz-ret`, d: `M${O(180)} 475 V515` },
-      { uid: `${prefix}-w-ss-a-top`, d: `M${O(310)} 100 V146` },
-      { uid: `${prefix}-w-ss-m-top`, d: `M${O(390)} 100 V146` },
-      { uid: `${prefix}-w-ss-interlock`, raw: `<line x1="${O(318)}" y1="170" x2="${O(386)}" y2="170" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3"/>` },
-      { uid: `${prefix}-w-fls-supply`, d: `M${O(310)} 194 V225 H${O(224)} V437` },
-      { uid: `${prefix}-w-fls-ret`, d: `M${O(224)} 473 V515` },
-      { uid: `${prefix}-w-fls-a-top`, d: `M${O(310)} 225 V271` },
-      { uid: `${prefix}-w-x-coil`, d: `M${O(310)} 319 V435` },
-      { uid: `${prefix}-w-x-ret`, d: `M${O(310)} 475 V515` },
-      { uid: `${prefix}-w-pb0-top`, d: `M${O(390)} 194 V211` },
-      { uid: `${prefix}-w-pb1-top`, d: `M${O(390)} 259 V291` },
-      { uid: `${prefix}-w-t-hold-top`, d: `M${O(390)} 275 H${O(458)} V291` },
-      { uid: `${prefix}-w-t-hold-bot`, d: `M${O(458)} 339 V358 H${O(390)}` },
-      { uid: `${prefix}-w-t-x-top`, d: `M${O(390)} 339 V376` },
-      { uid: `${prefix}-w-t-coil`, d: `M${O(390)} 419 V435` },
-      { uid: `${prefix}-w-t-ret`, d: `M${O(390)} 475 V515` },
-      { uid: `${prefix}-w-x-no-top`, d: `M${O(515)} 100 V161` },
-      { uid: `${prefix}-w-mc1-bus`, d: `M${O(390)} 358 H${O(515)} V435 M${O(515)} 209 V358` },
-      { uid: `${prefix}-w-mc1-ret`, d: `M${O(515)} 475 V515` },
-      { uid: `${prefix}-w-mc2-top`, d: `M${O(515)} 358 H${O(580)} V371` },
-      { uid: `${prefix}-w-mc2-coil`, d: `M${O(580)} 419 V435` },
-      { uid: `${prefix}-w-mc2-ret`, d: `M${O(580)} 475 V515` },
-      { uid: `${prefix}-w-rl-top`, d: `M${O(645)} 100 V161` },
-      { uid: `${prefix}-w-rl-bot`, d: `M${O(645)} 209 V435` },
-      { uid: `${prefix}-w-rl-ret`, d: `M${O(645)} 475 V515` },
-      { uid: `${prefix}-w-gl-top`, d: `M${O(705)} 100 V161` },
-      { uid: `${prefix}-w-gl-bot`, d: `M${O(705)} 209 V435` },
-      { uid: `${prefix}-w-gl-ret`, d: `M${O(705)} 475 V515` },
-      { uid: `${prefix}-w-ret-bus`, d: `M${cx} 515 H${O(705)}` }
-    ],
-    locked: false
-  };
+  const blocks = [
+    { uid: `${prefix}-c-eocr-nc`, type: "eocrH", x1: O(53), x2: O(99), y1: 100, text: "" },
+    { uid: `${prefix}-c-eocr-no`, type: "eocr", x1: O(65), y1: 255, y2: 295, kind: "no", text: "EOCR" },
+    { uid: `${prefix}-coil-fr`, type: "coil", x1: O(65), y1: 455, text: "FR", sub: "1.0s", subId: `${prefix}-fr-disp`, subColor: "#d97706" },
+    { uid: `${prefix}-c-fr-nc`, type: "fr", x1: O(120), y1: 345, y2: 385, kind: "nc", text: "FR" },
+    { uid: `${prefix}-lamp-yl`, type: "coil", x1: O(120), y1: 455, text: "YL", cls: "lamp-yl" },
+    { uid: `${prefix}-c-fr-no`, type: "fr", x1: O(180), y1: 345, y2: 385, kind: "no", text: "FR" },
+    { uid: `${prefix}-coil-bz`, type: "coilRect", x1: O(180), y1: 455, w: 36, h: 36, text: "BZ", cls: "bz-box" },
+    { uid: `${prefix}-c-ss-a`, type: "contact", x1: O(310), y1: 147, y2: 193, kind: "no", text: "A", side: "left" },
+    { uid: `${prefix}-c-ss-m`, type: "contact", x1: O(390), y1: 147, y2: 193, kind: "nc", text: "M", side: "left" },
+    { uid: `${prefix}-coil-fls`, type: "coilRect", x1: O(224), y1: 455, w: 34, h: 36, text: "FLS" },
+    { uid: `${prefix}-c-fls-no`, type: "contact", x1: O(310), y1: 275, y2: 315, kind: "no", text: "FLS" },
+    { uid: `${prefix}-coil-x`, type: "coil", x1: O(310), y1: 455, text: "X" },
+    { uid: `${prefix}-c-pb0`, type: "pb", x1: O(390), y1: 215, y2: 255, kind: "nc", text: "PB0", color: "#dc2626" },
+    { uid: `${prefix}-c-pb1`, type: "pb", x1: O(390), y1: 295, y2: 335, kind: "no", text: "PB1", color: "#16a34a" },
+    { uid: `${prefix}-c-t-hold`, type: "contact", x1: O(458), y1: 295, y2: 335, kind: "no", text: "T" },
+    { uid: `${prefix}-c-x-nc`, type: "contact", x1: O(390), y1: 380, y2: 415, kind: "nc", text: "X" },
+    { uid: `${prefix}-coil-t`, type: "coil", x1: O(390), y1: 455, text: "T", sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" },
+    { uid: `${prefix}-c-x-no`, type: "contact", x1: O(515), y1: 165, y2: 205, kind: "no", text: "X" },
+    { uid: `${prefix}-coil-mc1`, type: "coil", x1: O(515), y1: 455, text: "MC1" },
+    { uid: `${prefix}-c-t-on`, type: "onDelay", x1: O(580), y1: 375, y2: 415, text: "T" },
+    { uid: `${prefix}-coil-mc2`, type: "coil", x1: O(580), y1: 455, text: "MC2" },
+    { uid: `${prefix}-c-mc1-a`, type: "contact", x1: O(645), y1: 165, y2: 205, kind: "no", text: "MC1" },
+    { uid: `${prefix}-lamp-rl`, type: "coil", x1: O(645), y1: 455, text: "RL", cls: "lamp-rl" },
+    { uid: `${prefix}-c-mc2-a`, type: "contact", x1: O(705), y1: 165, y2: 205, kind: "no", text: "MC2" },
+    { uid: `${prefix}-lamp-gl`, type: "coil", x1: O(705), y1: 455, text: "GL", cls: "lamp-gl" }
+  ];
+  const byUid = {};
+  blocks.forEach(b => { byUid[b.uid] = b; });
+  // d 문자열의 특정 점이 어떤 블록의 어떤 핀을 따라가야 하는지 기록 (gap은 그 시점 좌표 차이로 자동 계산)
+  function attach(uid, d, atts) {
+    const subpaths = cedParsePath(d);
+    const resolved = (atts || []).map(a => ({
+      si: a.si, pi: a.pi, uid: a.uid, pin: a.pin,
+      gap: subpaths[a.si][a.pi].y - cedPinY(byUid[a.uid], a.pin)
+    }));
+    return { uid, d, attach: resolved };
+  }
+  const EN = `${prefix}-c-eocr-no`, FRC = `${prefix}-coil-fr`, FNC = `${prefix}-c-fr-nc`, FNO = `${prefix}-c-fr-no`;
+  const YL = `${prefix}-lamp-yl`, BZ = `${prefix}-coil-bz`, SSA = `${prefix}-c-ss-a`, SSM = `${prefix}-c-ss-m`;
+  const FLSC = `${prefix}-coil-fls`, FLSNO = `${prefix}-c-fls-no`, XC = `${prefix}-coil-x`;
+  const PB0 = `${prefix}-c-pb0`, PB1 = `${prefix}-c-pb1`, THOLD = `${prefix}-c-t-hold`, XNC = `${prefix}-c-x-nc`;
+  const TC = `${prefix}-coil-t`, XNO = `${prefix}-c-x-no`, MC1C = `${prefix}-coil-mc1`, TON = `${prefix}-c-t-on`;
+  const MC2C = `${prefix}-coil-mc2`, MC1A = `${prefix}-c-mc1-a`, RL = `${prefix}-lamp-rl`, MC2A = `${prefix}-c-mc2-a`, GL = `${prefix}-lamp-gl`;
+  const wires = [
+    attach(`${prefix}-w-eocr-a-top`, `M${cx} 215 H${O(65)} V251`, [{ si: 0, pi: 2, uid: EN, pin: "top" }]),
+    { uid: `${prefix}-w-bus-top`, d: `M${O(101)} 100 H${O(705)}` },
+    attach(`${prefix}-w-fr-branch`, `M${O(65)} 299 V325 H${O(180)} V341`, [{ si: 0, pi: 0, uid: EN, pin: "bottom" }, { si: 0, pi: 3, uid: FNO, pin: "top" }]),
+    attach(`${prefix}-w-fr-coil-line`, `M${O(65)} 325 V435`, [{ si: 0, pi: 1, uid: FRC, pin: "top" }]),
+    attach(`${prefix}-w-fr-ret`, `M${O(65)} 475 V515`, [{ si: 0, pi: 0, uid: FRC, pin: "bottom" }]),
+    attach(`${prefix}-w-yl-top`, `M${O(120)} 325 V341`, [{ si: 0, pi: 1, uid: FNC, pin: "top" }]),
+    attach(`${prefix}-w-yl-bot`, `M${O(120)} 389 V435`, [{ si: 0, pi: 0, uid: FNC, pin: "bottom" }, { si: 0, pi: 1, uid: YL, pin: "top" }]),
+    attach(`${prefix}-w-yl-ret`, `M${O(120)} 475 V515`, [{ si: 0, pi: 0, uid: YL, pin: "bottom" }]),
+    attach(`${prefix}-w-bz-bot`, `M${O(180)} 389 V435`, [{ si: 0, pi: 0, uid: FNO, pin: "bottom" }, { si: 0, pi: 1, uid: BZ, pin: "top" }]),
+    attach(`${prefix}-w-bz-ret`, `M${O(180)} 475 V515`, [{ si: 0, pi: 0, uid: BZ, pin: "bottom" }]),
+    attach(`${prefix}-w-ss-a-top`, `M${O(310)} 100 V146`, [{ si: 0, pi: 1, uid: SSA, pin: "top" }]),
+    attach(`${prefix}-w-ss-m-top`, `M${O(390)} 100 V146`, [{ si: 0, pi: 1, uid: SSM, pin: "top" }]),
+    { uid: `${prefix}-w-ss-interlock`, raw: `<line x1="${O(318)}" y1="170" x2="${O(386)}" y2="170" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3"/>` },
+    attach(`${prefix}-w-fls-supply`, `M${O(310)} 194 V225 H${O(224)} V437`, [{ si: 0, pi: 0, uid: SSA, pin: "bottom" }, { si: 0, pi: 3, uid: FLSC, pin: "top" }]),
+    attach(`${prefix}-w-fls-ret`, `M${O(224)} 473 V515`, [{ si: 0, pi: 0, uid: FLSC, pin: "bottom" }]),
+    attach(`${prefix}-w-fls-a-top`, `M${O(310)} 225 V271`, [{ si: 0, pi: 1, uid: FLSNO, pin: "top" }]),
+    attach(`${prefix}-w-x-coil`, `M${O(310)} 319 V435`, [{ si: 0, pi: 0, uid: FLSNO, pin: "bottom" }, { si: 0, pi: 1, uid: XC, pin: "top" }]),
+    attach(`${prefix}-w-x-ret`, `M${O(310)} 475 V515`, [{ si: 0, pi: 0, uid: XC, pin: "bottom" }]),
+    attach(`${prefix}-w-pb0-top`, `M${O(390)} 194 V211`, [{ si: 0, pi: 0, uid: SSM, pin: "bottom" }, { si: 0, pi: 1, uid: PB0, pin: "top" }]),
+    attach(`${prefix}-w-pb1-top`, `M${O(390)} 259 V291`, [{ si: 0, pi: 0, uid: PB0, pin: "bottom" }, { si: 0, pi: 1, uid: PB1, pin: "top" }]),
+    attach(`${prefix}-w-t-hold-top`, `M${O(390)} 275 H${O(458)} V291`, [{ si: 0, pi: 2, uid: THOLD, pin: "top" }]),
+    attach(`${prefix}-w-t-hold-bot`, `M${O(458)} 339 V358 H${O(390)}`, [{ si: 0, pi: 0, uid: THOLD, pin: "bottom" }]),
+    attach(`${prefix}-w-t-x-top`, `M${O(390)} 339 V376`, [{ si: 0, pi: 0, uid: PB1, pin: "bottom" }, { si: 0, pi: 1, uid: XNC, pin: "top" }]),
+    attach(`${prefix}-w-t-coil`, `M${O(390)} 419 V435`, [{ si: 0, pi: 0, uid: XNC, pin: "bottom" }, { si: 0, pi: 1, uid: TC, pin: "top" }]),
+    attach(`${prefix}-w-t-ret`, `M${O(390)} 475 V515`, [{ si: 0, pi: 0, uid: TC, pin: "bottom" }]),
+    attach(`${prefix}-w-x-no-top`, `M${O(515)} 100 V161`, [{ si: 0, pi: 1, uid: XNO, pin: "top" }]),
+    attach(`${prefix}-w-mc1-bus`, `M${O(390)} 358 H${O(515)} V435 M${O(515)} 209 V358`, [{ si: 0, pi: 2, uid: MC1C, pin: "top" }, { si: 1, pi: 0, uid: XNO, pin: "bottom" }]),
+    attach(`${prefix}-w-mc1-ret`, `M${O(515)} 475 V515`, [{ si: 0, pi: 0, uid: MC1C, pin: "bottom" }]),
+    attach(`${prefix}-w-mc2-top`, `M${O(515)} 358 H${O(580)} V371`, [{ si: 0, pi: 2, uid: TON, pin: "top" }]),
+    attach(`${prefix}-w-mc2-coil`, `M${O(580)} 419 V435`, [{ si: 0, pi: 0, uid: TON, pin: "bottom" }, { si: 0, pi: 1, uid: MC2C, pin: "top" }]),
+    attach(`${prefix}-w-mc2-ret`, `M${O(580)} 475 V515`, [{ si: 0, pi: 0, uid: MC2C, pin: "bottom" }]),
+    attach(`${prefix}-w-rl-top`, `M${O(645)} 100 V161`, [{ si: 0, pi: 1, uid: MC1A, pin: "top" }]),
+    attach(`${prefix}-w-rl-bot`, `M${O(645)} 209 V435`, [{ si: 0, pi: 0, uid: MC1A, pin: "bottom" }, { si: 0, pi: 1, uid: RL, pin: "top" }]),
+    attach(`${prefix}-w-rl-ret`, `M${O(645)} 475 V515`, [{ si: 0, pi: 0, uid: RL, pin: "bottom" }]),
+    attach(`${prefix}-w-gl-top`, `M${O(705)} 100 V161`, [{ si: 0, pi: 1, uid: MC2A, pin: "top" }]),
+    attach(`${prefix}-w-gl-bot`, `M${O(705)} 209 V435`, [{ si: 0, pi: 0, uid: MC2A, pin: "bottom" }, { si: 0, pi: 1, uid: GL, pin: "top" }]),
+    attach(`${prefix}-w-gl-ret`, `M${O(705)} 475 V515`, [{ si: 0, pi: 0, uid: GL, pin: "bottom" }]),
+    { uid: `${prefix}-w-ret-bus`, d: `M${cx} 515 H${O(705)}` }
+  ];
+  return { blocks, wires, locked: false };
 }
 
 const ced = {
@@ -3296,6 +3368,7 @@ const ced = {
   history: [], clipboard: null,
   placeTool: null, placePending: null,
   wireToolOn: false, wirePending: null,
+  hmoveToolOn: false, hmovePendingUid: null,
   uidSeq: 1
 };
 
@@ -3305,9 +3378,12 @@ function cedLoadDrawing(dNum) {
   ced.dNum = dNum;
   ced.selType = null; ced.selUid = null; ced.history = [];
   ced.placeTool = null; ced.placePending = null; ced.wireToolOn = false; ced.wirePending = null;
+  ced.hmoveToolOn = false; ced.hmovePendingUid = null;
   document.querySelectorAll("#ced-palette button").forEach(b => b.classList.remove("active"));
   const wireBtn = document.getElementById("ced-wire-tool");
   if (wireBtn) wireBtn.classList.remove("active");
+  const hmoveBtn = document.getElementById("ced-hmove-tool");
+  if (hmoveBtn) hmoveBtn.classList.remove("active");
   const expTa = document.getElementById("ced-export-text");
   if (expTa) expTa.style.display = "none";
   let data = null;
@@ -3355,7 +3431,7 @@ function cedSetStatus(msg) {
 
 function cedUpdateLockUI() {
   const disabled = ced.locked;
-  document.querySelectorAll("#ced-palette button, #ced-wire-tool, #ced-undo, #ced-copy, #ced-paste, #ced-delete, #ced-reset").forEach(b => { b.disabled = disabled; });
+  document.querySelectorAll("#ced-palette button, #ced-wire-tool, #ced-hmove-tool, #ced-undo, #ced-copy, #ced-paste, #ced-delete, #ced-reset").forEach(b => { b.disabled = disabled; });
   const wrap = document.getElementById("ced-canvas-wrap");
   wrap.style.opacity = disabled ? "0.6" : "1";
   wrap.style.pointerEvents = disabled ? "none" : "auto";
@@ -3454,6 +3530,12 @@ function cedOnBlockPointerDown(ev, uid) {
   if (ced.locked) return;
   ev.stopPropagation();
   if (ced.placeTool || ced.wireToolOn) return;
+  if (ced.hmoveToolOn) {
+    ced.hmovePendingUid = uid;
+    cedSelect("block", uid);
+    cedSetStatus("이동할 위치를 클릭하세요 (가로로만 이동합니다).");
+    return;
+  }
   cedSelect("block", uid);
   const b = ced.blocks.find(bb => bb.uid === uid);
   if (!b) return;
@@ -3461,21 +3543,20 @@ function cedOnBlockPointerDown(ev, uid) {
   const orig = JSON.parse(JSON.stringify(b));
   let historyPushed = false;
   const svg = document.getElementById("ced-svg");
+  // 드래그는 상하(세로) 이동 전용: 좌우 위치는 유지되며, 연결된 배선은 자동으로 핀을 따라온다.
+  // 가로 이동은 [↔ 좌우 이동] 도구(클릭→클릭)로 한다.
   const onMove = (mv) => {
     if (!historyPushed) { cedPushHistory(); historyPushed = true; }
     const p = cedSvgPoint(mv);
-    let dx = p.x - start.x, dy = p.y - start.y;
-    if (mv.shiftKey) dx = 0;
-    if (mv.ctrlKey || mv.metaKey) dy = 0;
+    const dy = p.y - start.y;
     const def = CED_BLOCK_DEFS[orig.type];
     if (def && def.orient === "v") {
-      b.x1 = cedSnap(orig.x1 + dx); b.y1 = cedSnap(orig.y1 + dy); b.y2 = cedSnap(orig.y2 + dy);
-    } else if (def && def.orient === "h") {
-      b.x1 = cedSnap(orig.x1 + dx); b.x2 = cedSnap(orig.x2 + dx); b.y1 = cedSnap(orig.y1 + dy);
+      b.y1 = cedSnap(orig.y1 + dy); b.y2 = cedSnap(orig.y2 + dy);
     } else {
-      b.x1 = cedSnap(orig.x1 + dx); b.y1 = cedSnap(orig.y1 + dy);
+      b.y1 = cedSnap(orig.y1 + dy);
     }
-    cedRenderBlocks(); cedRenderOverlay();
+    cedRecomputeAttachedWires(uid);
+    cedRenderBlocks(); cedRenderWires(); cedRenderOverlay();
   };
   const onUp = () => {
     svg.removeEventListener("pointermove", onMove);
@@ -3539,6 +3620,24 @@ function cedOnCanvasClick(ev) {
       cedRenderAll(); cedSave();
       cedSetStatus("배선을 추가했습니다. 계속 클릭해서 배선을 이어가거나, [배선 추가] 버튼을 다시 눌러 종료하세요.");
     }
+    return;
+  }
+  if (ced.hmoveToolOn) {
+    if (!ced.hmovePendingUid) {
+      cedSetStatus("이동할 블록을 먼저 클릭하세요.");
+      return;
+    }
+    const b = ced.blocks.find(bb => bb.uid === ced.hmovePendingUid);
+    if (b) {
+      cedPushHistory();
+      const def = CED_BLOCK_DEFS[b.type];
+      const dx = p.x - b.x1;
+      b.x1 = cedSnap(b.x1 + dx);
+      if (def && def.orient === "h") b.x2 = cedSnap(b.x2 + dx);
+      cedRenderAll(); cedSave();
+      cedSetStatus("가로로 이동했습니다. 다른 블록을 클릭해 계속 이동하거나, [↔ 좌우 이동] 버튼을 다시 눌러 종료하세요.");
+    }
+    ced.hmovePendingUid = null;
     return;
   }
   cedSelect(null, null);
@@ -3699,7 +3798,9 @@ function cedBuildPalette() {
       document.querySelectorAll("#ced-palette button").forEach(b => b.classList.remove("active"));
       ced.placePending = null;
       ced.wireToolOn = false; ced.wirePending = null;
+      ced.hmoveToolOn = false; ced.hmovePendingUid = null;
       document.getElementById("ced-wire-tool").classList.remove("active");
+      document.getElementById("ced-hmove-tool").classList.remove("active");
       if (isActive) { ced.placeTool = null; cedSetStatus("배치를 취소했습니다."); }
       else {
         ced.placeTool = type; btn.classList.add("active");
@@ -3752,11 +3853,25 @@ document.getElementById("ced-reset").addEventListener("click", () => {
 document.getElementById("ced-wire-tool").addEventListener("click", () => {
   if (ced.locked) return;
   ced.placeTool = null; ced.placePending = null;
+  ced.hmoveToolOn = false; ced.hmovePendingUid = null;
   document.querySelectorAll("#ced-palette button").forEach(b => b.classList.remove("active"));
+  document.getElementById("ced-hmove-tool").classList.remove("active");
   ced.wireToolOn = !ced.wireToolOn;
   ced.wirePending = null;
   document.getElementById("ced-wire-tool").classList.toggle("active", ced.wireToolOn);
   cedSetStatus(ced.wireToolOn ? "캔버스에서 배선의 시작점을 클릭하세요." : "배선 추가 도구를 종료했습니다.");
+  cedRenderOverlay();
+});
+document.getElementById("ced-hmove-tool").addEventListener("click", () => {
+  if (ced.locked) return;
+  ced.placeTool = null; ced.placePending = null;
+  ced.wireToolOn = false; ced.wirePending = null;
+  document.querySelectorAll("#ced-palette button").forEach(b => b.classList.remove("active"));
+  document.getElementById("ced-wire-tool").classList.remove("active");
+  ced.hmoveToolOn = !ced.hmoveToolOn;
+  ced.hmovePendingUid = null;
+  document.getElementById("ced-hmove-tool").classList.toggle("active", ced.hmoveToolOn);
+  cedSetStatus(ced.hmoveToolOn ? "가로로 이동할 블록을 클릭하세요." : "좌우 이동 도구를 종료했습니다.");
   cedRenderOverlay();
 });
 document.getElementById("ced-export-toggle").addEventListener("click", () => {
