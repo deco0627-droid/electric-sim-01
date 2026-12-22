@@ -172,10 +172,10 @@
     }
 
     #sheet-sim .contact-bar {
-      stroke:#0f172a; stroke-width:2.5; stroke-linecap:round; transition:transform 0.2s cubic-bezier(.4,0,.2,1), stroke 0.2s;
+      stroke:#0f172a; stroke-width:2.5; stroke-linecap:round; transition:stroke 0.2s;
     }
-    #sheet-sim .no-bar.closed { transform:translateX(-8px); stroke:#ef4444; }
-    #sheet-sim .nc-bar.open { transform:translateX(-8px); stroke:#94a3b8; }
+    #sheet-sim .no-bar.closed { stroke:#ef4444; }
+    #sheet-sim .nc-bar.open { stroke:#94a3b8; }
     #sheet-sim .ss-bar.closed { stroke:#ef4444; }
 
     /* MC1/MC2 주회로 A접점 (우측 대각선 + 상단 반원) */
@@ -781,7 +781,6 @@
       <div id="notReadyOverlay">
         <div>이 도면 번호는 아직 준비되지 않았습니다.<br>현재는 <b>01번 도면</b>만 연습할 수 있습니다.</div>
       </div>
-      <div style="position:absolute; right:10px; bottom:6px; font-size:11px; color:#64748b; font-weight:700;">만든사람: 배움꿈나무</div>
     </section>
 
     <section id="sheet-conduit" class="sheet">
@@ -1047,7 +1046,6 @@
   <text x="86" y="250" text-anchor="middle" font-size="9.5" font-weight="700" fill="#000">AC 220V</text>
 </svg></div>
       </div>
-      <div style="position:absolute; right:10px; bottom:6px; font-size:11px; color:#64748b; font-weight:700;">만든이: 배움꿈나무</div>
     </section>
 
     <section id="sheet-sim" class="sheet">
@@ -1498,7 +1496,6 @@
           <span>MC1: <b id="ns-st-mc1" class="badge off">OFF</b></span>
           <span>MC2: <b id="ns-st-mc2" class="badge off">OFF</b></span>
         </div>
-        <div style="font-size:11px; color:#64748b; font-weight:700; width:100%; text-align:right; padding-right:4px;">만든이: 배움꿈나무</div>
       </div>
     </section>
   </main>
@@ -1620,7 +1617,7 @@
         </div>
       </div>
       <textarea id="ced-export-text" readonly style="display:none; width:100%; height:140px; margin-top:8px; font-family:monospace; font-size:11px; background:#0f172a; color:#e2e8f0; border:1px solid #475569; border-radius:6px; padding:8px; resize:vertical;"></textarea>
-      <div id="ced-status" style="font-size:11.5px; color:#38bdf8; font-weight:700; margin-top:6px;">블록 팔레트에서 기호를 선택한 뒤 캔버스를 클릭해 배치하세요. (Shift=세로 이동 고정, Ctrl=가로 이동 고정, Delete=삭제, Ctrl+C/V=복사-붙여넣기, Ctrl+Z=실행취소)</div>
+      <div id="ced-status" style="font-size:11.5px; color:#38bdf8; font-weight:700; margin-top:6px;">블록을 드래그하면 세로로만 이동합니다 (배선 자동 연결). 가로 이동은 [↔ 좌우 이동] 버튼으로 블록→위치 순서로 클릭하세요. (Delete=삭제, Ctrl+C/V=복사-붙여넣기, Ctrl+Z=실행취소)</div>
     </div>
   </div>
 
@@ -3061,15 +3058,21 @@ function nsPinDot(x, y) { return `<circle cx="${x}" cy="${y}" r="4" class="pin-d
 function nsJunctionDot(x, y) { return `<circle cx="${x}" cy="${y}" r="3.2" class="junction"/>`; }
 
 // 평범한 세로 접점 (장식 없음): SS, FLS, X, T자기유지, MC보조접점 등
+// b접점(nc)은 통전선보다 살짝 좌측(-4), a접점(no)은 살짝 우측(+8)에 접점바를 그려
+// 평상시(동작 전)에도 a/b접점을 한눈에 구분할 수 있게 한다 (01번 도면의 손그림 좌표 관례와 동일).
+// 핀(위아래 연결점)과 배선은 원래의 수직선 위에 그대로 둔다.
 function nsBlockContact(id, x, y1, y2, type, label, opts = {}) {
   const barClass = opts.staticBar ? "ss-bar" : (type === "nc" ? "nc-bar" : "no-bar");
   const side = opts.side || "right";
-  const lx = side === "right" ? x + 8 : x - 8;
+  // a접점(no) 바가 우측(+8)으로 이미 옮겨가 있으므로, 라벨은 그보다 더 바깥(+16)에 둬 겹치지 않게 한다.
+  const lx = side === "right" ? (type === "nc" || opts.staticBar ? x + 8 : x + 16) : x - 8;
   const anchor = side === "right" ? "" : ' text-anchor="end"';
   const midY = (y1 + y2) / 2;
   const fill = opts.color ? ` fill="${opts.color}"` : "";
+  const off = opts.staticBar ? 0 : (type === "nc" ? -4 : 8);
+  const bx = x + off;
   return `${nsPinDot(x, y1)}${nsPinDot(x, y2)}
-    <line id="${id}" class="contact-bar ${barClass}" x1="${x}" y1="${y1 - 3}" x2="${x}" y2="${y2 + 3}"/>
+    <line id="${id}" class="contact-bar ${barClass}" x1="${bx}" y1="${y1 - 3}" x2="${bx}" y2="${y2 + 3}"/>
     <text x="${lx}" y="${midY + 5}"${anchor} class="sub-label"${fill}>${label}</text>`;
 }
 
@@ -3078,13 +3081,15 @@ function nsBlockContactEOCR(id, x, y1, y2, type, label, opts = {}) {
   const barClass = type === "nc" ? "nc-bar" : "no-bar";
   const midY = (y1 + y2) / 2, h = 3.5;
   const side = opts.side || "right";
-  const lx = side === "right" ? x + 6 : x - 8;
+  const off = type === "nc" ? -4 : 8;
+  const bx = x + off;
+  const lx = side === "right" ? x + (type === "nc" ? 2 : 14) : x - (type === "nc" ? 2 : 14);
   const anchor = side === "right" ? "" : ' text-anchor="end"';
   return `${nsPinDot(x, y1)}${nsPinDot(x, y2)}
     <g id="${id}" class="contact-bar ${barClass}">
-      <line x1="${x}" y1="${y1 - 3}" x2="${x}" y2="${y2 + 3}"/>
-      <line x1="${x - h}" y1="${midY - h}" x2="${x + h}" y2="${midY + h}" stroke-width="2"/>
-      <line x1="${x + h}" y1="${midY - h}" x2="${x - h}" y2="${midY + h}" stroke-width="2"/>
+      <line x1="${bx}" y1="${y1 - 3}" x2="${bx}" y2="${y2 + 3}"/>
+      <line x1="${bx - h}" y1="${midY - h}" x2="${bx + h}" y2="${midY + h}" stroke-width="2"/>
+      <line x1="${bx + h}" y1="${midY - h}" x2="${bx - h}" y2="${midY + h}" stroke-width="2"/>
     </g>
     <text x="${lx}" y="${midY + 5}"${anchor} class="sub-label">${label}</text>`;
 }
@@ -3106,28 +3111,32 @@ function nsBlockContactFR(id, x, y1, y2, type, label, opts = {}) {
   const barClass = type === "nc" ? "nc-bar" : "no-bar";
   const midY = (y1 + y2) / 2, r = 6;
   const side = opts.side || "right";
-  const lx = side === "right" ? x + 13 : x - 13;
+  const off = type === "nc" ? -4 : 8;
+  const bx = x + off;
+  const lx = side === "right" ? x + (type === "nc" ? 9 : 16) : x - (type === "nc" ? 9 : 16);
   const anchor = side === "right" ? "" : ' text-anchor="end"';
   return `${nsPinDot(x, y1)}${nsPinDot(x, y2)}
     <g id="${id}" class="contact-bar ${barClass}">
-      <line x1="${x}" y1="${y1 - 3}" x2="${x}" y2="${y2 + 3}"/>
-      <polygon points="${x},${midY - r} ${x + r},${midY} ${x},${midY + r} ${x - r},${midY}" fill="#0f172a" stroke="none"/>
+      <line x1="${bx}" y1="${y1 - 3}" x2="${bx}" y2="${y2 + 3}"/>
+      <polygon points="${bx},${midY - r} ${bx + r},${midY} ${bx},${midY + r} ${bx - r},${midY}" fill="#0f172a" stroke="none"/>
     </g>
     <text x="${lx}" y="${midY + 5}"${anchor} class="sub-label">${label}</text>`;
 }
 
-// PB0/PB1식 우측 스텁 접점
+// PB0/PB1식 우측 스텁 접점 (b접점은 좌측(-4), a접점은 우측(+8)으로 살짝 어긋나게)
 function nsBlockContactPB(id, x, y1, y2, type, label, opts = {}) {
   const barClass = type === "nc" ? "nc-bar" : "no-bar";
   const midY = (y1 + y2) / 2;
   const side = opts.side || "right";
-  const lx = side === "right" ? x + 13 : x - 13;
+  const lx = side === "right" ? (type === "nc" ? x + 8 : x + 21) : x - (type === "nc" ? 8 : 21);
   const anchor = side === "right" ? "" : ' text-anchor="end"';
   const fill = opts.color ? ` fill="${opts.color}"` : "";
+  const off = type === "nc" ? -4 : 8;
+  const bx = x + off;
   return `${nsPinDot(x, y1)}${nsPinDot(x, y2)}
     <g id="${id}" class="contact-bar ${barClass}">
-      <line x1="${x}" y1="${y1 - 3}" x2="${x}" y2="${y2 + 3}"/>
-      <line x1="${x}" y1="${midY}" x2="${x + 8}" y2="${midY}"/>
+      <line x1="${bx}" y1="${y1 - 3}" x2="${bx}" y2="${y2 + 3}"/>
+      <line x1="${bx}" y1="${midY}" x2="${bx + 8}" y2="${midY}"/>
     </g>
     <text x="${lx}" y="${midY + 5}"${anchor} class="sub-label"${fill}>${label}</text>`;
 }
@@ -3136,12 +3145,13 @@ function nsBlockContactPB(id, x, y1, y2, type, label, opts = {}) {
 function nsBlockContactOnDelay(id, x, y1, y2, label, opts = {}) {
   const midY = (y1 + y2) / 2;
   const side = opts.side || "right";
-  const lx = side === "right" ? x + 7 : x - 9;
+  const bx = x + 8;
+  const lx = side === "right" ? x + 20 : x - 20;
   const anchor = side === "right" ? "" : ' text-anchor="end"';
   return `${nsPinDot(x, y1)}${nsPinDot(x, y2)}
     <g id="${id}" class="contact-bar no-bar">
-      <line x1="${x}" y1="${y1 - 3}" x2="${x}" y2="${y2 + 3}"/>
-      <polygon points="${x},${midY - 5.5} ${x + 7},${midY} ${x},${midY + 5.5}" fill="#0f172a" stroke="none"/>
+      <line x1="${bx}" y1="${y1 - 3}" x2="${bx}" y2="${y2 + 3}"/>
+      <polygon points="${bx},${midY - 5.5} ${bx + 7},${midY} ${bx},${midY + 5.5}" fill="#0f172a" stroke="none"/>
     </g>
     <text x="${lx}" y="${midY + 5}"${anchor} class="sub-label">${label}</text>`;
 }
@@ -4973,17 +4983,9 @@ setInterval(() => {
       badge.style.visibility = "visible";
       badge.style.opacity = "1";
     }
-    const f = document.querySelector("footer");
-    if (f) {
-      let fc = document.getElementById("__footer_credit_lock");
-      if (!fc) {
-        fc = document.createElement("span");
-        fc.id = "__footer_credit_lock";
-        fc.style.cssText = "color:#94a3b8;font-weight:700;margin-left:8px;white-space:nowrap;user-select:none;";
-        f.appendChild(fc);
-      }
-      if (fc.textContent !== t) fc.textContent = t;
-    }
+    // 과거 버전에서 남아있을 수 있는 중복 표시(푸터 삽입분)는 정리한다.
+    const stale = document.getElementById("__footer_credit_lock");
+    if (stale) stale.remove();
   };
   _ensure();
   const obs = new MutationObserver(_ensure);
