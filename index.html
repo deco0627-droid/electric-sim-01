@@ -2350,6 +2350,45 @@ const CONDUIT_DATA = {
       [910, 250, "SS", "CAP", "SS", "CAP", "left"]
     ]
   },
+  "03": {
+    oct: { x: 750, y: 95 },
+    paths: [
+      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 250 95 Q 190 95 190 155 L 190 250", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 235 },
+      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
+      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 731 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 235 },
+      { d: "M 750 114 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 734, ty: 235 },
+      { d: "M 769 95 L 860 95 Q 910 95 910 155 L 910 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 894, ty: 235 },
+      { d: "M 425 460 L 425 565 Q 425 610 380 610 L 235 610 Q 190 610 190 565 L 190 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 480 },
+      { d: "M 475 460 L 475 605 Q 475 645 435 645 L 160 645", col: "#16a34a", dash: "", tag: "(1)", tx: 482, ty: 480 },
+      { d: "M 525 460 L 525 666", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
+      { d: "M 575 460 L 575 565 Q 575 615 625 615 L 820 615", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
+    ],
+    dimsH: [
+      [190,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"],
+      [550,750,195,"350"], [750,910,195,"300"],
+      [190,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
+      [525,575,535,"100"], [575,820,535,"400"],
+      [135,160,668,"50"], [820,845,638,"50"]
+    ],
+    dimsV: [
+      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
+      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
+      [552,666,691,"50","right"]
+    ],
+    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[190,250],[750,250],[910,250],[190,456]],
+    tbs: [
+      ["TB1", 500, 60, false],
+      ["TB2", 122, 645, true],
+      ["TB3", 525, 704, false],
+      ["TB4", 858, 615, true]
+    ],
+    boxes: [
+      [190, 250, "PB_R", "PB_G", "PB0", "PB1", "right"],
+      [190, 382, "SS", "CAP", "SS", "CAP", "right"],
+      [750, 250, "LAMP_Y", "BZ", "YL", "BZ", "left"],
+      [910, 250, "LAMP_R", "LAMP_G", "RL", "GL", "right"]
+    ]
+  },
   "04": {
     oct: { x: 725, y: 95 },
     paths: [
@@ -3161,17 +3200,22 @@ function nsBlockContactPB(id, x, y1, y2, type, label, opts = {}) {
     <text x="${lx}" y="${midY + 5}"${anchor} class="sub-label"${fill}>${label}</text>`;
 }
 
-// T 한시(온딜레이) 삼각형(▷) 접점
+// T 한시(온딜레이) 접점: a접점(▷ 삼각형) / b접점(사선 표시)
 function nsBlockContactOnDelay(id, x, y1, y2, label, opts = {}) {
   const midY = (y1 + y2) / 2;
   const side = opts.side || "right";
-  const bx = x + 8;
+  const type = opts.type || "no";
+  const barClass = type === "nc" ? "nc-bar" : "no-bar";
+  const bx = x + (type === "nc" ? -4 : 8);
   const lx = side === "right" ? x + 20 : x - 20;
   const anchor = side === "right" ? "" : ' text-anchor="end"';
+  const symbol = type === "nc"
+    ? `<line x1="${bx - 6}" y1="${midY + 6}" x2="${bx + 6}" y2="${midY - 6}" stroke-width="2"/>`
+    : `<polygon points="${bx},${midY - 5.5} ${bx + 7},${midY} ${bx},${midY + 5.5}" fill="#0f172a" stroke="none"/>`;
   return `${nsPinDot(x, y1)}${nsPinDot(x, y2)}
-    <g id="${id}" class="contact-bar no-bar">
+    <g id="${id}" class="contact-bar ${barClass}">
       <line x1="${bx}" y1="${y1 - 3}" x2="${bx}" y2="${y2 + 3}"/>
-      <polygon points="${bx},${midY - 5.5} ${bx + 7},${midY} ${bx},${midY + 5.5}" fill="#0f172a" stroke="none"/>
+      ${symbol}
     </g>
     <text x="${lx}" y="${midY + 5}"${anchor} class="sub-label">${label}</text>`;
 }
@@ -3220,7 +3264,7 @@ function cedRenderBlock(b) {
     case "eocrH": return nsBlockContactEOCRH(b.uid, b.x1, b.x2, b.y1, b.text || "EOCR");
     case "fr": return nsBlockContactFR(b.uid, b.x1, b.y1, b.y2, b.kind || "no", b.text || "FR");
     case "pb": return nsBlockContactPB(b.uid, b.x1, b.y1, b.y2, b.kind || "no", b.text || "PB", { color: b.color });
-    case "onDelay": return nsBlockContactOnDelay(b.uid, b.x1, b.y1, b.y2, b.text || "T");
+    case "onDelay": return nsBlockContactOnDelay(b.uid, b.x1, b.y1, b.y2, b.text || "T", { side: b.side || "right", type: b.kind || "no" });
     case "coil": return nsBlockCoil(b.uid, b.x1, b.y1, b.text || "", { cls: b.cls });
     case "coilRect": return nsBlockCoilRect(b.uid, b.x1, b.y1, b.w || 36, b.h || 36, b.text || "", { cls: b.cls, sub: b.sub, subId: b.subId, subColor: b.subColor });
     case "junction": return nsJunctionDot(b.x1, b.y1);
@@ -3613,7 +3657,7 @@ function cedSeedFor4(prefix, coilX) {
     { uid: `${prefix}-c-fr-nc`, type: "fr", x1: O(480), y1: 286, y2: 326, kind: "nc", text: "FR" },
     { uid: `${prefix}-coil-mc1`, type: "coil", x1: O(480), y1: 455, text: "MC1" },
     { uid: `${prefix}-c-fr-no`, type: "fr", x1: O(545), y1: 286, y2: 326, kind: "no", text: "FR" },
-    { uid: `${prefix}-c-t-on`, type: "onDelay", x1: O(545), y1: 351, y2: 391, text: "T" },
+    { uid: `${prefix}-c-t-on`, type: "onDelay", x1: O(545), y1: 351, y2: 391, kind: "nc", text: "T" },
     { uid: `${prefix}-coil-mc2`, type: "coil", x1: O(545), y1: 455, text: "MC2" },
     { uid: `${prefix}-coil-t`, type: "coil", x1: O(615), y1: 455, text: "T", sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" },
     { uid: `${prefix}-c-mc1-a`, type: "contact", x1: O(690), y1: 165, y2: 205, kind: "no", text: "MC1" },
@@ -4083,7 +4127,7 @@ function cedBlockCallText(b) {
     case "eocrH": return `nsBlockContactEOCRH(${q(b.uid)}, ${b.x1}, ${b.x2}, ${b.y1}, ${q(b.text)})`;
     case "fr": return `nsBlockContactFR(${q(b.uid)}, ${b.x1}, ${b.y1}, ${b.y2}, ${q(b.kind || "no")}, ${q(b.text)})`;
     case "pb": return `nsBlockContactPB(${q(b.uid)}, ${b.x1}, ${b.y1}, ${b.y2}, ${q(b.kind || "no")}, ${q(b.text)}${b.color ? `, { color: ${q(b.color)} }` : ""})`;
-    case "onDelay": return `nsBlockContactOnDelay(${q(b.uid)}, ${b.x1}, ${b.y1}, ${b.y2}, ${q(b.text)})`;
+    case "onDelay": return `nsBlockContactOnDelay(${q(b.uid)}, ${b.x1}, ${b.y1}, ${b.y2}, ${q(b.text)}, { side: ${q(b.side || "right")}, type: ${q(b.kind || "no")} })`;
     case "coil": return `nsBlockCoil(${q(b.uid)}, ${b.x1}, ${b.y1}, ${q(b.text)}${b.cls ? `, { cls: ${q(b.cls)} }` : ""})`;
     case "coilRect": {
       const opts = [];
@@ -4721,7 +4765,7 @@ function nsControlCircuitSVG4(prefix, coilX) {
     ${nsJunctionDot(O(545), 341)}
     <path id="${prefix}-w-t-on-lead" class="wire ctrl" d="M${O(545)} 341 V351"/>
 
-    ${nsBlockContactOnDelay(`${prefix}-c-t-on`, O(545), 351, 391, "T")}
+    ${nsBlockContactOnDelay(`${prefix}-c-t-on`, O(545), 351, 391, "T", { type: "nc" })}
     <path id="${prefix}-w-mc2-top" class="wire ctrl" d="M${O(545)} 395 V435"/>
     ${nsBlockCoil(`${prefix}-coil-mc2`, O(545), 455, "MC2")}
     <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(545)} 475 V515"/>
@@ -4906,8 +4950,9 @@ function ns_updateUI() {
   // 04번 도면 전용: EOCR 보조접점→YL/BZ 직접 점등; SS(A)/FLS 또는 SS(M)/PB0-PB1-X자기유지로
   // 만들어진 병합 게이트가 X코일과 FR코일을 동시에 여자시키고, X 자신의 상시 통전 보조접점이
   // FR의 nc/no 접점을 게이트함. FR은 (02/03의 플리커와 달리) 1회성 온딜레이로, 여자 직후 1.0초간
-  // nc가 닫혀 MC1이 즉시 구동되다가 1.0초 후 no로 전환되며 MC1이 꺼지고 T가 기동, T 한시(3.0초)
-  // 완료 후 MC2가 구동(순차 기동/정지). 01/02/03/05~18번 로직과는 완전히 분리.
+  // nc가 닫혀 MC1이 즉시 구동되다가 1.0초 후 no로 전환되며 MC1이 꺼지고 T가 기동과 동시에
+  // T의 한시 b접점(상시 닫힘)을 통해 MC2도 함께 구동, T 한시(3.0초) 완료 시 b접점이 열려
+  // MC2가 꺼짐(순차 기동 후 자동 정지). 01/02/03/05~18번 로직과는 완전히 분리.
   const eocrTrip4 = pwr && ns_state.eocr;
   const ylOn4 = eocrTrip4;
   const bzOn4 = eocrTrip4;
@@ -4929,7 +4974,7 @@ function ns_updateUI() {
     ns_state.tElapsed4 = 0;
     ns_state.tOn4 = false;
   }
-  const mc2Coil4 = ns_state.tOn4;
+  const mc2Coil4 = ns_state.tCoil4 && !ns_state.tOn4;
 
   const s = { pwr, ctrl, isAuto, isMan, frCoil, ylOn, bzOn, flsCoilOn, xCoil, manHold, mc1Coil, mc2Coil, f2Id };
   const s2 = { pwr, ctrl, isAuto, isMan, eocrTrip2, ylOn: ylOn2, bzOn: bzOn2, flsCoilOn: flsCoilOn2, xAuto2, xCoil: xCoil2, manualHold2, frCoil: frCoil2, mc1Coil: mc1Coil2, mc2Coil: mc2Coil2, f2Id };
@@ -5322,7 +5367,7 @@ function ns_applyControlVisuals4(prefix, s) {
   ns_setClass(P("-c-x-no"), "closed", s.xCoil);
   ns_setClass(P("-c-fr-nc"), "open", ns_state.frOn4);
   ns_setClass(P("-c-fr-no"), "closed", ns_state.frOn4);
-  ns_setClass(P("-c-t-on"), "closed", ns_state.tOn4);
+  ns_setClass(P("-c-t-on"), "open", ns_state.tOn4);
   ns_setClass(P("-c-mc1-a"), "closed", s.mc1Coil);
   ns_setClass(P("-c-mc2-a"), "closed", s.mc2Coil);
 
