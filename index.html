@@ -1276,6 +1276,7 @@
             <path id="ns-w-eocr-ret" class="wire" d="M405 475 V515"/>
 
             <path id="ns-w-eocr-a-top" class="wire" d="M405 215 H465 V251"/>
+            <circle cx="405" cy="215" r="3.2" class="junction"/>
             <circle cx="465" cy="255" r="4" class="pin-dot"/>
             <circle cx="465" cy="295" r="4" class="pin-dot"/>
             <g id="ns-c-eocr-no" class="contact-bar no-bar">
@@ -1286,12 +1287,14 @@
             <text x="479" y="280" class="sub-label">EOCR</text>
 
             <path id="ns-w-fr-branch" class="wire" d="M465 299 V325 H585 V341"/>
+            <circle cx="465" cy="325" r="3.2" class="junction"/>
             <path id="ns-w-fr-coil-line" class="wire" d="M465 325 V435"/>
             <circle id="ns-coil-fr" cx="465" cy="455" r="20" class="coil-circle"/>
             <text x="465" y="455" text-anchor="middle" dominant-baseline="central" class="sub-label">FR</text>
             <text x="488" y="445" class="sub-label" id="ns-fr-disp">1.0s</text>
             <path id="ns-w-fr-ret" class="wire" d="M465 475 V515"/>
 
+            <circle cx="525" cy="325" r="3.2" class="junction"/>
             <path id="ns-w-yl-top" class="wire" d="M525 325 V341"/>
             <circle cx="525" cy="345" r="4" class="pin-dot"/>
             <circle cx="525" cy="385" r="4" class="pin-dot"/>
@@ -4131,15 +4134,18 @@ function nsControlCircuitSVG(prefix, coilX) {
   return `
     <text x="${O(58)}" y="84" class="label">EOCR</text>
     <path id="${prefix}-w-eocr-a-top" class="wire ctrl" d="M${cx} 215 H${O(65)} V251"/>
+    ${nsJunctionDot(cx, 215)}
     ${nsBlockContactEOCRH(`${prefix}-c-eocr-nc`, O(53), O(99), 100, "")}
     <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 100 H${O(705)}"/>
     ${nsBlockContactEOCR(`${prefix}-c-eocr-no`, O(65), 255, 295, "no", "EOCR")}
 
     <path id="${prefix}-w-fr-branch" class="wire ctrl" d="M${O(65)} 299 V325 H${O(180)} V341"/>
+    ${nsJunctionDot(O(65), 325)}
     <path id="${prefix}-w-fr-coil-line" class="wire ctrl" d="M${O(65)} 325 V435"/>
     ${nsBlockCoil(`${prefix}-coil-fr`, O(65), 455, "FR", { sub: "1.0s", subId: `${prefix}-fr-disp`, subColor: "#d97706" })}
     <path id="${prefix}-w-fr-ret" class="wire ctrl" d="M${O(65)} 475 V515"/>
 
+    ${nsJunctionDot(O(120), 325)}
     <path id="${prefix}-w-yl-top" class="wire ctrl" d="M${O(120)} 325 V341"/>
     ${nsBlockContactFR(`${prefix}-c-fr-nc`, O(120), 345, 385, "nc", "FR")}
     <path id="${prefix}-w-yl-bot" class="wire ctrl" d="M${O(120)} 389 V435"/>
@@ -4237,6 +4243,7 @@ function nsControlCircuitSVG2(prefix, coilX) {
   return `
     <text x="${O(58)}" y="84" class="label">EOCR</text>
     <path id="${prefix}-w-eocr-a-top" class="wire ctrl" d="M${cx} 215 H${O(65)} V251"/>
+    ${nsJunctionDot(cx, 215)}
     ${nsBlockContactEOCRH(`${prefix}-c-eocr-nc`, O(53), O(99), 100, "")}
     <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 100 H${O(808)}"/>
     ${nsJunctionDot(O(250), 100)}
@@ -4368,6 +4375,7 @@ function nsControlCircuitSVG3(prefix, coilX) {
   return `
     <text x="${O(58)}" y="84" class="label">EOCR</text>
     <path id="${prefix}-w-eocr-a-top" class="wire ctrl" d="M${cx} 215 H${O(65)} V251"/>
+    ${nsJunctionDot(cx, 215)}
     ${nsBlockContactEOCRH(`${prefix}-c-eocr-nc`, O(53), O(99), 100, "")}
     <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 100 H${O(808)}"/>
     ${nsJunctionDot(O(250), 100)}
