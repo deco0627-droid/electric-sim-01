@@ -2404,7 +2404,8 @@ const CONDUIT_DATA = {
     ],
     dimsH: [
       [250,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"], [550,725,195,"350"], [725,875,195,"300"],
-      [217,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,780,535,"400"]
+      [217,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,775,535,"400"],
+      [192,217,638,"50"], [780,805,668,"50"]
     ],
     dimsV: [
       [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
@@ -2440,7 +2441,8 @@ const CONDUIT_DATA = {
     ],
     dimsH: [
       [250,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"], [550,725,195,"350"], [725,875,195,"300"],
-      [179,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,818,535,"400"]
+      [217,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,775,535,"400"],
+      [192,217,638,"50"], [780,805,668,"50"]
     ],
     dimsV: [
       [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
@@ -2476,7 +2478,8 @@ const CONDUIT_DATA = {
     ],
     dimsH: [
       [250,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"], [550,725,195,"350"], [725,875,195,"300"],
-      [182,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,821,535,"400"]
+      [225,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,783,535,"400"],
+      [195,220,668,"50"], [783,808,638,"50"]
     ],
     dimsV: [
       [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
@@ -2512,7 +2515,8 @@ const CONDUIT_DATA = {
     ],
     dimsH: [
       [250,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"], [550,725,195,"350"], [725,875,195,"300"],
-      [182,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,821,535,"400"]
+      [225,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,783,535,"400"],
+      [195,220,668,"50"], [783,808,638,"50"]
     ],
     dimsV: [
       [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
@@ -2548,7 +2552,8 @@ const CONDUIT_DATA = {
     ],
     dimsH: [
       [125,275,195,"300"], [275,450,195,"350"], [450,500,195,"100"], [500,550,195,"100"], [550,750,195,"400"],
-      [179,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,818,535,"400"]
+      [217,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,775,535,"400"],
+      [192,217,638,"50"], [780,805,668,"50"]
     ],
     dimsV: [
       [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
@@ -2584,7 +2589,8 @@ const CONDUIT_DATA = {
     ],
     dimsH: [
       [125,275,195,"300"], [275,450,195,"350"], [450,500,195,"100"], [500,550,195,"100"], [550,750,195,"400"],
-      [179,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,818,535,"400"]
+      [217,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,775,535,"400"],
+      [192,217,638,"50"], [780,805,668,"50"]
     ],
     dimsV: [
       [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
@@ -3654,6 +3660,7 @@ function cedSeedFor4(prefix, coilX) {
     { uid: `${prefix}-c-x-no`, type: "contact", x1: O(480), y1: 165, y2: 205, kind: "no", text: "X" },
     { uid: `${prefix}-c-fr-nc`, type: "fr", x1: O(480), y1: 286, y2: 326, kind: "nc", text: "FR" },
     { uid: `${prefix}-coil-mc1`, type: "coil", x1: O(480), y1: 455, text: "MC1" },
+    { uid: `${prefix}-c-fr-no`, type: "fr", x1: O(545), y1: 286, y2: 326, kind: "no", text: "FR" },
     { uid: `${prefix}-c-t-on`, type: "onDelay", x1: O(545), y1: 351, y2: 391, kind: "nc", text: "T" },
     { uid: `${prefix}-coil-mc2`, type: "coil", x1: O(545), y1: 455, text: "MC2" },
     { uid: `${prefix}-coil-t`, type: "coil", x1: O(615), y1: 455, text: "T", sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" },
@@ -3678,7 +3685,7 @@ function cedSeedFor4(prefix, coilX) {
   const PB0 = `${prefix}-c-pb0`, PB1 = `${prefix}-c-pb1`, XHOLD = `${prefix}-c-x-hold`;
   const FRC = `${prefix}-coil-fr`, XC = `${prefix}-coil-x`;
   const XNO = `${prefix}-c-x-no`, FNC = `${prefix}-c-fr-nc`, MC1C = `${prefix}-coil-mc1`;
-  const TC = `${prefix}-coil-t`, TON = `${prefix}-c-t-on`, MC2C = `${prefix}-coil-mc2`;
+  const FNO = `${prefix}-c-fr-no`, TC = `${prefix}-coil-t`, TON = `${prefix}-c-t-on`, MC2C = `${prefix}-coil-mc2`;
   const MC1A = `${prefix}-c-mc1-a`, RL = `${prefix}-lamp-rl`, MC2A = `${prefix}-c-mc2-a`, GL = `${prefix}-lamp-gl`;
   const wires = [
     attach(`${prefix}-w-eocr-coil`, `M${cx} 100 V435`, [{ si: 0, pi: 1, uid: EC, pin: "top" }]),
@@ -3712,7 +3719,8 @@ function cedSeedFor4(prefix, coilX) {
     attach(`${prefix}-w-fr-nc-top`, `M${O(480)} 240 V286`, [{ si: 0, pi: 1, uid: FNC, pin: "top" }]),
     attach(`${prefix}-w-mc1-top`, `M${O(480)} 330 V435`, [{ si: 0, pi: 0, uid: FNC, pin: "bottom" }, { si: 0, pi: 1, uid: MC1C, pin: "top" }]),
     attach(`${prefix}-w-mc1-ret`, `M${O(480)} 475 V515`, [{ si: 0, pi: 0, uid: MC1C, pin: "bottom" }]),
-    { uid: `${prefix}-w-t-feed`, d: `M${O(545)} 240 V341` },
+    attach(`${prefix}-w-fr-no-top`, `M${O(545)} 240 V286`, [{ si: 0, pi: 1, uid: FNO, pin: "top" }]),
+    attach(`${prefix}-w-fr-no-bot`, `M${O(545)} 330 V341`, [{ si: 0, pi: 0, uid: FNO, pin: "bottom" }]),
     attach(`${prefix}-w-t-on-lead`, `M${O(545)} 341 V351`, [{ si: 0, pi: 1, uid: TON, pin: "top" }]),
     attach(`${prefix}-w-mc2-top`, `M${O(545)} 395 V435`, [{ si: 0, pi: 0, uid: TON, pin: "bottom" }, { si: 0, pi: 1, uid: MC2C, pin: "top" }]),
     attach(`${prefix}-w-mc2-ret`, `M${O(545)} 475 V515`, [{ si: 0, pi: 0, uid: MC2C, pin: "bottom" }]),
@@ -4755,7 +4763,9 @@ function nsControlCircuitSVG4(prefix, coilX) {
     <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(480)} 475 V515"/>
     ${nsJunctionDot(O(480), 515)}
 
-    <path id="${prefix}-w-t-feed" class="wire ctrl" d="M${O(545)} 240 V341"/>
+    <path id="${prefix}-w-fr-no-top" class="wire ctrl" d="M${O(545)} 240 V286"/>
+    ${nsBlockContactFR(`${prefix}-c-fr-no`, O(545), 286, 326, "no", "FR")}
+    <path id="${prefix}-w-fr-no-bot" class="wire ctrl" d="M${O(545)} 330 V341"/>
     ${nsJunctionDot(O(545), 341)}
     <path id="${prefix}-w-t-on-lead" class="wire ctrl" d="M${O(545)} 341 V351"/>
 
@@ -5352,7 +5362,8 @@ function ns_applyControlVisuals4(prefix, s) {
   ns_setClass(P("-w-fr-nc-top"), "live", s.xCoil);
   ns_setClass(P("-w-mc1-top"), "live", s.mc1Coil);
   ns_setClass(P("-w-mc1-ret"), "live", s.mc1Coil);
-  ns_setClass(P("-w-t-feed"), "live", s.xCoil);
+  ns_setClass(P("-w-fr-no-top"), "live", s.xCoil);
+  ns_setClass(P("-w-fr-no-bot"), "live", s.xCoil);
   ns_setClass(P("-w-t-on-lead"), "live", s.xCoil);
   ns_setClass(P("-w-mc2-top"), "live", s.mc2Coil);
   ns_setClass(P("-w-mc2-ret"), "live", s.mc2Coil);
@@ -5377,6 +5388,7 @@ function ns_applyControlVisuals4(prefix, s) {
   ns_setClass(P("-c-x-hold"), "closed", s.xCoil);
   ns_setClass(P("-c-x-no"), "closed", s.xCoil);
   ns_setClass(P("-c-fr-nc"), "open", ns_state.frState4);
+  ns_setClass(P("-c-fr-no"), "closed", ns_state.frState4);
   ns_setClass(P("-c-t-on"), "open", ns_state.tOn4);
   ns_setClass(P("-c-mc1-a"), "closed", s.mc1Coil);
   ns_setClass(P("-c-mc2-a"), "closed", s.mc2Coil);
