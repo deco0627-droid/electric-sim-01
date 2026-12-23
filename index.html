@@ -3643,7 +3643,7 @@ function cedSeedFor4(prefix, coilX) {
     attach(`${prefix}-w-eocr-coil`, `M${cx} 100 V435`, [{ si: 0, pi: 1, uid: EC, pin: "top" }]),
     attach(`${prefix}-w-eocr-ret`, `M${cx} 475 V515`, [{ si: 0, pi: 0, uid: EC, pin: "bottom" }]),
     attach(`${prefix}-w-eocr-a-top`, `M${cx} 215 H${O(65)} V251`, [{ si: 0, pi: 2, uid: EN, pin: "top" }]),
-    { uid: `${prefix}-w-bus-top`, d: `M${O(101)} 100 H${O(690)}` },
+    { uid: `${prefix}-w-bus-top`, d: `M${O(101)} 100 H${O(750)}` },
     attach(`${prefix}-w-eocr-no-bot`, `M${O(65)} 299 V325`, [{ si: 0, pi: 0, uid: EN, pin: "bottom" }]),
     attach(`${prefix}-w-yl-top`, `M${O(65)} 325 V435`, [{ si: 0, pi: 1, uid: YL, pin: "top" }]),
     attach(`${prefix}-w-yl-ret`, `M${O(65)} 475 V515`, [{ si: 0, pi: 0, uid: YL, pin: "bottom" }]),
@@ -4617,7 +4617,7 @@ function nsControlCircuitSVG4(prefix, coilX) {
     <path id="${prefix}-w-eocr-a-top" class="wire ctrl" d="M${cx} 215 H${O(65)} V251"/>
     ${nsJunctionDot(cx, 215)}
     ${nsBlockContactEOCRH(`${prefix}-c-eocr-nc`, O(53), O(99), 100, "")}
-    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 100 H${O(690)}"/>
+    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 100 H${O(750)}"/>
     ${nsJunctionDot(O(190), 100)}
     ${nsJunctionDot(O(350), 100)}
     ${nsJunctionDot(O(480), 100)}
