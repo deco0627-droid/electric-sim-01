@@ -3463,13 +3463,13 @@ function cedSeedFor2(prefix, coilX) {
     attach(`${prefix}-w-t-ret`, `M${O(330)} 475 V515`, [{ si: 0, pi: 0, uid: TC, pin: "bottom" }]),
     attach(`${prefix}-w-x-no-top`, `M${O(558)} 100 V161`, [{ si: 0, pi: 1, uid: XNO, pin: "top" }]),
     attach(`${prefix}-w-t-on-top`, `M${O(558)} 209 V271`, [{ si: 0, pi: 0, uid: XNO, pin: "bottom" }, { si: 0, pi: 1, uid: TON, pin: "top" }]),
-    attach(`${prefix}-w-fr-bus-top`, `M${O(558)} 319 V372`, [{ si: 0, pi: 0, uid: TON, pin: "bottom" }]),
-    attach(`${prefix}-w-fr-coil-line`, `M${O(558)} 372 V435`, [{ si: 0, pi: 1, uid: FRC, pin: "top" }]),
+    attach(`${prefix}-w-fr-bus-top`, `M${O(558)} 319 V330`, [{ si: 0, pi: 0, uid: TON, pin: "bottom" }]),
+    attach(`${prefix}-w-fr-coil-line`, `M${O(558)} 330 V435`, [{ si: 0, pi: 1, uid: FRC, pin: "top" }]),
     attach(`${prefix}-w-fr-ret`, `M${O(558)} 475 V515`, [{ si: 0, pi: 0, uid: FRC, pin: "bottom" }]),
-    attach(`${prefix}-w-fr-nc-top`, `M${O(558)} 372 H${O(623)} V376`, [{ si: 0, pi: 2, uid: FNC, pin: "top" }]),
+    attach(`${prefix}-w-fr-nc-top`, `M${O(558)} 330 H${O(623)} V376`, [{ si: 0, pi: 2, uid: FNC, pin: "top" }]),
     attach(`${prefix}-w-mc1-top`, `M${O(623)} 420 V435`, [{ si: 0, pi: 0, uid: FNC, pin: "bottom" }, { si: 0, pi: 1, uid: MC1C, pin: "top" }]),
     attach(`${prefix}-w-mc1-ret`, `M${O(623)} 475 V515`, [{ si: 0, pi: 0, uid: MC1C, pin: "bottom" }]),
-    attach(`${prefix}-w-fr-no-top`, `M${O(558)} 372 H${O(688)} V376`, [{ si: 0, pi: 2, uid: FNO, pin: "top" }]),
+    attach(`${prefix}-w-fr-no-top`, `M${O(558)} 330 H${O(688)} V376`, [{ si: 0, pi: 2, uid: FNO, pin: "top" }]),
     attach(`${prefix}-w-mc2-top`, `M${O(688)} 420 V435`, [{ si: 0, pi: 0, uid: FNO, pin: "bottom" }, { si: 0, pi: 1, uid: MC2C, pin: "top" }]),
     attach(`${prefix}-w-mc2-ret`, `M${O(688)} 475 V515`, [{ si: 0, pi: 0, uid: MC2C, pin: "bottom" }]),
     attach(`${prefix}-w-rl-top`, `M${O(748)} 100 V161`, [{ si: 0, pi: 1, uid: MC1A, pin: "top" }]),
@@ -4311,21 +4311,21 @@ function nsControlCircuitSVG2(prefix, coilX) {
     ${nsBlockContact(`${prefix}-c-x-no`, O(558), 165, 205, "no", "X")}
     <path id="${prefix}-w-t-on-top" class="wire ctrl" d="M${O(558)} 209 V271"/>
     ${nsBlockContactOnDelay(`${prefix}-c-t-on`, O(558), 275, 315, "T")}
-    <path id="${prefix}-w-fr-bus-top" class="wire ctrl" d="M${O(558)} 319 V372"/>
-    ${nsJunctionDot(O(558), 372)}
-    <path id="${prefix}-w-fr-coil-line" class="wire ctrl" d="M${O(558)} 372 V435"/>
+    <path id="${prefix}-w-fr-bus-top" class="wire ctrl" d="M${O(558)} 319 V330"/>
+    ${nsJunctionDot(O(558), 330)}
+    <path id="${prefix}-w-fr-coil-line" class="wire ctrl" d="M${O(558)} 330 V435"/>
     ${nsBlockCoil(`${prefix}-coil-fr`, O(558), 455, "FR", { sub: "1.0s", subId: `${prefix}-fr-disp`, subColor: "#d97706" })}
     <path id="${prefix}-w-fr-ret" class="wire ctrl" d="M${O(558)} 475 V515"/>
     ${nsJunctionDot(O(558), 515)}
 
-    <path id="${prefix}-w-fr-nc-top" class="wire ctrl" d="M${O(558)} 372 H${O(623)} V376"/>
+    <path id="${prefix}-w-fr-nc-top" class="wire ctrl" d="M${O(558)} 330 H${O(623)} V376"/>
     ${nsBlockContactFR(`${prefix}-c-fr-nc`, O(623), 376, 416, "nc", "FR")}
     <path id="${prefix}-w-mc1-top" class="wire ctrl" d="M${O(623)} 420 V435"/>
     ${nsBlockCoil(`${prefix}-coil-mc1`, O(623), 455, "MC1")}
     <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(623)} 475 V515"/>
     ${nsJunctionDot(O(623), 515)}
 
-    <path id="${prefix}-w-fr-no-top" class="wire ctrl" d="M${O(558)} 372 H${O(688)} V376"/>
+    <path id="${prefix}-w-fr-no-top" class="wire ctrl" d="M${O(558)} 330 H${O(688)} V376"/>
     ${nsBlockContactFR(`${prefix}-c-fr-no`, O(688), 376, 416, "no", "FR")}
     <path id="${prefix}-w-mc2-top" class="wire ctrl" d="M${O(688)} 420 V435"/>
     ${nsBlockCoil(`${prefix}-coil-mc2`, O(688), 455, "MC2")}
