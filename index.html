@@ -3321,10 +3321,12 @@ function nsBlockContactPBH(id, x1, x2, y, type, label, opts = {}) {
   const barClass = type === "nc" ? "nc-bar" : "no-bar";
   const midX = (x1 + x2) / 2;
   const fill = opts.color ? ` fill="${opts.color}"` : "";
+  const off = type === "nc" ? 5 : -8;
+  const by = y + off;
   return `${nsPinDot(x1, y)}${nsPinDot(x2, y)}
     <g id="${id}" class="contact-bar ${barClass}">
-      <line x1="${x1 + 3}" y1="${y}" x2="${x2 - 3}" y2="${y}"/>
-      <line x1="${midX}" y1="${y}" x2="${midX}" y2="${y - 8}"/>
+      <line x1="${x1 + 3}" y1="${by}" x2="${x2 - 3}" y2="${by}"/>
+      <line x1="${midX}" y1="${by}" x2="${midX}" y2="${by - 8}"/>
     </g>
     <text x="${midX}" y="${y - 14}" text-anchor="middle" class="sub-label"${fill}>${label}</text>`;
 }
@@ -5900,9 +5902,8 @@ function nsControlCircuitSVG10(prefix, coilX) {
     <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(130)} 475 V515"/>
     ${nsJunctionDot(O(130), 515)}
 
-    <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(140)}"/>
-    ${nsBlockContactPBH(`${prefix}-c-pb0`, O(140), O(200), 100, "nc", "PB0", { color: "#dc2626" })}
-    <path id="${prefix}-w-pb0-bot" class="wire ctrl" d="M${O(200)} 100 V152"/>
+    <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 V152 H${O(140)}"/>
+    ${nsBlockContactPBH(`${prefix}-c-pb0`, O(140), O(200), 152, "nc", "PB0", { color: "#dc2626" })}
     <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 152 H${O(1080)}"/>
     ${nsJunctionDot(O(270), 152)}
     ${nsJunctionDot(O(320), 152)}
@@ -7678,7 +7679,6 @@ function ns_applyControlVisuals10(prefix, s) {
   ns_setClass(P("-w-yl-ret"), "live", s.eocrOn);
 
   ns_setClass(P("-w-pb0-feed"), "live", s.ctrl);
-  ns_setClass(P("-w-pb0-bot"), "live", s.busOn);
   ns_setClass(P("-w-bus-top"), "live", s.busOn);
 
   ns_setClass(P("-w-pb1-top"), "live", s.busOn);
