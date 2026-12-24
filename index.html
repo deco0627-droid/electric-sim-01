@@ -1486,7 +1486,7 @@
           <svg id="ns-circuit-04" class="ns-circuit-sheet" viewBox="0 0 1250 620" style="display:none;"><g id="ns4-main-circuit-slot"></g><g id="ns4-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-05" class="ns-circuit-sheet" viewBox="0 0 1300 620" style="display:none;"><g id="ns5-main-circuit-slot"></g><g id="ns5-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-06" class="ns-circuit-sheet" viewBox="0 0 1400 620" style="display:none;"><g id="ns6-main-circuit-slot"></g><g id="ns6-ctrl-circuit-slot"></g></svg>
-          <svg id="ns-circuit-07" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns7-main-circuit-slot"></g><g id="ns7-ctrl-circuit-slot"></g></svg>
+          <svg id="ns-circuit-07" class="ns-circuit-sheet" viewBox="0 0 1250 620" style="display:none;"><g id="ns7-main-circuit-slot"></g><g id="ns7-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-08" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns8-main-circuit-slot"></g><g id="ns8-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-09" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns9-main-circuit-slot"></g><g id="ns9-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-10" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns10-main-circuit-slot"></g><g id="ns10-ctrl-circuit-slot"></g></svg>
@@ -3742,6 +3742,104 @@ function cedSeedFor4(prefix, coilX) {
   return { blocks, wires, locked: false };
 }
 
+// 07번 도면 전용: 참고 회로도 그대로 — EOCR 보조접점이 YL/BZ를 직접 점등하고, FLS/PB1/X
+// 자기유지 병합 게이트가 FR코일과 X코일을 동시에 병렬 급전하며(FR은 점멸 없이 상시 ON),
+// FR 자신의 보조접점(다이아몬드)이 T코일을 직결 급전함과 동시에 T의 한시 a접점 2개가 각각
+// MC1/MC2를 게이트한다. 01번 및 08~18번(공용 함수)과는 완전히 분리된 전용 결선.
+function cedSeedFor7(prefix, coilX) {
+  const cx = coilX || 405;
+  const O = (n) => cx + n;
+  const blocks = [
+    { uid: `${prefix}-c-eocr-nc`, type: "eocrH", x1: O(53), x2: O(99), y1: 100, text: "" },
+    { uid: `${prefix}-coil-eocr`, type: "coil", x1: O(0), y1: 455, text: "EOCR" },
+    { uid: `${prefix}-c-eocr-no`, type: "eocr", x1: O(65), y1: 255, y2: 295, kind: "no", text: "EOCR" },
+    { uid: `${prefix}-lamp-yl`, type: "coil", x1: O(65), y1: 455, text: "YL", cls: "lamp-yl" },
+    { uid: `${prefix}-coil-bz`, type: "coilRect", x1: O(120), y1: 455, w: 36, h: 36, text: "BZ", cls: "bz-box" },
+    { uid: `${prefix}-c-ss-a`, type: "contact", x1: O(190), y1: 147, y2: 193, kind: "no", text: "A", side: "left" },
+    { uid: `${prefix}-c-fls-no`, type: "contact", x1: O(190), y1: 275, y2: 315, kind: "no", text: "FLS" },
+    { uid: `${prefix}-coil-fls`, type: "coilRect", x1: O(260), y1: 455, w: 34, h: 36, text: "FLS" },
+    { uid: `${prefix}-c-ss-m`, type: "contact", x1: O(350), y1: 147, y2: 193, kind: "nc", text: "M", side: "left" },
+    { uid: `${prefix}-c-pb0`, type: "pb", x1: O(350), y1: 215, y2: 255, kind: "nc", text: "PB0", color: "#dc2626" },
+    { uid: `${prefix}-c-pb1`, type: "pb", x1: O(350), y1: 295, y2: 335, kind: "no", text: "PB1", color: "#16a34a" },
+    { uid: `${prefix}-c-x-hold`, type: "contact", x1: O(418), y1: 295, y2: 335, kind: "no", text: "X" },
+    { uid: `${prefix}-coil-fr`, type: "coil", x1: O(190), y1: 455, text: "FR" },
+    { uid: `${prefix}-coil-x`, type: "coil", x1: O(350), y1: 455, text: "X" },
+    { uid: `${prefix}-c-fr`, type: "fr", x1: O(480), y1: 165, y2: 205, kind: "no", text: "FR" },
+    { uid: `${prefix}-coil-t`, type: "coil", x1: O(480), y1: 455, text: "T", sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" },
+    { uid: `${prefix}-c-t-on1`, type: "onDelay", x1: O(545), y1: 375, y2: 415, text: "T" },
+    { uid: `${prefix}-coil-mc1`, type: "coil", x1: O(545), y1: 455, text: "MC1" },
+    { uid: `${prefix}-c-t-on2`, type: "onDelay", x1: O(615), y1: 375, y2: 415, text: "T" },
+    { uid: `${prefix}-coil-mc2`, type: "coil", x1: O(615), y1: 455, text: "MC2" },
+    { uid: `${prefix}-c-mc1-a`, type: "contact", x1: O(690), y1: 165, y2: 205, kind: "no", text: "MC1" },
+    { uid: `${prefix}-lamp-rl`, type: "coil", x1: O(690), y1: 455, text: "RL", cls: "lamp-rl" },
+    { uid: `${prefix}-c-mc2-a`, type: "contact", x1: O(750), y1: 165, y2: 205, kind: "no", text: "MC2" },
+    { uid: `${prefix}-lamp-gl`, type: "coil", x1: O(750), y1: 455, text: "GL", cls: "lamp-gl" }
+  ];
+  const byUid = {};
+  blocks.forEach(b => { byUid[b.uid] = b; });
+  function attach(uid, d, atts) {
+    const subpaths = cedParsePath(d);
+    const resolved = (atts || []).map(a => ({
+      si: a.si, pi: a.pi, uid: a.uid, pin: a.pin,
+      gap: subpaths[a.si][a.pi].y - cedPinY(byUid[a.uid], a.pin)
+    }));
+    return { uid, d, attach: resolved };
+  }
+  const EN = `${prefix}-c-eocr-no`, EC = `${prefix}-coil-eocr`;
+  const YL = `${prefix}-lamp-yl`, BZ = `${prefix}-coil-bz`, SSA = `${prefix}-c-ss-a`, SSM = `${prefix}-c-ss-m`;
+  const FLSC = `${prefix}-coil-fls`, FLSNO = `${prefix}-c-fls-no`;
+  const PB0 = `${prefix}-c-pb0`, PB1 = `${prefix}-c-pb1`, XHOLD = `${prefix}-c-x-hold`;
+  const FRC = `${prefix}-coil-fr`, XC = `${prefix}-coil-x`;
+  const FRCT = `${prefix}-c-fr`, TC = `${prefix}-coil-t`, TON1 = `${prefix}-c-t-on1`, MC1C = `${prefix}-coil-mc1`;
+  const TON2 = `${prefix}-c-t-on2`, MC2C = `${prefix}-coil-mc2`;
+  const MC1A = `${prefix}-c-mc1-a`, RL = `${prefix}-lamp-rl`, MC2A = `${prefix}-c-mc2-a`, GL = `${prefix}-lamp-gl`;
+  const wires = [
+    attach(`${prefix}-w-eocr-coil`, `M${cx} 100 V435`, [{ si: 0, pi: 1, uid: EC, pin: "top" }]),
+    attach(`${prefix}-w-eocr-ret`, `M${cx} 475 V515`, [{ si: 0, pi: 0, uid: EC, pin: "bottom" }]),
+    attach(`${prefix}-w-eocr-a-top`, `M${cx} 215 H${O(65)} V251`, [{ si: 0, pi: 2, uid: EN, pin: "top" }]),
+    { uid: `${prefix}-w-bus-top`, d: `M${O(101)} 100 H${O(750)}` },
+    attach(`${prefix}-w-eocr-no-bot`, `M${O(65)} 299 V325`, [{ si: 0, pi: 0, uid: EN, pin: "bottom" }]),
+    attach(`${prefix}-w-yl-top`, `M${O(65)} 325 V435`, [{ si: 0, pi: 1, uid: YL, pin: "top" }]),
+    attach(`${prefix}-w-yl-ret`, `M${O(65)} 475 V515`, [{ si: 0, pi: 0, uid: YL, pin: "bottom" }]),
+    attach(`${prefix}-w-bz-top`, `M${O(65)} 325 H${O(120)} V435`, [{ si: 0, pi: 2, uid: BZ, pin: "top" }]),
+    attach(`${prefix}-w-bz-ret`, `M${O(120)} 475 V515`, [{ si: 0, pi: 0, uid: BZ, pin: "bottom" }]),
+    attach(`${prefix}-w-ss-a-top`, `M${O(190)} 100 V146`, [{ si: 0, pi: 1, uid: SSA, pin: "top" }]),
+    attach(`${prefix}-w-fls-supply`, `M${O(190)} 194 V225 H${O(260)} V437`, [{ si: 0, pi: 0, uid: SSA, pin: "bottom" }, { si: 0, pi: 3, uid: FLSC, pin: "top" }]),
+    attach(`${prefix}-w-fls-ret`, `M${O(260)} 473 V515`, [{ si: 0, pi: 0, uid: FLSC, pin: "bottom" }]),
+    attach(`${prefix}-w-fls-a-top`, `M${O(190)} 225 V271`, [{ si: 0, pi: 1, uid: FLSNO, pin: "top" }]),
+    attach(`${prefix}-w-fls-no-bot`, `M${O(190)} 319 V358`, [{ si: 0, pi: 0, uid: FLSNO, pin: "bottom" }]),
+    attach(`${prefix}-w-ss-m-top`, `M${O(350)} 100 V146`, [{ si: 0, pi: 1, uid: SSM, pin: "top" }]),
+    attach(`${prefix}-w-pb0-top`, `M${O(350)} 194 V211`, [{ si: 0, pi: 0, uid: SSM, pin: "bottom" }, { si: 0, pi: 1, uid: PB0, pin: "top" }]),
+    attach(`${prefix}-w-pb1-top`, `M${O(350)} 259 V291`, [{ si: 0, pi: 0, uid: PB0, pin: "bottom" }, { si: 0, pi: 1, uid: PB1, pin: "top" }]),
+    attach(`${prefix}-w-x-hold-top`, `M${O(350)} 275 H${O(418)} V291`, [{ si: 0, pi: 2, uid: XHOLD, pin: "top" }]),
+    attach(`${prefix}-w-x-hold-bot`, `M${O(418)} 339 V358 H${O(350)}`, [{ si: 0, pi: 0, uid: XHOLD, pin: "bottom" }]),
+    attach(`${prefix}-w-pb1-bot`, `M${O(350)} 339 V358`, [{ si: 0, pi: 0, uid: PB1, pin: "bottom" }]),
+    { uid: `${prefix}-w-merge-bus`, d: `M${O(190)} 358 H${O(350)}` },
+    attach(`${prefix}-w-fr-coil-line`, `M${O(190)} 358 V435`, [{ si: 0, pi: 1, uid: FRC, pin: "top" }]),
+    attach(`${prefix}-w-fr-ret`, `M${O(190)} 475 V515`, [{ si: 0, pi: 0, uid: FRC, pin: "bottom" }]),
+    attach(`${prefix}-w-x-coil`, `M${O(350)} 358 V435`, [{ si: 0, pi: 1, uid: XC, pin: "top" }]),
+    attach(`${prefix}-w-x-ret`, `M${O(350)} 475 V515`, [{ si: 0, pi: 0, uid: XC, pin: "bottom" }]),
+    attach(`${prefix}-w-fr-contact-top`, `M${O(480)} 100 V161`, [{ si: 0, pi: 1, uid: FRCT, pin: "top" }]),
+    attach(`${prefix}-w-fr-to-t`, `M${O(480)} 209 V435`, [{ si: 0, pi: 0, uid: FRCT, pin: "bottom" }, { si: 0, pi: 1, uid: TC, pin: "top" }]),
+    attach(`${prefix}-w-t-ret`, `M${O(480)} 475 V515`, [{ si: 0, pi: 0, uid: TC, pin: "bottom" }]),
+    { uid: `${prefix}-w-t-mc-bus`, d: `M${O(480)} 358 H${O(615)}` },
+    attach(`${prefix}-w-t-on1-top`, `M${O(545)} 358 V371`, [{ si: 0, pi: 1, uid: TON1, pin: "top" }]),
+    attach(`${prefix}-w-mc1-coil`, `M${O(545)} 419 V435`, [{ si: 0, pi: 0, uid: TON1, pin: "bottom" }, { si: 0, pi: 1, uid: MC1C, pin: "top" }]),
+    attach(`${prefix}-w-mc1-ret`, `M${O(545)} 475 V515`, [{ si: 0, pi: 0, uid: MC1C, pin: "bottom" }]),
+    attach(`${prefix}-w-t-on2-top`, `M${O(615)} 358 V371`, [{ si: 0, pi: 1, uid: TON2, pin: "top" }]),
+    attach(`${prefix}-w-mc2-coil`, `M${O(615)} 419 V435`, [{ si: 0, pi: 0, uid: TON2, pin: "bottom" }, { si: 0, pi: 1, uid: MC2C, pin: "top" }]),
+    attach(`${prefix}-w-mc2-ret`, `M${O(615)} 475 V515`, [{ si: 0, pi: 0, uid: MC2C, pin: "bottom" }]),
+    attach(`${prefix}-w-rl-top`, `M${O(690)} 100 V161`, [{ si: 0, pi: 1, uid: MC1A, pin: "top" }]),
+    attach(`${prefix}-w-rl-bot`, `M${O(690)} 209 V435`, [{ si: 0, pi: 0, uid: MC1A, pin: "bottom" }, { si: 0, pi: 1, uid: RL, pin: "top" }]),
+    attach(`${prefix}-w-rl-ret`, `M${O(690)} 475 V515`, [{ si: 0, pi: 0, uid: RL, pin: "bottom" }]),
+    attach(`${prefix}-w-gl-top`, `M${O(750)} 100 V161`, [{ si: 0, pi: 1, uid: MC2A, pin: "top" }]),
+    attach(`${prefix}-w-gl-bot`, `M${O(750)} 209 V435`, [{ si: 0, pi: 0, uid: MC2A, pin: "bottom" }, { si: 0, pi: 1, uid: GL, pin: "top" }]),
+    attach(`${prefix}-w-gl-ret`, `M${O(750)} 475 V515`, [{ si: 0, pi: 0, uid: GL, pin: "bottom" }]),
+    { uid: `${prefix}-w-ret-bus`, d: `M${cx} 515 H${O(750)}` }
+  ];
+  return { blocks, wires, locked: false };
+}
+
 // 05번 도면 전용: 참고 회로도 그대로 — 병합 게이트가 X/T를 직결 급전하고, T의 b접점이 FR코일을
 // 게이트(한시 완료 전까지만 FR 점멸)하며, FR의 b접점이 MC1을, FR의 a접점과 T의 a접점이 병렬로
 // MC2를 게이트(점멸 중엔 MC1/MC2가 번갈아, T 완료 후에는 MC2가 영구 ON으로 유지)한다.
@@ -3974,6 +4072,7 @@ function cedLoadDrawing(dNum) {
       : dNum === "04" ? cedSeedFor4(`ns${parseInt(dNum, 10)}`, 405)
       : dNum === "05" ? cedSeedFor5(`ns${parseInt(dNum, 10)}`, 405)
       : dNum === "06" ? cedSeedFor6(`ns${parseInt(dNum, 10)}`, 405)
+      : dNum === "07" ? cedSeedFor7(`ns${parseInt(dNum, 10)}`, 405)
       : cedSeedFor(`ns${parseInt(dNum, 10)}`, 405);
     data = { blocks: JSON.parse(JSON.stringify(seed.blocks)), wires: JSON.parse(JSON.stringify(seed.wires)), locked: false };
   }
@@ -5024,6 +5123,139 @@ function nsControlCircuitSVG4(prefix, coilX) {
   if (ctrlSlot4b) ctrlSlot4b.innerHTML = nsControlCircuitSVG4("ns4", 405);
 })();
 
+// 07번 도면 전용 제어회로: 참고 회로도 그대로 — EOCR 보조접점이 YL/BZ를 직접 점등하고, FLS/PB1/X
+// 자기유지 병합 게이트가 FR코일과 X코일을 동시에 병렬 급전하며(FR은 점멸 없이 X와 함께 상시 ON),
+// FR 자신의 보조접점(다이아몬드)이 T코일을 직결 급전함과 동시에 T의 한시 a접점 2개가 각각 MC1/MC2를
+// 게이트한다. 08~18번(공용 nsControlCircuitSVG, 01번과 동일)과는 완전히 분리된 전용 결선.
+function nsControlCircuitSVG7(prefix, coilX) {
+  const cx = coilX || 405;
+  const O = (n) => cx + n;
+  return `
+    <text x="${O(58)}" y="84" class="label">EOCR</text>
+    <path id="${prefix}-w-eocr-a-top" class="wire ctrl" d="M${cx} 215 H${O(65)} V251"/>
+    ${nsJunctionDot(cx, 215)}
+    ${nsBlockContactEOCRH(`${prefix}-c-eocr-nc`, O(53), O(99), 100, "")}
+    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 100 H${O(750)}"/>
+    ${nsJunctionDot(O(190), 100)}
+    ${nsJunctionDot(O(350), 100)}
+    ${nsJunctionDot(O(480), 100)}
+    ${nsJunctionDot(O(690), 100)}
+    ${nsBlockContactEOCR(`${prefix}-c-eocr-no`, O(65), 255, 295, "no", "EOCR")}
+
+    <path id="${prefix}-w-eocr-no-bot" class="wire ctrl" d="M${O(65)} 299 V325"/>
+    ${nsJunctionDot(O(65), 325)}
+    <path id="${prefix}-w-yl-top" class="wire ctrl" d="M${O(65)} 325 V435"/>
+    ${nsBlockCoil(`${prefix}-lamp-yl`, O(65), 455, "YL", { cls: "lamp-yl" })}
+    <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(65)} 475 V515"/>
+    ${nsJunctionDot(O(65), 515)}
+
+    <path id="${prefix}-w-bz-top" class="wire ctrl" d="M${O(65)} 325 H${O(120)} V435"/>
+    ${nsBlockCoilRect(`${prefix}-coil-bz`, O(120), 455, 36, 36, "BZ", { cls: "bz-box" })}
+    <path id="${prefix}-w-bz-ret" class="wire ctrl" d="M${O(120)} 475 V515"/>
+    ${nsJunctionDot(O(120), 515)}
+
+    <text x="${O(270)}" y="138" text-anchor="middle" class="label">SS</text>
+    <path id="${prefix}-w-ss-a-top" class="wire ctrl" d="M${O(190)} 100 V146"/>
+    ${nsBlockContact(`${prefix}-c-ss-a`, O(190), 147, 193, "no", "A", { side: "left" })}
+    <path id="${prefix}-w-ss-m-top" class="wire ctrl" d="M${O(350)} 100 V146"/>
+    ${nsBlockContact(`${prefix}-c-ss-m`, O(350), 147, 193, "nc", "M", { side: "left" })}
+    <line x1="${O(198)}" y1="170" x2="${O(346)}" y2="170" stroke="#2563eb" stroke-width="1" stroke-dasharray="4 3"/>
+
+    <path id="${prefix}-w-fls-supply" class="wire ctrl" d="M${O(190)} 194 V225 H${O(260)} V437"/>
+    ${nsJunctionDot(O(190), 225)}
+    ${nsBlockCoilRect(`${prefix}-coil-fls`, O(260), 455, 34, 36, "FLS")}
+    <path id="${prefix}-w-fls-ret" class="wire ctrl" d="M${O(260)} 473 V515"/>
+    ${nsJunctionDot(O(260), 515)}
+
+    <path class="wire" d="M${O(277)} 443 H${O(321)} V470"/>
+    <circle cx="${O(311)}" cy="443" r="2" class="junction"/>
+    <line x1="${O(313)}" y1="470" x2="${O(329)}" y2="470" stroke="#0f172a" stroke-width="0.9"/>
+    <line x1="${O(316)}" y1="474" x2="${O(326)}" y2="474" stroke="#0f172a" stroke-width="0.9"/>
+    <line x1="${O(319)}" y1="478" x2="${O(323)}" y2="478" stroke="#0f172a" stroke-width="0.9"/>
+    <path class="wire" d="M${O(277)} 467 H${O(287)} V552.5"/>
+    <path class="wire" d="M${O(277)} 455 H${O(299)} V552.5"/>
+    <path class="wire" d="M${O(311)} 443 V552.5"/>
+    <rect x="${O(277)}" y="545" width="44" height="22" fill="#fff" stroke="#0f172a" stroke-width="1"/>
+    <text x="${O(245)}" y="561" class="label">TB4</text>
+    <circle cx="${O(287)}" cy="556" r="2.5" class="pin-dot"/>
+    <circle cx="${O(299)}" cy="556" r="2.5" class="pin-dot"/>
+    <circle cx="${O(311)}" cy="556" r="2.5" class="pin-dot"/>
+    <text x="${O(287)}" y="582" text-anchor="middle" class="sub-label">E1</text>
+    <text x="${O(299)}" y="582" text-anchor="middle" class="sub-label">E2</text>
+    <text x="${O(311)}" y="582" text-anchor="middle" class="sub-label">E3</text>
+
+    <path id="${prefix}-w-fls-a-top" class="wire ctrl" d="M${O(190)} 225 V271"/>
+    ${nsBlockContact(`${prefix}-c-fls-no`, O(190), 275, 315, "no", "FLS")}
+    <path id="${prefix}-w-fls-no-bot" class="wire ctrl" d="M${O(190)} 319 V358"/>
+
+    <path id="${prefix}-w-pb0-top" class="wire ctrl" d="M${O(350)} 194 V211"/>
+    ${nsBlockContactPB(`${prefix}-c-pb0`, O(350), 215, 255, "nc", "PB0", { color: "#dc2626" })}
+    <path id="${prefix}-w-pb1-top" class="wire ctrl" d="M${O(350)} 259 V291"/>
+    ${nsJunctionDot(O(350), 275)}
+    ${nsBlockContactPB(`${prefix}-c-pb1`, O(350), 295, 335, "no", "PB1", { color: "#16a34a" })}
+
+    <path id="${prefix}-w-x-hold-top" class="wire ctrl" d="M${O(350)} 275 H${O(418)} V291"/>
+    ${nsBlockContact(`${prefix}-c-x-hold`, O(418), 295, 335, "no", "X")}
+    <path id="${prefix}-w-x-hold-bot" class="wire ctrl" d="M${O(418)} 339 V358 H${O(350)}"/>
+    ${nsJunctionDot(O(418), 358)}
+    <path id="${prefix}-w-pb1-bot" class="wire ctrl" d="M${O(350)} 339 V358"/>
+
+    <path id="${prefix}-w-merge-bus" class="wire ctrl" d="M${O(190)} 358 H${O(350)}"/>
+    ${nsJunctionDot(O(190), 358)}
+    ${nsJunctionDot(O(350), 358)}
+
+    <path id="${prefix}-w-fr-coil-line" class="wire ctrl" d="M${O(190)} 358 V435"/>
+    ${nsBlockCoil(`${prefix}-coil-fr`, O(190), 455, "FR")}
+    <path id="${prefix}-w-fr-ret" class="wire ctrl" d="M${O(190)} 475 V515"/>
+    ${nsJunctionDot(O(190), 515)}
+
+    <path id="${prefix}-w-x-coil" class="wire ctrl" d="M${O(350)} 358 V435"/>
+    ${nsBlockCoil(`${prefix}-coil-x`, O(350), 455, "X")}
+    <path id="${prefix}-w-x-ret" class="wire ctrl" d="M${O(350)} 475 V515"/>
+    ${nsJunctionDot(O(350), 515)}
+
+    <path id="${prefix}-w-fr-contact-top" class="wire ctrl" d="M${O(480)} 100 V161"/>
+    ${nsBlockContactFR(`${prefix}-c-fr`, O(480), 165, 205, "no", "FR")}
+    <path id="${prefix}-w-fr-to-t" class="wire ctrl" d="M${O(480)} 209 V435"/>
+    ${nsJunctionDot(O(480), 358)}
+    ${nsBlockCoil(`${prefix}-coil-t`, O(480), 455, "T", { sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" })}
+    <path id="${prefix}-w-t-ret" class="wire ctrl" d="M${O(480)} 475 V515"/>
+    ${nsJunctionDot(O(480), 515)}
+
+    <path id="${prefix}-w-t-mc-bus" class="wire ctrl" d="M${O(480)} 358 H${O(615)}"/>
+    ${nsJunctionDot(O(545), 358)}
+
+    <path id="${prefix}-w-t-on1-top" class="wire ctrl" d="M${O(545)} 358 V371"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t-on1`, O(545), 375, 415, "T")}
+    <path id="${prefix}-w-mc1-coil" class="wire ctrl" d="M${O(545)} 419 V435"/>
+    ${nsBlockCoil(`${prefix}-coil-mc1`, O(545), 455, "MC1")}
+    <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(545)} 475 V515"/>
+    ${nsJunctionDot(O(545), 515)}
+
+    <path id="${prefix}-w-t-on2-top" class="wire ctrl" d="M${O(615)} 358 V371"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t-on2`, O(615), 375, 415, "T")}
+    <path id="${prefix}-w-mc2-coil" class="wire ctrl" d="M${O(615)} 419 V435"/>
+    ${nsBlockCoil(`${prefix}-coil-mc2`, O(615), 455, "MC2")}
+    <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(615)} 475 V515"/>
+    ${nsJunctionDot(O(615), 515)}
+
+    <path id="${prefix}-w-rl-top" class="wire ctrl" d="M${O(690)} 100 V161"/>
+    ${nsBlockContact(`${prefix}-c-mc1-a`, O(690), 165, 205, "no", "MC1")}
+    <path id="${prefix}-w-rl-bot" class="wire ctrl" d="M${O(690)} 209 V435"/>
+    ${nsBlockCoil(`${prefix}-lamp-rl`, O(690), 455, "RL", { cls: "lamp-rl" })}
+    <path id="${prefix}-w-rl-ret" class="wire ctrl" d="M${O(690)} 475 V515"/>
+    ${nsJunctionDot(O(690), 515)}
+
+    <path id="${prefix}-w-gl-top" class="wire ctrl" d="M${O(750)} 100 V161"/>
+    ${nsBlockContact(`${prefix}-c-mc2-a`, O(750), 165, 205, "no", "MC2")}
+    <path id="${prefix}-w-gl-bot" class="wire ctrl" d="M${O(750)} 209 V435"/>
+    ${nsBlockCoil(`${prefix}-lamp-gl`, O(750), 455, "GL", { cls: "lamp-gl" })}
+    <path id="${prefix}-w-gl-ret" class="wire ctrl" d="M${O(750)} 475 V515"/>
+
+    <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 515 H${O(750)}"/>
+  `;
+}
+
 // 05번 도면 전용 제어회로: 참고 회로도 그대로 — 병합 게이트가 X/T를 직결 급전하고, T의 b접점이
 // FR코일을 게이트(한시 완료 전까지만 FR 점멸)하며, FR의 b접점이 MC1을, FR의 a접점과 T의 a접점이
 // 병렬로 MC2를 게이트한다(점멸 중엔 MC1/MC2가 번갈아, T 완료 후에는 MC2가 영구 ON으로 유지).
@@ -5312,8 +5544,16 @@ function nsControlCircuitSVG6(prefix, coilX) {
   if (ctrlSlot6b) ctrlSlot6b.innerHTML = nsControlCircuitSVG6("ns6", 405);
 })();
 
-// 07~18번: 주회로 + 01번과 동일한 제어회로
-for (let ns_i = 7; ns_i <= 18; ns_i++) {
+// 07번: 주회로는 공용 템플릿, 제어회로는 참고 회로도에 맞춘 전용 결선(nsControlCircuitSVG7)
+(function () {
+  const nsSlot7 = document.getElementById("ns7-main-circuit-slot");
+  if (nsSlot7) nsSlot7.innerHTML = nsMainCircuitSVG("ns7", { placeholder: false });
+  const ctrlSlot7 = document.getElementById("ns7-ctrl-circuit-slot");
+  if (ctrlSlot7) ctrlSlot7.innerHTML = nsControlCircuitSVG7("ns7", 405);
+})();
+
+// 08~18번: 주회로 + 01번과 동일한 제어회로
+for (let ns_i = 8; ns_i <= 18; ns_i++) {
   const nsSlot = document.getElementById(`ns${ns_i}-main-circuit-slot`);
   if (nsSlot) nsSlot.innerHTML = nsMainCircuitSVG(`ns${ns_i}`, { placeholder: false });
   const ctrlSlotN = document.getElementById(`ns${ns_i}-ctrl-circuit-slot`);
@@ -5342,7 +5582,10 @@ let ns_state = {
   xHold5: false, tOn5: false, tElapsed5: 0, tCoil5: false, frState5: false, frElapsed5: 0, frTotalElapsed5: 0, frGate5: false,
   // 06번 도면 전용 상태(T자기유지로 T/X를 공급, T한시 a접점이 FR을 급전, X보조접점이 FR의
   // nc/no로 MC1/MC2를 게이트): 다른 도면과 완전히 분리
-  tHold6: false, tOn6: false, tElapsed6: 0, tCoil6: false, frState6: false, frElapsed6: 0, frTotalElapsed6: 0, frGate6: false
+  tHold6: false, tOn6: false, tElapsed6: 0, tCoil6: false, frState6: false, frElapsed6: 0, frTotalElapsed6: 0, frGate6: false,
+  // 07번 도면 전용 상태(FLS/PB1/X자기유지 병합이 FR+X를 동시 급전, FR 보조접점이 T를 직결
+  // 급전하고 T의 한시 a접점 2개가 MC1/MC2를 각각 게이트): 다른 도면과 완전히 분리
+  xHold7: false, tOn7: false, tElapsed7: 0, tCoil7: false
 };
 
 function ns_toggle(key) { const b = ns_curInput(); b[key] = !b[key]; ns_updateUI(); }
@@ -5368,6 +5611,7 @@ function ns_resetAll() {
   ns_state.frState5 = false; ns_state.frElapsed5 = 0; ns_state.frTotalElapsed5 = 0; ns_state.frGate5 = false;
   ns_state.tHold6 = false; ns_state.tOn6 = false; ns_state.tElapsed6 = 0; ns_state.tCoil6 = false;
   ns_state.frState6 = false; ns_state.frElapsed6 = 0; ns_state.frTotalElapsed6 = 0; ns_state.frGate6 = false;
+  ns_state.xHold7 = false; ns_state.tOn7 = false; ns_state.tElapsed7 = 0; ns_state.tCoil7 = false;
   ns_updateUI();
 }
 
@@ -5575,7 +5819,30 @@ function ns_updateUI() {
   const mc1Coil6 = xCoil6 && !ns_state.frState6;
   const mc2Coil6 = xCoil6 && (ns_state.frState6 || ns_state.tOn6);
 
+  // 07번 도면 전용: EOCR 보조접점이 YL/BZ를 직접 점등하고, FLS/PB1/X자기유지 병합 게이트가
+  // FR코일과 X코일을 동시에 병렬 급전하며(FR은 점멸 없이 X와 함께 상시 ON), FR 자신의
+  // 보조접점이 T코일을 직결 급전함과 동시에 T의 한시 a접점 2개가 각각 MC1/MC2를 게이트한다
+  // (참고 회로도 그대로). 입력은 01번과 공유하되 결선/로직은 완전히 분리.
+  const isAuto7 = in1.ssMode === "auto", isMan7 = in1.ssMode === "manual";
+  const eocrTrip7 = pwr && in1.eocr;
+  const ylOn7 = eocrTrip7;
+  const bzOn7 = eocrTrip7;
+  const flsCoilOn7 = ctrl && isAuto7;
+  const xAuto7 = flsCoilOn7 && in1.fls;
+  const manualHold7 = ctrl && isMan7 && !in1.pb0 && (in1.pb1 || ns_state.xHold7);
+  const xCoil7 = xAuto7 || manualHold7;
+  ns_state.xHold7 = xCoil7;
+  const frCoil7 = xCoil7;
+  ns_state.tCoil7 = frCoil7;
+  if (!ns_state.tCoil7) {
+    ns_state.tElapsed7 = 0;
+    ns_state.tOn7 = false;
+  }
+  const mc1Coil7 = frCoil7 && ns_state.tOn7;
+  const mc2Coil7 = frCoil7 && ns_state.tOn7;
+
   const s = { pwr, ctrl, isAuto, isMan, frCoil, ylOn, bzOn, flsCoilOn, xCoil, manHold, mc1Coil, mc2Coil, f2Id, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
+  const s7 = { pwr, ctrl, isAuto: isAuto7, isMan: isMan7, eocrTrip7, ylOn: ylOn7, bzOn: bzOn7, flsCoilOn: flsCoilOn7, xAuto7, xCoil: xCoil7, manualHold7, frCoil: frCoil7, mc1Coil: mc1Coil7, mc2Coil: mc2Coil7, f2Id: `ns7-w-f2`, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
   const s2 = { pwr: pwr2, ctrl: ctrl2, isAuto: isAuto2v, isMan: isMan2v, eocrTrip2, ylOn: ylOn2, bzOn: bzOn2, flsCoilOn: flsCoilOn2, xAuto2, xCoil: xCoil2, manualHold2, frCoil: frCoil2, mc1Coil: mc1Coil2, mc2Coil: mc2Coil2, f2Id, pb0: in2.pb0, pb1: in2.pb1, eocr: in2.eocr, fls: in2.fls };
   const s3 = { pwr: pwr3, ctrl: ctrl3, isAuto: isAuto3v, isMan: isMan3v, eocrTrip3, ylOn: ylOn3, bzOn: bzOn3, flsCoilOn: flsCoilOn3, xAuto3, xCoil: xCoil3, manualHold3, frCoil: frCoil3, mc1Coil: mc1Coil3, mc2Coil: mc2Coil3, f2Id, pb0: in3.pb0, pb1: in3.pb1, eocr: in3.eocr, fls: in3.fls };
   const s4 = { pwr: pwr4, ctrl: ctrl4, isAuto: isAuto4v, isMan: isMan4v, eocrTrip4, ylOn: ylOn4, bzOn: bzOn4, flsCoilOn: flsCoilOn4, xAuto4, xCoil: xCoil4, manualHold4, frCoil: frCoil4, mc1Coil: mc1Coil4, mc2Coil: mc2Coil4, f2Id, pb0: in4.pb0, pb1: in4.pb1, eocr: in4.eocr, fls: in4.fls };
@@ -5597,6 +5864,9 @@ function ns_updateUI() {
   } else if (dNum === "06") {
     ns_applyMainCircuitVisuals(prefix, s6);
     ns_applyControlVisuals6(prefix, s6);
+  } else if (dNum === "07") {
+    ns_applyMainCircuitVisuals(prefix, s7);
+    ns_applyControlVisuals7(prefix, s7);
   } else {
     ns_applyMainCircuitVisuals(prefix, s);
     ns_applyControlVisuals(prefix, s);
@@ -5672,6 +5942,18 @@ function ns_updateUI() {
     if (frDisp6) frDisp6.textContent = frCoil6 ? `${ns_state.frTotalElapsed6.toFixed(1)}/${frSet.toFixed(1)}s` : `${frSet.toFixed(1)}s`;
     document.getElementById("ns-t-prog").textContent = `(${ns_state.tElapsed6.toFixed(1)}s / ${tSet.toFixed(1)}s)`;
     document.getElementById("ns-fr-prog").textContent = `(${ns_state.frTotalElapsed6.toFixed(1)}s / ${frSet.toFixed(1)}s)`;
+  } else if (dNum === "07") {
+    ns_setText("ns-st-eocr", pwr ? "ON" : "OFF", pwr);
+    ns_setText("ns-st-fr", frCoil7 ? "ON" : "OFF", frCoil7);
+    ns_setText("ns-st-fls", flsCoilOn7 ? "ON" : "OFF", flsCoilOn7);
+    ns_setText("ns-st-x", xCoil7 ? "ON" : "OFF", xCoil7);
+    ns_setText("ns-st-t", ns_state.tOn7 ? "ON(완료)" : (ns_state.tCoil7 ? `계시중(${ns_state.tElapsed7.toFixed(1)}s)` : "OFF"), ns_state.tCoil7);
+    ns_setText("ns-st-mc1", mc1Coil7 ? "ON" : "OFF", mc1Coil7);
+    ns_setText("ns-st-mc2", mc2Coil7 ? "ON" : "OFF", mc2Coil7);
+    const tDisp7 = document.getElementById(`${prefix}-t-disp`);
+    if (tDisp7) tDisp7.textContent = ns_state.tCoil7 ? `${ns_state.tElapsed7.toFixed(1)}/${tSet.toFixed(1)}s` : `${tSet.toFixed(1)}s`;
+    document.getElementById("ns-t-prog").textContent = `(${ns_state.tElapsed7.toFixed(1)}s / ${tSet.toFixed(1)}s)`;
+    document.getElementById("ns-fr-prog").textContent = `(0.0s / ${frSet.toFixed(1)}s)`;
   } else {
     ns_setText("ns-st-eocr", pwr ? "ON" : "OFF", pwr);
     ns_setText("ns-st-fr", frCoil ? `점멸(${ns_state.frTotalElapsed.toFixed(1)}s)` : "OFF", frCoil);
@@ -6180,6 +6462,83 @@ function ns_applyControlVisuals6(prefix, s) {
   ns_setClass(P("-lamp-gl"), "on", s.mc2Coil);
 }
 
+// 07번 도면 전용: EOCR 보조접점이 YL/BZ를 직접 점등하고(FR 없음), FLS/PB1/X자기유지 병합 게이트가
+// FR코일과 X코일을 동시에 병렬 급전하며, FR 자신의 다이아몬드 접점이 T코일을 직결 급전함과
+// 동시에 T의 한시 a접점 2개가 각각 MC1/MC2를 게이트한다(참고 회로도 그대로).
+function ns_applyControlVisuals7(prefix, s) {
+  const P = (n) => `${prefix}${n}`;
+  ns_setClass(P("-w-bus-top"), "live", s.ctrl);
+  ns_setClass(P("-w-eocr-a-top"), "live", s.pwr);
+  ns_setClass(P("-w-eocr-no-bot"), "live", s.eocrTrip7);
+  ns_setClass(P("-w-yl-top"), "live", s.ylOn);
+  ns_setClass(P("-w-yl-ret"), "live", s.ylOn);
+  ns_setClass(P("-w-bz-top"), "live", s.bzOn);
+  ns_setClass(P("-w-bz-ret"), "live", s.bzOn);
+
+  ns_setClass(P("-w-ss-a-top"), "live", s.ctrl);
+  ns_setClass(P("-w-fls-supply"), "live", s.flsCoilOn);
+  ns_setClass(P("-w-fls-ret"), "live", s.flsCoilOn);
+  ns_setClass(P("-w-fls-a-top"), "live", s.flsCoilOn);
+  ns_setClass(P("-w-fls-no-bot"), "live", s.xAuto7);
+
+  ns_setClass(P("-w-ss-m-top"), "live", s.ctrl);
+  ns_setClass(P("-w-pb0-top"), "live", s.ctrl && s.isMan);
+  ns_setClass(P("-w-pb1-top"), "live", s.ctrl && s.isMan && !s.pb0);
+  ns_setClass(P("-w-x-hold-top"), "live", s.ctrl && s.isMan && !s.pb0);
+  ns_setClass(P("-w-x-hold-bot"), "live", s.manualHold7);
+  ns_setClass(P("-w-pb1-bot"), "live", s.manualHold7);
+
+  ns_setClass(P("-w-merge-bus"), "live", s.xCoil);
+  ns_setClass(P("-w-fr-coil-line"), "live", s.frCoil);
+  ns_setClass(P("-w-fr-ret"), "live", s.frCoil);
+  ns_setClass(P("-w-x-coil"), "live", s.xCoil);
+  ns_setClass(P("-w-x-ret"), "live", s.xCoil);
+
+  ns_setClass(P("-w-fr-contact-top"), "live", s.ctrl);
+  ns_setClass(P("-w-fr-to-t"), "live", s.frCoil);
+  ns_setClass(P("-w-t-ret"), "live", ns_state.tCoil7);
+  ns_setClass(P("-w-t-mc-bus"), "live", ns_state.tCoil7);
+  ns_setClass(P("-w-t-on1-top"), "live", ns_state.tCoil7);
+  ns_setClass(P("-w-mc1-coil"), "live", s.mc1Coil);
+  ns_setClass(P("-w-mc1-ret"), "live", s.mc1Coil);
+  ns_setClass(P("-w-t-on2-top"), "live", ns_state.tCoil7);
+  ns_setClass(P("-w-mc2-coil"), "live", s.mc2Coil);
+  ns_setClass(P("-w-mc2-ret"), "live", s.mc2Coil);
+
+  ns_setClass(P("-w-rl-top"), "live", s.ctrl);
+  ns_setClass(P("-w-rl-bot"), "live", s.mc1Coil);
+  ns_setClass(P("-w-rl-ret"), "live", s.mc1Coil);
+  ns_setClass(P("-w-gl-top"), "live", s.ctrl);
+  ns_setClass(P("-w-gl-bot"), "live", s.mc2Coil);
+  ns_setClass(P("-w-gl-ret"), "live", s.mc2Coil);
+  ns_setClass(P("-w-ret-bus"), "live", s.pwr);
+
+  ns_setClass(P("-c-eocr-nc"), "open", s.eocr);
+  ns_setClass(P("-c-eocr-no"), "closed", s.eocr);
+  ns_setClass(P("-c-ss-a"), "closed", s.isAuto);
+  ns_setClass(P("-c-fls-no"), "closed", s.fls);
+  ns_setClass(P("-c-ss-m"), "open", !s.isMan);
+  ns_setClass(P("-c-pb0"), "open", s.pb0);
+  ns_setClass(P("-c-pb1"), "closed", s.pb1);
+  ns_setClass(P("-c-x-hold"), "closed", s.xCoil);
+  ns_setClass(P("-c-fr"), "closed", s.frCoil);
+  ns_setClass(P("-c-t-on1"), "closed", ns_state.tOn7);
+  ns_setClass(P("-c-t-on2"), "closed", ns_state.tOn7);
+  ns_setClass(P("-c-mc1-a"), "closed", s.mc1Coil);
+  ns_setClass(P("-c-mc2-a"), "closed", s.mc2Coil);
+
+  ns_setClass(P("-lamp-yl"), "on", s.ylOn);
+  ns_setClass(P("-coil-bz"), "on", s.bzOn);
+  ns_setClass(P("-coil-fls"), "on", s.flsCoilOn);
+  ns_setClass(P("-coil-x"), "on", s.xCoil);
+  ns_setClass(P("-coil-fr"), "on", s.frCoil);
+  ns_setClass(P("-coil-t"), "on", ns_state.tCoil7);
+  ns_setClass(P("-coil-mc1"), "on", s.mc1Coil);
+  ns_setClass(P("-coil-mc2"), "on", s.mc2Coil);
+  ns_setClass(P("-lamp-rl"), "on", s.mc1Coil);
+  ns_setClass(P("-lamp-gl"), "on", s.mc2Coil);
+}
+
 setInterval(() => {
   const tSet = parseFloat(document.getElementById("ns-tSetInput").value) || 3;
   const frSet = parseFloat(document.getElementById("ns-frSetInput").value) || 1;
@@ -6330,6 +6689,13 @@ setInterval(() => {
     dirty = true;
     if (ns_state.tElapsed6 >= tSet) {
       ns_state.tOn6 = true;
+    }
+  }
+  if (ns_state.tCoil7 && !ns_state.tOn7) {
+    ns_state.tElapsed7 = Math.min(tSet, (ns_state.tElapsed7 || 0) + 0.1);
+    dirty = true;
+    if (ns_state.tElapsed7 >= tSet) {
+      ns_state.tOn7 = true;
     }
   }
   if (dirty) ns_updateUI();
