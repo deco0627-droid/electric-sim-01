@@ -1665,7 +1665,8 @@ const DRAWINGS = {
   "05": { ready: true, title: "도면 05번 (완성)", presetWires: null, answerKey: null },
   "06": { ready: true, title: "도면 06번 (완성)", presetWires: null, answerKey: null },
   "07": { ready: true, title: "도면 07번 (완성)", presetWires: null, answerKey: null },
-  "08": { ready: true, title: "도면 08번 (완성)", presetWires: null, answerKey: null }
+  "08": { ready: true, title: "도면 08번 (완성)", presetWires: null, answerKey: null },
+  "09": { ready: true, title: "도면 09번 (완성)", presetWires: null, answerKey: null }
 };
 for (let i = 3; i <= 18; i++) {
   const num = String(i).padStart(2, "0");
@@ -3965,7 +3966,7 @@ function cedSeedFor9(prefix, coilX) {
     { uid: `${prefix}-coil-fr`, type: "coil", x1: O(60), y1: 455, text: "FR", sub: "1.0s", subId: `${prefix}-fr-disp`, subColor: "#d97706" },
     { uid: `${prefix}-c-fr`, type: "fr", x1: O(130), y1: 375, y2: 415, kind: "no", text: "FR" },
     { uid: `${prefix}-lamp-yl`, type: "coil", x1: O(130), y1: 455, text: "YL", cls: "lamp-yl" },
-    { uid: `${prefix}-c-fr2`, type: "fr", x1: O(200), y1: 375, y2: 415, kind: "no", text: "FR" },
+    { uid: `${prefix}-c-fr2`, type: "fr", x1: O(200), y1: 375, y2: 415, kind: "nc", text: "FR" },
     { uid: `${prefix}-coil-bz`, type: "coilRect", x1: O(200), y1: 455, w: 36, h: 36, text: "BZ", cls: "bz-box" },
     { uid: `${prefix}-c-x-no`, type: "contact", x1: O(270), y1: 165, y2: 205, kind: "no", text: "X" },
     { uid: `${prefix}-coil-mc1`, type: "coil", x1: O(340), y1: 455, text: "MC1" },
@@ -5660,7 +5661,7 @@ function nsControlCircuitSVG9(prefix, coilX) {
     ${nsJunctionDot(O(130), 515)}
 
     <path id="${prefix}-w-fr2-top" class="wire ctrl" d="M${O(200)} 325 V371"/>
-    ${nsBlockContactFR(`${prefix}-c-fr2`, O(200), 375, 415, "no", "FR")}
+    ${nsBlockContactFR(`${prefix}-c-fr2`, O(200), 375, 415, "nc", "FR")}
     <path id="${prefix}-w-bz-top" class="wire ctrl" d="M${O(200)} 419 V435"/>
     ${nsBlockCoilRect(`${prefix}-coil-bz`, O(200), 455, 36, 36, "BZ", { cls: "bz-box" })}
     <path id="${prefix}-w-bz-ret" class="wire ctrl" d="M${O(200)} 475 V515"/>
@@ -6435,7 +6436,7 @@ function ns_updateUI() {
   }
   const frCoil9 = eocrTrip9;
   const ylOn9 = frCoil9 && ns_state.frState9;
-  const bzOn9 = frCoil9 && ns_state.frState9;
+  const bzOn9 = frCoil9 && !ns_state.frState9;
   const flsCoilOn9 = ctrl && isAuto9v;
   const flsContact9 = flsCoilOn9 && in1.fls;
   const pb0Ok9 = ctrl && isMan9v && !in1.pb0;
@@ -7329,7 +7330,7 @@ function ns_applyControlVisuals9(prefix, s) {
   ns_setClass(P("-c-eocr-nc"), "open", s.eocr);
   ns_setClass(P("-c-eocr-no"), "closed", s.eocr);
   ns_setClass(P("-c-fr"), "closed", ns_state.frState9);
-  ns_setClass(P("-c-fr2"), "closed", ns_state.frState9);
+  ns_setClass(P("-c-fr2"), "open", ns_state.frState9);
   ns_setClass(P("-c-x-no"), "closed", s.xCoil);
   ns_setClass(P("-c-ss-a"), "closed", s.isAuto);
   ns_setClass(P("-c-fls-no"), "closed", s.fls);
