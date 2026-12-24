@@ -5172,6 +5172,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
     ${nsJunctionDot(O(65), 215)}
     ${nsBlockCoilRect(`${prefix}-coil-eocr2`, O(65), 455, 36, 36, "EOCR")}
     <path id="${prefix}-w-eocr-ret" class="wire ctrl" d="M${O(65)} 473 V515"/>
+    ${nsJunctionDot(O(65), 515)}
 
     <path id="${prefix}-w-eocr-a-top" class="wire ctrl" d="M${cx} 215 H${O(125)} V251"/>
     ${nsBlockContactEOCR(`${prefix}-c-eocr-no`, O(125), 255, 295, "no", "EOCR")}
@@ -5180,10 +5181,12 @@ function nsControlCircuitSVG6(prefix, coilX) {
     <path id="${prefix}-w-yl-top" class="wire ctrl" d="M${O(125)} 325 V435"/>
     ${nsBlockCoil(`${prefix}-lamp-yl`, O(125), 455, "YL", { cls: "lamp-yl" })}
     <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(125)} 475 V515"/>
+    ${nsJunctionDot(O(125), 515)}
 
     <path id="${prefix}-w-bz-top" class="wire ctrl" d="M${O(125)} 325 H${O(185)} V435"/>
     ${nsBlockCoilRect(`${prefix}-coil-bz`, O(185), 455, 36, 36, "BZ", { cls: "bz-box" })}
     <path id="${prefix}-w-bz-ret" class="wire ctrl" d="M${O(185)} 475 V515"/>
+    ${nsJunctionDot(O(185), 515)}
 
     <text x="${O(390)}" y="138" text-anchor="middle" class="label">SS</text>
     <path id="${prefix}-w-ss-a-top" class="wire ctrl" d="M${O(350)} 100 V146"/>
@@ -5228,6 +5231,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
     ${nsBlockContactPB(`${prefix}-c-pb1`, O(430), 295, 335, "no", "PB1", { color: "#16a34a" })}
 
     <path id="${prefix}-w-t-hold-top" class="wire ctrl" d="M${O(430)} 275 H${O(498)} V291"/>
+    ${nsJunctionDot(O(430), 275)}
     ${nsBlockContact(`${prefix}-c-t-hold`, O(498), 295, 335, "no", "T")}
     <path id="${prefix}-w-t-hold-bot" class="wire ctrl" d="M${O(498)} 339 V358 H${O(430)}"/>
     ${nsJunctionDot(O(498), 358)}
@@ -5266,6 +5270,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
     <path id="${prefix}-w-rl-top" class="wire ctrl" d="M${O(650)} 328 H${O(715)} V435"/>
     ${nsBlockCoil(`${prefix}-lamp-rl`, O(715), 455, "RL", { cls: "lamp-rl" })}
     <path id="${prefix}-w-rl-ret" class="wire ctrl" d="M${O(715)} 475 V515"/>
+    ${nsJunctionDot(O(715), 515)}
 
     <path id="${prefix}-w-fr-no-top" class="wire ctrl" d="M${O(780)} 220 V254"/>
     ${nsBlockContactFR(`${prefix}-c-fr-no`, O(780), 258, 298, "no", "FR")}
@@ -5282,6 +5287,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
     <path id="${prefix}-w-t-on2-top" class="wire ctrl" d="M${O(845)} 220 V254"/>
     ${nsBlockContactOnDelay(`${prefix}-c-t-on2`, O(845), 258, 298, "T", { type: "no" })}
     <path id="${prefix}-w-t-on2-bot" class="wire ctrl" d="M${O(845)} 302 V328 H${O(780)}"/>
+    ${nsJunctionDot(O(845), 328)}
 
     <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 515 H${O(910)}"/>
   `;
