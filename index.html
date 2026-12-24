@@ -4984,9 +4984,13 @@ function nsControlCircuitSVG3(prefix, coilX) {
 
 // ===== 04번 도면 전용 제어회로: EOCR 보조접점→YL/BZ 직접 점등; SS(A)/FLS 또는 SS(M)/PB0-PB1-X
 // 자기유지로 만들어진 병합 게이트가 X코일과 FR코일을 동시에 여자시키고, X 자신의 상시 통전
-// 보조접점이 FR의 nc/no 접점을 게이트함. FR은 1회성 온딜레이(1.0s)로, 여자 직후 nc가 닫혀
-// MC1이 즉시 구동되다가 완료 후 no로 전환되며 MC1이 꺼지고 T가 기동, T 한시(3.0s) 완료 후
-// MC2가 구동(순차 기동/정지). 01/02/03/05~18번 로직과는 완전히 분리 =====
+// 보조접점(c-x-no)이 FR의 nc/no 접점을 게이트함. FR은 설정 주기로 계속 점멸하며, nc접점이
+// 닫혀있는 구간엔 MC1이 구동되고, no접점이 닫혀있는 구간엔 그 전원이 T코일과 T의 한시 b접점을
+// 거쳐 MC2까지 이어진다(실제 결선대로 T도 FR 점멸에 종속). 따라서 FR이 no→nc로 바뀌어 전원이
+// 끊길 때마다 T의 경과시간은 0으로 리셋되며(누적 아님), FR의 점멸 주기가 T 설정시간보다 길게
+// 유지되는 연속 구간에서만 T가 완료되어 MC2가 잠깐 구동되었다가 T 한시 b접점이 열리며 꺼진다.
+// c-x-no 바로 아래 지점은 FR의 nc/no 두 갈래로 갈라지는 실제 분기점이 아니라 서로 다른 전원
+// 경로가 겹쳐 지나가는 교차점이라 점을 찍지 않는다. 01/02/03/05~18번 로직과는 완전히 분리 =====
 function nsControlCircuitSVG4(prefix, coilX) {
   const cx = coilX || 405;
   const O = (n) => cx + n;
@@ -5077,7 +5081,6 @@ function nsControlCircuitSVG4(prefix, coilX) {
     <path id="${prefix}-w-x-no-top" class="wire ctrl" d="M${O(480)} 100 V161"/>
     ${nsBlockContact(`${prefix}-c-x-no`, O(480), 165, 205, "no", "X")}
     <path id="${prefix}-w-x-gate-line" class="wire ctrl" d="M${O(480)} 209 V240"/>
-    ${nsJunctionDot(O(480), 240)}
     <path id="${prefix}-w-fr-bus-top" class="wire ctrl" d="M${O(480)} 240 H${O(545)}"/>
 
     <path id="${prefix}-w-fr-nc-top" class="wire ctrl" d="M${O(480)} 240 V286"/>
@@ -5743,12 +5746,13 @@ function ns_updateUI() {
   const mc2Coil3 = frCoil3 && ns_state.frState3;
 
   // 04번 도면 전용: EOCR 보조접점→YL/BZ 직접 점등; SS(A)/FLS 또는 SS(M)/PB0-PB1-X자기유지로
-  // 만들어진 병합 게이트가 X코일을 여자시키고, X 자신의 상시 통전 보조접점이 FR과 T를 동시에
-  // 병렬로 급전함. FR은 1초 간격으로 계속 점멸하며 nc접점으로 MC1을 게이트함(02/03과 동일한
-  // 점멸 방식). T는 FR의 점멸과 무관하게 X에서 직결 급전되어 끊기지 않고 3.0초를 채우며,
-  // MC2는 FR의 no접점과 T의 한시 b접점이 직렬로 연결되어 급전되므로(실제 결선대로) T가
-  // 완료되기 전까지는 FR과 번갈아 깜빡이다가, T 완료 후에는 꺼짐. 01/02/03/05~18번 로직과는
-  // 완전히 분리.
+  // 만들어진 병합 게이트가 X코일을 여자시키고, X 자신의 상시 통전 보조접점이 FR의 nc/no 접점을
+  // 게이트함. FR은 설정 주기로 계속 점멸하며, nc접점이 닫혀있는 구간엔 MC1이 구동되고, no접점이
+  // 닫혀있는 구간엔 그 전원이 T코일까지 이어져(실제 결선대로 T도 FR 점멸에 종속) 간헐적으로만
+  // 급전된다. FR이 no→nc로 바뀌어 전원이 끊기는 순간 T의 경과시간은 0으로 즉시 리셋되므로
+  // (누적 아님), FR의 점멸 주기가 T 설정시간보다 길게 유지되는 연속 구간에서만 T가 완료된다.
+  // T가 완료되면 MC2는 T의 한시 b접점을 통해 잠깐 구동되었다가 그 접점이 열리며 꺼진다.
+  // 01/02/03/05~18번 로직과는 완전히 분리.
   const pwr4 = in4.mccb, ctrl4 = pwr4 && !in4.eocr, isAuto4v = in4.ssMode === "auto", isMan4v = in4.ssMode === "manual";
   const eocrTrip4 = pwr4 && in4.eocr;
   const ylOn4 = eocrTrip4;
@@ -5766,8 +5770,8 @@ function ns_updateUI() {
     ns_state.frTotalElapsed4 = 0;
   }
   const mc1Coil4 = frCoil4 && !ns_state.frState4;
-  // T는 FR의 점멸과 무관하게 X 게이트에서 직결 급전 (끊기지 않고 3.0s를 채워야 하므로)
-  ns_state.tCoil4 = xCoil4;
+  // T는 FR의 no접점(frState4)을 거쳐야 급전됨 — FR이 nc쪽으로 돌아가는 순간 전원이 끊긴다
+  ns_state.tCoil4 = xCoil4 && ns_state.frState4;
   if (!ns_state.tCoil4) {
     ns_state.tElapsed4 = 0;
     ns_state.tOn4 = false;
@@ -6645,7 +6649,7 @@ setInterval(() => {
     }
   }
 
-  // 04번 도면 전용 FR 점멸/T 한시 타이머 (다른 도면 상태와 독립, T는 FR과 무관하게 직결 급전)
+  // 04번 도면 전용 FR 점멸/T 한시 타이머 (다른 도면 상태와 독립, T는 FR의 no접점 구간에만 급전)
   const frShouldRun4 = !!ns_state.frGate4;
   if (frShouldRun4) {
     ns_state.frElapsed4 = (ns_state.frElapsed4 || 0) + 0.1;
