@@ -3764,9 +3764,10 @@ function cedSeedFor7(prefix, coilX) {
     { uid: `${prefix}-c-x-hold`, type: "contact", x1: O(418), y1: 295, y2: 335, kind: "no", text: "X" },
     { uid: `${prefix}-coil-fr`, type: "coil", x1: O(190), y1: 455, text: "FR" },
     { uid: `${prefix}-coil-x`, type: "coil", x1: O(350), y1: 455, text: "X" },
-    { uid: `${prefix}-c-fr`, type: "fr", x1: O(480), y1: 165, y2: 205, kind: "nc", text: "FR" },
+    { uid: `${prefix}-c-x-no`, type: "contact", x1: O(480), y1: 165, y2: 205, kind: "no", text: "X" },
+    { uid: `${prefix}-c-fr`, type: "fr", x1: O(480), y1: 249, y2: 289, kind: "nc", text: "FR" },
     { uid: `${prefix}-coil-t`, type: "coil", x1: O(480), y1: 455, text: "T", sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" },
-    { uid: `${prefix}-c-t-on1`, type: "onDelay", x1: O(545), y1: 375, y2: 415, text: "T" },
+    { uid: `${prefix}-c-t-on1`, type: "onDelay", x1: O(545), y1: 375, y2: 415, kind: "nc", text: "T" },
     { uid: `${prefix}-coil-mc1`, type: "coil", x1: O(545), y1: 455, text: "MC1" },
     { uid: `${prefix}-c-t-on2`, type: "onDelay", x1: O(615), y1: 375, y2: 415, text: "T" },
     { uid: `${prefix}-coil-mc2`, type: "coil", x1: O(615), y1: 455, text: "MC2" },
@@ -3790,7 +3791,7 @@ function cedSeedFor7(prefix, coilX) {
   const FLSC = `${prefix}-coil-fls`, FLSNO = `${prefix}-c-fls-no`;
   const PB0 = `${prefix}-c-pb0`, PB1 = `${prefix}-c-pb1`, XHOLD = `${prefix}-c-x-hold`;
   const FRC = `${prefix}-coil-fr`, XC = `${prefix}-coil-x`;
-  const FRCT = `${prefix}-c-fr`, TC = `${prefix}-coil-t`, TON1 = `${prefix}-c-t-on1`, MC1C = `${prefix}-coil-mc1`;
+  const XNO = `${prefix}-c-x-no`, FRCT = `${prefix}-c-fr`, TC = `${prefix}-coil-t`, TON1 = `${prefix}-c-t-on1`, MC1C = `${prefix}-coil-mc1`;
   const TON2 = `${prefix}-c-t-on2`, MC2C = `${prefix}-coil-mc2`;
   const MC1A = `${prefix}-c-mc1-a`, RL = `${prefix}-lamp-rl`, MC2A = `${prefix}-c-mc2-a`, GL = `${prefix}-lamp-gl`;
   const wires = [
@@ -3819,8 +3820,9 @@ function cedSeedFor7(prefix, coilX) {
     attach(`${prefix}-w-fr-ret`, `M${O(190)} 475 V515`, [{ si: 0, pi: 0, uid: FRC, pin: "bottom" }]),
     attach(`${prefix}-w-x-coil`, `M${O(350)} 358 V435`, [{ si: 0, pi: 1, uid: XC, pin: "top" }]),
     attach(`${prefix}-w-x-ret`, `M${O(350)} 475 V515`, [{ si: 0, pi: 0, uid: XC, pin: "bottom" }]),
-    attach(`${prefix}-w-fr-contact-top`, `M${O(480)} 100 V161`, [{ si: 0, pi: 1, uid: FRCT, pin: "top" }]),
-    attach(`${prefix}-w-fr-to-t`, `M${O(480)} 209 V435`, [{ si: 0, pi: 0, uid: FRCT, pin: "bottom" }, { si: 0, pi: 1, uid: TC, pin: "top" }]),
+    attach(`${prefix}-w-x-no-top`, `M${O(480)} 100 V161`, [{ si: 0, pi: 1, uid: XNO, pin: "top" }]),
+    attach(`${prefix}-w-x-no-bot`, `M${O(480)} 209 V245`, [{ si: 0, pi: 0, uid: XNO, pin: "bottom" }, { si: 0, pi: 1, uid: FRCT, pin: "top" }]),
+    attach(`${prefix}-w-fr-to-t`, `M${O(480)} 293 V435`, [{ si: 0, pi: 0, uid: FRCT, pin: "bottom" }, { si: 0, pi: 1, uid: TC, pin: "top" }]),
     attach(`${prefix}-w-t-ret`, `M${O(480)} 475 V515`, [{ si: 0, pi: 0, uid: TC, pin: "bottom" }]),
     { uid: `${prefix}-w-t-mc-bus`, d: `M${O(480)} 358 H${O(615)}` },
     attach(`${prefix}-w-t-on1-top`, `M${O(545)} 358 V371`, [{ si: 0, pi: 1, uid: TON1, pin: "top" }]),
@@ -5213,9 +5215,11 @@ function nsControlCircuitSVG7(prefix, coilX) {
     <path id="${prefix}-w-x-ret" class="wire ctrl" d="M${O(350)} 475 V515"/>
     ${nsJunctionDot(O(350), 515)}
 
-    <path id="${prefix}-w-fr-contact-top" class="wire ctrl" d="M${O(480)} 100 V161"/>
-    ${nsBlockContactFR(`${prefix}-c-fr`, O(480), 165, 205, "nc", "FR")}
-    <path id="${prefix}-w-fr-to-t" class="wire ctrl" d="M${O(480)} 209 V435"/>
+    <path id="${prefix}-w-x-no-top" class="wire ctrl" d="M${O(480)} 100 V161"/>
+    ${nsBlockContact(`${prefix}-c-x-no`, O(480), 165, 205, "no", "X")}
+    <path id="${prefix}-w-x-no-bot" class="wire ctrl" d="M${O(480)} 209 V245"/>
+    ${nsBlockContactFR(`${prefix}-c-fr`, O(480), 249, 289, "nc", "FR")}
+    <path id="${prefix}-w-fr-to-t" class="wire ctrl" d="M${O(480)} 293 V435"/>
     ${nsJunctionDot(O(480), 358)}
     ${nsBlockCoil(`${prefix}-coil-t`, O(480), 455, "T", { sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" })}
     <path id="${prefix}-w-t-ret" class="wire ctrl" d="M${O(480)} 475 V515"/>
@@ -5225,7 +5229,7 @@ function nsControlCircuitSVG7(prefix, coilX) {
     ${nsJunctionDot(O(545), 358)}
 
     <path id="${prefix}-w-t-on1-top" class="wire ctrl" d="M${O(545)} 358 V371"/>
-    ${nsBlockContactOnDelay(`${prefix}-c-t-on1`, O(545), 375, 415, "T")}
+    ${nsBlockContactOnDelay(`${prefix}-c-t-on1`, O(545), 375, 415, "T", { type: "nc" })}
     <path id="${prefix}-w-mc1-coil" class="wire ctrl" d="M${O(545)} 419 V435"/>
     ${nsBlockCoil(`${prefix}-coil-mc1`, O(545), 455, "MC1")}
     <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(545)} 475 V515"/>
@@ -6495,7 +6499,8 @@ function ns_applyControlVisuals7(prefix, s) {
   ns_setClass(P("-w-x-coil"), "live", s.xCoil);
   ns_setClass(P("-w-x-ret"), "live", s.xCoil);
 
-  ns_setClass(P("-w-fr-contact-top"), "live", s.ctrl);
+  ns_setClass(P("-w-x-no-top"), "live", s.ctrl);
+  ns_setClass(P("-w-x-no-bot"), "live", s.xCoil);
   ns_setClass(P("-w-fr-to-t"), "live", ns_state.tCoil7);
   ns_setClass(P("-w-t-ret"), "live", ns_state.tCoil7);
   ns_setClass(P("-w-t-mc-bus"), "live", ns_state.tCoil7);
@@ -6522,8 +6527,9 @@ function ns_applyControlVisuals7(prefix, s) {
   ns_setClass(P("-c-pb0"), "open", s.pb0);
   ns_setClass(P("-c-pb1"), "closed", s.pb1);
   ns_setClass(P("-c-x-hold"), "closed", s.xCoil);
+  ns_setClass(P("-c-x-no"), "closed", s.xCoil);
   ns_setClass(P("-c-fr"), "open", s.frCoil);
-  ns_setClass(P("-c-t-on1"), "closed", ns_state.tOn7);
+  ns_setClass(P("-c-t-on1"), "open", ns_state.tOn7);
   ns_setClass(P("-c-t-on2"), "closed", ns_state.tOn7);
   ns_setClass(P("-c-mc1-a"), "closed", s.mc1Coil);
   ns_setClass(P("-c-mc2-a"), "closed", s.mc2Coil);
