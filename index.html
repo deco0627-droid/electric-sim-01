@@ -1663,7 +1663,8 @@ const DRAWINGS = {
   "03": { ready: true, title: "도면 03번 (완성)", presetWires: null, answerKey: null },
   "04": { ready: true, title: "도면 04번 (완성)", presetWires: null, answerKey: null },
   "05": { ready: true, title: "도면 05번 (완성)", presetWires: null, answerKey: null },
-  "06": { ready: true, title: "도면 06번 (완성)", presetWires: null, answerKey: null }
+  "06": { ready: true, title: "도면 06번 (완성)", presetWires: null, answerKey: null },
+  "07": { ready: true, title: "도면 07번 (완성)", presetWires: null, answerKey: null }
 };
 for (let i = 3; i <= 18; i++) {
   const num = String(i).padStart(2, "0");
@@ -3764,7 +3765,7 @@ function cedSeedFor7(prefix, coilX) {
     { uid: `${prefix}-c-pb0`, type: "pb", x1: O(350), y1: 215, y2: 255, kind: "nc", text: "PB0", color: "#dc2626" },
     { uid: `${prefix}-c-pb1`, type: "pb", x1: O(350), y1: 295, y2: 335, kind: "no", text: "PB1", color: "#16a34a" },
     { uid: `${prefix}-c-x-hold`, type: "contact", x1: O(418), y1: 295, y2: 335, kind: "no", text: "X" },
-    { uid: `${prefix}-coil-fr`, type: "coil", x1: O(190), y1: 455, text: "FR" },
+    { uid: `${prefix}-coil-fr`, type: "coil", x1: O(190), y1: 455, text: "FR", sub: "1.0s", subId: `${prefix}-fr-disp`, subColor: "#d97706" },
     { uid: `${prefix}-coil-x`, type: "coil", x1: O(350), y1: 455, text: "X" },
     { uid: `${prefix}-c-x-no`, type: "contact", x1: O(480), y1: 165, y2: 205, kind: "no", text: "X" },
     { uid: `${prefix}-c-fr`, type: "fr", x1: O(480), y1: 249, y2: 289, kind: "nc", text: "FR" },
@@ -5217,7 +5218,7 @@ function nsControlCircuitSVG7(prefix, coilX) {
     ${nsJunctionDot(O(350), 358)}
 
     <path id="${prefix}-w-fr-coil-line" class="wire ctrl" d="M${O(190)} 358 V435"/>
-    ${nsBlockCoil(`${prefix}-coil-fr`, O(190), 455, "FR")}
+    ${nsBlockCoil(`${prefix}-coil-fr`, O(190), 455, "FR", { sub: "1.0s", subId: `${prefix}-fr-disp`, subColor: "#d97706" })}
     <path id="${prefix}-w-fr-ret" class="wire ctrl" d="M${O(190)} 475 V515"/>
     ${nsJunctionDot(O(190), 515)}
 
@@ -5974,7 +5975,7 @@ function ns_updateUI() {
     document.getElementById("ns-fr-prog").textContent = `(${ns_state.frTotalElapsed6.toFixed(1)}s / ${frSet.toFixed(1)}s)`;
   } else if (dNum === "07") {
     ns_setText("ns-st-eocr", pwr ? "ON" : "OFF", pwr);
-    ns_setText("ns-st-fr", frCoil7 ? "ON" : "OFF", frCoil7);
+    ns_setText("ns-st-fr", frCoil7 ? `점멸(${ns_state.frTotalElapsed7.toFixed(1)}s)` : "OFF", frCoil7);
     ns_setText("ns-st-fls", flsCoilOn7 ? "ON" : "OFF", flsCoilOn7);
     ns_setText("ns-st-x", xCoil7 ? "ON" : "OFF", xCoil7);
     ns_setText("ns-st-t", ns_state.tOn7 ? "ON(완료)" : (ns_state.tCoil7 ? `계시중(${ns_state.tElapsed7.toFixed(1)}s)` : "OFF"), ns_state.tCoil7);
@@ -5982,8 +5983,10 @@ function ns_updateUI() {
     ns_setText("ns-st-mc2", mc2Coil7 ? "ON" : "OFF", mc2Coil7);
     const tDisp7 = document.getElementById(`${prefix}-t-disp`);
     if (tDisp7) tDisp7.textContent = ns_state.tCoil7 ? `${ns_state.tElapsed7.toFixed(1)}/${tSet.toFixed(1)}s` : `${tSet.toFixed(1)}s`;
+    const frDisp7 = document.getElementById(`${prefix}-fr-disp`);
+    if (frDisp7) frDisp7.textContent = frCoil7 ? `${ns_state.frTotalElapsed7.toFixed(1)}/${frSet.toFixed(1)}s` : `${frSet.toFixed(1)}s`;
     document.getElementById("ns-t-prog").textContent = `(${ns_state.tElapsed7.toFixed(1)}s / ${tSet.toFixed(1)}s)`;
-    document.getElementById("ns-fr-prog").textContent = `(0.0s / ${frSet.toFixed(1)}s)`;
+    document.getElementById("ns-fr-prog").textContent = `(${ns_state.frTotalElapsed7.toFixed(1)}s / ${frSet.toFixed(1)}s)`;
   } else {
     ns_setText("ns-st-eocr", pwr ? "ON" : "OFF", pwr);
     ns_setText("ns-st-fr", frCoil ? `점멸(${ns_state.frTotalElapsed.toFixed(1)}s)` : "OFF", frCoil);
