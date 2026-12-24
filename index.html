@@ -1487,7 +1487,7 @@
           <svg id="ns-circuit-05" class="ns-circuit-sheet" viewBox="0 0 1300 620" style="display:none;"><g id="ns5-main-circuit-slot"></g><g id="ns5-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-06" class="ns-circuit-sheet" viewBox="0 0 1400 620" style="display:none;"><g id="ns6-main-circuit-slot"></g><g id="ns6-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-07" class="ns-circuit-sheet" viewBox="0 0 1250 620" style="display:none;"><g id="ns7-main-circuit-slot"></g><g id="ns7-ctrl-circuit-slot"></g></svg>
-          <svg id="ns-circuit-08" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns8-main-circuit-slot"></g><g id="ns8-ctrl-circuit-slot"></g></svg>
+          <svg id="ns-circuit-08" class="ns-circuit-sheet" viewBox="0 0 1290 620" style="display:none;"><g id="ns8-main-circuit-slot"></g><g id="ns8-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-09" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns9-main-circuit-slot"></g><g id="ns9-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-10" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns10-main-circuit-slot"></g><g id="ns10-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-11" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns11-main-circuit-slot"></g><g id="ns11-ctrl-circuit-slot"></g></svg>
@@ -3927,12 +3927,12 @@ function cedSeedFor8(prefix, coilX) {
     attach(`${prefix}-w-pb1-top2`, `M${O(480)} 275 V291`, [{ si: 0, pi: 1, uid: PB1, pin: "top" }]),
     attach(`${prefix}-w-pb1-bot`, `M${O(480)} 339 V358`, [{ si: 0, pi: 0, uid: PB1, pin: "bottom" }]),
     attach(`${prefix}-w-t-self-bot`, `M${O(545)} 339 V358`, [{ si: 0, pi: 0, uid: TSELF, pin: "bottom" }]),
-    { uid: `${prefix}-w-merge-bus3`, d: `M${O(480)} 358 H${O(615)}` },
+    { uid: `${prefix}-w-merge-bus3`, d: `M${O(480)} 358 H${O(545)}` },
     attach(`${prefix}-w-x-self-top`, `M${O(480)} 358 V376`, [{ si: 0, pi: 1, uid: XSELF, pin: "top" }]),
     attach(`${prefix}-w-t-coil-top`, `M${O(480)} 419 V435`, [{ si: 0, pi: 0, uid: XSELF, pin: "bottom" }, { si: 0, pi: 1, uid: TC, pin: "top" }]),
     attach(`${prefix}-w-t-ret`, `M${O(480)} 475 V515`, [{ si: 0, pi: 0, uid: TC, pin: "bottom" }]),
     attach(`${prefix}-w-x-no2-top`, `M${O(615)} 100 V161`, [{ si: 0, pi: 1, uid: XNO2, pin: "top" }]),
-    attach(`${prefix}-w-x-no2-bot`, `M${O(615)} 209 V358`, [{ si: 0, pi: 0, uid: XNO2, pin: "bottom" }]),
+    attach(`${prefix}-w-x-no2-bot`, `M${O(615)} 209 V330 H${O(480)} V358`, [{ si: 0, pi: 0, uid: XNO2, pin: "bottom" }]),
     attach(`${prefix}-w-t-on-top`, `M${O(685)} 100 V251`, [{ si: 0, pi: 1, uid: TON, pin: "top" }]),
     attach(`${prefix}-w-t-on-bot`, `M${O(685)} 299 V358`, [{ si: 0, pi: 0, uid: TON, pin: "bottom" }]),
     attach(`${prefix}-w-mc1-bus`, `M${O(685)} 358 H${O(615)} V435`, [{ si: 0, pi: 1, uid: MC1C, pin: "top" }]),
@@ -5478,7 +5478,7 @@ function nsControlCircuitSVG8(prefix, coilX) {
     <path id="${prefix}-w-t-self-bot" class="wire ctrl" d="M${O(545)} 339 V358"/>
     ${nsJunctionDot(O(480), 358)}
     ${nsJunctionDot(O(545), 358)}
-    <path id="${prefix}-w-merge-bus3" class="wire ctrl" d="M${O(480)} 358 H${O(615)}"/>
+    <path id="${prefix}-w-merge-bus3" class="wire ctrl" d="M${O(480)} 358 H${O(545)}"/>
 
     <path id="${prefix}-w-x-self-top" class="wire ctrl" d="M${O(480)} 358 V376"/>
     ${nsBlockContact(`${prefix}-c-x-self`, O(480), 380, 415, "nc", "X")}
@@ -5489,8 +5489,7 @@ function nsControlCircuitSVG8(prefix, coilX) {
 
     <path id="${prefix}-w-x-no2-top" class="wire ctrl" d="M${O(615)} 100 V161"/>
     ${nsBlockContact(`${prefix}-c-x-no2`, O(615), 165, 205, "no", "X")}
-    <path id="${prefix}-w-x-no2-bot" class="wire ctrl" d="M${O(615)} 209 V358"/>
-    ${nsJunctionDot(O(615), 358)}
+    <path id="${prefix}-w-x-no2-bot" class="wire ctrl" d="M${O(615)} 209 V330 H${O(480)} V358"/>
     <path id="${prefix}-w-t-on-top" class="wire ctrl" d="M${O(685)} 100 V251"/>
     ${nsBlockContactOnDelay(`${prefix}-c-t-on`, O(685), 255, 295, "T")}
     <path id="${prefix}-w-t-on-bot" class="wire ctrl" d="M${O(685)} 299 V358"/>
