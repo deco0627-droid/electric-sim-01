@@ -2254,7 +2254,7 @@ function drawControlBox(parent, cx, topY, topType, botType, topLbl, botLbl, side
     if (type === "PB_G") el("circle", { cx: w/2, cy, r: 6.1, fill: "#22c55e", stroke: "#0f172a", "stroke-width": 0.8 }, g);
     if (type === "PB_R") el("circle", { cx: w/2, cy, r: 6.1, fill: "#ef4444", stroke: "#0f172a", "stroke-width": 0.8 }, g);
     if (type.startsWith("LAMP_")) {
-      const col = type === "LAMP_Y" ? "#facc15" : type === "LAMP_G" ? "#22c55e" : "#ef4444";
+      const col = type === "LAMP_Y" ? "#facc15" : type === "LAMP_G" ? "#22c55e" : type === "LAMP_W" ? "#e2e8f0" : "#ef4444";
       el("circle", { cx: w/2, cy, r: 6.1, fill: col, stroke: "#0f172a", "stroke-width": 0.8 }, g);
       el("line", { x1: w/2-4, y1: cy-4, x2: w/2+4, y2: cy+4, stroke: "#0f172a", "stroke-width": 1 }, g);
       el("line", { x1: w/2+4, y1: cy-4, x2: w/2-4, y2: cy+4, stroke: "#0f172a", "stroke-width": 1 }, g);
@@ -2617,6 +2617,45 @@ const CONDUIT_DATA = {
       [275, 250, "LAMP_R", "LAMP_G", "RL", "GL", "right"],
       [750, 250, "LAMP_Y", "BZ", "YL", "BZ", "right"],
       [775, 382, "PB_R", "PB_G", "PB0", "PB1", "right"]
+    ]
+  },
+  "10": {
+    oct: { x: 750, y: 95 },
+    paths: [
+      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 250 95 Q 190 95 190 155 L 190 250", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 235 },
+      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
+      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 731 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 235 },
+      { d: "M 750 114 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 734, ty: 235 },
+      { d: "M 769 95 L 860 95 Q 910 95 910 155 L 910 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 894, ty: 235 },
+      { d: "M 425 460 L 425 565 Q 425 610 380 610 L 235 610 Q 190 610 190 565 L 190 456", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 480 },
+      { d: "M 475 460 L 475 605 Q 475 645 435 645 L 160 645", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 482, ty: 480 },
+      { d: "M 525 460 L 525 666", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
+      { d: "M 575 460 L 575 565 Q 575 615 625 615 L 820 615", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
+    ],
+    dimsH: [
+      [190,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"],
+      [550,750,195,"350"], [750,910,195,"300"],
+      [190,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
+      [525,575,535,"100"], [575,820,535,"400"],
+      [135,160,668,"50"], [820,845,638,"50"]
+    ],
+    dimsV: [
+      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
+      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
+      [552,666,691,"50","right"]
+    ],
+    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[190,250],[750,250],[910,250],[190,456]],
+    tbs: [
+      ["TB1", 500, 60, false],
+      ["TB3", 122, 645, true],
+      ["TB4", 525, 704, false],
+      ["TB2", 858, 615, true]
+    ],
+    boxes: [
+      [190, 250, "PB_R", "PB_G", "PB0", "PB1", "right"],
+      [190, 382, "PB_G", "CAP", "PB2", "CAP", "right"],
+      [750, 250, "LAMP_W", "LAMP_Y", "WL", "YL", "left"],
+      [910, 250, "LAMP_G", "LAMP_R", "GL", "RL", "left"]
     ]
   }
 };
