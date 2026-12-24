@@ -1661,7 +1661,9 @@ const DRAWINGS = {
   "01": { ready: true, title: "도면 01번 (완성)", presetWires: null, answerKey: null },
   "02": { ready: true, title: "도면 02번 (완성)", presetWires: null, answerKey: null },
   "03": { ready: true, title: "도면 03번 (완성)", presetWires: null, answerKey: null },
-  "04": { ready: true, title: "도면 04번 (완성)", presetWires: null, answerKey: null }
+  "04": { ready: true, title: "도면 04번 (완성)", presetWires: null, answerKey: null },
+  "05": { ready: true, title: "도면 05번 (완성)", presetWires: null, answerKey: null },
+  "06": { ready: true, title: "도면 06번 (완성)", presetWires: null, answerKey: null }
 };
 for (let i = 3; i <= 18; i++) {
   const num = String(i).padStart(2, "0");
@@ -3918,17 +3920,18 @@ function cedSeedFor6(prefix, coilX) {
     attach(`${prefix}-w-t-fr-top`, `M${O(570)} 358 V376`, [{ si: 0, pi: 1, uid: TFR, pin: "top" }]),
     attach(`${prefix}-w-fr-coil-line`, `M${O(570)} 424 V435`, [{ si: 0, pi: 0, uid: TFR, pin: "bottom" }, { si: 0, pi: 1, uid: FRC, pin: "top" }]),
     attach(`${prefix}-w-fr-ret`, `M${O(570)} 475 V515`, [{ si: 0, pi: 0, uid: FRC, pin: "bottom" }]),
-    attach(`${prefix}-w-x-no-top`, `M${O(650)} 100 V161`, [{ si: 0, pi: 1, uid: XNO, pin: "top" }]),
-    attach(`${prefix}-w-gate-bus`, `M${O(650)} 209 V250 H${O(845)}`, [{ si: 0, pi: 0, uid: XNO, pin: "bottom" }]),
+    attach(`${prefix}-w-x-no-top`, `M${O(748)} 100 V161`, [{ si: 0, pi: 1, uid: XNO, pin: "top" }]),
+    attach(`${prefix}-w-gate-bus`, `M${O(748)} 209 V250 H${O(650)} M${O(748)} 250 H${O(845)}`, [{ si: 0, pi: 0, uid: XNO, pin: "bottom" }]),
     attach(`${prefix}-w-fr-nc-top`, `M${O(650)} 250 V254`, [{ si: 0, pi: 1, uid: FNC, pin: "top" }]),
-    attach(`${prefix}-w-mc1-top`, `M${O(650)} 302 V435`, [{ si: 0, pi: 0, uid: FNC, pin: "bottom" }, { si: 0, pi: 1, uid: MC1C, pin: "top" }]),
+    attach(`${prefix}-w-mc1-trunk`, `M${O(650)} 302 V420 H${O(682)} V430`, [{ si: 0, pi: 0, uid: FNC, pin: "bottom" }]),
+    attach(`${prefix}-w-mc1-top`, `M${O(682)} 430 H${O(650)} V435`, [{ si: 0, pi: 2, uid: MC1C, pin: "top" }]),
     attach(`${prefix}-w-mc1-ret`, `M${O(650)} 475 V515`, [{ si: 0, pi: 0, uid: MC1C, pin: "bottom" }]),
-    attach(`${prefix}-w-rl-top`, `M${O(650)} 430 H${O(715)} V435`, [{ si: 0, pi: 1, uid: RL, pin: "top" }]),
+    attach(`${prefix}-w-rl-top`, `M${O(682)} 430 H${O(715)} V435`, [{ si: 0, pi: 1, uid: RL, pin: "top" }]),
     attach(`${prefix}-w-rl-ret`, `M${O(715)} 475 V515`, [{ si: 0, pi: 0, uid: RL, pin: "bottom" }]),
     attach(`${prefix}-w-fr-no-top`, `M${O(780)} 250 V254`, [{ si: 0, pi: 1, uid: FNO, pin: "top" }]),
     attach(`${prefix}-w-mc2-top`, `M${O(780)} 302 V435`, [{ si: 0, pi: 0, uid: FNO, pin: "bottom" }, { si: 0, pi: 1, uid: MC2C, pin: "top" }]),
     attach(`${prefix}-w-mc2-ret`, `M${O(780)} 475 V515`, [{ si: 0, pi: 0, uid: MC2C, pin: "bottom" }]),
-    attach(`${prefix}-w-gl-top`, `M${O(780)} 430 H${O(910)} V435`, [{ si: 0, pi: 1, uid: GL, pin: "top" }]),
+    attach(`${prefix}-w-gl-top`, `M${O(845)} 430 H${O(910)} V435`, [{ si: 0, pi: 1, uid: GL, pin: "top" }]),
     attach(`${prefix}-w-gl-ret`, `M${O(910)} 475 V515`, [{ si: 0, pi: 0, uid: GL, pin: "bottom" }]),
     attach(`${prefix}-w-t-on2-top`, `M${O(845)} 250 V254`, [{ si: 0, pi: 1, uid: TON2, pin: "top" }]),
     attach(`${prefix}-w-t-on2-bot`, `M${O(845)} 302 V430 H${O(780)}`, [{ si: 0, pi: 0, uid: TON2, pin: "bottom" }]),
@@ -5245,20 +5248,22 @@ function nsControlCircuitSVG6(prefix, coilX) {
     <path id="${prefix}-w-fr-ret" class="wire ctrl" d="M${O(570)} 475 V515"/>
     ${nsJunctionDot(O(570), 515)}
 
-    <path id="${prefix}-w-x-no-top" class="wire ctrl" d="M${O(650)} 100 V161"/>
-    ${nsBlockContact(`${prefix}-c-x-no`, O(650), 165, 205, "no", "X")}
-    <path id="${prefix}-w-gate-bus" class="wire ctrl" d="M${O(650)} 209 V250 H${O(845)}"/>
+    <path id="${prefix}-w-x-no-top" class="wire ctrl" d="M${O(748)} 100 V161"/>
+    ${nsBlockContact(`${prefix}-c-x-no`, O(748), 165, 205, "no", "X")}
+    <path id="${prefix}-w-gate-bus" class="wire ctrl" d="M${O(748)} 209 V250 H${O(650)} M${O(748)} 250 H${O(845)}"/>
+    ${nsJunctionDot(O(748), 250)}
     ${nsJunctionDot(O(780), 250)}
 
     <path id="${prefix}-w-fr-nc-top" class="wire ctrl" d="M${O(650)} 250 V254"/>
     ${nsBlockContactFR(`${prefix}-c-fr-nc`, O(650), 258, 298, "nc", "FR")}
-    <path id="${prefix}-w-mc1-top" class="wire ctrl" d="M${O(650)} 302 V435"/>
-    ${nsJunctionDot(O(650), 430)}
+    <path id="${prefix}-w-mc1-trunk" class="wire ctrl" d="M${O(650)} 302 V420 H${O(682)} V430"/>
+    ${nsJunctionDot(O(682), 430)}
+    <path id="${prefix}-w-mc1-top" class="wire ctrl" d="M${O(682)} 430 H${O(650)} V435"/>
     ${nsBlockCoil(`${prefix}-coil-mc1`, O(650), 455, "MC1")}
     <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(650)} 475 V515"/>
     ${nsJunctionDot(O(650), 515)}
 
-    <path id="${prefix}-w-rl-top" class="wire ctrl" d="M${O(650)} 430 H${O(715)} V435"/>
+    <path id="${prefix}-w-rl-top" class="wire ctrl" d="M${O(682)} 430 H${O(715)} V435"/>
     ${nsBlockCoil(`${prefix}-lamp-rl`, O(715), 455, "RL", { cls: "lamp-rl" })}
     <path id="${prefix}-w-rl-ret" class="wire ctrl" d="M${O(715)} 475 V515"/>
 
@@ -5270,13 +5275,14 @@ function nsControlCircuitSVG6(prefix, coilX) {
     <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(780)} 475 V515"/>
     ${nsJunctionDot(O(780), 515)}
 
-    <path id="${prefix}-w-gl-top" class="wire ctrl" d="M${O(780)} 430 H${O(910)} V435"/>
+    <path id="${prefix}-w-gl-top" class="wire ctrl" d="M${O(845)} 430 H${O(910)} V435"/>
     ${nsBlockCoil(`${prefix}-lamp-gl`, O(910), 455, "GL", { cls: "lamp-gl" })}
     <path id="${prefix}-w-gl-ret" class="wire ctrl" d="M${O(910)} 475 V515"/>
 
     <path id="${prefix}-w-t-on2-top" class="wire ctrl" d="M${O(845)} 250 V254"/>
     ${nsBlockContactOnDelay(`${prefix}-c-t-on2`, O(845), 258, 298, "T", { type: "no" })}
     <path id="${prefix}-w-t-on2-bot" class="wire ctrl" d="M${O(845)} 302 V430 H${O(780)}"/>
+    ${nsJunctionDot(O(845), 430)}
 
     <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 515 H${O(910)}"/>
   `;
@@ -6115,6 +6121,7 @@ function ns_applyControlVisuals6(prefix, s) {
   ns_setClass(P("-w-x-no-top"), "live", s.ctrl);
   ns_setClass(P("-w-gate-bus"), "live", s.xCoil);
   ns_setClass(P("-w-fr-nc-top"), "live", s.xCoil);
+  ns_setClass(P("-w-mc1-trunk"), "live", s.mc1Coil);
   ns_setClass(P("-w-mc1-top"), "live", s.mc1Coil);
   ns_setClass(P("-w-mc1-ret"), "live", s.mc1Coil);
   ns_setClass(P("-w-rl-top"), "live", s.mc1Coil);
