@@ -5169,6 +5169,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
 
     <path id="${prefix}-w-eocr-main" class="wire ctrl" d="M${cx} 215 H${O(65)} V435"/>
     ${nsJunctionDot(cx, 215)}
+    ${nsJunctionDot(O(65), 215)}
     ${nsBlockCoilRect(`${prefix}-coil-eocr2`, O(65), 455, 36, 36, "EOCR")}
     <path id="${prefix}-w-eocr-ret" class="wire ctrl" d="M${O(65)} 473 V515"/>
 
@@ -5192,6 +5193,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
     <line x1="${O(358)}" y1="170" x2="${O(428)}" y2="170" stroke="#2563eb" stroke-width="2" stroke-dasharray="4 3"/>
 
     <path id="${prefix}-w-fls-supply" class="wire ctrl" d="M${O(350)} 194 V225 H${O(240)} V437"/>
+    ${nsJunctionDot(O(350), 225)}
     ${nsBlockCoilRect(`${prefix}-coil-fls`, O(240), 455, 34, 36, "FLS")}
     <path id="${prefix}-w-fls-ret" class="wire ctrl" d="M${O(240)} 473 V515"/>
     ${nsJunctionDot(O(240), 515)}
@@ -5250,6 +5252,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
     <path id="${prefix}-w-x-no-top" class="wire ctrl" d="M${O(650)} 100 V161"/>
     ${nsBlockContact(`${prefix}-c-x-no`, O(650), 165, 205, "no", "X")}
     <path id="${prefix}-w-gate-bus" class="wire ctrl" d="M${O(650)} 209 V220 H${O(845)}"/>
+    ${nsJunctionDot(O(650), 220)}
     ${nsJunctionDot(O(780), 220)}
 
     <path id="${prefix}-w-fr-nc-top" class="wire ctrl" d="M${O(650)} 220 V254"/>
