@@ -1488,7 +1488,7 @@
           <svg id="ns-circuit-06" class="ns-circuit-sheet" viewBox="0 0 1400 620" style="display:none;"><g id="ns6-main-circuit-slot"></g><g id="ns6-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-07" class="ns-circuit-sheet" viewBox="0 0 1250 620" style="display:none;"><g id="ns7-main-circuit-slot"></g><g id="ns7-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-08" class="ns-circuit-sheet" viewBox="0 0 1290 620" style="display:none;"><g id="ns8-main-circuit-slot"></g><g id="ns8-ctrl-circuit-slot"></g></svg>
-          <svg id="ns-circuit-09" class="ns-circuit-sheet" viewBox="0 0 1350 620" style="display:none;"><g id="ns9-main-circuit-slot"></g><g id="ns9-ctrl-circuit-slot"></g></svg>
+          <svg id="ns-circuit-09" class="ns-circuit-sheet" viewBox="0 0 1290 620" style="display:none;"><g id="ns9-main-circuit-slot"></g><g id="ns9-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-10" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns10-main-circuit-slot"></g><g id="ns10-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-11" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns11-main-circuit-slot"></g><g id="ns11-ctrl-circuit-slot"></g></svg>
           <svg id="ns-circuit-12" class="ns-circuit-sheet" viewBox="0 0 1160 620" style="display:none;"><g id="ns12-main-circuit-slot"></g><g id="ns12-ctrl-circuit-slot"></g></svg>
@@ -3962,28 +3962,28 @@ function cedSeedFor9(prefix, coilX) {
   const blocks = [
     { uid: `${prefix}-c-eocr-nc`, type: "eocrH", x1: O(53), x2: O(99), y1: 100, text: "" },
     { uid: `${prefix}-c-eocr-no`, type: "eocr", x1: O(60), y1: 255, y2: 295, kind: "no", text: "EOCR" },
-    { uid: `${prefix}-coil-fr`, type: "coilRect", x1: O(130), y1: 455, w: 36, h: 36, text: "FR", sub: "1.0s", subId: `${prefix}-fr-disp`, subColor: "#d97706" },
-    { uid: `${prefix}-c-fr`, type: "fr", x1: O(200), y1: 375, y2: 415, kind: "no", text: "FR" },
-    { uid: `${prefix}-lamp-yl`, type: "coil", x1: O(200), y1: 455, text: "YL", cls: "lamp-yl" },
-    { uid: `${prefix}-c-fr2`, type: "fr", x1: O(270), y1: 375, y2: 415, kind: "no", text: "FR" },
-    { uid: `${prefix}-coil-bz`, type: "coilRect", x1: O(270), y1: 455, w: 36, h: 36, text: "BZ", cls: "bz-box" },
-    { uid: `${prefix}-c-x-no`, type: "contact", x1: O(350), y1: 165, y2: 205, kind: "no", text: "X" },
-    { uid: `${prefix}-coil-mc1`, type: "coil", x1: O(420), y1: 455, text: "MC1" },
-    { uid: `${prefix}-c-ss-a`, type: "contact", x1: O(420), y1: 147, y2: 193, kind: "no", text: "A", side: "left" },
-    { uid: `${prefix}-c-fls-no`, type: "contact", x1: O(420), y1: 275, y2: 315, kind: "no", text: "FLS" },
-    { uid: `${prefix}-coil-fls`, type: "coilRect", x1: O(490), y1: 455, w: 34, h: 36, text: "FLS" },
-    { uid: `${prefix}-c-ss-m`, type: "contact", x1: O(560), y1: 147, y2: 193, kind: "nc", text: "M", side: "left" },
-    { uid: `${prefix}-c-pb0`, type: "pb", x1: O(560), y1: 215, y2: 255, kind: "nc", text: "PB0", color: "#dc2626" },
-    { uid: `${prefix}-c-pb1`, type: "pb", x1: O(560), y1: 295, y2: 335, kind: "no", text: "PB1", color: "#16a34a" },
-    { uid: `${prefix}-coil-x`, type: "coil", x1: O(560), y1: 455, text: "X" },
-    { uid: `${prefix}-c-x-self`, type: "contact", x1: O(630), y1: 295, y2: 335, kind: "no", text: "X" },
-    { uid: `${prefix}-coil-t`, type: "coil", x1: O(630), y1: 455, text: "T", sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" },
-    { uid: `${prefix}-c-t-on`, type: "onDelay", x1: O(700), y1: 165, y2: 205, kind: "no", text: "T" },
-    { uid: `${prefix}-coil-mc2`, type: "coil", x1: O(700), y1: 455, text: "MC2" },
-    { uid: `${prefix}-c-mc1-a`, type: "contact", x1: O(770), y1: 165, y2: 205, kind: "no", text: "MC1" },
-    { uid: `${prefix}-lamp-rl`, type: "coil", x1: O(770), y1: 455, text: "RL", cls: "lamp-rl" },
-    { uid: `${prefix}-c-mc2-a`, type: "contact", x1: O(840), y1: 165, y2: 205, kind: "no", text: "MC2" },
-    { uid: `${prefix}-lamp-gl`, type: "coil", x1: O(840), y1: 455, text: "GL", cls: "lamp-gl" }
+    { uid: `${prefix}-coil-fr`, type: "coil", x1: O(60), y1: 455, text: "FR", sub: "1.0s", subId: `${prefix}-fr-disp`, subColor: "#d97706" },
+    { uid: `${prefix}-c-fr`, type: "fr", x1: O(130), y1: 375, y2: 415, kind: "no", text: "FR" },
+    { uid: `${prefix}-lamp-yl`, type: "coil", x1: O(130), y1: 455, text: "YL", cls: "lamp-yl" },
+    { uid: `${prefix}-c-fr2`, type: "fr", x1: O(200), y1: 375, y2: 415, kind: "no", text: "FR" },
+    { uid: `${prefix}-coil-bz`, type: "coilRect", x1: O(200), y1: 455, w: 36, h: 36, text: "BZ", cls: "bz-box" },
+    { uid: `${prefix}-c-x-no`, type: "contact", x1: O(270), y1: 165, y2: 205, kind: "no", text: "X" },
+    { uid: `${prefix}-coil-mc1`, type: "coil", x1: O(340), y1: 455, text: "MC1" },
+    { uid: `${prefix}-c-ss-a`, type: "contact", x1: O(340), y1: 147, y2: 193, kind: "no", text: "A", side: "left" },
+    { uid: `${prefix}-c-fls-no`, type: "contact", x1: O(340), y1: 275, y2: 315, kind: "no", text: "FLS" },
+    { uid: `${prefix}-coil-fls`, type: "coilRect", x1: O(410), y1: 455, w: 34, h: 36, text: "FLS" },
+    { uid: `${prefix}-c-ss-m`, type: "contact", x1: O(500), y1: 147, y2: 193, kind: "nc", text: "M", side: "left" },
+    { uid: `${prefix}-c-pb0`, type: "pb", x1: O(500), y1: 215, y2: 255, kind: "nc", text: "PB0", color: "#dc2626" },
+    { uid: `${prefix}-c-pb1`, type: "pb", x1: O(500), y1: 295, y2: 335, kind: "no", text: "PB1", color: "#16a34a" },
+    { uid: `${prefix}-coil-x`, type: "coil", x1: O(500), y1: 455, text: "X" },
+    { uid: `${prefix}-c-x-self`, type: "contact", x1: O(570), y1: 295, y2: 335, kind: "no", text: "X" },
+    { uid: `${prefix}-coil-t`, type: "coil", x1: O(570), y1: 455, text: "T", sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" },
+    { uid: `${prefix}-c-t-on`, type: "onDelay", x1: O(640), y1: 165, y2: 205, kind: "no", text: "T" },
+    { uid: `${prefix}-coil-mc2`, type: "coil", x1: O(640), y1: 455, text: "MC2" },
+    { uid: `${prefix}-c-mc1-a`, type: "contact", x1: O(710), y1: 165, y2: 205, kind: "no", text: "MC1" },
+    { uid: `${prefix}-lamp-rl`, type: "coil", x1: O(710), y1: 455, text: "RL", cls: "lamp-rl" },
+    { uid: `${prefix}-c-mc2-a`, type: "contact", x1: O(780), y1: 165, y2: 205, kind: "no", text: "MC2" },
+    { uid: `${prefix}-lamp-gl`, type: "coil", x1: O(780), y1: 455, text: "GL", cls: "lamp-gl" }
   ];
   const byUid = {};
   blocks.forEach(b => { byUid[b.uid] = b; });
@@ -4004,48 +4004,48 @@ function cedSeedFor9(prefix, coilX) {
   const TON = `${prefix}-c-t-on`, MC2C = `${prefix}-coil-mc2`;
   const MC1A = `${prefix}-c-mc1-a`, RL = `${prefix}-lamp-rl`, MC2A = `${prefix}-c-mc2-a`, GL = `${prefix}-lamp-gl`;
   const wires = [
-    { uid: `${prefix}-w-bus-top`, d: `M${O(101)} 100 H${O(840)}` },
+    { uid: `${prefix}-w-bus-top`, d: `M${O(101)} 100 H${O(780)}` },
     attach(`${prefix}-w-eocr-a-top`, `M${cx} 215 H${O(60)} V251`, [{ si: 0, pi: 2, uid: EN, pin: "top" }]),
-    attach(`${prefix}-w-eocr-no-bot`, `M${O(60)} 299 V325 H${O(130)}`, [{ si: 0, pi: 0, uid: EN, pin: "bottom" }]),
-    { uid: `${prefix}-w-eocr-merge-bus`, d: `M${O(130)} 325 H${O(270)}` },
-    attach(`${prefix}-w-fr-coil-top`, `M${O(130)} 325 V435`, [{ si: 0, pi: 1, uid: FRC, pin: "top" }]),
-    attach(`${prefix}-w-fr-ret`, `M${O(130)} 475 V515`, [{ si: 0, pi: 0, uid: FRC, pin: "bottom" }]),
-    attach(`${prefix}-w-fr1-top`, `M${O(200)} 325 V371`, [{ si: 0, pi: 1, uid: FRCT1, pin: "top" }]),
-    attach(`${prefix}-w-yl-top`, `M${O(200)} 419 V435`, [{ si: 0, pi: 0, uid: FRCT1, pin: "bottom" }, { si: 0, pi: 1, uid: YL, pin: "top" }]),
-    attach(`${prefix}-w-yl-ret`, `M${O(200)} 475 V515`, [{ si: 0, pi: 0, uid: YL, pin: "bottom" }]),
-    attach(`${prefix}-w-fr2-top`, `M${O(270)} 325 V371`, [{ si: 0, pi: 1, uid: FRCT2, pin: "top" }]),
-    attach(`${prefix}-w-bz-top`, `M${O(270)} 419 V435`, [{ si: 0, pi: 0, uid: FRCT2, pin: "bottom" }, { si: 0, pi: 1, uid: BZ, pin: "top" }]),
-    attach(`${prefix}-w-bz-ret`, `M${O(270)} 475 V515`, [{ si: 0, pi: 0, uid: BZ, pin: "bottom" }]),
-    attach(`${prefix}-w-x-no-top`, `M${O(350)} 100 V161`, [{ si: 0, pi: 1, uid: XNO, pin: "top" }]),
-    attach(`${prefix}-w-x-no-bot`, `M${O(350)} 209 V358 H${O(420)}`, [{ si: 0, pi: 0, uid: XNO, pin: "bottom" }]),
-    attach(`${prefix}-w-ss-a-top`, `M${O(420)} 100 V146`, [{ si: 0, pi: 1, uid: SSA, pin: "top" }]),
-    attach(`${prefix}-w-fls-supply`, `M${O(420)} 194 V225 H${O(490)} V437`, [{ si: 0, pi: 0, uid: SSA, pin: "bottom" }, { si: 0, pi: 3, uid: FLSC, pin: "top" }]),
-    attach(`${prefix}-w-fls-ret`, `M${O(490)} 473 V515`, [{ si: 0, pi: 0, uid: FLSC, pin: "bottom" }]),
-    attach(`${prefix}-w-fls-a-top`, `M${O(420)} 225 V271`, [{ si: 0, pi: 1, uid: FLSNO, pin: "top" }]),
-    attach(`${prefix}-w-fls-no-bot`, `M${O(420)} 319 V358`, [{ si: 0, pi: 0, uid: FLSNO, pin: "bottom" }]),
-    attach(`${prefix}-w-mc1-feed`, `M${O(420)} 358 V435`, [{ si: 0, pi: 1, uid: MC1C, pin: "top" }]),
-    attach(`${prefix}-w-mc1-ret`, `M${O(420)} 475 V515`, [{ si: 0, pi: 0, uid: MC1C, pin: "bottom" }]),
-    attach(`${prefix}-w-ss-m-top`, `M${O(560)} 100 V146`, [{ si: 0, pi: 1, uid: SSM, pin: "top" }]),
-    attach(`${prefix}-w-pb0-top`, `M${O(560)} 194 V211`, [{ si: 0, pi: 0, uid: SSM, pin: "bottom" }, { si: 0, pi: 1, uid: PB0, pin: "top" }]),
-    attach(`${prefix}-w-pb0-bot`, `M${O(560)} 259 V275`, [{ si: 0, pi: 0, uid: PB0, pin: "bottom" }]),
-    attach(`${prefix}-w-pb1-top2`, `M${O(560)} 275 V291`, [{ si: 0, pi: 1, uid: PB1, pin: "top" }]),
-    attach(`${prefix}-w-x-self-branch`, `M${O(560)} 275 H${O(630)} V291`, [{ si: 0, pi: 2, uid: XSELF, pin: "top" }]),
-    attach(`${prefix}-w-pb1-bot`, `M${O(560)} 339 V358`, [{ si: 0, pi: 0, uid: PB1, pin: "bottom" }]),
-    attach(`${prefix}-w-x-self-bot`, `M${O(630)} 339 V358 H${O(560)}`, [{ si: 0, pi: 0, uid: XSELF, pin: "bottom" }]),
-    attach(`${prefix}-w-x-coil-top`, `M${O(560)} 358 V435`, [{ si: 0, pi: 1, uid: XC, pin: "top" }]),
-    attach(`${prefix}-w-t-coil-top`, `M${O(560)} 358 V400 H${O(630)} V435`, [{ si: 0, pi: 3, uid: TC, pin: "top" }]),
-    attach(`${prefix}-w-x-ret`, `M${O(560)} 475 V515`, [{ si: 0, pi: 0, uid: XC, pin: "bottom" }]),
-    attach(`${prefix}-w-t-ret`, `M${O(630)} 475 V515`, [{ si: 0, pi: 0, uid: TC, pin: "bottom" }]),
-    attach(`${prefix}-w-t-on-top`, `M${O(700)} 100 V161`, [{ si: 0, pi: 1, uid: TON, pin: "top" }]),
-    attach(`${prefix}-w-t-on-bot`, `M${O(700)} 209 V435`, [{ si: 0, pi: 0, uid: TON, pin: "bottom" }, { si: 0, pi: 1, uid: MC2C, pin: "top" }]),
-    attach(`${prefix}-w-mc2-ret`, `M${O(700)} 475 V515`, [{ si: 0, pi: 0, uid: MC2C, pin: "bottom" }]),
-    attach(`${prefix}-w-mc1a-top`, `M${O(770)} 100 V161`, [{ si: 0, pi: 1, uid: MC1A, pin: "top" }]),
-    attach(`${prefix}-w-mc1a-bot`, `M${O(770)} 209 V435`, [{ si: 0, pi: 0, uid: MC1A, pin: "bottom" }, { si: 0, pi: 1, uid: RL, pin: "top" }]),
-    attach(`${prefix}-w-rl-ret`, `M${O(770)} 475 V515`, [{ si: 0, pi: 0, uid: RL, pin: "bottom" }]),
-    attach(`${prefix}-w-mc2a-top`, `M${O(840)} 100 V161`, [{ si: 0, pi: 1, uid: MC2A, pin: "top" }]),
-    attach(`${prefix}-w-mc2a-bot`, `M${O(840)} 209 V435`, [{ si: 0, pi: 0, uid: MC2A, pin: "bottom" }, { si: 0, pi: 1, uid: GL, pin: "top" }]),
-    attach(`${prefix}-w-gl-ret`, `M${O(840)} 475 V515`, [{ si: 0, pi: 0, uid: GL, pin: "bottom" }]),
-    { uid: `${prefix}-w-ret-bus`, d: `M${cx} 515 H${O(840)}` }
+    attach(`${prefix}-w-eocr-no-bot`, `M${O(60)} 299 V325`, [{ si: 0, pi: 0, uid: EN, pin: "bottom" }]),
+    attach(`${prefix}-w-fr-coil-top`, `M${O(60)} 325 V435`, [{ si: 0, pi: 1, uid: FRC, pin: "top" }]),
+    attach(`${prefix}-w-fr-ret`, `M${O(60)} 475 V515`, [{ si: 0, pi: 0, uid: FRC, pin: "bottom" }]),
+    { uid: `${prefix}-w-eocr-merge-bus`, d: `M${O(60)} 325 H${O(200)}` },
+    attach(`${prefix}-w-fr1-top`, `M${O(130)} 325 V371`, [{ si: 0, pi: 1, uid: FRCT1, pin: "top" }]),
+    attach(`${prefix}-w-yl-top`, `M${O(130)} 419 V435`, [{ si: 0, pi: 0, uid: FRCT1, pin: "bottom" }, { si: 0, pi: 1, uid: YL, pin: "top" }]),
+    attach(`${prefix}-w-yl-ret`, `M${O(130)} 475 V515`, [{ si: 0, pi: 0, uid: YL, pin: "bottom" }]),
+    attach(`${prefix}-w-fr2-top`, `M${O(200)} 325 V371`, [{ si: 0, pi: 1, uid: FRCT2, pin: "top" }]),
+    attach(`${prefix}-w-bz-top`, `M${O(200)} 419 V435`, [{ si: 0, pi: 0, uid: FRCT2, pin: "bottom" }, { si: 0, pi: 1, uid: BZ, pin: "top" }]),
+    attach(`${prefix}-w-bz-ret`, `M${O(200)} 475 V515`, [{ si: 0, pi: 0, uid: BZ, pin: "bottom" }]),
+    attach(`${prefix}-w-x-no-top`, `M${O(270)} 100 V161`, [{ si: 0, pi: 1, uid: XNO, pin: "top" }]),
+    attach(`${prefix}-w-x-no-bot`, `M${O(270)} 209 V358 H${O(340)}`, [{ si: 0, pi: 0, uid: XNO, pin: "bottom" }]),
+    attach(`${prefix}-w-ss-a-top`, `M${O(340)} 100 V146`, [{ si: 0, pi: 1, uid: SSA, pin: "top" }]),
+    attach(`${prefix}-w-fls-supply`, `M${O(340)} 194 V225 H${O(410)} V437`, [{ si: 0, pi: 0, uid: SSA, pin: "bottom" }, { si: 0, pi: 3, uid: FLSC, pin: "top" }]),
+    attach(`${prefix}-w-fls-ret`, `M${O(410)} 473 V515`, [{ si: 0, pi: 0, uid: FLSC, pin: "bottom" }]),
+    attach(`${prefix}-w-fls-a-top`, `M${O(340)} 225 V271`, [{ si: 0, pi: 1, uid: FLSNO, pin: "top" }]),
+    attach(`${prefix}-w-fls-no-bot`, `M${O(340)} 319 V358`, [{ si: 0, pi: 0, uid: FLSNO, pin: "bottom" }]),
+    attach(`${prefix}-w-mc1-feed`, `M${O(340)} 358 V435`, [{ si: 0, pi: 1, uid: MC1C, pin: "top" }]),
+    attach(`${prefix}-w-mc1-ret`, `M${O(340)} 475 V515`, [{ si: 0, pi: 0, uid: MC1C, pin: "bottom" }]),
+    attach(`${prefix}-w-ss-m-top`, `M${O(500)} 100 V146`, [{ si: 0, pi: 1, uid: SSM, pin: "top" }]),
+    attach(`${prefix}-w-pb0-top`, `M${O(500)} 194 V211`, [{ si: 0, pi: 0, uid: SSM, pin: "bottom" }, { si: 0, pi: 1, uid: PB0, pin: "top" }]),
+    attach(`${prefix}-w-pb0-bot`, `M${O(500)} 259 V275`, [{ si: 0, pi: 0, uid: PB0, pin: "bottom" }]),
+    attach(`${prefix}-w-pb1-top2`, `M${O(500)} 275 V291`, [{ si: 0, pi: 1, uid: PB1, pin: "top" }]),
+    attach(`${prefix}-w-x-self-branch`, `M${O(500)} 275 H${O(570)} V291`, [{ si: 0, pi: 2, uid: XSELF, pin: "top" }]),
+    attach(`${prefix}-w-pb1-bot`, `M${O(500)} 339 V358`, [{ si: 0, pi: 0, uid: PB1, pin: "bottom" }]),
+    attach(`${prefix}-w-x-self-bot`, `M${O(570)} 339 V358 H${O(500)}`, [{ si: 0, pi: 0, uid: XSELF, pin: "bottom" }]),
+    attach(`${prefix}-w-x-coil-top`, `M${O(500)} 358 V435`, [{ si: 0, pi: 1, uid: XC, pin: "top" }]),
+    attach(`${prefix}-w-t-coil-top`, `M${O(500)} 358 V400 H${O(570)} V435`, [{ si: 0, pi: 3, uid: TC, pin: "top" }]),
+    attach(`${prefix}-w-x-ret`, `M${O(500)} 475 V515`, [{ si: 0, pi: 0, uid: XC, pin: "bottom" }]),
+    attach(`${prefix}-w-t-ret`, `M${O(570)} 475 V515`, [{ si: 0, pi: 0, uid: TC, pin: "bottom" }]),
+    attach(`${prefix}-w-t-on-top`, `M${O(640)} 100 V161`, [{ si: 0, pi: 1, uid: TON, pin: "top" }]),
+    attach(`${prefix}-w-t-on-bot`, `M${O(640)} 209 V435`, [{ si: 0, pi: 0, uid: TON, pin: "bottom" }, { si: 0, pi: 1, uid: MC2C, pin: "top" }]),
+    attach(`${prefix}-w-mc2-ret`, `M${O(640)} 475 V515`, [{ si: 0, pi: 0, uid: MC2C, pin: "bottom" }]),
+    attach(`${prefix}-w-mc1a-top`, `M${O(710)} 100 V161`, [{ si: 0, pi: 1, uid: MC1A, pin: "top" }]),
+    attach(`${prefix}-w-mc1a-bot`, `M${O(710)} 209 V435`, [{ si: 0, pi: 0, uid: MC1A, pin: "bottom" }, { si: 0, pi: 1, uid: RL, pin: "top" }]),
+    attach(`${prefix}-w-rl-ret`, `M${O(710)} 475 V515`, [{ si: 0, pi: 0, uid: RL, pin: "bottom" }]),
+    attach(`${prefix}-w-mc2a-top`, `M${O(780)} 100 V161`, [{ si: 0, pi: 1, uid: MC2A, pin: "top" }]),
+    attach(`${prefix}-w-mc2a-bot`, `M${O(780)} 209 V435`, [{ si: 0, pi: 0, uid: MC2A, pin: "bottom" }, { si: 0, pi: 1, uid: GL, pin: "top" }]),
+    attach(`${prefix}-w-gl-ret`, `M${O(780)} 475 V515`, [{ si: 0, pi: 0, uid: GL, pin: "bottom" }]),
+    { uid: `${prefix}-w-ret-bus`, d: `M${cx} 515 H${O(780)}` }
   ];
   return { blocks, wires, locked: false };
 }
@@ -5633,127 +5633,127 @@ function nsControlCircuitSVG9(prefix, coilX) {
   return `
     <path id="${prefix}-w-eocr-a-top" class="wire ctrl" d="M${cx} 215 H${O(60)} V251"/>
     ${nsBlockContactEOCRH(`${prefix}-c-eocr-nc`, O(53), O(99), 100, "EOCR")}
-    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 100 H${O(840)}"/>
+    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 100 H${O(780)}"/>
     ${nsJunctionDot(O(60), 100)}
-    ${nsJunctionDot(O(350), 100)}
-    ${nsJunctionDot(O(420), 100)}
-    ${nsJunctionDot(O(560), 100)}
-    ${nsJunctionDot(O(700), 100)}
-    ${nsJunctionDot(O(770), 100)}
+    ${nsJunctionDot(O(270), 100)}
+    ${nsJunctionDot(O(340), 100)}
+    ${nsJunctionDot(O(500), 100)}
+    ${nsJunctionDot(O(640), 100)}
+    ${nsJunctionDot(O(710), 100)}
 
     ${nsBlockContactEOCR(`${prefix}-c-eocr-no`, O(60), 255, 295, "no", "EOCR")}
-    <path id="${prefix}-w-eocr-no-bot" class="wire ctrl" d="M${O(60)} 299 V325 H${O(130)}"/>
+    <path id="${prefix}-w-eocr-no-bot" class="wire ctrl" d="M${O(60)} 299 V325"/>
+    ${nsJunctionDot(O(60), 325)}
     ${nsJunctionDot(O(130), 325)}
-    ${nsJunctionDot(O(200), 325)}
-    <path id="${prefix}-w-eocr-merge-bus" class="wire ctrl" d="M${O(130)} 325 H${O(270)}"/>
+    <path id="${prefix}-w-eocr-merge-bus" class="wire ctrl" d="M${O(60)} 325 H${O(200)}"/>
 
-    <path id="${prefix}-w-fr-coil-top" class="wire ctrl" d="M${O(130)} 325 V435"/>
-    ${nsBlockCoilRect(`${prefix}-coil-fr`, O(130), 455, 36, 36, "FR", { sub: "1.0s", subId: `${prefix}-fr-disp`, subColor: "#d97706" })}
-    <path id="${prefix}-w-fr-ret" class="wire ctrl" d="M${O(130)} 475 V515"/>
+    <path id="${prefix}-w-fr-coil-top" class="wire ctrl" d="M${O(60)} 325 V435"/>
+    ${nsBlockCoil(`${prefix}-coil-fr`, O(60), 455, "FR", { sub: "1.0s", subId: `${prefix}-fr-disp`, subColor: "#d97706" })}
+    <path id="${prefix}-w-fr-ret" class="wire ctrl" d="M${O(60)} 475 V515"/>
+    ${nsJunctionDot(O(60), 515)}
+
+    <path id="${prefix}-w-fr1-top" class="wire ctrl" d="M${O(130)} 325 V371"/>
+    ${nsBlockContactFR(`${prefix}-c-fr`, O(130), 375, 415, "no", "FR")}
+    <path id="${prefix}-w-yl-top" class="wire ctrl" d="M${O(130)} 419 V435"/>
+    ${nsBlockCoil(`${prefix}-lamp-yl`, O(130), 455, "YL", { cls: "lamp-yl" })}
+    <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(130)} 475 V515"/>
     ${nsJunctionDot(O(130), 515)}
 
-    <path id="${prefix}-w-fr1-top" class="wire ctrl" d="M${O(200)} 325 V371"/>
-    ${nsBlockContactFR(`${prefix}-c-fr`, O(200), 375, 415, "no", "FR")}
-    <path id="${prefix}-w-yl-top" class="wire ctrl" d="M${O(200)} 419 V435"/>
-    ${nsBlockCoil(`${prefix}-lamp-yl`, O(200), 455, "YL", { cls: "lamp-yl" })}
-    <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(200)} 475 V515"/>
+    <path id="${prefix}-w-fr2-top" class="wire ctrl" d="M${O(200)} 325 V371"/>
+    ${nsBlockContactFR(`${prefix}-c-fr2`, O(200), 375, 415, "no", "FR")}
+    <path id="${prefix}-w-bz-top" class="wire ctrl" d="M${O(200)} 419 V435"/>
+    ${nsBlockCoilRect(`${prefix}-coil-bz`, O(200), 455, 36, 36, "BZ", { cls: "bz-box" })}
+    <path id="${prefix}-w-bz-ret" class="wire ctrl" d="M${O(200)} 475 V515"/>
     ${nsJunctionDot(O(200), 515)}
 
-    <path id="${prefix}-w-fr2-top" class="wire ctrl" d="M${O(270)} 325 V371"/>
-    ${nsBlockContactFR(`${prefix}-c-fr2`, O(270), 375, 415, "no", "FR")}
-    <path id="${prefix}-w-bz-top" class="wire ctrl" d="M${O(270)} 419 V435"/>
-    ${nsBlockCoilRect(`${prefix}-coil-bz`, O(270), 455, 36, 36, "BZ", { cls: "bz-box" })}
-    <path id="${prefix}-w-bz-ret" class="wire ctrl" d="M${O(270)} 475 V515"/>
-    ${nsJunctionDot(O(270), 515)}
+    <path id="${prefix}-w-x-no-top" class="wire ctrl" d="M${O(270)} 100 V161"/>
+    ${nsBlockContact(`${prefix}-c-x-no`, O(270), 165, 205, "no", "X")}
+    <path id="${prefix}-w-x-no-bot" class="wire ctrl" d="M${O(270)} 209 V358 H${O(340)}"/>
 
-    <path id="${prefix}-w-x-no-top" class="wire ctrl" d="M${O(350)} 100 V161"/>
-    ${nsBlockContact(`${prefix}-c-x-no`, O(350), 165, 205, "no", "X")}
-    <path id="${prefix}-w-x-no-bot" class="wire ctrl" d="M${O(350)} 209 V358 H${O(420)}"/>
+    <text x="${O(420)}" y="138" text-anchor="middle" class="label">SS</text>
+    <path id="${prefix}-w-ss-a-top" class="wire ctrl" d="M${O(340)} 100 V146"/>
+    ${nsBlockContact(`${prefix}-c-ss-a`, O(340), 147, 193, "no", "A", { side: "left" })}
+    <path id="${prefix}-w-ss-m-top" class="wire ctrl" d="M${O(500)} 100 V146"/>
+    ${nsBlockContact(`${prefix}-c-ss-m`, O(500), 147, 193, "nc", "M")}
+    <line x1="${O(348)}" y1="170" x2="${O(496)}" y2="170" stroke="#2563eb" stroke-width="1" stroke-dasharray="4 3"/>
 
-    <text x="${O(490)}" y="138" text-anchor="middle" class="label">SS</text>
-    <path id="${prefix}-w-ss-a-top" class="wire ctrl" d="M${O(420)} 100 V146"/>
-    ${nsBlockContact(`${prefix}-c-ss-a`, O(420), 147, 193, "no", "A", { side: "left" })}
-    <path id="${prefix}-w-ss-m-top" class="wire ctrl" d="M${O(560)} 100 V146"/>
-    ${nsBlockContact(`${prefix}-c-ss-m`, O(560), 147, 193, "nc", "M")}
-    <line x1="${O(428)}" y1="170" x2="${O(556)}" y2="170" stroke="#2563eb" stroke-width="1" stroke-dasharray="4 3"/>
+    <path id="${prefix}-w-fls-supply" class="wire ctrl" d="M${O(340)} 194 V225 H${O(410)} V437"/>
+    ${nsJunctionDot(O(340), 225)}
+    ${nsBlockCoilRect(`${prefix}-coil-fls`, O(410), 455, 34, 36, "FLS")}
+    <path id="${prefix}-w-fls-ret" class="wire ctrl" d="M${O(410)} 473 V515"/>
+    ${nsJunctionDot(O(410), 515)}
 
-    <path id="${prefix}-w-fls-supply" class="wire ctrl" d="M${O(420)} 194 V225 H${O(490)} V437"/>
-    ${nsJunctionDot(O(420), 225)}
-    ${nsBlockCoilRect(`${prefix}-coil-fls`, O(490), 455, 34, 36, "FLS")}
-    <path id="${prefix}-w-fls-ret" class="wire ctrl" d="M${O(490)} 473 V515"/>
-    ${nsJunctionDot(O(490), 515)}
+    <path id="${prefix}-w-fls-a-top" class="wire ctrl" d="M${O(340)} 225 V271"/>
+    ${nsBlockContact(`${prefix}-c-fls-no`, O(340), 275, 315, "no", "FLS")}
+    <path id="${prefix}-w-fls-no-bot" class="wire ctrl" d="M${O(340)} 319 V358"/>
+    ${nsJunctionDot(O(340), 358)}
 
-    <path id="${prefix}-w-fls-a-top" class="wire ctrl" d="M${O(420)} 225 V271"/>
-    ${nsBlockContact(`${prefix}-c-fls-no`, O(420), 275, 315, "no", "FLS")}
-    <path id="${prefix}-w-fls-no-bot" class="wire ctrl" d="M${O(420)} 319 V358"/>
-    ${nsJunctionDot(O(420), 358)}
+    <path id="${prefix}-w-mc1-feed" class="wire ctrl" d="M${O(340)} 358 V435"/>
+    ${nsBlockCoil(`${prefix}-coil-mc1`, O(340), 455, "MC1")}
+    <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(340)} 475 V515"/>
+    ${nsJunctionDot(O(340), 515)}
 
-    <path id="${prefix}-w-mc1-feed" class="wire ctrl" d="M${O(420)} 358 V435"/>
-    ${nsBlockCoil(`${prefix}-coil-mc1`, O(420), 455, "MC1")}
-    <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(420)} 475 V515"/>
-    ${nsJunctionDot(O(420), 515)}
+    <path class="wire" d="M${O(427)} 443 H${O(471)} V470"/>
+    <circle cx="${O(461)}" cy="443" r="2" class="junction"/>
+    <line x1="${O(463)}" y1="470" x2="${O(479)}" y2="470" stroke="#0f172a" stroke-width="0.9"/>
+    <line x1="${O(466)}" y1="474" x2="${O(476)}" y2="474" stroke="#0f172a" stroke-width="0.9"/>
+    <line x1="${O(469)}" y1="478" x2="${O(473)}" y2="478" stroke="#0f172a" stroke-width="0.9"/>
+    <path class="wire" d="M${O(427)} 467 H${O(437)} V552.5"/>
+    <path class="wire" d="M${O(427)} 455 H${O(449)} V552.5"/>
+    <path class="wire" d="M${O(461)} 443 V552.5"/>
+    <rect x="${O(427)}" y="545" width="44" height="22" fill="#fff" stroke="#0f172a" stroke-width="1"/>
+    <text x="${O(395)}" y="561" class="label">TB4</text>
+    <circle cx="${O(437)}" cy="556" r="2.5" class="pin-dot"/>
+    <circle cx="${O(449)}" cy="556" r="2.5" class="pin-dot"/>
+    <circle cx="${O(461)}" cy="556" r="2.5" class="pin-dot"/>
+    <text x="${O(437)}" y="582" text-anchor="middle" class="sub-label">E1</text>
+    <text x="${O(449)}" y="582" text-anchor="middle" class="sub-label">E2</text>
+    <text x="${O(461)}" y="582" text-anchor="middle" class="sub-label">E3</text>
 
-    <path class="wire" d="M${O(507)} 443 H${O(551)} V470"/>
-    <circle cx="${O(541)}" cy="443" r="2" class="junction"/>
-    <line x1="${O(543)}" y1="470" x2="${O(559)}" y2="470" stroke="#0f172a" stroke-width="0.9"/>
-    <line x1="${O(546)}" y1="474" x2="${O(556)}" y2="474" stroke="#0f172a" stroke-width="0.9"/>
-    <line x1="${O(549)}" y1="478" x2="${O(553)}" y2="478" stroke="#0f172a" stroke-width="0.9"/>
-    <path class="wire" d="M${O(507)} 467 H${O(517)} V552.5"/>
-    <path class="wire" d="M${O(507)} 455 H${O(529)} V552.5"/>
-    <path class="wire" d="M${O(541)} 443 V552.5"/>
-    <rect x="${O(507)}" y="545" width="44" height="22" fill="#fff" stroke="#0f172a" stroke-width="1"/>
-    <text x="${O(475)}" y="561" class="label">TB4</text>
-    <circle cx="${O(517)}" cy="556" r="2.5" class="pin-dot"/>
-    <circle cx="${O(529)}" cy="556" r="2.5" class="pin-dot"/>
-    <circle cx="${O(541)}" cy="556" r="2.5" class="pin-dot"/>
-    <text x="${O(517)}" y="582" text-anchor="middle" class="sub-label">E1</text>
-    <text x="${O(529)}" y="582" text-anchor="middle" class="sub-label">E2</text>
-    <text x="${O(541)}" y="582" text-anchor="middle" class="sub-label">E3</text>
+    <path id="${prefix}-w-pb0-top" class="wire ctrl" d="M${O(500)} 194 V211"/>
+    ${nsBlockContactPB(`${prefix}-c-pb0`, O(500), 215, 255, "nc", "PB0", { color: "#dc2626" })}
+    <path id="${prefix}-w-pb0-bot" class="wire ctrl" d="M${O(500)} 259 V275"/>
+    ${nsJunctionDot(O(500), 275)}
+    <path id="${prefix}-w-pb1-top2" class="wire ctrl" d="M${O(500)} 275 V291"/>
+    <path id="${prefix}-w-x-self-branch" class="wire ctrl" d="M${O(500)} 275 H${O(570)} V291"/>
+    ${nsBlockContactPB(`${prefix}-c-pb1`, O(500), 295, 335, "no", "PB1", { color: "#16a34a" })}
+    ${nsBlockContact(`${prefix}-c-x-self`, O(570), 295, 335, "no", "X")}
+    <path id="${prefix}-w-pb1-bot" class="wire ctrl" d="M${O(500)} 339 V358"/>
+    <path id="${prefix}-w-x-self-bot" class="wire ctrl" d="M${O(570)} 339 V358 H${O(500)}"/>
+    ${nsJunctionDot(O(500), 358)}
 
-    <path id="${prefix}-w-pb0-top" class="wire ctrl" d="M${O(560)} 194 V211"/>
-    ${nsBlockContactPB(`${prefix}-c-pb0`, O(560), 215, 255, "nc", "PB0", { color: "#dc2626" })}
-    <path id="${prefix}-w-pb0-bot" class="wire ctrl" d="M${O(560)} 259 V275"/>
-    ${nsJunctionDot(O(560), 275)}
-    <path id="${prefix}-w-pb1-top2" class="wire ctrl" d="M${O(560)} 275 V291"/>
-    <path id="${prefix}-w-x-self-branch" class="wire ctrl" d="M${O(560)} 275 H${O(630)} V291"/>
-    ${nsBlockContactPB(`${prefix}-c-pb1`, O(560), 295, 335, "no", "PB1", { color: "#16a34a" })}
-    ${nsBlockContact(`${prefix}-c-x-self`, O(630), 295, 335, "no", "X")}
-    <path id="${prefix}-w-pb1-bot" class="wire ctrl" d="M${O(560)} 339 V358"/>
-    <path id="${prefix}-w-x-self-bot" class="wire ctrl" d="M${O(630)} 339 V358 H${O(560)}"/>
-    ${nsJunctionDot(O(560), 358)}
+    <path id="${prefix}-w-x-coil-top" class="wire ctrl" d="M${O(500)} 358 V435"/>
+    ${nsBlockCoil(`${prefix}-coil-x`, O(500), 455, "X")}
+    <path id="${prefix}-w-x-ret" class="wire ctrl" d="M${O(500)} 475 V515"/>
+    ${nsJunctionDot(O(500), 515)}
 
-    <path id="${prefix}-w-x-coil-top" class="wire ctrl" d="M${O(560)} 358 V435"/>
-    ${nsBlockCoil(`${prefix}-coil-x`, O(560), 455, "X")}
-    <path id="${prefix}-w-x-ret" class="wire ctrl" d="M${O(560)} 475 V515"/>
-    ${nsJunctionDot(O(560), 515)}
+    <path id="${prefix}-w-t-coil-top" class="wire ctrl" d="M${O(500)} 358 V400 H${O(570)} V435"/>
+    ${nsJunctionDot(O(500), 400)}
+    ${nsBlockCoil(`${prefix}-coil-t`, O(570), 455, "T", { sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" })}
+    <path id="${prefix}-w-t-ret" class="wire ctrl" d="M${O(570)} 475 V515"/>
+    ${nsJunctionDot(O(570), 515)}
 
-    <path id="${prefix}-w-t-coil-top" class="wire ctrl" d="M${O(560)} 358 V400 H${O(630)} V435"/>
-    ${nsJunctionDot(O(560), 400)}
-    ${nsBlockCoil(`${prefix}-coil-t`, O(630), 455, "T", { sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" })}
-    <path id="${prefix}-w-t-ret" class="wire ctrl" d="M${O(630)} 475 V515"/>
-    ${nsJunctionDot(O(630), 515)}
+    <path id="${prefix}-w-t-on-top" class="wire ctrl" d="M${O(640)} 100 V161"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t-on`, O(640), 165, 205, "T")}
+    <path id="${prefix}-w-t-on-bot" class="wire ctrl" d="M${O(640)} 209 V435"/>
+    ${nsBlockCoil(`${prefix}-coil-mc2`, O(640), 455, "MC2")}
+    <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(640)} 475 V515"/>
+    ${nsJunctionDot(O(640), 515)}
 
-    <path id="${prefix}-w-t-on-top" class="wire ctrl" d="M${O(700)} 100 V161"/>
-    ${nsBlockContactOnDelay(`${prefix}-c-t-on`, O(700), 165, 205, "T")}
-    <path id="${prefix}-w-t-on-bot" class="wire ctrl" d="M${O(700)} 209 V435"/>
-    ${nsBlockCoil(`${prefix}-coil-mc2`, O(700), 455, "MC2")}
-    <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(700)} 475 V515"/>
-    ${nsJunctionDot(O(700), 515)}
+    <path id="${prefix}-w-mc1a-top" class="wire ctrl" d="M${O(710)} 100 V161"/>
+    ${nsBlockContact(`${prefix}-c-mc1-a`, O(710), 165, 205, "no", "MC1")}
+    <path id="${prefix}-w-mc1a-bot" class="wire ctrl" d="M${O(710)} 209 V435"/>
+    ${nsBlockCoil(`${prefix}-lamp-rl`, O(710), 455, "RL", { cls: "lamp-rl" })}
+    <path id="${prefix}-w-rl-ret" class="wire ctrl" d="M${O(710)} 475 V515"/>
+    ${nsJunctionDot(O(710), 515)}
 
-    <path id="${prefix}-w-mc1a-top" class="wire ctrl" d="M${O(770)} 100 V161"/>
-    ${nsBlockContact(`${prefix}-c-mc1-a`, O(770), 165, 205, "no", "MC1")}
-    <path id="${prefix}-w-mc1a-bot" class="wire ctrl" d="M${O(770)} 209 V435"/>
-    ${nsBlockCoil(`${prefix}-lamp-rl`, O(770), 455, "RL", { cls: "lamp-rl" })}
-    <path id="${prefix}-w-rl-ret" class="wire ctrl" d="M${O(770)} 475 V515"/>
-    ${nsJunctionDot(O(770), 515)}
+    <path id="${prefix}-w-mc2a-top" class="wire ctrl" d="M${O(780)} 100 V161"/>
+    ${nsBlockContact(`${prefix}-c-mc2-a`, O(780), 165, 205, "no", "MC2")}
+    <path id="${prefix}-w-mc2a-bot" class="wire ctrl" d="M${O(780)} 209 V435"/>
+    ${nsBlockCoil(`${prefix}-lamp-gl`, O(780), 455, "GL", { cls: "lamp-gl" })}
+    <path id="${prefix}-w-gl-ret" class="wire ctrl" d="M${O(780)} 475 V515"/>
 
-    <path id="${prefix}-w-mc2a-top" class="wire ctrl" d="M${O(840)} 100 V161"/>
-    ${nsBlockContact(`${prefix}-c-mc2-a`, O(840), 165, 205, "no", "MC2")}
-    <path id="${prefix}-w-mc2a-bot" class="wire ctrl" d="M${O(840)} 209 V435"/>
-    ${nsBlockCoil(`${prefix}-lamp-gl`, O(840), 455, "GL", { cls: "lamp-gl" })}
-    <path id="${prefix}-w-gl-ret" class="wire ctrl" d="M${O(840)} 475 V515"/>
-
-    <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 515 H${O(840)}"/>
+    <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 515 H${O(780)}"/>
   `;
 }
 
