@@ -3973,7 +3973,7 @@ function cedSeedFor6(prefix, coilX) {
     { uid: `${prefix}-c-fr-no`, type: "fr", x1: O(780), y1: 258, y2: 298, kind: "no", text: "FR" },
     { uid: `${prefix}-coil-mc2`, type: "coil", x1: O(780), y1: 455, text: "MC2" },
     { uid: `${prefix}-lamp-gl`, type: "coil", x1: O(910), y1: 455, text: "GL", cls: "lamp-gl" },
-    { uid: `${prefix}-c-t-on2`, type: "onDelay", x1: O(845), y1: 258, y2: 298, kind: "no", text: "T" }
+    { uid: `${prefix}-c-t-on2`, type: "onDelay", x1: O(845), y1: 258, y2: 298, kind: "nc", text: "T" }
   ];
   const byUid = {};
   blocks.forEach(b => { byUid[b.uid] = b; });
@@ -5541,7 +5541,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
     <path id="${prefix}-w-gl-ret" class="wire ctrl" d="M${O(910)} 475 V515"/>
 
     <path id="${prefix}-w-t-on2-top" class="wire ctrl" d="M${O(845)} 220 V254"/>
-    ${nsBlockContactOnDelay(`${prefix}-c-t-on2`, O(845), 258, 298, "T", { type: "no" })}
+    ${nsBlockContactOnDelay(`${prefix}-c-t-on2`, O(845), 258, 298, "T", { type: "nc" })}
     <path id="${prefix}-w-t-on2-bot" class="wire ctrl" d="M${O(845)} 302 V328 H${O(780)}"/>
     ${nsJunctionDot(O(845), 328)}
 
@@ -5805,8 +5805,9 @@ function ns_updateUI() {
   // 06번 도면 전용: 참고 이미지 그대로 — EOCR 보조접점이 FR 경유 없이 YL/BZ를 직접 점등하고,
   // SS(A)/FLS 또는 SS(M)/PB0-PB1-T자기유지로 만들어진 병합이 T코일을 여자시키며 이 병합은
   // X코일에도 그대로 연결(net-tie)된다. T의 한시 a접점이 FR코일을 급전하고, X 자신의 상시통전
-  // 보조접점이 FR의 nc/no 접점(및 T의 또다른 한시 a접점, MC2쪽은 병렬)으로 MC1/MC2를 게이트한다.
-  // 01/02~05/07~18번 로직과는 완전히 분리.
+  // 보조접점이 FR의 nc/no 접점(및 T의 한시 b접점, MC2쪽은 병렬)으로 MC1/MC2를 게이트한다.
+  // T의 한시 b접점은 T완료 전에는 닫혀있어 MC2에도 전원을 주다가, T완료 순간 열려 이후로는
+  // FR의 no접점 점멸에만 의존한다. 01/02~05/07~18번 로직과는 완전히 분리.
   const pwr6 = in6.mccb, ctrl6 = pwr6 && !in6.eocr, isAuto6v = in6.ssMode === "auto", isMan6v = in6.ssMode === "manual";
   const eocrTrip6 = pwr6 && in6.eocr;
   const ylOn6 = eocrTrip6;
@@ -5830,7 +5831,7 @@ function ns_updateUI() {
     ns_state.frTotalElapsed6 = 0;
   }
   const mc1Coil6 = xCoil6 && !ns_state.frState6;
-  const mc2Coil6 = xCoil6 && (ns_state.frState6 || ns_state.tOn6);
+  const mc2Coil6 = xCoil6 && (ns_state.frState6 || !ns_state.tOn6);
 
   // 07번 도면 전용: EOCR 보조접점이 YL/BZ를 직접 점등하고, FLS/PB1 자기유지 병합 게이트가
   // FR코일과 X코일을 동시에 병렬 급전한다(FR은 X와 함께 켜짐). FR은 플리커 릴레이라서 켜져
@@ -6473,7 +6474,7 @@ function ns_applyControlVisuals6(prefix, s) {
   ns_setClass(P("-c-x-no"), "closed", s.xCoil);
   ns_setClass(P("-c-fr-nc"), "open", ns_state.frState6);
   ns_setClass(P("-c-fr-no"), "closed", ns_state.frState6);
-  ns_setClass(P("-c-t-on2"), "closed", ns_state.tOn6);
+  ns_setClass(P("-c-t-on2"), "open", ns_state.tOn6);
 
   ns_setClass(P("-lamp-yl"), "on", s.ylOn);
   ns_setClass(P("-coil-bz"), "on", s.bzOn);
