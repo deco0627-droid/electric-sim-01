@@ -1679,7 +1679,8 @@ const DRAWINGS = {
   "13": { ready: true, title: "도면 13번 (완성)", presetWires: null, answerKey: null },
   "14": { ready: true, title: "도면 14번 (완성)", presetWires: null, answerKey: null },
   "15": { ready: true, title: "도면 15번 (완성)", presetWires: null, answerKey: null },
-  "16": { ready: true, title: "도면 16번 (완성)", presetWires: null, answerKey: null }
+  "16": { ready: true, title: "도면 16번 (완성)", presetWires: null, answerKey: null },
+  "17": { ready: true, title: "도면 17번 (완성)", presetWires: null, answerKey: null }
 };
 for (let i = 3; i <= 18; i++) {
   const num = String(i).padStart(2, "0");
@@ -7216,9 +7217,9 @@ function nsControlCircuitSVG17(prefix, coilX) {
     ${nsJunctionDot(O(490), 250)}
     <path id="${prefix}-w-mB-tie" class="wire ctrl" d="M${O(490)} 250 H${O(540)}"/>
 
-    <path id="${prefix}-w-mB-drop" class="wire ctrl" d="M${O(490)} 250 V268"/>
-    ${nsBlockContactOnDelay(`${prefix}-c-t1-gate`, O(490), 268, 308, "T1")}
-    <path id="${prefix}-w-mB-post" class="wire ctrl" d="M${O(490)} 312 V400"/>
+    <path id="${prefix}-w-mB-drop" class="wire ctrl" d="M${O(490)} 250 V305"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t1-gate`, O(490), 305, 345, "T1")}
+    <path id="${prefix}-w-mB-post" class="wire ctrl" d="M${O(490)} 349 V400"/>
     ${nsJunctionDot(O(490), 400)}
     <path id="${prefix}-w-mB-fan-tie" class="wire ctrl" d="M${O(490)} 400 H${O(590)}"/>
     ${nsJunctionDot(O(540), 400)}
