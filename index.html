@@ -6336,12 +6336,12 @@ for (let ns_i = 11; ns_i <= 18; ns_i++) {
 // 01번(및 07~18번 공용)/02/03/04/05/06번 각각 독립된 조작반 입력(MCCB/EOCR/SS/FLS/PB0/PB1).
 // 도면을 전환해도 서로 영향을 주지 않도록 입력 자체를 도면별로 분리해서 보관한다.
 function ns_blankInput() { return { mccb: false, eocr: false, ssMode: "manual", fls: false, pb0: false, pb1: false, pb2: false, ls1: false, ls2: false }; }
-function ns_inputKeyFor(dNum) { return (dNum === "02" || dNum === "03" || dNum === "04" || dNum === "05" || dNum === "06") ? dNum : "01"; }
+function ns_inputKeyFor(dNum) { return (dNum === "02" || dNum === "03" || dNum === "04" || dNum === "05" || dNum === "06" || dNum === "09" || dNum === "10") ? dNum : "01"; }
 function ns_bucket(key) { return ns_state.inputs[ns_inputKeyFor(key)]; }
 function ns_curInput() { return ns_bucket(currentDrawing()); }
 
 let ns_state = {
-  inputs: { "01": ns_blankInput(), "02": ns_blankInput(), "03": ns_blankInput(), "04": ns_blankInput(), "05": ns_blankInput(), "06": ns_blankInput() },
+  inputs: { "01": ns_blankInput(), "02": ns_blankInput(), "03": ns_blankInput(), "04": ns_blankInput(), "05": ns_blankInput(), "06": ns_blankInput(), "09": ns_blankInput(), "10": ns_blankInput() },
   tOn: false, tElapsed: 0, tCoil: false, xPrev: false, frState: false, frElapsed: 0, frTotalElapsed: 0,
   // 02번 도면 전용 상태(EOCR 보조접점→YL/BZ 직접, X+T한시→FR점멸→MC1/MC2): 다른 도면과 완전히 분리
   xHold2: false, tOn2: false, tElapsed2: 0, tCoil2: false, frState2: false, frElapsed2: 0, frTotalElapsed2: 0, frGate2: false,
@@ -6385,6 +6385,7 @@ function ns_resetAll() {
   ns_state.inputs["01"] = ns_blankInput(); ns_state.inputs["02"] = ns_blankInput();
   ns_state.inputs["03"] = ns_blankInput(); ns_state.inputs["04"] = ns_blankInput();
   ns_state.inputs["05"] = ns_blankInput(); ns_state.inputs["06"] = ns_blankInput();
+  ns_state.inputs["09"] = ns_blankInput(); ns_state.inputs["10"] = ns_blankInput();
   ns_state.tOn = false; ns_state.tElapsed = 0; ns_state.tCoil = false; ns_state.xPrev = false;
   ns_state.frState = false; ns_state.frElapsed = 0; ns_state.frTotalElapsed = 0;
   ns_state.xHold2 = false; ns_state.tOn2 = false; ns_state.tElapsed2 = 0; ns_state.tCoil2 = false;
@@ -6426,8 +6427,8 @@ function ns_updateUI() {
   const frSet = parseFloat(document.getElementById("ns-frSetInput").value) || 1;
   const dNum = (typeof currentDrawing === "function") ? currentDrawing() : "01";
 
-  // 01번(및 07~18번 공용)/02/03/04/05/06번은 각각 독립된 조작반 입력을 사용한다 (도면 전환 시 서로 영향 없음).
-  const in1 = ns_bucket("01"), in2 = ns_bucket("02"), in3 = ns_bucket("03"), in4 = ns_bucket("04"), in5 = ns_bucket("05"), in6 = ns_bucket("06");
+  // 01번(및 07/08/11~18번 공용)/02/03/04/05/06/09/10번은 각각 독립된 조작반 입력을 사용한다 (도면 전환 시 서로 영향 없음).
+  const in1 = ns_bucket("01"), in2 = ns_bucket("02"), in3 = ns_bucket("03"), in4 = ns_bucket("04"), in5 = ns_bucket("05"), in6 = ns_bucket("06"), in9 = ns_bucket("09"), in10 = ns_bucket("10");
   const curIn = ns_bucket(dNum);
   const isAuto = curIn.ssMode === "auto";
   const isMan = curIn.ssMode === "manual";
@@ -6461,6 +6462,7 @@ function ns_updateUI() {
   bPb1.classList.toggle("active", curIn.pb1);
   const bPb2 = document.getElementById("ns-btnPb2");
   bPb2.classList.toggle("active", curIn.pb2);
+  bPb2.style.display = (dNum === "10") ? "" : "none";
 
   const pwr = in1.mccb;
   const ctrl = pwr && !in1.eocr;
@@ -6694,8 +6696,10 @@ function ns_updateUI() {
   // 자기유지 접점이 합류해 X코일과 T코일을 동시에 병렬 직결 급전하며, 둘 사이에 인터록은 없다.
   // T의 한시 a접점은 모선에서 직결 급전되어 MC2를 구동하고, MC1/MC2 보조접점이 각각 RL/GL을
   // 점등한다. 01~08/10~18번과 완전히 분리된 전용 로직.
-  const isAuto9v = in1.ssMode === "auto", isMan9v = in1.ssMode === "manual";
-  const eocrTrip9 = pwr && in1.eocr;
+  const pwr9 = in9.mccb;
+  const ctrl9 = pwr9 && !in9.eocr;
+  const isAuto9v = in9.ssMode === "auto", isMan9v = in9.ssMode === "manual";
+  const eocrTrip9 = pwr9 && in9.eocr;
   const eocrOn9 = eocrTrip9;
   ns_state.frGate9 = eocrTrip9;
   if (!eocrTrip9) {
@@ -6706,33 +6710,35 @@ function ns_updateUI() {
   const frCoil9 = eocrTrip9;
   const ylOn9 = frCoil9 && ns_state.frState9;
   const bzOn9 = frCoil9 && !ns_state.frState9;
-  const flsCoilOn9 = ctrl && isAuto9v;
-  const flsContact9 = flsCoilOn9 && in1.fls;
-  const pb0Ok9 = ctrl && isMan9v && !in1.pb0;
-  const xCoil9 = pb0Ok9 && (in1.pb1 || ns_state.xHold9);
+  const flsCoilOn9 = ctrl9 && isAuto9v;
+  const flsContact9 = flsCoilOn9 && in9.fls;
+  const pb0Ok9 = ctrl9 && isMan9v && !in9.pb0;
+  const xCoil9 = pb0Ok9 && (in9.pb1 || ns_state.xHold9);
   ns_state.xHold9 = xCoil9;
   const mc1Coil9 = flsContact9 || xCoil9;
   if (!xCoil9) {
     ns_state.tElapsed9 = 0;
     ns_state.tOn9 = false;
   }
-  const mc2Coil9 = ctrl && ns_state.tOn9;
+  const mc2Coil9 = ctrl9 && ns_state.tOn9;
 
   // 10번 도면 전용: FLS/FR 미사용. EOCR(nc)+PB0(nc) 직렬이 모선을 게이트하고, PB1/X1 자기유지가
   // X1을, LS1이 T1코일을, T1의 한시 a접점이 MC1을 구동한다(모터1). PB2/X2/LS2/T2/MC2가 동일
   // 구조로 모터2를 구동한다. X1·X2 보조접점과 MC1·MC2의 b접점이 병렬로 WL을, MC1·MC2의 a접점이
   // 각각 RL/GL을 점등한다. 01~09/11~18번과 완전히 분리된 전용 로직.
-  const eocrTrip10 = pwr && in1.eocr;
+  const pwr10 = in10.mccb;
+  const ctrl10 = pwr10 && !in10.eocr;
+  const eocrTrip10 = pwr10 && in10.eocr;
   const eocrOn10 = eocrTrip10;
-  const busOn10 = ctrl && !in1.pb0;
-  const x1Coil10 = busOn10 && (in1.pb1 || ns_state.x1Hold10);
+  const busOn10 = ctrl10 && !in10.pb0;
+  const x1Coil10 = busOn10 && (in10.pb1 || ns_state.x1Hold10);
   ns_state.x1Hold10 = x1Coil10;
-  ns_state.t1Gate10 = x1Coil10 && !!in1.ls1;
+  ns_state.t1Gate10 = x1Coil10 && !!in10.ls1;
   if (!ns_state.t1Gate10) { ns_state.t1Elapsed10 = 0; ns_state.t1On10 = false; }
   const mc1Coil10 = x1Coil10 && ns_state.t1On10;
-  const x2Coil10 = busOn10 && (in1.pb2 || ns_state.x2Hold10);
+  const x2Coil10 = busOn10 && (in10.pb2 || ns_state.x2Hold10);
   ns_state.x2Hold10 = x2Coil10;
-  ns_state.t2Gate10 = x2Coil10 && !!in1.ls2;
+  ns_state.t2Gate10 = x2Coil10 && !!in10.ls2;
   if (!ns_state.t2Gate10) { ns_state.t2Elapsed10 = 0; ns_state.t2On10 = false; }
   const mc2Coil10 = x2Coil10 && ns_state.t2On10;
   const wlOn10 = busOn10 && ((x1Coil10 && !mc1Coil10) || (x2Coil10 && !mc2Coil10));
@@ -6742,8 +6748,8 @@ function ns_updateUI() {
   const s = { pwr, ctrl, isAuto, isMan, frCoil, ylOn, bzOn, flsCoilOn, xCoil, manHold, mc1Coil, mc2Coil, f2Id, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
   const s7 = { pwr, ctrl, isAuto: isAuto7, isMan: isMan7, eocrTrip7, ylOn: ylOn7, bzOn: bzOn7, flsCoilOn: flsCoilOn7, xAuto7, xCoil: xCoil7, manualHold7, frCoil: frCoil7, mc1Coil: mc1Coil7, mc2Coil: mc2Coil7, f2Id: `ns7-w-f2`, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
   const s8 = { pwr, ctrl, isAuto: isAuto8v, isMan: isMan8v, eocrTrip8, eocrOn: eocrOn8, ylOn: ylOn8, bzOn: bzOn8, flsCoilOn: flsCoilOn8, xCoil: xCoil8, frCoil: frCoil8, mc1Coil: mc1Coil8, mc2Coil: mc2Coil8, f2Id: `ns8-w-f2`, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
-  const s9 = { pwr, ctrl, isAuto: isAuto9v, isMan: isMan9v, eocrTrip9, eocrOn: eocrOn9, ylOn: ylOn9, bzOn: bzOn9, flsCoilOn: flsCoilOn9, flsContact: flsContact9, xCoil: xCoil9, frCoil: frCoil9, mc1Coil: mc1Coil9, mc2Coil: mc2Coil9, f2Id: `ns9-w-f2`, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
-  const s10 = { pwr, ctrl, busOn: busOn10, eocr: in1.eocr, eocrTrip: eocrTrip10, eocrOn: eocrOn10, pb0: in1.pb0, pb1: in1.pb1, pb2: in1.pb2, ls1: in1.ls1, ls2: in1.ls2, x1Coil: x1Coil10, x2Coil: x2Coil10, t1Gate: ns_state.t1Gate10, t2Gate: ns_state.t2Gate10, t1On: ns_state.t1On10, t2On: ns_state.t2On10, mc1Coil: mc1Coil10, mc2Coil: mc2Coil10, wlOn: wlOn10, rlOn: rlOn10, glOn: glOn10, f2Id: `ns10-w-f2` };
+  const s9 = { pwr: pwr9, ctrl: ctrl9, isAuto: isAuto9v, isMan: isMan9v, eocrTrip9, eocrOn: eocrOn9, ylOn: ylOn9, bzOn: bzOn9, flsCoilOn: flsCoilOn9, flsContact: flsContact9, xCoil: xCoil9, frCoil: frCoil9, mc1Coil: mc1Coil9, mc2Coil: mc2Coil9, f2Id: `ns9-w-f2`, pb0: in9.pb0, pb1: in9.pb1, eocr: in9.eocr, fls: in9.fls };
+  const s10 = { pwr: pwr10, ctrl: ctrl10, busOn: busOn10, eocr: in10.eocr, eocrTrip: eocrTrip10, eocrOn: eocrOn10, pb0: in10.pb0, pb1: in10.pb1, pb2: in10.pb2, ls1: in10.ls1, ls2: in10.ls2, x1Coil: x1Coil10, x2Coil: x2Coil10, t1Gate: ns_state.t1Gate10, t2Gate: ns_state.t2Gate10, t1On: ns_state.t1On10, t2On: ns_state.t2On10, mc1Coil: mc1Coil10, mc2Coil: mc2Coil10, wlOn: wlOn10, rlOn: rlOn10, glOn: glOn10, f2Id: `ns10-w-f2` };
   const s2 = { pwr: pwr2, ctrl: ctrl2, isAuto: isAuto2v, isMan: isMan2v, eocrTrip2, ylOn: ylOn2, bzOn: bzOn2, flsCoilOn: flsCoilOn2, xAuto2, xCoil: xCoil2, manualHold2, frCoil: frCoil2, mc1Coil: mc1Coil2, mc2Coil: mc2Coil2, f2Id, pb0: in2.pb0, pb1: in2.pb1, eocr: in2.eocr, fls: in2.fls };
   const s3 = { pwr: pwr3, ctrl: ctrl3, isAuto: isAuto3v, isMan: isMan3v, eocrTrip3, ylOn: ylOn3, bzOn: bzOn3, flsCoilOn: flsCoilOn3, xAuto3, xCoil: xCoil3, manualHold3, frCoil: frCoil3, mc1Coil: mc1Coil3, mc2Coil: mc2Coil3, f2Id, pb0: in3.pb0, pb1: in3.pb1, eocr: in3.eocr, fls: in3.fls };
   const s4 = { pwr: pwr4, ctrl: ctrl4, isAuto: isAuto4v, isMan: isMan4v, eocrTrip4, ylOn: ylOn4, bzOn: bzOn4, flsCoilOn: flsCoilOn4, xAuto4, xCoil: xCoil4, manualHold4, frCoil: frCoil4, mc1Coil: mc1Coil4, mc2Coil: mc2Coil4, f2Id, pb0: in4.pb0, pb1: in4.pb1, eocr: in4.eocr, fls: in4.fls };
