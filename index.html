@@ -6796,11 +6796,17 @@ function nsControlCircuitSVG15(prefix, coilX) {
     <path id="${prefix}-w-pb1-split-a" class="wire ctrl" d="M${O(340)} 238 V250"/>
     <path id="${prefix}-w-pb1-split-tie" class="wire ctrl" d="M${O(340)} 250 H${O(390)}"/>
     ${nsJunctionDot(O(340), 250)}
-    ${nsBlockContact(`${prefix}-c-x1aux-a`, O(340), 250, 290, "no", "X1")}
-    ${nsBlockContact(`${prefix}-c-x2aux-a`, O(390), 250, 290, "no", "X2")}
+    <path id="${prefix}-w-x1aux-stub" class="wire ctrl" d="M${O(340)} 250 V258"/>
+    <path id="${prefix}-w-x2aux-stub" class="wire ctrl" d="M${O(390)} 250 V258"/>
+    ${nsPinDot(O(340), 258)}
+    <line id="${prefix}-c-x1aux-a" class="contact-bar no-bar" x1="${O(340) + 8}" y1="255" x2="${O(340) + 8}" y2="301"/>
+    <text x="${O(340) + 16}" y="283" class="sub-label">X1</text>
+    ${nsPinDot(O(390), 258)}
+    <line id="${prefix}-c-x2aux-a" class="contact-bar no-bar" x1="${O(390) + 8}" y1="255" x2="${O(390) + 8}" y2="301"/>
+    <text x="${O(390) + 16}" y="283" class="sub-label">X2</text>
 
-    <path id="${prefix}-w-mA-merge-a" class="wire ctrl" d="M${O(340)} 290 V330"/>
-    <path id="${prefix}-w-mA-merge-b" class="wire ctrl" d="M${O(390)} 290 V330"/>
+    <path id="${prefix}-w-mA-merge-a" class="wire ctrl" d="M${O(340)} 298 V330"/>
+    <path id="${prefix}-w-mA-merge-b" class="wire ctrl" d="M${O(390)} 298 V330"/>
     <path id="${prefix}-w-mA-merge-c" class="wire ctrl" d="M${O(440)} 238 V330"/>
     ${nsJunctionDot(O(340), 330)}${nsJunctionDot(O(390), 330)}
     <path id="${prefix}-w-mA-merge-tie" class="wire ctrl" d="M${O(340)} 330 H${O(440)}"/>
@@ -9358,6 +9364,8 @@ function ns_applyControlVisuals15(prefix, s) {
   ns_setClass(P("-w-t1self-top"), "live", s.busOn);
   ns_setClass(P("-w-pb1-split-a"), "live", s.busOn && s.pb1);
   ns_setClass(P("-w-pb1-split-tie"), "live", s.busOn && s.pb1);
+  ns_setClass(P("-w-x1aux-stub"), "live", s.busOn && s.pb1);
+  ns_setClass(P("-w-x2aux-stub"), "live", s.busOn && s.pb1);
   ns_setClass(P("-w-mA-merge-a"), "live", s.busOn && s.pb1 && s.x1Coil);
   ns_setClass(P("-w-mA-merge-b"), "live", s.busOn && s.pb1 && s.x2Coil);
   ns_setClass(P("-w-mA-merge-c"), "live", s.busOn && s.t1Gate);
