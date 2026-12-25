@@ -6229,9 +6229,11 @@ function nsControlCircuitSVG11(prefix, coilX) {
 
 // 12번 도면 전용: EOCR(nc)+PB0(nc) 직렬이 모선을 게이트(11번과 동일). 모터1은 PB1·X1(자기유지)·
 // T2(반대쪽 모터2 완료 한시 a접점) 3갈래가 합류해 X1을 직결 급전하고, LS1(a접점)이 MC1을,
-// MC1 자신의 a접점이 T1을 게이트한다. 모터2는 PB2·X2(자기유지)·T1(반대쪽 완료 한시 a접점)이
+// MC1 자신의 b접점(평소 닫혀 있다가 MC1 투입 시 개방)이 T1을 게이트한다 — 즉 T1은 MC1이
+// 아직 들어오기 전(LS1 대기 중)에만 계시하고, MC1이 투입되면 바로 리셋된다. 모터2는 PB2·X2(자기유지)·T1(반대쪽 완료 한시 a접점)이
 // 합류해 X2를 직결 급전하고, MC2는 무조건(게이트 없이) 직결 급전되며, LS2(a접점)가 T2를
-// 게이트한다. WL은 T1 또는 T2의 한시 a접점으로 점등되고, RL/GL은 MC1·MC2의 a접점으로 점등된다
+// 게이트한다. WL은 T1 또는 T2 코일 자신의 순시 a접점(한시 아님, 코일 통전 즉시 동작)으로
+// 점등되고, RL/GL은 MC1·MC2의 a접점으로 점등된다
 // (10·11번과 동일). 01~11/13~18번과 완전히 분리된 전용 로직.
 function nsControlCircuitSVG12(prefix, coilX) {
   const cx = coilX || 405;
@@ -6295,7 +6297,7 @@ function nsControlCircuitSVG12(prefix, coilX) {
     ${nsJunctionDot(O(290), 515)}
 
     <path id="${prefix}-w-t1-top" class="wire ctrl" d="M${O(340)} 290 V320"/>
-    ${nsBlockContact(`${prefix}-c-mc1-aux`, O(340), 320, 360, "no", "MC1")}
+    ${nsBlockContact(`${prefix}-c-mc1-aux`, O(340), 320, 360, "nc", "MC1")}
     <path id="${prefix}-w-t1-bot" class="wire ctrl" d="M${O(340)} 364 V435"/>
     ${nsBlockCoil(`${prefix}-coil-t1`, O(340), 455, "T1", { sub: "3.0s", subId: `${prefix}-t1-disp`, subColor: "#dc2626" })}
     <path id="${prefix}-w-t1-ret" class="wire ctrl" d="M${O(340)} 475 V515"/>
@@ -6428,7 +6430,7 @@ function nsControlCircuitSVG13(prefix, coilX) {
     ${nsJunctionDot(O(290), 515)}
 
     <path id="${prefix}-w-t1-top" class="wire ctrl" d="M${O(340)} 330 V360"/>
-    ${nsBlockContact(`${prefix}-c-mc1-aux`, O(340), 360, 400, "no", "MC1")}
+    ${nsBlockContact(`${prefix}-c-mc1-aux`, O(340), 360, 400, "nc", "MC1")}
     <path id="${prefix}-w-t1-bot" class="wire ctrl" d="M${O(340)} 404 V435"/>
     ${nsBlockCoil(`${prefix}-coil-t1`, O(340), 455, "T1", { sub: "3.0s", subId: `${prefix}-t1-disp`, subColor: "#dc2626" })}
     <path id="${prefix}-w-t1-ret" class="wire ctrl" d="M${O(340)} 475 V515"/>
@@ -6893,12 +6895,12 @@ let ns_state = {
   // 다른 도면과 완전히 분리
   t1Gate11: false, t2Gate11: false, t1Elapsed11: 0, t1OnContact11: false, t2Elapsed11: 0, t2OnContact11: false,
   // 12번 도면 전용 상태(PB1·X1자기유지·T2교차 합류 → X1직결/MC1(LS1게이트)/T1(MC1 자신의
-  // a접점 게이트); PB2·X2자기유지·T1교차 합류 → X2직결/MC2(게이트 없이 직결)/T2(LS2게이트)):
+  // b접점 게이트, MC1 투입 전까지만 계시); PB2·X2자기유지·T1교차 합류 → X2직결/MC2(게이트 없이 직결)/T2(LS2게이트)):
   // 다른 도면과 완전히 분리
   x1Hold12: false, x2Hold12: false, t1Gate12: false, t2Gate12: false,
   t1Elapsed12: 0, t1OnContact12: false, t2Elapsed12: 0, t2OnContact12: false,
   // 13번 도면 전용 상태(PB1·X1자기유지·LS1 합류 후 T2(모터2 한시a접점)로 게이트된 뒤에야
-  // X1직결/MC1(LS2게이트)/T1(MC1 자신의 a접점 게이트)로 급전; PB2·X2자기유지·T1교차 합류는
+  // X1직결/MC1(LS2게이트)/T1(MC1 자신의 b접점 게이트, MC1 투입 전까지만 계시)로 급전; PB2·X2자기유지·T1교차 합류는
   // 게이트 없이 바로 X2직결/MC2(게이트 없이 직결)/T2(X1 자신의 a접점 게이트)로 급전):
   // 다른 도면과 완전히 분리
   x1Hold13: false, x2Hold13: false, t1Gate13: false, t2Gate13: false,
@@ -7317,9 +7319,9 @@ function ns_updateUI() {
 
   // 12번 도면 전용: EOCR(nc)+PB0(nc) 직렬이 모선을 게이트(11번과 동일). 모터1은 PB1·X1자기유지·
   // T2교차(모터2 완료 한시 a접점) 3갈래가 합류해 X1을 직결 급전하고, LS1(a접점)이 MC1을,
-  // MC1 자신의 a접점이 T1을 게이트한다. 모터2는 PB2·X2자기유지·T1교차가 합류해 X2를 직결
+  // MC1 자신의 b접점(MC1 투입 전까지만 닫혀 있음)이 T1을 게이트한다. 모터2는 PB2·X2자기유지·T1교차가 합류해 X2를 직결
   // 급전하고, MC2는 게이트 없이 직결 급전되며, LS2(a접점)가 T2를 게이트한다. WL은 T1 또는
-  // T2의 한시 a접점으로 점등되고, RL/GL은 MC1·MC2의 a접점으로 점등된다(10·11번과 동일).
+  // T2 코일 자신의 순시 a접점(한시 아님)으로 점등되고, RL/GL은 MC1·MC2의 a접점으로 점등된다(10·11번과 동일).
   // 01~11/13~18번과 완전히 분리된 전용 로직.
   const pwr12 = in12.mccb;
   const ctrl12 = pwr12 && !in12.eocr;
@@ -7332,13 +7334,13 @@ function ns_updateUI() {
   ns_state.x2Hold12 = x2Coil12;
   const mc1Coil12 = x1Coil12 && !!in12.ls1;
   const mc2Coil12 = x2Coil12;
-  const t1Gate12 = x1Coil12 && mc1Coil12;
+  const t1Gate12 = x1Coil12 && !mc1Coil12;
   const t2Gate12 = x2Coil12 && !!in12.ls2;
   if (!t1Gate12) { ns_state.t1Elapsed12 = 0; ns_state.t1OnContact12 = false; }
   if (!t2Gate12) { ns_state.t2Elapsed12 = 0; ns_state.t2OnContact12 = false; }
   ns_state.t1Gate12 = t1Gate12;
   ns_state.t2Gate12 = t2Gate12;
-  const wlOn12 = busOn12 && (ns_state.t1OnContact12 || ns_state.t2OnContact12);
+  const wlOn12 = busOn12 && (t1Gate12 || t2Gate12);
   const rlOn12 = mc1Coil12;
   const glOn12 = mc2Coil12;
 
@@ -7346,10 +7348,10 @@ function ns_updateUI() {
   // LS1 3갈래가 합류한 뒤, 모터2의 T2(한시 b접점, 평소엔 닫혀 있다가 한시 완료 시 개방)를 거쳐야
   // X1을 직결 급전한다 — 전원 투입 직후에는 T2가 닫혀 있어 그대로 통과되고, 두 모터가 동시에 3초
   // 이상 돌면 T2가 개방되어 모터1 전체(자기유지 포함)를 차단하는 안전 인터록으로 동작한다.
-  // LS2(a접점, 모터2 쪽 리밋스위치 교차)가 MC1을, MC1 자신의 a접점이 T1을 게이트한다. 모터2는
+  // LS2(a접점, 모터2 쪽 리밋스위치 교차)가 MC1을, MC1 자신의 b접점(MC1 투입 전까지만 닫혀 있음)이 T1을 게이트한다. 모터2는
   // PB2·X2자기유지·T1교차(모터1 한시 a접점) 3갈래가 추가 게이트 없이 바로 합류해 X2를 직결
   // 급전하고, MC2는 게이트 없이 직결 급전되며, X1(a접점, 모터1 자기유지 교차)이 T2를 게이트한다.
-  // WL은 T1 또는 T2의 한시 a접점으로 점등되고, RL/GL은 MC1·MC2의 a접점으로 점등된다
+  // WL은 T1 또는 T2 코일 자신의 순시 a접점(한시 아님)으로 점등되고, RL/GL은 MC1·MC2의 a접점으로 점등된다
   // (10~12번과 동일). 01~12/14~18번과 완전히 분리된 전용 로직.
   const pwr13 = in13.mccb;
   const ctrl13 = pwr13 && !in13.eocr;
@@ -7361,7 +7363,7 @@ function ns_updateUI() {
   const x1Coil13 = m1Branch13;
   ns_state.x1Hold13 = x1Coil13;
   const mc1Coil13 = m1Branch13 && !!in13.ls2;
-  const t1Gate13 = mc1Coil13;
+  const t1Gate13 = x1Coil13 && !mc1Coil13;
   if (!t1Gate13) { ns_state.t1Elapsed13 = 0; ns_state.t1OnContact13 = false; }
   ns_state.t1Gate13 = t1Gate13;
   const m2Branch13 = busOn13 && (in13.pb2 || ns_state.x2Hold13 || ns_state.t1OnContact13);
@@ -7371,7 +7373,7 @@ function ns_updateUI() {
   const t2Gate13 = m2Branch13 && x1Coil13;
   if (!t2Gate13) { ns_state.t2Elapsed13 = 0; ns_state.t2OnContact13 = false; }
   ns_state.t2Gate13 = t2Gate13;
-  const wlOn13 = busOn13 && (ns_state.t1OnContact13 || ns_state.t2OnContact13);
+  const wlOn13 = busOn13 && (t1Gate13 || t2Gate13);
   const rlOn13 = mc1Coil13;
   const glOn13 = mc2Coil13;
 
@@ -8587,9 +8589,9 @@ function ns_applyControlVisuals12(prefix, s) {
   ns_setClass(P("-w-t2-ret"), "live", s.t2Gate);
 
   ns_setClass(P("-w-t1wl-top"), "live", s.busOn);
-  ns_setClass(P("-w-t1wl-bot"), "live", s.t1OnContact);
+  ns_setClass(P("-w-t1wl-bot"), "live", s.t1Gate);
   ns_setClass(P("-w-t2wl-top"), "live", s.busOn);
-  ns_setClass(P("-w-t2wl-bot"), "live", s.t2OnContact);
+  ns_setClass(P("-w-t2wl-bot"), "live", s.t2Gate);
   ns_setClass(P("-w-wl-feed"), "live", s.wlOn);
   ns_setClass(P("-w-wl-ret"), "live", s.wlOn);
 
@@ -8606,13 +8608,13 @@ function ns_applyControlVisuals12(prefix, s) {
   ns_setClass(P("-c-x1-self"), "closed", s.x1Coil);
   ns_setClass(P("-c-t2-cross"), "closed", s.t2OnContact);
   ns_setClass(P("-c-ls1"), "closed", s.ls1);
-  ns_setClass(P("-c-mc1-aux"), "closed", s.mc1Coil);
+  ns_setClass(P("-c-mc1-aux"), "open", s.mc1Coil);
   ns_setClass(P("-c-pb2"), "closed", s.pb2);
   ns_setClass(P("-c-x2-self"), "closed", s.x2Coil);
   ns_setClass(P("-c-t1-cross"), "closed", s.t1OnContact);
   ns_setClass(P("-c-ls2"), "closed", s.ls2);
-  ns_setClass(P("-c-t1-wl"), "closed", s.t1OnContact);
-  ns_setClass(P("-c-t2-wl"), "closed", s.t2OnContact);
+  ns_setClass(P("-c-t1-wl"), "closed", s.t1Gate);
+  ns_setClass(P("-c-t2-wl"), "closed", s.t2Gate);
   ns_setClass(P("-c-mc1-no-rl"), "closed", s.mc1Coil);
   ns_setClass(P("-c-mc2-no-gl"), "closed", s.mc2Coil);
 
@@ -8675,9 +8677,9 @@ function ns_applyControlVisuals13(prefix, s) {
   ns_setClass(P("-w-t2-ret"), "live", s.t2Gate);
 
   ns_setClass(P("-w-t1wl-top"), "live", s.busOn);
-  ns_setClass(P("-w-t1wl-bot"), "live", s.t1OnContact);
+  ns_setClass(P("-w-t1wl-bot"), "live", s.t1Gate);
   ns_setClass(P("-w-t2wl-top"), "live", s.busOn);
-  ns_setClass(P("-w-t2wl-bot"), "live", s.t2OnContact);
+  ns_setClass(P("-w-t2wl-bot"), "live", s.t2Gate);
   ns_setClass(P("-w-wl-feed"), "live", s.wlOn);
   ns_setClass(P("-w-wl-ret"), "live", s.wlOn);
 
@@ -8695,13 +8697,13 @@ function ns_applyControlVisuals13(prefix, s) {
   ns_setClass(P("-c-ls1"), "closed", s.ls1);
   ns_setClass(P("-c-t2-gate"), "open", s.t2OnContact);
   ns_setClass(P("-c-ls2"), "closed", s.ls2);
-  ns_setClass(P("-c-mc1-aux"), "closed", s.mc1Coil);
+  ns_setClass(P("-c-mc1-aux"), "open", s.mc1Coil);
   ns_setClass(P("-c-pb2"), "closed", s.pb2);
   ns_setClass(P("-c-x2-self"), "closed", s.x2Coil);
   ns_setClass(P("-c-t1-cross"), "closed", s.t1OnContact);
   ns_setClass(P("-c-x1-cross"), "closed", s.x1Coil);
-  ns_setClass(P("-c-t1-wl"), "closed", s.t1OnContact);
-  ns_setClass(P("-c-t2-wl"), "closed", s.t2OnContact);
+  ns_setClass(P("-c-t1-wl"), "closed", s.t1Gate);
+  ns_setClass(P("-c-t2-wl"), "closed", s.t2Gate);
   ns_setClass(P("-c-mc1-no-rl"), "closed", s.mc1Coil);
   ns_setClass(P("-c-mc2-no-gl"), "closed", s.mc2Coil);
 
@@ -8977,7 +8979,7 @@ setInterval(() => {
     }
   }
 
-  // 12번 도면 전용 T1/T2 한시 타이머: T1은 MC1 자신의 a접점으로, T2는 LS2로 게이트되는 동안
+  // 12번 도면 전용 T1/T2 한시 타이머: T1은 MC1 자신의 b접점(MC1 투입 전까지만)으로, T2는 LS2로 게이트되는 동안
   // 계시하여 3.0초 후 자기유지/교차급전용 한시 a접점을 닫는다.
   if (ns_state.t1Gate12 && !ns_state.t1OnContact12) {
     ns_state.t1Elapsed12 = Math.min(tSet, (ns_state.t1Elapsed12 || 0) + 0.1);
@@ -8993,7 +8995,7 @@ setInterval(() => {
       ns_state.t2OnContact12 = true;
     }
   }
-  // 13번 도면 전용 T1/T2 한시 타이머: T1은 MC1 자신의 a접점으로, T2는 X1(모터1 자기유지 교차)로
+  // 13번 도면 전용 T1/T2 한시 타이머: T1은 MC1 자신의 b접점(MC1 투입 전까지만)으로, T2는 X1(모터1 자기유지 교차)로
   // 게이트되는 동안 계시하여 3.0초 후 한시 a접점을 닫는다.
   if (ns_state.t1Gate13 && !ns_state.t1OnContact13) {
     ns_state.t1Elapsed13 = Math.min(tSet, (ns_state.t1Elapsed13 || 0) + 0.1);
