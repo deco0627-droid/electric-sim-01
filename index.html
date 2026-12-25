@@ -3127,6 +3127,7 @@ document.getElementById("ext-test-toggle").addEventListener("click", () => {
 function nsMainCircuitSVG(p, opts = {}) {
   const coilX = opts.coilX || 405;
   const f1EndX = opts.f1EndX || 456;
+  const f2EndX = opts.f2EndX || 1110;
   const f2Id = opts.f2Id || `${p}-w-f2`;
   const placeholder = !!opts.placeholder;
   return `
@@ -3273,7 +3274,7 @@ function nsMainCircuitSVG(p, opts = {}) {
     <text x="294" y="162" text-anchor="middle" class="sub-label">FUSE</text>
     <rect x="275" y="170" width="38" height="20" fill="#fff" stroke="#0f172a" stroke-width="2"/>
     <line x1="275" y1="190" x2="313" y2="170" stroke="#0f172a" stroke-width="2"/>
-    <path id="${f2Id}" class="wire l3" d="M145 205 H360 V515 H1110"/>
+    <path id="${f2Id}" class="wire l3" d="M145 205 H360 V515 H${f2EndX}"/>
     ${nsJunctionDot(145, 205)}
     <rect x="275" y="195" width="38" height="20" fill="#fff" stroke="#0f172a" stroke-width="2"/>
     <line x1="275" y1="215" x2="313" y2="195" stroke="#0f172a" stroke-width="2"/>
@@ -6252,6 +6253,7 @@ function nsControlCircuitSVG12(prefix, coilX) {
     ${nsJunctionDot(O(60), 515)}
 
     <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(140)}"/>
+    ${nsPinDot(O(99), 100)}
     ${nsPinDot(O(140), 100)}${nsPinDot(O(200), 100)}
     <g id="${prefix}-c-pb0" class="contact-bar nc-bar">
       <line x1="${O(143)}" y1="106" x2="${O(197)}" y2="106"/>
@@ -6259,6 +6261,7 @@ function nsControlCircuitSVG12(prefix, coilX) {
     </g>
     <text x="${O(170)}" y="86" text-anchor="middle" class="sub-label" fill="#dc2626">PB0</text>
     <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 100 H${O(690)}"/>
+    ${nsPinDot(O(200), 100)}
     ${nsJunctionDot(O(240), 100)}
     ${nsJunctionDot(O(290), 100)}
     ${nsJunctionDot(O(340), 100)}
@@ -6830,7 +6833,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
 // 12번: 주회로는 공용 템플릿, 제어회로는 시퀀스도에 맞춘 전용 결선(nsControlCircuitSVG12)
 (function () {
   const nsSlot12 = document.getElementById("ns12-main-circuit-slot");
-  if (nsSlot12) nsSlot12.innerHTML = nsMainCircuitSVG("ns12", { placeholder: false });
+  if (nsSlot12) nsSlot12.innerHTML = nsMainCircuitSVG("ns12", { placeholder: false, f2EndX: 1095 });
   const ctrlSlot12 = document.getElementById("ns12-ctrl-circuit-slot");
   if (ctrlSlot12) ctrlSlot12.innerHTML = nsControlCircuitSVG12("ns12", 405);
 })();
@@ -6838,7 +6841,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
 // 13번: 주회로는 공용 템플릿, 제어회로는 시퀀스도에 맞춘 전용 결선(nsControlCircuitSVG13)
 (function () {
   const nsSlot13 = document.getElementById("ns13-main-circuit-slot");
-  if (nsSlot13) nsSlot13.innerHTML = nsMainCircuitSVG("ns13", { placeholder: false });
+  if (nsSlot13) nsSlot13.innerHTML = nsMainCircuitSVG("ns13", { placeholder: false, f2EndX: 1095 });
   const ctrlSlot13 = document.getElementById("ns13-ctrl-circuit-slot");
   if (ctrlSlot13) ctrlSlot13.innerHTML = nsControlCircuitSVG13("ns13", 405);
 })();
