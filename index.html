@@ -6256,16 +6256,16 @@ function nsControlCircuitSVG12(prefix, coilX) {
       <line x1="${O(170)}" y1="106" x2="${O(170)}" y2="98"/>
     </g>
     <text x="${O(170)}" y="86" text-anchor="middle" class="sub-label" fill="#dc2626">PB0</text>
-    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 100 H${O(1080)}"/>
+    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 100 H${O(690)}"/>
     ${nsJunctionDot(O(240), 100)}
     ${nsJunctionDot(O(290), 100)}
     ${nsJunctionDot(O(340), 100)}
+    ${nsJunctionDot(O(390), 100)}
+    ${nsJunctionDot(O(440), 100)}
+    ${nsJunctionDot(O(490), 100)}
     ${nsJunctionDot(O(540), 100)}
     ${nsJunctionDot(O(590), 100)}
     ${nsJunctionDot(O(640), 100)}
-    ${nsJunctionDot(O(870), 100)}
-    ${nsJunctionDot(O(940), 100)}
-    ${nsJunctionDot(O(1010), 100)}
 
     <path id="${prefix}-w-pb1-top" class="wire ctrl" d="M${O(240)} 100 V194"/>
     ${nsBlockContactPB(`${prefix}-c-pb1`, O(240), 194, 234, "no", "PB1", { color: "#16a34a" })}
@@ -6301,66 +6301,66 @@ function nsControlCircuitSVG12(prefix, coilX) {
     <path id="${prefix}-w-t1-ret" class="wire ctrl" d="M${O(340)} 475 V515"/>
     ${nsJunctionDot(O(340), 515)}
 
-    <path id="${prefix}-w-pb2-top" class="wire ctrl" d="M${O(540)} 100 V194"/>
-    ${nsBlockContactPB(`${prefix}-c-pb2`, O(540), 194, 234, "no", "PB2", { color: "#16a34a" })}
-    <path id="${prefix}-w-x2self-top" class="wire ctrl" d="M${O(590)} 100 V194"/>
-    ${nsBlockContact(`${prefix}-c-x2-self`, O(590), 194, 234, "no", "X2")}
-    <path id="${prefix}-w-t1cross-top" class="wire ctrl" d="M${O(640)} 100 V194"/>
-    ${nsBlockContactOnDelay(`${prefix}-c-t1-cross`, O(640), 194, 234, "T1")}
-    <path id="${prefix}-w-m2-merge-a" class="wire ctrl" d="M${O(540)} 238 V254"/>
-    <path id="${prefix}-w-m2-merge-b" class="wire ctrl" d="M${O(590)} 238 V254"/>
-    <path id="${prefix}-w-m2-merge-c" class="wire ctrl" d="M${O(640)} 238 V254"/>
-    ${nsJunctionDot(O(540), 254)}${nsJunctionDot(O(590), 254)}
-    <path id="${prefix}-w-m2-merge-tie" class="wire ctrl" d="M${O(540)} 254 H${O(640)}"/>
-    <path id="${prefix}-w-m2-tier2-feed" class="wire ctrl" d="M${O(540)} 254 V290"/>
-    <path id="${prefix}-w-m2-tier2-bus" class="wire ctrl" d="M${O(540)} 290 H${O(640)}"/>
-    ${nsJunctionDot(O(540), 290)}${nsJunctionDot(O(590), 290)}
+    <path id="${prefix}-w-pb2-top" class="wire ctrl" d="M${O(390)} 100 V194"/>
+    ${nsBlockContactPB(`${prefix}-c-pb2`, O(390), 194, 234, "no", "PB2", { color: "#16a34a" })}
+    <path id="${prefix}-w-x2self-top" class="wire ctrl" d="M${O(440)} 100 V194"/>
+    ${nsBlockContact(`${prefix}-c-x2-self`, O(440), 194, 234, "no", "X2")}
+    <path id="${prefix}-w-t1cross-top" class="wire ctrl" d="M${O(490)} 100 V194"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t1-cross`, O(490), 194, 234, "T1")}
+    <path id="${prefix}-w-m2-merge-a" class="wire ctrl" d="M${O(390)} 238 V254"/>
+    <path id="${prefix}-w-m2-merge-b" class="wire ctrl" d="M${O(440)} 238 V254"/>
+    <path id="${prefix}-w-m2-merge-c" class="wire ctrl" d="M${O(490)} 238 V254"/>
+    ${nsJunctionDot(O(390), 254)}${nsJunctionDot(O(440), 254)}
+    <path id="${prefix}-w-m2-merge-tie" class="wire ctrl" d="M${O(390)} 254 H${O(490)}"/>
+    <path id="${prefix}-w-m2-tier2-feed" class="wire ctrl" d="M${O(390)} 254 V290"/>
+    <path id="${prefix}-w-m2-tier2-bus" class="wire ctrl" d="M${O(390)} 290 H${O(490)}"/>
+    ${nsJunctionDot(O(390), 290)}${nsJunctionDot(O(440), 290)}
 
-    <path id="${prefix}-w-x2-feed" class="wire ctrl" d="M${O(540)} 290 V435"/>
-    ${nsBlockCoil(`${prefix}-coil-x2`, O(540), 455, "X2")}
-    <path id="${prefix}-w-x2-ret" class="wire ctrl" d="M${O(540)} 475 V515"/>
+    <path id="${prefix}-w-x2-feed" class="wire ctrl" d="M${O(390)} 290 V435"/>
+    ${nsBlockCoil(`${prefix}-coil-x2`, O(390), 455, "X2")}
+    <path id="${prefix}-w-x2-ret" class="wire ctrl" d="M${O(390)} 475 V515"/>
+    ${nsJunctionDot(O(390), 515)}
+
+    <path id="${prefix}-w-mc2-top" class="wire ctrl" d="M${O(440)} 290 V435"/>
+    ${nsBlockCoil(`${prefix}-coil-mc2`, O(440), 455, "MC2")}
+    <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(440)} 475 V515"/>
+    ${nsJunctionDot(O(440), 515)}
+
+    <path id="${prefix}-w-t2-top" class="wire ctrl" d="M${O(490)} 290 V320"/>
+    ${nsBlockContactLS(`${prefix}-c-ls2`, O(490), 320, 360, "no", "LS2")}
+    <path id="${prefix}-w-t2-bot" class="wire ctrl" d="M${O(490)} 364 V435"/>
+    ${nsBlockCoil(`${prefix}-coil-t2`, O(490), 455, "T2", { sub: "3.0s", subId: `${prefix}-t2-disp`, subColor: "#dc2626" })}
+    <path id="${prefix}-w-t2-ret" class="wire ctrl" d="M${O(490)} 475 V515"/>
+    ${nsJunctionDot(O(490), 515)}
+
+    <path id="${prefix}-w-t1wl-top" class="wire ctrl" d="M${O(540)} 100 V194"/>
+    ${nsBlockContact(`${prefix}-c-t1-wl`, O(540), 194, 234, "no", "T1")}
+    <path id="${prefix}-w-t1wl-bot" class="wire ctrl" d="M${O(540)} 238 V290"/>
+    ${nsJunctionDot(O(540), 290)}
+
+    <path id="${prefix}-w-t2wl-top" class="wire ctrl" d="M${O(590)} 100 V194"/>
+    ${nsBlockContact(`${prefix}-c-t2-wl`, O(590), 194, 234, "no", "T2")}
+    <path id="${prefix}-w-t2wl-bot" class="wire ctrl" d="M${O(590)} 238 V290 H${O(540)}"/>
+
+    <path id="${prefix}-w-wl-feed" class="wire ctrl" d="M${O(540)} 290 V435"/>
+    ${nsBlockCoil(`${prefix}-lamp-wl`, O(540), 455, "WL", { cls: "lamp-wl" })}
+    <path id="${prefix}-w-wl-ret" class="wire ctrl" d="M${O(540)} 475 V515"/>
     ${nsJunctionDot(O(540), 515)}
 
-    <path id="${prefix}-w-mc2-top" class="wire ctrl" d="M${O(590)} 290 V435"/>
-    ${nsBlockCoil(`${prefix}-coil-mc2`, O(590), 455, "MC2")}
-    <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(590)} 475 V515"/>
-    ${nsJunctionDot(O(590), 515)}
-
-    <path id="${prefix}-w-t2-top" class="wire ctrl" d="M${O(640)} 290 V320"/>
-    ${nsBlockContactLS(`${prefix}-c-ls2`, O(640), 320, 360, "no", "LS2")}
-    <path id="${prefix}-w-t2-bot" class="wire ctrl" d="M${O(640)} 364 V435"/>
-    ${nsBlockCoil(`${prefix}-coil-t2`, O(640), 455, "T2", { sub: "3.0s", subId: `${prefix}-t2-disp`, subColor: "#dc2626" })}
-    <path id="${prefix}-w-t2-ret" class="wire ctrl" d="M${O(640)} 475 V515"/>
+    <path id="${prefix}-w-mc1no-top" class="wire ctrl" d="M${O(640)} 100 V194"/>
+    ${nsBlockContact(`${prefix}-c-mc1-no-rl`, O(640), 194, 234, "no", "MC1")}
+    <path id="${prefix}-w-mc1no-bot" class="wire ctrl" d="M${O(640)} 238 V435"/>
+    ${nsBlockCoil(`${prefix}-lamp-rl`, O(640), 455, "RL", { cls: "lamp-rl" })}
+    <path id="${prefix}-w-rl-ret" class="wire ctrl" d="M${O(640)} 475 V515"/>
     ${nsJunctionDot(O(640), 515)}
 
-    <path id="${prefix}-w-t1wl-top" class="wire ctrl" d="M${O(870)} 100 V194"/>
-    ${nsBlockContact(`${prefix}-c-t1-wl`, O(870), 194, 234, "no", "T1")}
-    <path id="${prefix}-w-t1wl-bot" class="wire ctrl" d="M${O(870)} 238 V290"/>
-    ${nsJunctionDot(O(870), 290)}
+    <path id="${prefix}-w-mc2no-top" class="wire ctrl" d="M${O(690)} 100 V194"/>
+    ${nsBlockContact(`${prefix}-c-mc2-no-gl`, O(690), 194, 234, "no", "MC2")}
+    <path id="${prefix}-w-mc2no-bot" class="wire ctrl" d="M${O(690)} 238 V435"/>
+    ${nsBlockCoil(`${prefix}-lamp-gl`, O(690), 455, "GL", { cls: "lamp-gl" })}
+    <path id="${prefix}-w-gl-ret" class="wire ctrl" d="M${O(690)} 475 V515"/>
 
-    <path id="${prefix}-w-t2wl-top" class="wire ctrl" d="M${O(940)} 100 V194"/>
-    ${nsBlockContact(`${prefix}-c-t2-wl`, O(940), 194, 234, "no", "T2")}
-    <path id="${prefix}-w-t2wl-bot" class="wire ctrl" d="M${O(940)} 238 V290 H${O(870)}"/>
-
-    <path id="${prefix}-w-wl-feed" class="wire ctrl" d="M${O(870)} 290 V435"/>
-    ${nsBlockCoil(`${prefix}-lamp-wl`, O(870), 455, "WL", { cls: "lamp-wl" })}
-    <path id="${prefix}-w-wl-ret" class="wire ctrl" d="M${O(870)} 475 V515"/>
-    ${nsJunctionDot(O(870), 515)}
-
-    <path id="${prefix}-w-mc1no-top" class="wire ctrl" d="M${O(1010)} 100 V194"/>
-    ${nsBlockContact(`${prefix}-c-mc1-no-rl`, O(1010), 194, 234, "no", "MC1")}
-    <path id="${prefix}-w-mc1no-bot" class="wire ctrl" d="M${O(1010)} 238 V435"/>
-    ${nsBlockCoil(`${prefix}-lamp-rl`, O(1010), 455, "RL", { cls: "lamp-rl" })}
-    <path id="${prefix}-w-rl-ret" class="wire ctrl" d="M${O(1010)} 475 V515"/>
-    ${nsJunctionDot(O(1010), 515)}
-
-    <path id="${prefix}-w-mc2no-top" class="wire ctrl" d="M${O(1080)} 100 V194"/>
-    ${nsBlockContact(`${prefix}-c-mc2-no-gl`, O(1080), 194, 234, "no", "MC2")}
-    <path id="${prefix}-w-mc2no-bot" class="wire ctrl" d="M${O(1080)} 238 V435"/>
-    ${nsBlockCoil(`${prefix}-lamp-gl`, O(1080), 455, "GL", { cls: "lamp-gl" })}
-    <path id="${prefix}-w-gl-ret" class="wire ctrl" d="M${O(1080)} 475 V515"/>
-
-    <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 515 H${O(1080)}"/>
+    <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 515 H${O(690)}"/>
   `;
 }
 
