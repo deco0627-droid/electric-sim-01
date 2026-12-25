@@ -6950,8 +6950,14 @@ function nsControlCircuitSVG16(prefix, coilX) {
     ${nsJunctionDot(O(60), 560)}
 
     <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(140)}"/>
-    ${nsBlockContactPBH(`${prefix}-c-pb0`, O(140), O(200), 100, "nc", "PB0", { color: "#dc2626" })}
+    ${nsPinDot(O(140), 100)}
+    <g id="${prefix}-c-pb0" class="contact-bar nc-bar">
+      <line x1="${O(138)}" y1="106" x2="${O(202)}" y2="106"/>
+      <line x1="${O(170)}" y1="106" x2="${O(170)}" y2="98"/>
+    </g>
+    <text x="${O(170)}" y="86" text-anchor="middle" class="sub-label" fill="#dc2626">PB0</text>
     <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 100 H${O(690)}"/>
+    ${nsPinDot(O(200), 100)}
     ${nsJunctionDot(O(240), 100)}
     ${nsJunctionDot(O(290), 100)}
     ${nsJunctionDot(O(340), 100)}
