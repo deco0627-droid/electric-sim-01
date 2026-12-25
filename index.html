@@ -6027,8 +6027,9 @@ function nsControlCircuitSVG11(prefix, coilX) {
     <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(60)} 475 V515"/>
     ${nsJunctionDot(O(60), 515)}
 
-    <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(140)}"/>
-    ${nsBlockContactPBH(`${prefix}-c-pb0`, O(140), O(200), 100, "nc", "PB0", { color: "#dc2626" })}
+    <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(120)} V124"/>
+    ${nsBlockContactPBH(`${prefix}-c-pb0`, O(120), O(180), 124, "nc", "PB0", { color: "#dc2626" })}
+    <path id="${prefix}-w-pb0-rise" class="wire ctrl" d="M${O(180)} 124 V100 H${O(200)}"/>
     <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 100 H${O(1080)}"/>
     ${nsJunctionDot(O(270), 100)}
     ${nsJunctionDot(O(320), 100)}
@@ -7967,6 +7968,7 @@ function ns_applyControlVisuals11(prefix, s) {
   ns_setClass(P("-w-yl-ret"), "live", s.eocrOn);
 
   ns_setClass(P("-w-pb0-feed"), "live", s.ctrl);
+  ns_setClass(P("-w-pb0-rise"), "live", s.busOn);
   ns_setClass(P("-w-bus-top"), "live", s.busOn);
 
   ns_setClass(P("-w-pb1-top"), "live", s.busOn);
