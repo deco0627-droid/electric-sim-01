@@ -3171,6 +3171,7 @@ function nsMainCircuitSVG(p, opts = {}) {
   const f1EndX = opts.f1EndX || 456;
   const f2EndX = opts.f2EndX || 1110;
   const f2Y = opts.f2Y || 515;
+  const eocrCoilY = opts.eocrCoilY || 455;
   const f2Id = opts.f2Id || `${p}-w-f2`;
   const placeholder = !!opts.placeholder;
   return `
@@ -3321,11 +3322,11 @@ function nsMainCircuitSVG(p, opts = {}) {
     ${nsJunctionDot(145, 205)}
     <rect x="275" y="195" width="38" height="20" fill="#fff" stroke="#0f172a" stroke-width="2"/>
     <line x1="275" y1="215" x2="313" y2="195" stroke="#0f172a" stroke-width="2"/>
-    <path id="${p}-w-eocr-coil" class="wire" d="M${coilX} 100 V435"/>
+    <path id="${p}-w-eocr-coil" class="wire" d="M${coilX} 100 V${eocrCoilY - 20}"/>
     ${nsJunctionDot(coilX, 100)}
-    <circle id="${p}-coil-eocr" cx="${coilX}" cy="455" r="20" class="coil-circle"/>
-    <text x="${coilX}" y="455" text-anchor="middle" dominant-baseline="central" class="sub-label">EOCR</text>
-    <path id="${p}-w-eocr-ret" class="wire" d="M${coilX} 475 V${f2Y}"/>
+    <circle id="${p}-coil-eocr" cx="${coilX}" cy="${eocrCoilY}" r="20" class="coil-circle"/>
+    <text x="${coilX}" y="${eocrCoilY}" text-anchor="middle" dominant-baseline="central" class="sub-label">EOCR</text>
+    <path id="${p}-w-eocr-ret" class="wire" d="M${coilX} ${eocrCoilY + 20} V${f2Y}"/>
     ${nsJunctionDot(coilX, f2Y)}
     ${placeholder ? `
     <rect x="560" y="20" width="580" height="580" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="8 6" rx="8"/>
@@ -6656,16 +6657,16 @@ function nsControlCircuitSVG14(prefix, coilX) {
     <path id="${prefix}-w-m2-par-bot-tie" class="wire ctrl" d="M${O(490)} 330 H${O(540)}"/>
     <path id="${prefix}-w-m2-t2cut-top" class="wire ctrl" d="M${O(490)} 334 V350"/>
     ${nsBlockContactOnDelay(`${prefix}-c-t2-cut`, O(490), 350, 390, "T2", { type: "nc" })}
-    <path id="${prefix}-w-m2-tier2-feed" class="wire ctrl" d="M${O(490)} 394 V400"/>
-    <path id="${prefix}-w-m2-tier2-bus" class="wire ctrl" d="M${O(490)} 400 H${O(540)}"/>
-    ${nsJunctionDot(O(490), 400)}
+    <path id="${prefix}-w-m2-tier2-feed" class="wire ctrl" d="M${O(490)} 394 V440"/>
+    <path id="${prefix}-w-m2-tier2-bus" class="wire ctrl" d="M${O(490)} 440 H${O(540)}"/>
+    ${nsJunctionDot(O(490), 440)}
 
-    <path id="${prefix}-w-mc2-feed" class="wire ctrl" d="M${O(490)} 400 V480"/>
+    <path id="${prefix}-w-mc2-feed" class="wire ctrl" d="M${O(490)} 440 V480"/>
     ${nsBlockCoil(`${prefix}-coil-mc2`, O(490), 500, "MC2")}
     <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(490)} 520 V560"/>
     ${nsJunctionDot(O(490), 560)}
 
-    <path id="${prefix}-w-t2-feed" class="wire ctrl" d="M${O(540)} 400 V480"/>
+    <path id="${prefix}-w-t2-feed" class="wire ctrl" d="M${O(540)} 440 V480"/>
     ${nsBlockCoil(`${prefix}-coil-t2`, O(540), 500, "T2", { sub: "3.0s", subId: `${prefix}-t2-disp`, subColor: "#dc2626" })}
     <path id="${prefix}-w-t2-ret" class="wire ctrl" d="M${O(540)} 520 V560"/>
     ${nsJunctionDot(O(540), 560)}
@@ -6678,8 +6679,10 @@ function nsControlCircuitSVG14(prefix, coilX) {
     ${nsJunctionDot(O(590), 560)}
 
     <path id="${prefix}-w-mc1aux-wl-top" class="wire ctrl" d="M${O(640)} 100 V194"/>
-    ${nsBlockContact(`${prefix}-c-mc1-no-wl`, O(640), 194, 234, "no", "MC1")}
-    <path id="${prefix}-w-mc1aux-wl-bot" class="wire ctrl" d="M${O(640)} 238 V480"/>
+    ${nsBlockContact(`${prefix}-c-mc1-nc-wl`, O(640), 194, 234, "nc", "MC1")}
+    <path id="${prefix}-w-mc1-mc2-wl-mid" class="wire ctrl" d="M${O(640)} 238 V254"/>
+    ${nsBlockContact(`${prefix}-c-mc2-nc-wl`, O(640), 254, 294, "nc", "MC2")}
+    <path id="${prefix}-w-mc1aux-wl-bot" class="wire ctrl" d="M${O(640)} 298 V480"/>
     ${nsBlockCoil(`${prefix}-lamp-wl`, O(640), 500, "WL", { cls: "lamp-wl" })}
     <path id="${prefix}-w-wl-ret" class="wire ctrl" d="M${O(640)} 520 V560"/>
 
@@ -7034,7 +7037,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
 // 14번: 주회로는 공용 템플릿, 제어회로는 시퀀스도에 맞춘 전용 결선(nsControlCircuitSVG14)
 (function () {
   const nsSlot14 = document.getElementById("ns14-main-circuit-slot");
-  if (nsSlot14) nsSlot14.innerHTML = nsMainCircuitSVG("ns14", { placeholder: false, f2EndX: 1045, f2Y: 560 });
+  if (nsSlot14) nsSlot14.innerHTML = nsMainCircuitSVG("ns14", { placeholder: false, f2EndX: 1045, f2Y: 560, eocrCoilY: 500 });
   const ctrlSlot14 = document.getElementById("ns14-ctrl-circuit-slot");
   if (ctrlSlot14) ctrlSlot14.innerHTML = nsControlCircuitSVG14("ns14", 405);
 })();
@@ -7584,9 +7587,9 @@ function ns_updateUI() {
   // X1·X2를 직결 급전한다. 모터1은 PB1·T1자신의 순시a접점 병합이 X1·X2 허용접점을 모두
   // 거친 뒤 T1의 한시b접점(자기컷트, 한시 완료 시에만 개방)을 통과해야 MC1·T1을 함께 구동한다.
   // 모터2는 (PB2 또는 T2자신의 순시a접점) 병합이 (X1 또는 X2) 병렬 블록을 거친 뒤 T2의
-  // 한시b접점(자기컷트)을 통과해야 MC2·T2를 함께 구동한다. WL은 MC1 자신의 a접점으로
-  // 점등되고(RL과 동일 조건), RL/GL은 MC1·MC2의 a접점으로 점등된다. 01~13/15~18번과
-  // 완전히 분리된 전용 로직.
+  // 한시b접점(자기컷트)을 통과해야 MC2·T2를 함께 구동한다. WL은 MC1·MC2의 b접점이 직렬로
+  // 구성되어 두 모터가 모두 정지했을 때만 점등되고(대기 표시등), RL/GL은 MC1·MC2의
+  // a접점으로 점등된다. 01~13/15~18번과 완전히 분리된 전용 로직.
   const pwr14 = in14.mccb;
   const ctrl14 = pwr14 && !in14.eocr;
   const eocrTrip14 = pwr14 && in14.eocr;
@@ -7609,7 +7612,7 @@ function ns_updateUI() {
   if (!t2Gate14) { ns_state.t2Elapsed14 = 0; ns_state.t2OnContact14 = false; }
   ns_state.t2Hold14 = t2Gate14;
   ns_state.t2Gate14 = t2Gate14;
-  const wlOn14 = mc1Coil14;
+  const wlOn14 = busOn14 && !mc1Coil14 && !mc2Coil14;
   const rlOn14 = mc1Coil14;
   const glOn14 = mc2Coil14;
 
@@ -9035,6 +9038,7 @@ function ns_applyControlVisuals14(prefix, s) {
   ns_setClass(P("-w-gl-ret"), "live", s.glOn);
 
   ns_setClass(P("-w-mc1aux-wl-top"), "live", s.busOn);
+  ns_setClass(P("-w-mc1-mc2-wl-mid"), "live", s.busOn);
   ns_setClass(P("-w-mc1aux-wl-bot"), "live", s.wlOn);
   ns_setClass(P("-w-wl-ret"), "live", s.wlOn);
 
@@ -9057,7 +9061,8 @@ function ns_applyControlVisuals14(prefix, s) {
   ns_setClass(P("-c-t2-cut"), "open", s.t2OnContact);
   ns_setClass(P("-c-mc1-no-rl"), "closed", s.mc1Coil);
   ns_setClass(P("-c-mc2-no-gl"), "closed", s.mc2Coil);
-  ns_setClass(P("-c-mc1-no-wl"), "closed", s.mc1Coil);
+  ns_setClass(P("-c-mc1-nc-wl"), "open", s.mc1Coil);
+  ns_setClass(P("-c-mc2-nc-wl"), "open", s.mc2Coil);
 
   ns_setClass(P("-lamp-yl"), "on", s.eocrOn);
   ns_setClass(P("-coil-x1"), "on", s.x1Coil);
