@@ -6233,11 +6233,11 @@ function nsControlCircuitSVG12(prefix, coilX) {
     <path id="${prefix}-w-m1-merge-a" class="wire ctrl" d="M${O(240)} 238 V254"/>
     <path id="${prefix}-w-m1-merge-b" class="wire ctrl" d="M${O(275)} 238 V254"/>
     <path id="${prefix}-w-m1-merge-c" class="wire ctrl" d="M${O(310)} 238 V254"/>
-    ${nsJunctionDot(O(240), 254)}${nsJunctionDot(O(310), 254)}
+    ${nsJunctionDot(O(240), 254)}${nsJunctionDot(O(275), 254)}
     <path id="${prefix}-w-m1-merge-tie" class="wire ctrl" d="M${O(240)} 254 H${O(310)}"/>
     <path id="${prefix}-w-m1-tier2-feed" class="wire ctrl" d="M${O(240)} 254 V290"/>
     <path id="${prefix}-w-m1-tier2-bus" class="wire ctrl" d="M${O(240)} 290 H${O(400)}"/>
-    ${nsJunctionDot(O(330), 290)}
+    ${nsJunctionDot(O(240), 290)}${nsJunctionDot(O(330), 290)}
 
     <path id="${prefix}-w-x1-feed" class="wire ctrl" d="M${O(240)} 290 V435"/>
     ${nsBlockCoil(`${prefix}-coil-x1`, O(240), 455, "X1")}
@@ -6267,11 +6267,11 @@ function nsControlCircuitSVG12(prefix, coilX) {
     <path id="${prefix}-w-m2-merge-a" class="wire ctrl" d="M${O(540)} 238 V254"/>
     <path id="${prefix}-w-m2-merge-b" class="wire ctrl" d="M${O(575)} 238 V254"/>
     <path id="${prefix}-w-m2-merge-c" class="wire ctrl" d="M${O(610)} 238 V254"/>
-    ${nsJunctionDot(O(540), 254)}${nsJunctionDot(O(610), 254)}
+    ${nsJunctionDot(O(540), 254)}${nsJunctionDot(O(575), 254)}
     <path id="${prefix}-w-m2-merge-tie" class="wire ctrl" d="M${O(540)} 254 H${O(610)}"/>
     <path id="${prefix}-w-m2-tier2-feed" class="wire ctrl" d="M${O(540)} 254 V290"/>
     <path id="${prefix}-w-m2-tier2-bus" class="wire ctrl" d="M${O(540)} 290 H${O(700)}"/>
-    ${nsJunctionDot(O(630), 290)}
+    ${nsJunctionDot(O(540), 290)}${nsJunctionDot(O(630), 290)}
 
     <path id="${prefix}-w-x2-feed" class="wire ctrl" d="M${O(540)} 290 V435"/>
     ${nsBlockCoil(`${prefix}-coil-x2`, O(540), 455, "X2")}
