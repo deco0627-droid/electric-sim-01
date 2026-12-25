@@ -6730,12 +6730,15 @@ function nsControlCircuitSVG14(prefix, coilX) {
 }
 
 // 15번 도면 전용 제어회로: EOCR(nc)+PB0(nc) 직렬이 모선을 게이트(14번과 동일). LS1·LS2가 각각
-// X1·X2를 직결 급전한다(14번과 동일). 모터1(MC1·T1)은 PB1·X1보조a접점·X2보조a접점·T1자신의
-// 순시a접점, 이 4갈래가 한 지점에서 곧장 병렬 합류한 뒤 T1의 한시b접점(자기컷트)을 거쳐
-// 구동된다. 모터2(MC2·T2)는 PB2·T2자신의 순시a접점이 먼저 병합되고, 그 뒤를 X1·X2 보조
-// a접점이 직렬로 모두 거쳐야 T2의 한시b접점(자기컷트)을 통과해 구동된다. RL/GL은 MC1/MC2의
-// a접점으로 점등되고(14번과 동일), WL은 MC1·MC2의 a접점이 직렬로 구성되어 두 모터가 모두
-// 가동 중일 때만 점등된다(14번과 동일한 구성이나 접점은 a접점). 01~14/16~18번과 완전히 분리된 전용 로직.
+// X1·X2를 직결 급전한다(14번과 동일). 모터1(MC1·T1)은 PB1이 직렬로 X1·X2 보조a접점의 병렬
+// 그룹을 거쳐 급전되고, T1자신의 순시a접점이 그 병렬 그룹을 우회해 같은 합류점에서 독립적으로
+// 병렬 합류한 뒤 T1의 한시b접점(자기컷트)을 거쳐 구동된다(최초 기동엔 PB1과 X1 또는 X2가
+// 필요하나, 일단 기동하면 T1 자기유지접점이 X1·X2 상태와 무관하게 유지). 모터2(MC2·T2)는
+// PB2가 직렬로 X1·X2 보조a접점을 모두 거친 뒤, T2자신의 순시a접점이 그 직렬 구간 전체를
+// 우회해 X2와 T2의 한시b접점(자기컷트) 사이 지점에서 합류한다(최초 기동엔 PB2·X1·X2가 모두
+// 필요하나, 일단 기동하면 T2 자기유지접점이 X1·X2 상태와 무관하게 유지). RL/GL은 MC1/MC2의
+// a접점으로 점등되고, WL은 MC1·MC2의 b접점이 직렬로 구성되어 두 모터가 모두 정지 중일 때만
+// 점등된다. 01~14/16~18번과 완전히 분리된 전용 로직.
 function nsControlCircuitSVG15(prefix, coilX) {
   const cx = coilX || 405;
   const O = (n) => cx + n;
@@ -6864,9 +6867,9 @@ function nsControlCircuitSVG15(prefix, coilX) {
     ${nsJunctionDot(O(640), 560)}
 
     <path id="${prefix}-w-wl-mc1-top" class="wire ctrl" d="M${O(690)} 100 V194"/>
-    ${nsBlockContact(`${prefix}-c-mc1-no-wl`, O(690), 194, 234, "no", "MC1")}
+    ${nsBlockContact(`${prefix}-c-mc1-no-wl`, O(690), 194, 234, "nc", "MC1")}
     <path id="${prefix}-w-wl-mid" class="wire ctrl" d="M${O(690)} 238 V254"/>
-    ${nsBlockContact(`${prefix}-c-mc2-no-wl`, O(690), 254, 294, "no", "MC2")}
+    ${nsBlockContact(`${prefix}-c-mc2-no-wl`, O(690), 254, 294, "nc", "MC2")}
     <path id="${prefix}-w-wl-bot" class="wire ctrl" d="M${O(690)} 298 V480"/>
     ${nsBlockCoil(`${prefix}-lamp-wl`, O(690), 500, "WL", { cls: "lamp-wl" })}
     <path id="${prefix}-w-wl-ret" class="wire ctrl" d="M${O(690)} 520 V560"/>
@@ -7824,7 +7827,7 @@ function ns_updateUI() {
   // 보조a접점을 모두 거친 뒤, T2자신의 순시a접점이 그 직렬 구간 전체를 우회해 X2와 T2의
   // 한시b접점(자기컷트) 사이 지점에서 합류한다(최초 기동엔 PB2·X1·X2가 모두 필요하나, 일단
   // 기동하면 T2 자기유지접점이 X1·X2 상태와 무관하게 유지). RL/GL은 MC1/MC2의 a접점, WL은
-  // MC1·MC2의 a접점이 직렬로 구성되어 두 모터가 모두 가동 중일 때만 점등된다.
+  // MC1·MC2의 b접점이 직렬로 구성되어 두 모터가 모두 정지 중일 때만 점등된다.
   // 01~14/16~18번과 완전히 분리된 전용 로직.
   const pwr15 = in15.mccb;
   const ctrl15 = pwr15 && !in15.eocr;
@@ -7851,7 +7854,7 @@ function ns_updateUI() {
   ns_state.t2Gate15 = t2Gate15;
   const rlOn15 = mc1Coil15;
   const glOn15 = mc2Coil15;
-  const wlOn15 = mc1Coil15 && mc2Coil15;
+  const wlOn15 = busOn15 && !mc1Coil15 && !mc2Coil15;
 
   const s = { pwr, ctrl, isAuto, isMan, frCoil, ylOn, bzOn, flsCoilOn, xCoil, manHold, mc1Coil, mc2Coil, f2Id, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
   const s7 = { pwr, ctrl, isAuto: isAuto7, isMan: isMan7, eocrTrip7, ylOn: ylOn7, bzOn: bzOn7, flsCoilOn: flsCoilOn7, xAuto7, xCoil: xCoil7, manualHold7, frCoil: frCoil7, mc1Coil: mc1Coil7, mc2Coil: mc2Coil7, f2Id: `ns7-w-f2`, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
@@ -9391,7 +9394,7 @@ function ns_applyControlVisuals15(prefix, s) {
   ns_setClass(P("-w-gl-ret"), "live", s.glOn);
 
   ns_setClass(P("-w-wl-mc1-top"), "live", s.busOn);
-  ns_setClass(P("-w-wl-mid"), "live", s.mc1Coil);
+  ns_setClass(P("-w-wl-mid"), "live", s.busOn && !s.mc1Coil);
   ns_setClass(P("-w-wl-bot"), "live", s.wlOn);
   ns_setClass(P("-w-wl-ret"), "live", s.wlOn);
 
@@ -9414,8 +9417,8 @@ function ns_applyControlVisuals15(prefix, s) {
   ns_setClass(P("-c-t2-cut"), "open", s.t2OnContact);
   ns_setClass(P("-c-mc1-no-rl"), "closed", s.mc1Coil);
   ns_setClass(P("-c-mc2-no-gl"), "closed", s.mc2Coil);
-  ns_setClass(P("-c-mc1-no-wl"), "closed", s.mc1Coil);
-  ns_setClass(P("-c-mc2-no-wl"), "closed", s.mc2Coil);
+  ns_setClass(P("-c-mc1-no-wl"), "open", s.mc1Coil);
+  ns_setClass(P("-c-mc2-no-wl"), "open", s.mc2Coil);
 
   ns_setClass(P("-lamp-yl"), "on", s.eocrOn);
   ns_setClass(P("-coil-x1"), "on", s.x1Coil);
