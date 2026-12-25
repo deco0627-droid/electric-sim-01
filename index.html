@@ -7172,7 +7172,7 @@ function nsControlCircuitSVG17(prefix, coilX) {
     <path id="${prefix}-w-tier1-drop-b" class="wire ctrl" d="M${O(390)} 250 V290"/>
 
     ${nsBlockContact(`${prefix}-c-x1aux-a`, O(340), 290, 330, "no", "X1")}
-    ${nsBlockContact(`${prefix}-c-x1aux-b`, O(390), 290, 330, "no", "X1")}
+    ${nsBlockContact(`${prefix}-c-x1aux-b`, O(390), 290, 330, "nc", "X1")}
 
     <path id="${prefix}-w-tier2-merge-a" class="wire ctrl" d="M${O(340)} 334 V346"/>
     <path id="${prefix}-w-tier2-merge-b" class="wire ctrl" d="M${O(390)} 334 V346"/>
@@ -7181,7 +7181,7 @@ function nsControlCircuitSVG17(prefix, coilX) {
     <path id="${prefix}-w-tier2-drop-a" class="wire ctrl" d="M${O(340)} 346 V386"/>
     <path id="${prefix}-w-tier2-drop-b" class="wire ctrl" d="M${O(390)} 346 V386"/>
 
-    ${nsBlockContact(`${prefix}-c-x2aux-a`, O(340), 386, 426, "no", "X2")}
+    ${nsBlockContact(`${prefix}-c-x2aux-a`, O(340), 386, 426, "nc", "X2")}
     ${nsBlockContact(`${prefix}-c-x2aux-b`, O(390), 386, 426, "no", "X2")}
 
     <path id="${prefix}-w-tier3-merge-a" class="wire ctrl" d="M${O(340)} 430 V442"/>
@@ -7226,7 +7226,8 @@ function nsControlCircuitSVG17(prefix, coilX) {
     <path id="${prefix}-w-mB-fan-drop-b" class="wire ctrl" d="M${O(540)} 400 V420"/>
     <path id="${prefix}-w-mB-fan-drop-c" class="wire ctrl" d="M${O(590)} 400 V420"/>
 
-    <path id="${prefix}-w-mc2-feed" class="wire ctrl" d="M${O(490)} 420 V480"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t2-mc2`, O(490), 420, 460, "T2", { type: "nc" })}
+    <path id="${prefix}-w-mc2-feed" class="wire ctrl" d="M${O(490)} 464 V480"/>
     ${nsBlockCoil(`${prefix}-coil-mc2`, O(490), 500, "MC2")}
     <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(490)} 520 V560"/>
     ${nsJunctionDot(O(490), 560)}
@@ -7237,8 +7238,7 @@ function nsControlCircuitSVG17(prefix, coilX) {
     <path id="${prefix}-w-wl-ret" class="wire ctrl" d="M${O(540)} 520 V560"/>
     ${nsJunctionDot(O(540), 560)}
 
-    ${nsBlockContactOnDelay(`${prefix}-c-t2-coil`, O(590), 420, 460, "T2")}
-    <path id="${prefix}-w-t2coil-feed" class="wire ctrl" d="M${O(590)} 464 V480"/>
+    <path id="${prefix}-w-t2coil-feed" class="wire ctrl" d="M${O(590)} 420 V480"/>
     ${nsBlockCoil(`${prefix}-coil-t2`, O(590), 500, "T2", { sub: "3.0s", subId: `${prefix}-t2-disp`, subColor: "#dc2626" })}
     <path id="${prefix}-w-t2coil-ret" class="wire ctrl" d="M${O(590)} 520 V560"/>
     ${nsJunctionDot(O(590), 560)}
@@ -7624,7 +7624,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
 // 17번: 주회로는 공용 템플릿, 제어회로는 시퀀스도에 맞춘 전용 결선(nsControlCircuitSVG17)
 (function () {
   const nsSlot17 = document.getElementById("ns17-main-circuit-slot");
-  if (nsSlot17) nsSlot17.innerHTML = nsMainCircuitSVG("ns17", { placeholder: false });
+  if (nsSlot17) nsSlot17.innerHTML = nsMainCircuitSVG("ns17", { placeholder: false, f2EndX: 1045, f2Y: 560, eocrCoilY: 500 });
   const ctrlSlot17 = document.getElementById("ns17-ctrl-circuit-slot");
   if (ctrlSlot17) ctrlSlot17.innerHTML = nsControlCircuitSVG17("ns17", 405);
 })();
@@ -8299,12 +8299,14 @@ function ns_updateUI() {
 
   // 17번 도면 전용: EOCR(nc)+PB0(nc) 직렬이 모선을 게이트한다. LS1·LS2가 각각 X1·X2 보조계전기
   // 코일을 직결 급전한다(자기유지 없음). 모터1은 PB1 또는 T1 자신의 순시a접점이 1단으로 병렬
-  // 합류한 뒤, X1 보조a접점(2갈래, 동일 신호)과 X2 보조a접점(2갈래, 동일 신호)을 차례로 직렬
-  // 거쳐야 MC1·T1을 동시에 직결 구동한다(자기유지는 T1 자신이 성립: PB1 OR T1 AND X1 AND X2).
+  // 합류한 뒤, X1 보조접점(좌측 a/우측 b로 엇갈림)과 X2 보조접점(좌측 b/우측 a로 엇갈림) 단을
+  // 차례로 거쳐 MC1·T1을 동시에 직결 구동한다(자기유지는 T1 자신이 성립: PB1 OR T1). X1/X2 단은
+  // 좌우가 a/b로 엇갈려 있어 어느 쪽이든 항상 한쪽이 통전되므로 X1·X2 상태와 무관하게 통과된다.
   // RL은 MC1의 순시a접점이 직결 구동한다. 모터2는 PB2 또는 T2 자신의 순시a접점이 병렬 합류해
-  // 단일 분기로 합쳐진 뒤 T1의 한시a접점(인터록)을 거쳐야 하며, 그 뒤 3갈래로 갈라져 MC2는 직결,
-  // WL과 T2 코일은 각각 T2 자신의 한시a접점을 통해 구동된다(T2 자기유지는 PB2쪽 1단 순시접점으로
-  // 성립). GL은 MC2의 순시a접점이 직결 구동한다. 01~16/18번과 완전히 분리된 전용 로직.
+  // 단일 분기로 합쳐진 뒤 T1의 한시a접점(인터록)을 거쳐야 하며, 그 뒤 3갈래로 갈라져 MC2는 T2의
+  // 한시b접점을 거쳐, WL은 T2의 한시a접점을 거쳐, T2 코일 자신은 직결로 구동된다(T2 자기유지는
+  // PB2쪽 1단 순시접점으로 성립). GL은 MC2의 순시a접점이 직결 구동한다. 01~16/18번과 완전히
+  // 분리된 전용 로직.
   const pwr17 = in17.mccb;
   const ctrl17 = pwr17 && !in17.eocr;
   const eocrTrip17 = pwr17 && in17.eocr;
@@ -8313,8 +8315,11 @@ function ns_updateUI() {
   const x1Coil17 = busOn17 && !!in17.ls1;
   const x2Coil17 = busOn17 && !!in17.ls2;
   const mATier1Raw17 = busOn17 && (!!in17.pb1 || ns_state.t1Hold17);
-  const mATier2Raw17 = mATier1Raw17 && x1Coil17;
-  const mAMergeRaw17 = mATier2Raw17 && x2Coil17;
+  // X1 접점이 좌측은 a(X1 시 통전), 우측은 b(X1 아닐 시 통전)로 엇갈려 양쪽이 항상
+  // 어느 한쪽으로 통전되므로(X1 OR NOT X1), 이 단은 X1 상태와 무관하게 상위 단만 통과하면 통전된다.
+  // X2단도 좌측 b/우측 a로 동일하게 엇갈려 있어 마찬가지다.
+  const mATier2Raw17 = mATier1Raw17;
+  const mAMergeRaw17 = mATier2Raw17;
   const mc1Coil17 = mAMergeRaw17;
   const t1Coil17 = mAMergeRaw17;
   ns_state.t1Hold17 = t1Coil17;
@@ -8324,12 +8329,12 @@ function ns_updateUI() {
   const rlOn17 = mc1Coil17;
   const mBMergeRaw17 = busOn17 && (!!in17.pb2 || ns_state.t2Hold17);
   const mBGated17 = mBMergeRaw17 && ns_state.t1OnContact17;
-  const mc2Coil17 = mBGated17;
   const t2Coil17 = mBGated17;
   ns_state.t2Hold17 = t2Coil17;
   const t2Gate17 = t2Coil17;
   if (!t2Gate17) { ns_state.t2Elapsed17 = 0; ns_state.t2OnContact17 = false; }
   ns_state.t2Gate17 = t2Gate17;
+  const mc2Coil17 = mBGated17 && !ns_state.t2OnContact17;
   const wlOn17 = mBGated17 && ns_state.t2OnContact17;
   const glOn17 = mc2Coil17;
 
@@ -10069,16 +10074,16 @@ function ns_applyControlVisuals17(prefix, s) {
   ns_setClass(P("-w-tier1-drop-a"), "live", s.mATier1Raw);
   ns_setClass(P("-w-tier1-drop-b"), "live", s.mATier1Raw);
   ns_setClass(P("-c-x1aux-a"), "closed", s.x1Coil);
-  ns_setClass(P("-c-x1aux-b"), "closed", s.x1Coil);
-  ns_setClass(P("-w-tier2-merge-a"), "live", s.mATier2Raw);
-  ns_setClass(P("-w-tier2-merge-b"), "live", s.mATier2Raw);
+  ns_setClass(P("-c-x1aux-b"), "open", s.x1Coil);
+  ns_setClass(P("-w-tier2-merge-a"), "live", s.mATier1Raw && s.x1Coil);
+  ns_setClass(P("-w-tier2-merge-b"), "live", s.mATier1Raw && !s.x1Coil);
   ns_setClass(P("-w-tier2-tie"), "live", s.mATier2Raw);
   ns_setClass(P("-w-tier2-drop-a"), "live", s.mATier2Raw);
   ns_setClass(P("-w-tier2-drop-b"), "live", s.mATier2Raw);
-  ns_setClass(P("-c-x2aux-a"), "closed", s.x2Coil);
+  ns_setClass(P("-c-x2aux-a"), "open", s.x2Coil);
   ns_setClass(P("-c-x2aux-b"), "closed", s.x2Coil);
-  ns_setClass(P("-w-tier3-merge-a"), "live", s.mAMergeRaw);
-  ns_setClass(P("-w-tier3-merge-b"), "live", s.mAMergeRaw);
+  ns_setClass(P("-w-tier3-merge-a"), "live", s.mATier2Raw && !s.x2Coil);
+  ns_setClass(P("-w-tier3-merge-b"), "live", s.mATier2Raw && s.x2Coil);
   ns_setClass(P("-w-tier3-tie"), "live", s.mAMergeRaw);
   ns_setClass(P("-w-mc1-feed"), "live", s.mc1Coil);
   ns_setClass(P("-w-mc1-ret"), "live", s.mc1Coil);
@@ -10123,8 +10128,8 @@ function ns_applyControlVisuals17(prefix, s) {
   ns_setClass(P("-c-pb2"), "closed", s.pb2);
   ns_setClass(P("-c-t2aux"), "closed", s.t2Gate);
   ns_setClass(P("-c-t1-gate"), "closed", s.t1OnContact);
+  ns_setClass(P("-c-t2-mc2"), "open", s.t2OnContact);
   ns_setClass(P("-c-t2-wl"), "closed", s.t2OnContact);
-  ns_setClass(P("-c-t2-coil"), "closed", s.t2OnContact);
   ns_setClass(P("-c-mc1-no-rl"), "closed", s.mc1Coil);
   ns_setClass(P("-c-mc2-no-gl"), "closed", s.mc2Coil);
 
