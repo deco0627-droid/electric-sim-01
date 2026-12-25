@@ -1676,7 +1676,8 @@ const DRAWINGS = {
   "10": { ready: true, title: "도면 10번 (완성)", presetWires: null, answerKey: null },
   "11": { ready: true, title: "도면 11번 (완성)", presetWires: null, answerKey: null },
   "12": { ready: true, title: "도면 12번 (완성)", presetWires: null, answerKey: null },
-  "13": { ready: true, title: "도면 13번 (완성)", presetWires: null, answerKey: null }
+  "13": { ready: true, title: "도면 13번 (완성)", presetWires: null, answerKey: null },
+  "14": { ready: true, title: "도면 14번 (완성)", presetWires: null, answerKey: null }
 };
 for (let i = 3; i <= 18; i++) {
   const num = String(i).padStart(2, "0");
@@ -2829,6 +2830,44 @@ const CONDUIT_DATA = {
       [750, 250, "PB_R", "PB_G", "PB0", "PB1", "left"],
       [910, 250, "LAMP_W", "LAMP_Y", "WL", "YL", "left"],
       [160, 382, "LAMP_G", "LAMP_R", "GL", "RL", "right"]
+    ]
+  },
+  "15": {
+    oct: { x: 275, y: 95 },
+    paths: [
+      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 185 95 Q 125 95 125 155 L 125 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 235 },
+      { d: "M 275 114 L 275 250", col: "#16a34a", dash: "", tag: "(1)", tx: 258, ty: 235 },
+      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
+      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 690 95 Q 750 95 750 155 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 235 },
+      { d: "M 425 460 L 425 565 Q 425 610 380 610 L 270 610 Q 225 610 225 565 L 225 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 480 },
+      { d: "M 475 460 L 475 605 Q 475 645 435 645 L 220 645", col: "#16a34a", dash: "", tag: "(1)", tx: 482, ty: 480 },
+      { d: "M 525 460 L 525 666", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 480 },
+      { d: "M 575 460 L 575 565 Q 575 615 625 615 L 783 615", col: "#16a34a", dash: "", tag: "(1)", tx: 582, ty: 480 }
+    ],
+    dimsH: [
+      [125,275,195,"300"], [275,450,195,"350"], [450,500,195,"100"],
+      [500,550,195,"100"], [550,750,195,"400"],
+      [225,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
+      [525,575,535,"100"], [575,775,535,"400"],
+      [195,220,668,"50"], [783,808,638,"50"]
+    ],
+    dimsV: [
+      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
+      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
+      [552,666,691,"50","right"]
+    ],
+    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[125,250],[275,250],[750,250],[225,456]],
+    tbs: [
+      ["TB1", 500, 60, false],
+      ["TB3", 182, 645, true],
+      ["TB4", 525, 704, false],
+      ["TB2", 821, 615, true]
+    ],
+    boxes: [
+      [125, 250, "LAMP_R", "LAMP_G", "RL", "GL", "right"],
+      [275, 250, "LAMP_W", "LAMP_Y", "WL", "YL", "right"],
+      [225, 382, "PB_G", "CAP", "PB2", "CAP", "right"],
+      [750, 250, "PB_G", "PB_R", "PB1", "PB0", "right"]
     ]
   }
 };
