@@ -6021,15 +6021,13 @@ function nsControlCircuitSVG11(prefix, coilX) {
     ${nsBlockContactEOCR(`${prefix}-c-eocr-no`, O(60), 255, 295, "no", "EOCR")}
 
     <path id="${prefix}-w-eocr-no-bot" class="wire ctrl" d="M${O(60)} 299 V325"/>
-    ${nsJunctionDot(O(60), 325)}
     <path id="${prefix}-w-yl-top" class="wire ctrl" d="M${O(60)} 325 V435"/>
     ${nsBlockCoil(`${prefix}-lamp-yl`, O(60), 455, "YL", { cls: "lamp-yl" })}
     <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(60)} 475 V515"/>
     ${nsJunctionDot(O(60), 515)}
 
-    <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(120)} V124"/>
-    ${nsBlockContactPBH(`${prefix}-c-pb0`, O(120), O(180), 124, "nc", "PB0", { color: "#dc2626" })}
-    <path id="${prefix}-w-pb0-rise" class="wire ctrl" d="M${O(180)} 124 V100 H${O(200)}"/>
+    <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(140)}"/>
+    ${nsBlockContactPBH(`${prefix}-c-pb0`, O(140), O(200), 100, "nc", "PB0", { color: "#dc2626" })}
     <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 100 H${O(1080)}"/>
     ${nsJunctionDot(O(270), 100)}
     ${nsJunctionDot(O(320), 100)}
@@ -6066,7 +6064,9 @@ function nsControlCircuitSVG11(prefix, coilX) {
     ${nsJunctionDot(O(320), 515)}
 
     <path id="${prefix}-w-t1-top" class="wire ctrl" d="M${O(370)} 290 V320"/>
-    ${nsBlockContact(`${prefix}-c-x2-ref`, O(370), 320, 360, "nc", "X2")}
+    ${nsPinDot(O(370), 320)}
+    <line id="${prefix}-c-x2-ref" class="contact-bar nc-bar" x1="${O(366)}" y1="317" x2="${O(366)}" y2="363"/>
+    <text x="${O(378)}" y="345" class="sub-label">X2</text>
     <path id="${prefix}-w-t1-bot" class="wire ctrl" d="M${O(370)} 364 V435"/>
     ${nsBlockCoil(`${prefix}-coil-t1`, O(370), 455, "T1", { sub: "3.0s", subId: `${prefix}-t1-disp`, subColor: "#dc2626" })}
     <path id="${prefix}-w-t1-ret" class="wire ctrl" d="M${O(370)} 475 V515"/>
@@ -6099,7 +6099,9 @@ function nsControlCircuitSVG11(prefix, coilX) {
     ${nsJunctionDot(O(620), 515)}
 
     <path id="${prefix}-w-t2-top" class="wire ctrl" d="M${O(670)} 290 V320"/>
-    ${nsBlockContact(`${prefix}-c-x1-ref`, O(670), 320, 360, "nc", "X1")}
+    ${nsPinDot(O(670), 320)}
+    <line id="${prefix}-c-x1-ref" class="contact-bar nc-bar" x1="${O(666)}" y1="317" x2="${O(666)}" y2="363"/>
+    <text x="${O(678)}" y="345" class="sub-label">X1</text>
     <path id="${prefix}-w-t2-bot" class="wire ctrl" d="M${O(670)} 364 V435"/>
     ${nsBlockCoil(`${prefix}-coil-t2`, O(670), 455, "T2", { sub: "3.0s", subId: `${prefix}-t2-disp`, subColor: "#dc2626" })}
     <path id="${prefix}-w-t2-ret" class="wire ctrl" d="M${O(670)} 475 V515"/>
@@ -7968,7 +7970,6 @@ function ns_applyControlVisuals11(prefix, s) {
   ns_setClass(P("-w-yl-ret"), "live", s.eocrOn);
 
   ns_setClass(P("-w-pb0-feed"), "live", s.ctrl);
-  ns_setClass(P("-w-pb0-rise"), "live", s.busOn);
   ns_setClass(P("-w-bus-top"), "live", s.busOn);
 
   ns_setClass(P("-w-pb1-top"), "live", s.busOn);
