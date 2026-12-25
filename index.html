@@ -6788,14 +6788,17 @@ function ns_updateUI() {
   bEocr.classList.toggle("danger", curIn.eocr);
   bEocr.classList.toggle("active", curIn.eocr);
 
+  const dNumInt = parseInt(dNum, 10);
   const bSs = document.getElementById("ns-btnSs");
   bSs.textContent = isAuto ? "SS: 자동(A)" : (isMan ? "SS: 수동(M)" : "SS: OFF");
   bSs.classList.toggle("active", isAuto || isMan);
+  bSs.style.display = dNumInt >= 10 ? "none" : "";
 
   const bFls = document.getElementById("ns-btnFls");
   bFls.textContent = `FLS(수위): ${curIn.fls ? "감지(ON)" : "OFF"}`;
   bFls.classList.toggle("ns-warn", curIn.fls);
   bFls.classList.toggle("active", curIn.fls);
+  bFls.style.display = dNumInt >= 10 ? "none" : "";
   const bLs1 = document.getElementById("ns-btnLs1");
   bLs1.textContent = `LS1: ${curIn.ls1 ? "ON" : "OFF"}`;
   bLs1.classList.toggle("active", curIn.ls1);
@@ -6808,7 +6811,7 @@ function ns_updateUI() {
   bPb1.classList.toggle("active", curIn.pb1);
   const bPb2 = document.getElementById("ns-btnPb2");
   bPb2.classList.toggle("active", curIn.pb2);
-  bPb2.style.display = (dNum === "10" || dNum === "11") ? "" : "none";
+  bPb2.style.display = (dNum === "10" || dNum === "11" || dNum === "12") ? "" : "none";
 
   const pwr = in1.mccb;
   const ctrl = pwr && !in1.eocr;
