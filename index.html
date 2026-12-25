@@ -3321,12 +3321,10 @@ function nsBlockContactPBH(id, x1, x2, y, type, label, opts = {}) {
   const barClass = type === "nc" ? "nc-bar" : "no-bar";
   const midX = (x1 + x2) / 2;
   const fill = opts.color ? ` fill="${opts.color}"` : "";
-  const off = type === "nc" ? 5 : -8;
-  const by = y + off;
   return `${nsPinDot(x1, y)}${nsPinDot(x2, y)}
     <g id="${id}" class="contact-bar ${barClass}">
-      <line x1="${x1 + 3}" y1="${by}" x2="${x2 - 3}" y2="${by}"/>
-      <line x1="${midX}" y1="${by}" x2="${midX}" y2="${by - 8}"/>
+      <line x1="${x1 + 3}" y1="${y}" x2="${x2 - 3}" y2="${y}"/>
+      <line x1="${midX}" y1="${y}" x2="${midX}" y2="${y - 8}"/>
     </g>
     <text x="${midX}" y="${y - 14}" text-anchor="middle" class="sub-label"${fill}>${label}</text>`;
 }
@@ -5752,7 +5750,6 @@ function nsControlCircuitSVG9(prefix, coilX) {
     <path id="${prefix}-w-eocr-a-top" class="wire ctrl" d="M${cx} 215 H${O(60)} V251"/>
     ${nsBlockContactEOCRH(`${prefix}-c-eocr-nc`, O(53), O(99), 100, "EOCR")}
     <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 100 H${O(780)}"/>
-    ${nsJunctionDot(O(60), 100)}
     ${nsJunctionDot(O(270), 100)}
     ${nsJunctionDot(O(340), 100)}
     ${nsJunctionDot(O(500), 100)}
