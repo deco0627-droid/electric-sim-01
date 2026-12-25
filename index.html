@@ -6950,13 +6950,7 @@ function nsControlCircuitSVG16(prefix, coilX) {
     ${nsJunctionDot(O(60), 560)}
 
     <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(140)}"/>
-    ${nsPinDot(O(99), 100)}
-    ${nsPinDot(O(140), 100)}${nsPinDot(O(200), 100)}
-    <g id="${prefix}-c-pb0" class="contact-bar nc-bar">
-      <line x1="${O(143)}" y1="106" x2="${O(197)}" y2="106"/>
-      <line x1="${O(170)}" y1="106" x2="${O(170)}" y2="98"/>
-    </g>
-    <text x="${O(170)}" y="86" text-anchor="middle" class="sub-label" fill="#dc2626">PB0</text>
+    ${nsBlockContactPBH(`${prefix}-c-pb0`, O(140), O(200), 100, "nc", "PB0", { color: "#dc2626" })}
     <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 100 H${O(690)}"/>
     ${nsJunctionDot(O(240), 100)}
     ${nsJunctionDot(O(290), 100)}
@@ -7045,7 +7039,7 @@ function nsControlCircuitSVG16(prefix, coilX) {
     <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(540)} 520 V560"/>
     ${nsJunctionDot(O(540), 560)}
 
-    ${nsBlockContact(`${prefix}-c-t2-wl`, O(590), 420, 460, "no", "T2")}
+    ${nsBlockContactOnDelay(`${prefix}-c-t2-wl`, O(590), 420, 460, "T2")}
     <path id="${prefix}-w-wl-feed" class="wire ctrl" d="M${O(590)} 464 V480"/>
     ${nsBlockCoil(`${prefix}-lamp-wl`, O(590), 500, "WL", { cls: "lamp-wl" })}
     <path id="${prefix}-w-wl-ret" class="wire ctrl" d="M${O(590)} 520 V560"/>
@@ -8089,7 +8083,7 @@ function ns_updateUI() {
   const mBGated16 = mBMergeRaw16 && t1AuxContact16;
   const mc2Coil16 = mBGated16 && !ns_state.t2OnContact16;
   const x2Coil16 = mBGated16;
-  const wlOn16 = mBGated16 && t2Gate16;
+  const wlOn16 = mBGated16 && ns_state.t2OnContact16;
   ns_state.x2Hold16 = x2Coil16;
   const rlOn16 = mc1Coil16;
   const glOn16 = mc2Coil16;
@@ -9768,7 +9762,7 @@ function ns_applyControlVisuals16(prefix, s) {
   ns_setClass(P("-c-t2self"), "closed", s.t2Gate);
   ns_setClass(P("-c-t1-aux"), "closed", s.t1Gate);
   ns_setClass(P("-c-t2-mc2"), "open", s.t2OnContact);
-  ns_setClass(P("-c-t2-wl"), "closed", s.t2Gate);
+  ns_setClass(P("-c-t2-wl"), "closed", s.t2OnContact);
   ns_setClass(P("-c-mc1-no-rl"), "closed", s.mc1Coil);
   ns_setClass(P("-c-mc2-no-gl"), "closed", s.mc2Coil);
 
