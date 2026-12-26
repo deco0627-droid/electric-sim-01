@@ -1979,8 +1979,10 @@ function draw12PinSocket(parent, name, ox, oy, ductTop, ductBot, meta = null) {
   el("line", { id: `dev-arm-${name}`, x1: 0, y1: 0, x2: 24, y2: 0, class: "dev-contact-arm open" }, armG);
 
   const px = (i) => 18 + i * 24.4;
+  // EOCR 1·3번(상단, 입력측)은 FUSE 1차측으로 가는 주회로 분기점이라 L1(갈색)·L3(회색) 상을 부여
+  const topRole = name === "EOCR" ? { 0: "L1", 2: "L3" } : {};
   for (let i = 0; i < 6; i++) {
-    drawScrew(g, `${name}:${i+1}`, px(i), 17, { ox, oy, ductY: ductTop });
+    drawScrew(g, `${name}:${i+1}`, px(i), 17, { ox, oy, ductY: ductTop, role: topRole[i] });
     el("text", { x: px(i), y: 39, "text-anchor": "middle", "font-size": 10, fill: "#a1a1aa", "font-weight": "700" }, g).textContent = i + 1;
     drawScrew(g, `${name}:${i+7}`, px(i), h - 17, { ox, oy, ductY: ductBot });
     el("text", { x: px(i), y: h - 32, "text-anchor": "middle", "font-size": 10, fill: "#a1a1aa", "font-weight": "700" }, g).textContent = i + 7;
