@@ -57,11 +57,30 @@
       display: flex; gap: 16px; align-items: safe center; justify-content: center;
       width: fit-content; max-width: 100%; min-height: 100%; height: auto; margin: auto;
     }
+    .side-relay-col { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
     .side-relay-box {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; align-content: start;
       background: #0f172a; padding: 6px; border-radius: 8px; border: 1px solid #334155;
       width: 274px; max-height: calc(100vh - 86px); overflow-y: auto; -webkit-overflow-scrolling: touch; flex-shrink: 0;
     }
+    .panel-timer {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid #334155;
+      width: 274px; box-sizing: border-box; flex-shrink: 0;
+    }
+    .panel-timer-label { color: #94a3b8; font-size: 12px; font-weight: 700; }
+    .panel-timer-display {
+      font-family: 'Courier New', monospace; font-size: 26px; font-weight: 800; letter-spacing: 2px;
+      color: #4ade80; background: #020617; border-radius: 6px; padding: 6px 14px; width: 100%;
+      text-align: center; box-sizing: border-box; box-shadow: inset 0 0 6px rgba(0,0,0,0.6);
+    }
+    .panel-timer-btns { display: flex; gap: 8px; width: 100%; }
+    .panel-timer-btn {
+      flex: 1; border: 1px solid #475569; background: #1e293b; color: #e2e8f0; border-radius: 6px;
+      padding: 7px 0; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .panel-timer-btn:hover { filter: brightness(1.15); }
+    .panel-timer-btn.start.running { background: #16a34a; border-color: #16a34a; color: #fff; }
     .side-relay-cell {
       width: 126px; aspect-ratio: 172 / 270;
       background-color: #fff;
@@ -76,11 +95,13 @@
       }
       .board-stage { width: 100%; max-height: none; }
       svg#board { width: 100% !important; max-width: 100% !important; height: auto !important; max-height: none !important; }
+      .side-relay-col { width: 100%; }
       .side-relay-box {
         width: 100%; max-width: 100%; max-height: none;
         grid-template-columns: repeat(3, 1fr); gap: 6px; overflow: visible;
       }
       .side-relay-cell { width: 100%; min-width: 0; }
+      .panel-timer { width: 100%; max-width: 100%; box-sizing: border-box; }
       #sheet-relay { align-items: flex-start !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; }
       .relay-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -491,6 +512,15 @@
   <main>
     <section id="sheet-panel" class="sheet active">
       <div class="panel-layout">
+        <div class="side-relay-col">
+          <div class="panel-timer" id="panel-timer-box">
+            <div class="panel-timer-label">⏱ 작업 시간</div>
+            <div class="panel-timer-display" id="panel-timer-display">00:00:00</div>
+            <div class="panel-timer-btns">
+              <button type="button" id="panel-timer-toggle" class="panel-timer-btn start">▶ 시작</button>
+              <button type="button" id="panel-timer-reset" class="panel-timer-btn reset">↺ 초기화</button>
+            </div>
+          </div>
         <div id="side-relay-grid" class="side-relay-box" title="배선 중 참고용 내부 결선도">
           <div class="side-relay-cell" title="전자접촉기 내부 결선도"><svg viewBox="0 0 172 270">
   <rect x="6" y="4" width="160" height="22" fill="#fff" stroke="#000" stroke-width="1.5"/>
@@ -711,6 +741,7 @@
   <rect x="60" y="237" width="52" height="18" fill="#fff" stroke="#000" stroke-width="1.5"/>
   <text x="86" y="250" text-anchor="middle" font-size="9.5" font-weight="700" fill="#000">AC 220V</text>
 </svg></div>
+        </div>
         </div>
         <div class="board-stage">
           <div id="ext-bar-top" class="ext-bar" title="상단 단자대(TB5) 연결 외부 기구">
@@ -10891,6 +10922,41 @@ document.addEventListener("keydown", (e) => {
   }
 });
 document.getElementById("clearBtn").addEventListener("click", () => { wires = []; renderWires(); });
+
+/* ============================================================
+   작업 시간 전자시계 (수동 시작/일시정지/초기화 스톱워치)
+   ============================================================ */
+(function () {
+  const display = document.getElementById("panel-timer-display");
+  const toggleBtn = document.getElementById("panel-timer-toggle");
+  const resetBtn = document.getElementById("panel-timer-reset");
+  if (!display || !toggleBtn || !resetBtn) return;
+  let elapsedMs = 0, runStartedAt = 0, running = false, tickId = null;
+  function fmt(ms) {
+    const total = Math.floor(ms / 1000);
+    const h = String(Math.floor(total / 3600)).padStart(2, "0");
+    const m = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+    const s = String(total % 60).padStart(2, "0");
+    return `${h}:${m}:${s}`;
+  }
+  function render() { display.textContent = fmt(running ? elapsedMs + (Date.now() - runStartedAt) : elapsedMs); }
+  function start() {
+    running = true; runStartedAt = Date.now();
+    toggleBtn.textContent = "⏸ 일시정지"; toggleBtn.classList.add("running");
+    tickId = setInterval(render, 250);
+  }
+  function pause() {
+    if (!running) return;
+    elapsedMs += Date.now() - runStartedAt; running = false;
+    toggleBtn.textContent = "▶ 시작"; toggleBtn.classList.remove("running");
+    clearInterval(tickId); tickId = null; render();
+  }
+  toggleBtn.addEventListener("click", () => { running ? pause() : start(); });
+  resetBtn.addEventListener("click", () => {
+    pause(); elapsedMs = 0; render();
+  });
+  render();
+})();
 
 /* ============================================================
    준비 안 된 도면 오버레이 (01번 도면만 실제 연습 가능)
