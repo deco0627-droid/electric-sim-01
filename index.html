@@ -1666,7 +1666,11 @@
 
   <footer>
     <span id="statusText">나사 단자 클릭으로 배선 (최대 2가닥) · 좌측 내부회로도 참고 · [✂ 선 삭제]로 개별 삭제</span>
-    <span id="wireCount">전선: 0개</span>
+    <span style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+      <span style="display:flex; align-items:center; gap:4px;">오늘<img id="visit-badge-today" alt="오늘 방문자" style="height:14px; vertical-align:middle;"></span>
+      <span style="display:flex; align-items:center; gap:4px;">누적<img id="visit-badge-total" alt="누적 방문자" style="height:14px; vertical-align:middle;"></span>
+      <span id="wireCount">전선: 0개</span>
+    </span>
   </footer>
 
   <div id="gradeModal">
@@ -11653,6 +11657,18 @@ setInterval(() => {
   if (dirty) ptEvaluate();
 }, 100);
 
+
+/* ---------- 방문자수 카운터 (오늘/누적, 화면에 숫자로 표시) ---------- */
+(function () {
+  const todayImg = document.getElementById("visit-badge-today");
+  const totalImg = document.getElementById("visit-badge-total");
+  if (!todayImg || !totalImg) return;
+  const d = new Date();
+  const todayKey = `deco0627droid-electric-sim-01-day-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const totalKey = "deco0627droid-electric-sim-01-total";
+  todayImg.src = `https://visitor-badge.laobi.icu/badge?page_id=${todayKey}`;
+  totalImg.src = `https://visitor-badge.laobi.icu/badge?page_id=${totalKey}`;
+})();
 
 /* ---------- 제작자 표시 보호 (임의 수정/삭제 시 자동 복구) ---------- */
 (function lockCreatorCredit() {
