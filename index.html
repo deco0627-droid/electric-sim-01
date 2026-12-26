@@ -3602,7 +3602,7 @@ function nsBlockContactPBH(id, x1, x2, y, type, label, opts = {}) {
   const midX = (x1 + x2) / 2;
   const fill = opts.color ? ` fill="${opts.color}"` : "";
   const by = opts.below ? y + 8 : y;
-  const stemY2 = opts.below ? by + 8 : y - 8;
+  const stemY2 = by - 8;
   const labelY = opts.below ? by + 14 : y - 14;
   return `${nsPinDot(x1, y)}${nsPinDot(x2, y)}
     <g id="${id}" class="contact-bar ${barClass}">
