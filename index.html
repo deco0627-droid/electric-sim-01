@@ -1680,7 +1680,8 @@ const DRAWINGS = {
   "14": { ready: true, title: "도면 14번 (완성)", presetWires: null, answerKey: null },
   "15": { ready: true, title: "도면 15번 (완성)", presetWires: null, answerKey: null },
   "16": { ready: true, title: "도면 16번 (완성)", presetWires: null, answerKey: null },
-  "17": { ready: true, title: "도면 17번 (완성)", presetWires: null, answerKey: null }
+  "17": { ready: true, title: "도면 17번 (완성)", presetWires: null, answerKey: null },
+  "18": { ready: true, title: "도면 18번 (완성)", presetWires: null, answerKey: null }
 };
 for (let i = 3; i <= 18; i++) {
   const num = String(i).padStart(2, "0");
@@ -7383,7 +7384,7 @@ function nsControlCircuitSVG18(prefix, coilX) {
     <path id="${prefix}-w-pb2-top" class="wire ctrl" d="M${O(490)} 100 V194"/>
     ${nsBlockContactPB(`${prefix}-c-pb2`, O(490), 194, 234, "no", "PB2", { color: "#16a34a" })}
     <path id="${prefix}-w-pb2-x1-link" class="wire ctrl" d="M${O(490)} 238 V290"/>
-    ${nsBlockContact(`${prefix}-c-x1aux-m2`, O(490), 290, 330, "no", "X1")}
+    ${nsBlockContact(`${prefix}-c-x1aux-m2`, O(490), 290, 330, "nc", "X1")}
     <path id="${prefix}-w-pb2-x2-link" class="wire ctrl" d="M${O(490)} 334 V386"/>
     ${nsBlockContact(`${prefix}-c-x2aux-m2`, O(490), 386, 426, "no", "X2")}
     <path id="${prefix}-w-pb2-chain-drop" class="wire ctrl" d="M${O(490)} 430 V442"/>
@@ -8542,7 +8543,7 @@ function ns_updateUI() {
   const m1ChainRaw18 = busOn18 && !!in18.pb1;
   const m1ChainAfterX118 = m1ChainRaw18 && x1Coil18;
   const m1BranchOut18 = m1ChainAfterX118 && x2Coil18;
-  const mc1Coil18 = m1BranchOut18 || ns_state.t1Hold18;
+  const mc1Coil18 = busOn18 && (m1BranchOut18 || ns_state.t1Hold18);
   const t1Coil18 = mc1Coil18;
   ns_state.t1Hold18 = t1Coil18;
   const t1Gate18 = t1Coil18;
@@ -8550,9 +8551,9 @@ function ns_updateUI() {
   ns_state.t1Gate18 = t1Gate18;
   const rlOn18 = mc1Coil18;
   const m2ChainRaw18 = busOn18 && !!in18.pb2;
-  const m2ChainAfterX118 = m2ChainRaw18 && x1Coil18;
+  const m2ChainAfterX118 = m2ChainRaw18 && !x1Coil18;
   const m2BranchOut18 = m2ChainAfterX118 && x2Coil18;
-  const mc2Coil18 = m2BranchOut18 || ns_state.t2Hold18;
+  const mc2Coil18 = busOn18 && (m2BranchOut18 || ns_state.t2Hold18);
   const t2Coil18 = mc2Coil18;
   ns_state.t2Hold18 = t2Coil18;
   const t2Gate18 = t2Coil18;
@@ -10463,7 +10464,7 @@ function ns_applyControlVisuals18(prefix, s) {
   ns_setClass(P("-c-t1aux"), "closed", s.t1Gate);
   ns_setClass(P("-c-mc1-no-rl"), "closed", s.mc1Coil);
   ns_setClass(P("-c-pb2"), "closed", s.pb2);
-  ns_setClass(P("-c-x1aux-m2"), "closed", s.x1Coil);
+  ns_setClass(P("-c-x1aux-m2"), "open", s.x1Coil);
   ns_setClass(P("-c-x2aux-m2"), "closed", s.x2Coil);
   ns_setClass(P("-c-t2aux"), "closed", s.t2Gate);
   ns_setClass(P("-c-mc2-no-gl"), "closed", s.mc2Coil);
