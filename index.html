@@ -7292,6 +7292,145 @@ function nsControlCircuitSVG17(prefix, coilX) {
   `;
 }
 
+// 18번 도면 전용: EOCR·PB0·모선·LS1·LS2는 16/17번과 동일한 구성이되, LS1·LS2가 각각 X1·X2
+// 보조계전기 코일을 직결 급전한다(자기유지 없음). 모터1은 PB1(순시a접점) → X1보조a접점 →
+// X2보조a접점이 차례로 직렬 합류한 신호와, T1 자신의 순시a접점(자기유지)이 병렬로 합류해
+// MC1·T1 코일을 동시에 직결 구동한다. RL은 MC1의 순시a접점이 직결 구동한다. 모터2는 PB2·X1·X2
+// 동일 구조의 직렬 합류와 T2 자신의 순시a접점(자기유지)이 병렬 합류해 MC2·T2를 구동하며, GL은
+// MC2의 순시a접점이 직결 구동한다. T1·T2의 한시a접점이 병렬로 합류해 WL을 구동한다(둘 중
+// 하나라도 한시 완료되면 점등). 01~17번과 완전히 분리된 전용 로직.
+function nsControlCircuitSVG18(prefix, coilX) {
+  const cx = coilX || 405;
+  const O = (n) => cx + n;
+  return `
+    <text x="${O(58)}" y="84" class="label">EOCR</text>
+    <path id="${prefix}-w-eocr-a-top" class="wire ctrl" d="M${cx} 215 H${O(60)} V251"/>
+    ${nsJunctionDot(cx, 215)}
+    ${nsBlockContactEOCRH(`${prefix}-c-eocr-nc`, O(53), O(99), 100, "")}
+    ${nsBlockContactEOCR(`${prefix}-c-eocr-no`, O(60), 255, 295, "no", "EOCR")}
+
+    <path id="${prefix}-w-eocr-no-bot" class="wire ctrl" d="M${O(60)} 299 V325"/>
+    <path id="${prefix}-w-yl-top" class="wire ctrl" d="M${O(60)} 325 V480"/>
+    ${nsBlockCoil(`${prefix}-lamp-yl`, O(60), 500, "YL", { cls: "lamp-yl" })}
+    <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(60)} 520 V560"/>
+    ${nsJunctionDot(O(60), 560)}
+
+    <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(140)}"/>
+    ${nsPinDot(O(140), 100)}
+    <g id="${prefix}-c-pb0" class="contact-bar nc-bar">
+      <line x1="${O(138)}" y1="106" x2="${O(202)}" y2="106"/>
+      <line x1="${O(170)}" y1="106" x2="${O(170)}" y2="98"/>
+    </g>
+    <text x="${O(170)}" y="86" text-anchor="middle" class="sub-label" fill="#dc2626">PB0</text>
+    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 100 H${O(690)}"/>
+    ${nsPinDot(O(200), 100)}
+    ${nsJunctionDot(O(240), 100)}
+    ${nsJunctionDot(O(290), 100)}
+    ${nsJunctionDot(O(340), 100)}
+    ${nsJunctionDot(O(390), 100)}
+    ${nsJunctionDot(O(440), 100)}
+    ${nsJunctionDot(O(490), 100)}
+    ${nsJunctionDot(O(540), 100)}
+    ${nsJunctionDot(O(590), 100)}
+    ${nsJunctionDot(O(640), 100)}
+
+    <path id="${prefix}-w-ls1-top" class="wire ctrl" d="M${O(240)} 100 V194"/>
+    ${nsBlockContactLS(`${prefix}-c-ls1`, O(240), 194, 234, "no", "LS1")}
+    <path id="${prefix}-w-x1coil-feed" class="wire ctrl" d="M${O(240)} 238 V480"/>
+    ${nsBlockCoil(`${prefix}-coil-x1`, O(240), 500, "X1")}
+    <path id="${prefix}-w-x1coil-ret" class="wire ctrl" d="M${O(240)} 520 V560"/>
+    ${nsJunctionDot(O(240), 560)}
+
+    <path id="${prefix}-w-ls2-top" class="wire ctrl" d="M${O(290)} 100 V194"/>
+    ${nsBlockContactLS(`${prefix}-c-ls2`, O(290), 194, 234, "no", "LS2")}
+    <path id="${prefix}-w-x2coil-feed" class="wire ctrl" d="M${O(290)} 238 V480"/>
+    ${nsBlockCoil(`${prefix}-coil-x2`, O(290), 500, "X2")}
+    <path id="${prefix}-w-x2coil-ret" class="wire ctrl" d="M${O(290)} 520 V560"/>
+    ${nsJunctionDot(O(290), 560)}
+
+    <path id="${prefix}-w-pb1-top" class="wire ctrl" d="M${O(340)} 100 V194"/>
+    ${nsBlockContactPB(`${prefix}-c-pb1`, O(340), 194, 234, "no", "PB1", { color: "#16a34a" })}
+    <path id="${prefix}-w-pb1-x1-link" class="wire ctrl" d="M${O(340)} 238 V290"/>
+    ${nsBlockContact(`${prefix}-c-x1aux-m1`, O(340), 290, 330, "no", "X1")}
+    <path id="${prefix}-w-pb1-x2-link" class="wire ctrl" d="M${O(340)} 334 V386"/>
+    ${nsBlockContact(`${prefix}-c-x2aux-m1`, O(340), 386, 426, "no", "X2")}
+    <path id="${prefix}-w-pb1-chain-drop" class="wire ctrl" d="M${O(340)} 430 V442"/>
+
+    <path id="${prefix}-w-t1aux-top" class="wire ctrl" d="M${O(390)} 100 V194"/>
+    ${nsBlockContact(`${prefix}-c-t1aux`, O(390), 194, 234, "no", "T1")}
+    <path id="${prefix}-w-t1aux-drop" class="wire ctrl" d="M${O(390)} 238 V442"/>
+
+    ${nsJunctionDot(O(340), 442)}${nsJunctionDot(O(390), 442)}
+    <path id="${prefix}-w-mA-tie" class="wire ctrl" d="M${O(340)} 442 H${O(390)}"/>
+
+    <path id="${prefix}-w-mc1-feed" class="wire ctrl" d="M${O(340)} 442 V480"/>
+    ${nsBlockCoil(`${prefix}-coil-mc1`, O(340), 500, "MC1")}
+    <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(340)} 520 V560"/>
+    ${nsJunctionDot(O(340), 560)}
+
+    <path id="${prefix}-w-t1coil-feed" class="wire ctrl" d="M${O(390)} 442 V480"/>
+    ${nsBlockCoil(`${prefix}-coil-t1`, O(390), 500, "T1", { sub: "3.0s", subId: `${prefix}-t1-disp`, subColor: "#dc2626" })}
+    <path id="${prefix}-w-t1coil-ret" class="wire ctrl" d="M${O(390)} 520 V560"/>
+    ${nsJunctionDot(O(390), 560)}
+
+    <path id="${prefix}-w-mc1aux-rl-top" class="wire ctrl" d="M${O(440)} 100 V194"/>
+    ${nsBlockContact(`${prefix}-c-mc1-no-rl`, O(440), 194, 234, "no", "MC1")}
+    <path id="${prefix}-w-mc1aux-rl-bot" class="wire ctrl" d="M${O(440)} 238 V480"/>
+    ${nsBlockCoil(`${prefix}-lamp-rl`, O(440), 500, "RL", { cls: "lamp-rl" })}
+    <path id="${prefix}-w-rl-ret" class="wire ctrl" d="M${O(440)} 520 V560"/>
+    ${nsJunctionDot(O(440), 560)}
+
+    <path id="${prefix}-w-pb2-top" class="wire ctrl" d="M${O(490)} 100 V194"/>
+    ${nsBlockContactPB(`${prefix}-c-pb2`, O(490), 194, 234, "no", "PB2", { color: "#16a34a" })}
+    <path id="${prefix}-w-pb2-x1-link" class="wire ctrl" d="M${O(490)} 238 V290"/>
+    ${nsBlockContact(`${prefix}-c-x1aux-m2`, O(490), 290, 330, "no", "X1")}
+    <path id="${prefix}-w-pb2-x2-link" class="wire ctrl" d="M${O(490)} 334 V386"/>
+    ${nsBlockContact(`${prefix}-c-x2aux-m2`, O(490), 386, 426, "no", "X2")}
+    <path id="${prefix}-w-pb2-chain-drop" class="wire ctrl" d="M${O(490)} 430 V442"/>
+
+    <path id="${prefix}-w-t2aux-top" class="wire ctrl" d="M${O(540)} 100 V194"/>
+    ${nsBlockContact(`${prefix}-c-t2aux`, O(540), 194, 234, "no", "T2")}
+    <path id="${prefix}-w-t2aux-drop" class="wire ctrl" d="M${O(540)} 238 V442"/>
+
+    ${nsJunctionDot(O(490), 442)}${nsJunctionDot(O(540), 442)}
+    <path id="${prefix}-w-mB-tie" class="wire ctrl" d="M${O(490)} 442 H${O(540)}"/>
+
+    <path id="${prefix}-w-mc2-feed" class="wire ctrl" d="M${O(490)} 442 V480"/>
+    ${nsBlockCoil(`${prefix}-coil-mc2`, O(490), 500, "MC2")}
+    <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(490)} 520 V560"/>
+    ${nsJunctionDot(O(490), 560)}
+
+    <path id="${prefix}-w-t2coil-feed" class="wire ctrl" d="M${O(540)} 442 V480"/>
+    ${nsBlockCoil(`${prefix}-coil-t2`, O(540), 500, "T2", { sub: "3.0s", subId: `${prefix}-t2-disp`, subColor: "#dc2626" })}
+    <path id="${prefix}-w-t2coil-ret" class="wire ctrl" d="M${O(540)} 520 V560"/>
+    ${nsJunctionDot(O(540), 560)}
+
+    <path id="${prefix}-w-mc2aux-gl-top" class="wire ctrl" d="M${O(590)} 100 V194"/>
+    ${nsBlockContact(`${prefix}-c-mc2-no-gl`, O(590), 194, 234, "no", "MC2")}
+    <path id="${prefix}-w-mc2aux-gl-bot" class="wire ctrl" d="M${O(590)} 238 V480"/>
+    ${nsBlockCoil(`${prefix}-lamp-gl`, O(590), 500, "GL", { cls: "lamp-gl" })}
+    <path id="${prefix}-w-gl-ret" class="wire ctrl" d="M${O(590)} 520 V560"/>
+    ${nsJunctionDot(O(590), 560)}
+
+    <path id="${prefix}-w-t1delay-top" class="wire ctrl" d="M${O(640)} 100 V194"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t1-gate`, O(640), 194, 234, "T1")}
+    <path id="${prefix}-w-t1delay-drop" class="wire ctrl" d="M${O(640)} 238 V250"/>
+
+    <path id="${prefix}-w-t2delay-top" class="wire ctrl" d="M${O(690)} 100 V194"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t2-gate`, O(690), 194, 234, "T2")}
+    <path id="${prefix}-w-t2delay-drop" class="wire ctrl" d="M${O(690)} 238 V250"/>
+
+    ${nsJunctionDot(O(640), 250)}
+    <path id="${prefix}-w-wl-tie" class="wire ctrl" d="M${O(640)} 250 H${O(690)}"/>
+
+    <path id="${prefix}-w-wl-feed" class="wire ctrl" d="M${O(640)} 250 V480"/>
+    ${nsBlockCoil(`${prefix}-lamp-wl`, O(640), 500, "WL", { cls: "lamp-wl" })}
+    <path id="${prefix}-w-wl-ret" class="wire ctrl" d="M${O(640)} 520 V560"/>
+
+    <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 560 H${O(690)}"/>
+  `;
+}
+
 // 05번 도면 전용 제어회로: 참고 회로도 그대로 — 병합 게이트가 X/T를 직결 급전하고, T의 b접점이
 // FR코일을 게이트(한시 완료 전까지만 FR 점멸)하며, FR의 b접점이 MC1을, FR의 a접점과 T의 a접점이
 // 병렬로 MC2를 게이트한다(점멸 중엔 MC1/MC2가 번갈아, T 완료 후에는 MC2가 영구 ON으로 유지).
@@ -7668,23 +7807,23 @@ function nsControlCircuitSVG6(prefix, coilX) {
   if (ctrlSlot17) ctrlSlot17.innerHTML = nsControlCircuitSVG17("ns17", 405);
 })();
 
-// 18번: 주회로 + 01번과 동일한 제어회로
-for (let ns_i = 18; ns_i <= 18; ns_i++) {
-  const nsSlot = document.getElementById(`ns${ns_i}-main-circuit-slot`);
-  if (nsSlot) nsSlot.innerHTML = nsMainCircuitSVG(`ns${ns_i}`, { placeholder: false });
-  const ctrlSlotN = document.getElementById(`ns${ns_i}-ctrl-circuit-slot`);
-  if (ctrlSlotN) ctrlSlotN.innerHTML = nsControlCircuitSVG(`ns${ns_i}`, 405);
-}
+// 18번: 주회로는 공용 템플릿, 제어회로는 시퀀스도에 맞춘 전용 결선(nsControlCircuitSVG18)
+(function () {
+  const nsSlot18 = document.getElementById("ns18-main-circuit-slot");
+  if (nsSlot18) nsSlot18.innerHTML = nsMainCircuitSVG("ns18", { placeholder: false, f2EndX: 1045, f2Y: 560, eocrCoilY: 500 });
+  const ctrlSlot18 = document.getElementById("ns18-ctrl-circuit-slot");
+  if (ctrlSlot18) ctrlSlot18.innerHTML = nsControlCircuitSVG18("ns18", 405);
+})();
 
 // 01번(및 07~18번 공용)/02/03/04/05/06번 각각 독립된 조작반 입력(MCCB/EOCR/SS/FLS/PB0/PB1).
 // 도면을 전환해도 서로 영향을 주지 않도록 입력 자체를 도면별로 분리해서 보관한다.
 function ns_blankInput() { return { mccb: false, eocr: false, ssMode: "manual", fls: false, pb0: false, pb1: false, pb2: false, ls1: false, ls2: false }; }
-function ns_inputKeyFor(dNum) { return (dNum === "02" || dNum === "03" || dNum === "04" || dNum === "05" || dNum === "06" || dNum === "09" || dNum === "10" || dNum === "11" || dNum === "12" || dNum === "13" || dNum === "14" || dNum === "15" || dNum === "16" || dNum === "17") ? dNum : "01"; }
+function ns_inputKeyFor(dNum) { return (dNum === "02" || dNum === "03" || dNum === "04" || dNum === "05" || dNum === "06" || dNum === "09" || dNum === "10" || dNum === "11" || dNum === "12" || dNum === "13" || dNum === "14" || dNum === "15" || dNum === "16" || dNum === "17" || dNum === "18") ? dNum : "01"; }
 function ns_bucket(key) { return ns_state.inputs[ns_inputKeyFor(key)]; }
 function ns_curInput() { return ns_bucket(currentDrawing()); }
 
 let ns_state = {
-  inputs: { "01": ns_blankInput(), "02": ns_blankInput(), "03": ns_blankInput(), "04": ns_blankInput(), "05": ns_blankInput(), "06": ns_blankInput(), "09": ns_blankInput(), "10": ns_blankInput(), "11": ns_blankInput(), "12": ns_blankInput(), "13": ns_blankInput(), "14": ns_blankInput(), "15": ns_blankInput(), "16": ns_blankInput(), "17": ns_blankInput() },
+  inputs: { "01": ns_blankInput(), "02": ns_blankInput(), "03": ns_blankInput(), "04": ns_blankInput(), "05": ns_blankInput(), "06": ns_blankInput(), "09": ns_blankInput(), "10": ns_blankInput(), "11": ns_blankInput(), "12": ns_blankInput(), "13": ns_blankInput(), "14": ns_blankInput(), "15": ns_blankInput(), "16": ns_blankInput(), "17": ns_blankInput(), "18": ns_blankInput() },
   tOn: false, tElapsed: 0, tCoil: false, xPrev: false, frState: false, frElapsed: 0, frTotalElapsed: 0,
   // 02번 도면 전용 상태(EOCR 보조접점→YL/BZ 직접, X+T한시→FR점멸→MC1/MC2): 다른 도면과 완전히 분리
   xHold2: false, tOn2: false, tElapsed2: 0, tCoil2: false, frState2: false, frElapsed2: 0, frTotalElapsed2: 0, frGate2: false,
@@ -7747,7 +7886,13 @@ let ns_state = {
   // 합류 후 X1보조·X2보조를 차례로 직렬 거쳐야 MC1·T1을 자기유지 구동; 모터2는 PB2·T2순시 병합이
   // T1한시접점을 거친 뒤 MC2 직결·WL·T2 각각 T2한시접점으로 구동): 다른 도면과 완전히 분리
   t1Hold17: false, t2Hold17: false, t1Gate17: false, t2Gate17: false,
-  t1Elapsed17: 0, t1OnContact17: false, t2Elapsed17: 0, t2OnContact17: false
+  t1Elapsed17: 0, t1OnContact17: false, t2Elapsed17: 0, t2OnContact17: false,
+  // 18번 도면 전용 상태(LS1·LS2가 X1·X2 보조계전기를 직결 급전; 모터1은 PB1·X1보조·X2보조
+  // 직렬 합류와 T1 자신의 순시a접점(자기유지)이 병렬 합류해 MC1·T1을 구동; 모터2는 PB2·X1·X2
+  // 직렬 합류와 T2 자신의 순시a접점(자기유지)이 병렬 합류해 MC2·T2를 구동; WL은 T1·T2 한시a접점의
+  // 병렬 합류로 구동): 다른 도면과 완전히 분리
+  t1Hold18: false, t2Hold18: false, t1Gate18: false, t2Gate18: false,
+  t1Elapsed18: 0, t1OnContact18: false, t2Elapsed18: 0, t2OnContact18: false
 };
 
 function ns_toggle(key) { const b = ns_curInput(); b[key] = !b[key]; ns_updateUI(); }
@@ -7768,6 +7913,7 @@ function ns_resetAll() {
   ns_state.inputs["15"] = ns_blankInput();
   ns_state.inputs["16"] = ns_blankInput();
   ns_state.inputs["17"] = ns_blankInput();
+  ns_state.inputs["18"] = ns_blankInput();
   ns_state.tOn = false; ns_state.tElapsed = 0; ns_state.tCoil = false; ns_state.xPrev = false;
   ns_state.frState = false; ns_state.frElapsed = 0; ns_state.frTotalElapsed = 0;
   ns_state.xHold2 = false; ns_state.tOn2 = false; ns_state.tElapsed2 = 0; ns_state.tCoil2 = false;
@@ -7802,6 +7948,8 @@ function ns_resetAll() {
   ns_state.t1Elapsed16 = 0; ns_state.t1OnContact16 = false; ns_state.t2Elapsed16 = 0; ns_state.t2OnContact16 = false;
   ns_state.t1Hold17 = false; ns_state.t2Hold17 = false; ns_state.t1Gate17 = false; ns_state.t2Gate17 = false;
   ns_state.t1Elapsed17 = 0; ns_state.t1OnContact17 = false; ns_state.t2Elapsed17 = 0; ns_state.t2OnContact17 = false;
+  ns_state.t1Hold18 = false; ns_state.t2Hold18 = false; ns_state.t1Gate18 = false; ns_state.t2Gate18 = false;
+  ns_state.t1Elapsed18 = 0; ns_state.t1OnContact18 = false; ns_state.t2Elapsed18 = 0; ns_state.t2OnContact18 = false;
   ns_updateUI();
 }
 
@@ -7824,7 +7972,7 @@ function ns_updateUI() {
   const dNum = (typeof currentDrawing === "function") ? currentDrawing() : "01";
 
   // 01번(및 07/08/11~18번 공용)/02/03/04/05/06/09/10번은 각각 독립된 조작반 입력을 사용한다 (도면 전환 시 서로 영향 없음).
-  const in1 = ns_bucket("01"), in2 = ns_bucket("02"), in3 = ns_bucket("03"), in4 = ns_bucket("04"), in5 = ns_bucket("05"), in6 = ns_bucket("06"), in9 = ns_bucket("09"), in10 = ns_bucket("10"), in11 = ns_bucket("11"), in12 = ns_bucket("12"), in13 = ns_bucket("13"), in14 = ns_bucket("14"), in15 = ns_bucket("15"), in16 = ns_bucket("16"), in17 = ns_bucket("17");
+  const in1 = ns_bucket("01"), in2 = ns_bucket("02"), in3 = ns_bucket("03"), in4 = ns_bucket("04"), in5 = ns_bucket("05"), in6 = ns_bucket("06"), in9 = ns_bucket("09"), in10 = ns_bucket("10"), in11 = ns_bucket("11"), in12 = ns_bucket("12"), in13 = ns_bucket("13"), in14 = ns_bucket("14"), in15 = ns_bucket("15"), in16 = ns_bucket("16"), in17 = ns_bucket("17"), in18 = ns_bucket("18");
   const curIn = ns_bucket(dNum);
   const isAuto = curIn.ssMode === "auto";
   const isMan = curIn.ssMode === "manual";
@@ -7861,7 +8009,7 @@ function ns_updateUI() {
   bPb1.classList.toggle("active", curIn.pb1);
   const bPb2 = document.getElementById("ns-btnPb2");
   bPb2.classList.toggle("active", curIn.pb2);
-  bPb2.style.display = (dNum === "10" || dNum === "11" || dNum === "12" || dNum === "13" || dNum === "14" || dNum === "15" || dNum === "16" || dNum === "17") ? "" : "none";
+  bPb2.style.display = (dNum === "10" || dNum === "11" || dNum === "12" || dNum === "13" || dNum === "14" || dNum === "15" || dNum === "16" || dNum === "17" || dNum === "18") ? "" : "none";
 
   const pwr = in1.mccb;
   const ctrl = pwr && !in1.eocr;
@@ -8377,6 +8525,42 @@ function ns_updateUI() {
   const wlOn17 = mBGated17 && ns_state.t2OnContact17;
   const glOn17 = mc2Coil17;
 
+  // 18번 도면 전용: EOCR(nc)+PB0(nc) 직렬이 모선을 게이트한다. LS1·LS2가 각각 X1·X2 보조계전기
+  // 코일을 직결 급전한다(자기유지 없음). 모터1은 PB1(순시a접점)·X1보조a접점·X2보조a접점이 차례로
+  // 직렬 합류한 신호와, T1 자신의 순시a접점(자기유지)이 병렬로 합류해 MC1·T1을 동시에 직결
+  // 구동한다. RL은 MC1의 순시a접점이 직결 구동한다. 모터2는 PB2·X1·X2 동일 구조의 직렬 합류와
+  // T2 자신의 순시a접점(자기유지)이 병렬 합류해 MC2·T2를 구동하며, GL은 MC2의 순시a접점이 직결
+  // 구동한다. WL은 T1·T2의 한시a접점이 병렬로 합류해 구동(둘 중 하나라도 한시 완료 시 점등).
+  // 01~17번과 완전히 분리된 전용 로직.
+  const pwr18 = in18.mccb;
+  const ctrl18 = pwr18 && !in18.eocr;
+  const eocrTrip18 = pwr18 && in18.eocr;
+  const eocrOn18 = eocrTrip18;
+  const busOn18 = ctrl18 && !in18.pb0;
+  const x1Coil18 = busOn18 && !!in18.ls1;
+  const x2Coil18 = busOn18 && !!in18.ls2;
+  const m1ChainRaw18 = busOn18 && !!in18.pb1;
+  const m1ChainAfterX118 = m1ChainRaw18 && x1Coil18;
+  const m1BranchOut18 = m1ChainAfterX118 && x2Coil18;
+  const mc1Coil18 = m1BranchOut18 || ns_state.t1Hold18;
+  const t1Coil18 = mc1Coil18;
+  ns_state.t1Hold18 = t1Coil18;
+  const t1Gate18 = t1Coil18;
+  if (!t1Gate18) { ns_state.t1Elapsed18 = 0; ns_state.t1OnContact18 = false; }
+  ns_state.t1Gate18 = t1Gate18;
+  const rlOn18 = mc1Coil18;
+  const m2ChainRaw18 = busOn18 && !!in18.pb2;
+  const m2ChainAfterX118 = m2ChainRaw18 && x1Coil18;
+  const m2BranchOut18 = m2ChainAfterX118 && x2Coil18;
+  const mc2Coil18 = m2BranchOut18 || ns_state.t2Hold18;
+  const t2Coil18 = mc2Coil18;
+  ns_state.t2Hold18 = t2Coil18;
+  const t2Gate18 = t2Coil18;
+  if (!t2Gate18) { ns_state.t2Elapsed18 = 0; ns_state.t2OnContact18 = false; }
+  ns_state.t2Gate18 = t2Gate18;
+  const glOn18 = mc2Coil18;
+  const wlOn18 = busOn18 && (ns_state.t1OnContact18 || ns_state.t2OnContact18);
+
   const s = { pwr, ctrl, isAuto, isMan, frCoil, ylOn, bzOn, flsCoilOn, xCoil, manHold, mc1Coil, mc2Coil, f2Id, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
   const s7 = { pwr, ctrl, isAuto: isAuto7, isMan: isMan7, eocrTrip7, ylOn: ylOn7, bzOn: bzOn7, flsCoilOn: flsCoilOn7, xAuto7, xCoil: xCoil7, manualHold7, frCoil: frCoil7, mc1Coil: mc1Coil7, mc2Coil: mc2Coil7, f2Id: `ns7-w-f2`, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
   const s8 = { pwr, ctrl, isAuto: isAuto8v, isMan: isMan8v, eocrTrip8, eocrOn: eocrOn8, ylOn: ylOn8, bzOn: bzOn8, flsCoilOn: flsCoilOn8, xCoil: xCoil8, frCoil: frCoil8, mc1Coil: mc1Coil8, mc2Coil: mc2Coil8, f2Id: `ns8-w-f2`, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
@@ -8389,6 +8573,7 @@ function ns_updateUI() {
   const s15 = { pwr: pwr15, ctrl: ctrl15, busOn: busOn15, eocr: in15.eocr, eocrTrip: eocrTrip15, eocrOn: eocrOn15, pb0: in15.pb0, pb1: in15.pb1, pb2: in15.pb2, ls1: in15.ls1, ls2: in15.ls2, mAMergeRaw: mAMergeRaw15, mBMergeRaw: mBMergeRaw15, t1Gate: t1Gate15, t2Gate: t2Gate15, t1OnContact: ns_state.t1OnContact15, t2OnContact: ns_state.t2OnContact15, x1Coil: x1Coil15, x2Coil: x2Coil15, mc1Coil: mc1Coil15, mc2Coil: mc2Coil15, wlOn: wlOn15, rlOn: rlOn15, glOn: glOn15, f2Id: `ns15-w-f2` };
   const s16 = { pwr: pwr16, ctrl: ctrl16, busOn: busOn16, eocr: in16.eocr, eocrTrip: eocrTrip16, eocrOn: eocrOn16, pb0: in16.pb0, pb1: in16.pb1, pb2: in16.pb2, ls1: in16.ls1, ls2: in16.ls2, mAMergeRaw: mAMergeRaw16, mBMergeRaw: mBMergeRaw16, mBGated: mBGated16, t1Gate: t1Gate16, t2Gate: t2Gate16, t1OnContact: ns_state.t1OnContact16, t2OnContact: ns_state.t2OnContact16, x1Coil: x1Coil16, x2Coil: x2Coil16, mc1Coil: mc1Coil16, mc2Coil: mc2Coil16, wlOn: wlOn16, rlOn: rlOn16, glOn: glOn16, f2Id: `ns16-w-f2` };
   const s17 = { pwr: pwr17, ctrl: ctrl17, busOn: busOn17, eocr: in17.eocr, eocrTrip: eocrTrip17, eocrOn: eocrOn17, pb0: in17.pb0, pb1: in17.pb1, pb2: in17.pb2, ls1: in17.ls1, ls2: in17.ls2, mATier1Raw: mATier1Raw17, mATier2Raw: mATier2Raw17, mAMergeRaw: mAMergeRaw17, mBMergeRaw: mBMergeRaw17, mBGated: mBGated17, t1Gate: t1Gate17, t2Gate: t2Gate17, t1OnContact: ns_state.t1OnContact17, t2OnContact: ns_state.t2OnContact17, x1Coil: x1Coil17, x2Coil: x2Coil17, mc1Coil: mc1Coil17, mc2Coil: mc2Coil17, wlOn: wlOn17, rlOn: rlOn17, glOn: glOn17, f2Id: `ns17-w-f2` };
+  const s18 = { pwr: pwr18, ctrl: ctrl18, busOn: busOn18, eocr: in18.eocr, eocrTrip: eocrTrip18, eocrOn: eocrOn18, pb0: in18.pb0, pb1: in18.pb1, pb2: in18.pb2, ls1: in18.ls1, ls2: in18.ls2, m1ChainRaw: m1ChainRaw18, m1ChainAfterX1: m1ChainAfterX118, m1BranchOut: m1BranchOut18, m2ChainRaw: m2ChainRaw18, m2ChainAfterX1: m2ChainAfterX118, m2BranchOut: m2BranchOut18, t1Gate: t1Gate18, t2Gate: t2Gate18, t1OnContact: ns_state.t1OnContact18, t2OnContact: ns_state.t2OnContact18, x1Coil: x1Coil18, x2Coil: x2Coil18, mc1Coil: mc1Coil18, mc2Coil: mc2Coil18, wlOn: wlOn18, rlOn: rlOn18, glOn: glOn18, f2Id: `ns18-w-f2` };
   const s2 = { pwr: pwr2, ctrl: ctrl2, isAuto: isAuto2v, isMan: isMan2v, eocrTrip2, ylOn: ylOn2, bzOn: bzOn2, flsCoilOn: flsCoilOn2, xAuto2, xCoil: xCoil2, manualHold2, frCoil: frCoil2, mc1Coil: mc1Coil2, mc2Coil: mc2Coil2, f2Id, pb0: in2.pb0, pb1: in2.pb1, eocr: in2.eocr, fls: in2.fls };
   const s3 = { pwr: pwr3, ctrl: ctrl3, isAuto: isAuto3v, isMan: isMan3v, eocrTrip3, ylOn: ylOn3, bzOn: bzOn3, flsCoilOn: flsCoilOn3, xAuto3, xCoil: xCoil3, manualHold3, frCoil: frCoil3, mc1Coil: mc1Coil3, mc2Coil: mc2Coil3, f2Id, pb0: in3.pb0, pb1: in3.pb1, eocr: in3.eocr, fls: in3.fls };
   const s4 = { pwr: pwr4, ctrl: ctrl4, isAuto: isAuto4v, isMan: isMan4v, eocrTrip4, ylOn: ylOn4, bzOn: bzOn4, flsCoilOn: flsCoilOn4, xAuto4, xCoil: xCoil4, manualHold4, frCoil: frCoil4, mc1Coil: mc1Coil4, mc2Coil: mc2Coil4, f2Id, pb0: in4.pb0, pb1: in4.pb1, eocr: in4.eocr, fls: in4.fls };
@@ -8443,6 +8628,9 @@ function ns_updateUI() {
   } else if (dNum === "17") {
     ns_applyMainCircuitVisuals(prefix, s17);
     ns_applyControlVisuals17(prefix, s17);
+  } else if (dNum === "18") {
+    ns_applyMainCircuitVisuals(prefix, s18);
+    ns_applyControlVisuals18(prefix, s18);
   } else {
     ns_applyMainCircuitVisuals(prefix, s);
     ns_applyControlVisuals(prefix, s);
@@ -8687,6 +8875,22 @@ function ns_updateUI() {
     const t2Disp17 = document.getElementById(`${prefix}-t2-disp`);
     if (t2Disp17) t2Disp17.textContent = t2Gate17 ? `${ns_state.t2Elapsed17.toFixed(1)}/${tSet.toFixed(1)}s` : `${tSet.toFixed(1)}s`;
     document.getElementById("ns-t-prog").textContent = `(${ns_state.t1Elapsed17.toFixed(1)}s / ${tSet.toFixed(1)}s)`;
+    document.getElementById("ns-fr-prog").textContent = `(0.0s / ${frSet.toFixed(1)}s)`;
+  } else if (dNum === "18") {
+    ns_setText("ns-st-eocr", eocrTrip18 ? "트립" : (pwr18 ? "ON" : "OFF"), pwr18);
+    ns_setText("ns-st-fr", "OFF", false);
+    ns_setText("ns-st-fls", "OFF", false);
+    ns_setText("ns-st-x", x1Coil18 ? "ON" : "OFF", x1Coil18);
+    ns_setText("ns-st-t", ns_state.t1OnContact18 ? "ON(완료)" : (t1Gate18 ? `계시중(${ns_state.t1Elapsed18.toFixed(1)}s)` : "OFF"), t1Gate18);
+    ns_setText("ns-st-x2", x2Coil18 ? "ON" : "OFF", x2Coil18);
+    ns_setText("ns-st-t2", ns_state.t2OnContact18 ? "ON(완료)" : (t2Gate18 ? `계시중(${ns_state.t2Elapsed18.toFixed(1)}s)` : "OFF"), t2Gate18);
+    ns_setText("ns-st-mc1", mc1Coil18 ? "ON" : "OFF", mc1Coil18);
+    ns_setText("ns-st-mc2", mc2Coil18 ? "ON" : "OFF", mc2Coil18);
+    const t1Disp18 = document.getElementById(`${prefix}-t1-disp`);
+    if (t1Disp18) t1Disp18.textContent = t1Gate18 ? `${ns_state.t1Elapsed18.toFixed(1)}/${tSet.toFixed(1)}s` : `${tSet.toFixed(1)}s`;
+    const t2Disp18 = document.getElementById(`${prefix}-t2-disp`);
+    if (t2Disp18) t2Disp18.textContent = t2Gate18 ? `${ns_state.t2Elapsed18.toFixed(1)}/${tSet.toFixed(1)}s` : `${tSet.toFixed(1)}s`;
+    document.getElementById("ns-t-prog").textContent = `(${ns_state.t1Elapsed18.toFixed(1)}s / ${tSet.toFixed(1)}s)`;
     document.getElementById("ns-fr-prog").textContent = `(0.0s / ${frSet.toFixed(1)}s)`;
   } else {
     ns_setText("ns-st-eocr", pwr ? "ON" : "OFF", pwr);
@@ -10184,6 +10388,100 @@ function ns_applyControlVisuals17(prefix, s) {
   ns_setClass(P("-lamp-wl"), "on", s.wlOn);
 }
 
+function ns_applyControlVisuals18(prefix, s) {
+  const P = (n) => `${prefix}${n}`;
+  ns_setClass(P("-w-eocr-a-top"), "live", s.pwr);
+  ns_setClass(P("-w-eocr-no-bot"), "live", s.eocrTrip);
+  ns_setClass(P("-w-yl-top"), "live", s.eocrOn);
+  ns_setClass(P("-w-yl-ret"), "live", s.eocrOn);
+
+  ns_setClass(P("-w-pb0-feed"), "live", s.ctrl);
+  ns_setClass(P("-w-bus-top"), "live", s.busOn);
+
+  ns_setClass(P("-w-ls1-top"), "live", s.busOn);
+  ns_setClass(P("-w-x1coil-feed"), "live", s.x1Coil);
+  ns_setClass(P("-w-x1coil-ret"), "live", s.x1Coil);
+
+  ns_setClass(P("-w-ls2-top"), "live", s.busOn);
+  ns_setClass(P("-w-x2coil-feed"), "live", s.x2Coil);
+  ns_setClass(P("-w-x2coil-ret"), "live", s.x2Coil);
+
+  ns_setClass(P("-w-pb1-top"), "live", s.busOn);
+  ns_setClass(P("-w-pb1-x1-link"), "live", s.m1ChainRaw);
+  ns_setClass(P("-w-pb1-x2-link"), "live", s.m1ChainAfterX1);
+  ns_setClass(P("-w-pb1-chain-drop"), "live", s.m1BranchOut);
+
+  ns_setClass(P("-w-t1aux-top"), "live", s.busOn);
+  ns_setClass(P("-w-t1aux-drop"), "live", s.t1Gate);
+
+  ns_setClass(P("-w-mA-tie"), "live", s.mc1Coil);
+  ns_setClass(P("-w-mc1-feed"), "live", s.mc1Coil);
+  ns_setClass(P("-w-mc1-ret"), "live", s.mc1Coil);
+  ns_setClass(P("-w-t1coil-feed"), "live", s.t1Gate);
+  ns_setClass(P("-w-t1coil-ret"), "live", s.t1Gate);
+
+  ns_setClass(P("-w-mc1aux-rl-top"), "live", s.busOn);
+  ns_setClass(P("-w-mc1aux-rl-bot"), "live", s.rlOn);
+  ns_setClass(P("-w-rl-ret"), "live", s.rlOn);
+
+  ns_setClass(P("-w-pb2-top"), "live", s.busOn);
+  ns_setClass(P("-w-pb2-x1-link"), "live", s.m2ChainRaw);
+  ns_setClass(P("-w-pb2-x2-link"), "live", s.m2ChainAfterX1);
+  ns_setClass(P("-w-pb2-chain-drop"), "live", s.m2BranchOut);
+
+  ns_setClass(P("-w-t2aux-top"), "live", s.busOn);
+  ns_setClass(P("-w-t2aux-drop"), "live", s.t2Gate);
+
+  ns_setClass(P("-w-mB-tie"), "live", s.mc2Coil);
+  ns_setClass(P("-w-mc2-feed"), "live", s.mc2Coil);
+  ns_setClass(P("-w-mc2-ret"), "live", s.mc2Coil);
+  ns_setClass(P("-w-t2coil-feed"), "live", s.t2Gate);
+  ns_setClass(P("-w-t2coil-ret"), "live", s.t2Gate);
+
+  ns_setClass(P("-w-mc2aux-gl-top"), "live", s.busOn);
+  ns_setClass(P("-w-mc2aux-gl-bot"), "live", s.glOn);
+  ns_setClass(P("-w-gl-ret"), "live", s.glOn);
+
+  ns_setClass(P("-w-t1delay-top"), "live", s.busOn);
+  ns_setClass(P("-w-t1delay-drop"), "live", s.t1OnContact);
+  ns_setClass(P("-w-t2delay-top"), "live", s.busOn);
+  ns_setClass(P("-w-t2delay-drop"), "live", s.t2OnContact);
+  ns_setClass(P("-w-wl-tie"), "live", s.t1OnContact || s.t2OnContact);
+  ns_setClass(P("-w-wl-feed"), "live", s.wlOn);
+  ns_setClass(P("-w-wl-ret"), "live", s.wlOn);
+
+  ns_setClass(P("-w-ret-bus"), "live", s.pwr);
+
+  ns_setClass(P("-c-eocr-nc"), "open", s.eocr);
+  ns_setClass(P("-c-eocr-no"), "closed", s.eocr);
+  ns_setClass(P("-c-pb0"), "open", s.pb0);
+  ns_setClass(P("-c-ls1"), "closed", s.ls1);
+  ns_setClass(P("-c-ls2"), "closed", s.ls2);
+  ns_setClass(P("-c-pb1"), "closed", s.pb1);
+  ns_setClass(P("-c-x1aux-m1"), "closed", s.x1Coil);
+  ns_setClass(P("-c-x2aux-m1"), "closed", s.x2Coil);
+  ns_setClass(P("-c-t1aux"), "closed", s.t1Gate);
+  ns_setClass(P("-c-mc1-no-rl"), "closed", s.mc1Coil);
+  ns_setClass(P("-c-pb2"), "closed", s.pb2);
+  ns_setClass(P("-c-x1aux-m2"), "closed", s.x1Coil);
+  ns_setClass(P("-c-x2aux-m2"), "closed", s.x2Coil);
+  ns_setClass(P("-c-t2aux"), "closed", s.t2Gate);
+  ns_setClass(P("-c-mc2-no-gl"), "closed", s.mc2Coil);
+  ns_setClass(P("-c-t1-gate"), "closed", s.t1OnContact);
+  ns_setClass(P("-c-t2-gate"), "closed", s.t2OnContact);
+
+  ns_setClass(P("-lamp-yl"), "on", s.eocrOn);
+  ns_setClass(P("-coil-x1"), "on", s.x1Coil);
+  ns_setClass(P("-coil-x2"), "on", s.x2Coil);
+  ns_setClass(P("-coil-mc1"), "on", s.mc1Coil);
+  ns_setClass(P("-coil-t1"), "on", s.t1Gate);
+  ns_setClass(P("-coil-mc2"), "on", s.mc2Coil);
+  ns_setClass(P("-coil-t2"), "on", s.t2Gate);
+  ns_setClass(P("-lamp-rl"), "on", s.rlOn);
+  ns_setClass(P("-lamp-gl"), "on", s.glOn);
+  ns_setClass(P("-lamp-wl"), "on", s.wlOn);
+}
+
 setInterval(() => {
   const tSet = parseFloat(document.getElementById("ns-tSetInput").value) || 3;
   const frSet = parseFloat(document.getElementById("ns-frSetInput").value) || 1;
@@ -10540,6 +10838,23 @@ setInterval(() => {
     dirty = true;
     if (ns_state.t2Elapsed17 >= tSet) {
       ns_state.t2OnContact17 = true;
+    }
+  }
+  // 18번 도면 전용 T1/T2 한시 타이머: T1은 (PB1·X1·X2 직렬 OR T1자기유지) 병합 코일이, T2는
+  // (PB2·X1·X2 직렬 OR T2자기유지) 병합 코일이 여자되는 동안 계시하여 3.0초 후 각자의 한시
+  // a접점을 닫는다(두 접점이 병렬 합류해 WL을 구동).
+  if (ns_state.t1Gate18 && !ns_state.t1OnContact18) {
+    ns_state.t1Elapsed18 = Math.min(tSet, (ns_state.t1Elapsed18 || 0) + 0.1);
+    dirty = true;
+    if (ns_state.t1Elapsed18 >= tSet) {
+      ns_state.t1OnContact18 = true;
+    }
+  }
+  if (ns_state.t2Gate18 && !ns_state.t2OnContact18) {
+    ns_state.t2Elapsed18 = Math.min(tSet, (ns_state.t2Elapsed18 || 0) + 0.1);
+    dirty = true;
+    if (ns_state.t2Elapsed18 >= tSet) {
+      ns_state.t2OnContact18 = true;
     }
   }
   if (dirty) ns_updateUI();
