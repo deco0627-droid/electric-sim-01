@@ -223,13 +223,6 @@
     #sheet-sim .label { font-size:13px; font-weight:700; fill:#0f172a; }
     #sheet-sim .sub-label { font-size:11px; font-weight:600; fill:#475569; }
 
-    /* 02번 도면 보조회로: 선 굵기를 절반으로 얇게 */
-    #ns2-ctrl-circuit-slot .wire { stroke-width:1.1; }
-    #ns2-ctrl-circuit-slot .wire.live { stroke-width:1.5; }
-    #ns2-ctrl-circuit-slot .contact-bar { stroke-width:1.25; }
-    #ns2-ctrl-circuit-slot .coil-circle { stroke-width:1; }
-    #ns2-ctrl-circuit-slot .pin-dot { stroke-width:1; }
-
     #sheet-sim .status-bar {
       font-size:13px; color:#334155; display:flex; gap:16px; flex-wrap:wrap; background:#fff;
       padding:8px 14px; border-radius:8px; border:1px solid var(--ns-border); width:100%;
@@ -5395,7 +5388,6 @@ function nsControlCircuitSVG2(prefix, coilX) {
     <path id="${prefix}-w-x-hold-top" class="wire ctrl" d="M${O(330)} 275 H${O(398)} V291"/>
     ${nsBlockContact(`${prefix}-c-x-hold`, O(398), 295, 335, "no", "X")}
     <path id="${prefix}-w-x-hold-bot" class="wire ctrl" d="M${O(398)} 339 V358 H${O(330)}"/>
-    ${nsJunctionDot(O(398), 358)}
 
     <path id="${prefix}-w-manhold-col" class="wire ctrl" d="M${O(330)} 339 V358"/>
     ${nsJunctionDot(O(330), 358)}
