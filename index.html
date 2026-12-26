@@ -11426,7 +11426,10 @@ function ptBuildGraph() {
   if (ptState.ssMode === "auto") uf.union("TB5_L:6T", "TB5_L:7T");   // SS-A
   if (ptState.ssMode === "manual") uf.union("TB5_L:6T", "TB5_L:8T"); // SS-M
 
-  // 6. EOCR 내부 공통(10-11) & 접점(4 NC, 5 NO)
+  // 6. EOCR 주회로 발열체 통과선(1-7, 2-8, 3-9, 항상 통전) & 내부 공통(10-11) & 접점(4 NC, 5 NO)
+  uf.union("EOCR:1", "EOCR:7");
+  uf.union("EOCR:2", "EOCR:8");
+  uf.union("EOCR:3", "EOCR:9");
   uf.union("EOCR:10", "EOCR:11");
   if (!ptState.eocrTrip) uf.union("EOCR:4", "EOCR:10");
   else uf.union("EOCR:5", "EOCR:10");
