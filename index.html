@@ -3596,16 +3596,20 @@ function nsBlockContactPB(id, x, y1, y2, type, label, opts = {}) {
 }
 
 // 가로형 PB(누름버튼) 접점: 세로형 PB와 같은 스텁 스타일을 90도 눕힌 형태 (10번 PB0 등)
+// opts.below: 핀(과 연결선)은 중심선에 그대로 두고, 접점 기호(바/레버/라벨)만 중심선 아래로 내림
 function nsBlockContactPBH(id, x1, x2, y, type, label, opts = {}) {
   const barClass = type === "nc" ? "nc-bar" : "no-bar";
   const midX = (x1 + x2) / 2;
   const fill = opts.color ? ` fill="${opts.color}"` : "";
+  const by = opts.below ? y + 8 : y;
+  const stemY2 = opts.below ? by + 8 : y - 8;
+  const labelY = opts.below ? by + 14 : y - 14;
   return `${nsPinDot(x1, y)}${nsPinDot(x2, y)}
     <g id="${id}" class="contact-bar ${barClass}">
-      <line x1="${x1 + 3}" y1="${y}" x2="${x2 - 3}" y2="${y}"/>
-      <line x1="${midX}" y1="${y}" x2="${midX}" y2="${y - 8}"/>
+      <line x1="${x1 + 3}" y1="${by}" x2="${x2 - 3}" y2="${by}"/>
+      <line x1="${midX}" y1="${by}" x2="${midX}" y2="${stemY2}"/>
     </g>
-    <text x="${midX}" y="${y - 14}" text-anchor="middle" class="sub-label"${fill}>${label}</text>`;
+    <text x="${midX}" y="${labelY}" text-anchor="middle" class="sub-label"${fill}>${label}</text>`;
 }
 
 // T 한시(온딜레이) 접점: a접점/b접점 모두 ▷ 삼각형, 바 위치로만 구분
@@ -6176,10 +6180,10 @@ function nsControlCircuitSVG10(prefix, coilX) {
     <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(130)} 475 V515"/>
     ${nsJunctionDot(O(130), 515)}
 
-    <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(132)} V108 H${O(140)}"/>
-    ${nsBlockContactPBH(`${prefix}-c-pb0`, O(140), O(200), 108, "nc", "PB0", { color: "#dc2626" })}
-    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 108 V100 H${O(1080)}"/>
-    ${nsPinDot(O(200), 108)}
+    <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(140)}"/>
+    ${nsBlockContactPBH(`${prefix}-c-pb0`, O(140), O(200), 100, "nc", "PB0", { color: "#dc2626", below: true })}
+    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 100 H${O(1080)}"/>
+    ${nsPinDot(O(200), 100)}
     ${nsJunctionDot(O(270), 100)}
     ${nsJunctionDot(O(320), 100)}
     ${nsJunctionDot(O(570), 100)}
