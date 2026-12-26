@@ -6174,9 +6174,9 @@ function nsControlCircuitSVG10(prefix, coilX) {
     <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(130)} 475 V515"/>
     ${nsJunctionDot(O(130), 515)}
 
-    <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(140)}"/>
-    ${nsBlockContactPBH(`${prefix}-c-pb0`, O(140), O(200), 100, "nc", "PB0", { color: "#dc2626" })}
-    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 100 H${O(1080)}"/>
+    <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(132)} V108 H${O(140)}"/>
+    ${nsBlockContactPBH(`${prefix}-c-pb0`, O(140), O(200), 108, "nc", "PB0", { color: "#dc2626" })}
+    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(200)} 108 V100 H${O(1080)}"/>
     ${nsJunctionDot(O(270), 100)}
     ${nsJunctionDot(O(320), 100)}
     ${nsJunctionDot(O(570), 100)}
