@@ -55,13 +55,13 @@
     }
     .panel-layout {
       display: flex; gap: 16px; align-items: safe center; justify-content: center;
-      width: fit-content; max-width: 100%; min-height: 100%; height: auto; margin: auto;
+      width: 100%; max-width: 100%; min-height: 100%; height: auto; margin: auto;
     }
     .side-relay-col { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
     .side-relay-box {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; align-content: start;
       background: #0f172a; padding: 6px; border-radius: 8px; border: 1px solid #334155;
-      width: 274px; max-height: calc(100vh - 86px); overflow-y: auto; -webkit-overflow-scrolling: touch; flex-shrink: 0;
+      width: 274px; max-height: calc(100vh - 86px); max-height: calc(100dvh - 86px); overflow-y: auto; -webkit-overflow-scrolling: touch; flex-shrink: 0;
     }
     .panel-timer {
       display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -87,11 +87,11 @@
       border: 1px solid #475569; border-radius: 4px;
       padding: 2px; display: flex; align-items: center; justify-content: center;
     }
-    .side-seq-col { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; width: 320px; }
+    .side-seq-col { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; width: 420px; }
     .side-seq-header { color: #94a3b8; font-size: 12px; font-weight: 700; padding-left: 2px; }
     .side-seq-box {
       background: #0f172a; padding: 8px; border-radius: 8px; border: 1px solid #334155;
-      width: 320px; max-height: calc(100vh - 86px); overflow: auto; box-sizing: border-box; flex-shrink: 0;
+      width: 420px; max-height: calc(100vh - 86px); max-height: calc(100dvh - 86px); overflow: auto; box-sizing: border-box; flex-shrink: 0;
     }
     .side-seq-box .seq-placeholder { padding: 24px 10px; color: #64748b; font-size: 12px; text-align: center; }
     .side-seq-box svg { width: 100%; height: auto; display: block; background: #fff; border-radius: 6px; }
@@ -108,9 +108,10 @@
     .side-seq-box .coil-circle { fill: #fff; stroke: #0f172a; stroke-width: 2; }
     .side-seq-box .pin-dot { fill: #fff; stroke: #0f172a; stroke-width: 2; }
     .side-seq-box .junction { fill: #0f172a; }
-    .side-seq-box .label { font-size: 13px; font-weight: 700; fill: #0f172a; }
-    .side-seq-box .sub-label { font-size: 11px; font-weight: 600; fill: #475569; }
-    .side-seq-box .pin-num { font-size: 9px; font-weight: 800; fill: #0284c7; }
+    .side-seq-box .label { font-size: 14px; font-weight: 700; fill: #0f172a; }
+    .side-seq-box .sub-label { font-size: 12px; font-weight: 600; fill: #475569; }
+    .side-seq-box .pin-num { font-size: 12px; font-weight: 800; fill: #0284c7; }
+    .side-seq-box .pin-num.editable-label:hover { fill: #ea580c; }
     @media (max-width: 900px) {
       #sheet-panel { align-items: flex-start; justify-content: flex-start; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 6px 28px; }
       .panel-layout {
@@ -143,7 +144,7 @@
 
     svg#board {
       border-radius: 6px; box-shadow: 0 12px 30px rgba(0,0,0,0.35);
-      max-width: calc(100vw - 660px); max-height: calc(100dvh - 110px); width: auto; height: auto; touch-action: manipulation;
+      max-width: 100%; max-height: calc(100dvh - 110px); width: auto; height: auto; touch-action: manipulation;
     }
     svg#conduit-svg {
       border-radius: 6px; box-shadow: 0 12px 30px rgba(0,0,0,0.35);
@@ -1759,30 +1760,32 @@ for (let i = 1; i <= 18; i++) {
 }
 /* ---------- 제어판 우측 시퀀스도 참고 패널 (현재 01번만 지원) ----------
    좌표는 #ns-circuit(도면 01번 시뮬레이터) 원본과 동일 — 내부 결선도 기준
-   단자 번호: EOCR(4,10/5,11), FR·X·T(1,3,4 / 8,5,6 두 극), MC1·MC2 보조(4,10) */
+   단자 번호: EOCR(4,10 / 5,11), X(1,3,4 / 8,5,6 두 극), T(1,3=즉시 / 8,5,6=한시),
+   FR(공통 8번 C접점 하나 — a접점 6번, b접점 5번), MC1·MC2 보조(4,10)
+   숫자를 클릭하면 openLabelModal로 직접 수정 가능 (localStorage에 저장되어 유지) */
 const NS_SEQ_PIN_LABELS_01 = [
-  { x: 460, y: 124, t: "4", anchor: "middle" },
-  { x: 502, y: 124, t: "10", anchor: "middle" },
-  { x: 455, y: 258, t: "5", anchor: "end" },
-  { x: 455, y: 298, t: "11", anchor: "end" },
-  { x: 515, y: 348, t: "1", anchor: "end" },
-  { x: 515, y: 388, t: "4", anchor: "end" },
-  { x: 575, y: 348, t: "8", anchor: "end" },
-  { x: 575, y: 388, t: "6", anchor: "end" },
-  { x: 705, y: 278, t: "4", anchor: "end" },
-  { x: 705, y: 318, t: "3", anchor: "end" },
-  { x: 845, y: 298, t: "1", anchor: "end" },
-  { x: 845, y: 338, t: "3", anchor: "end" },
-  { x: 785, y: 383, t: "1", anchor: "end" },
-  { x: 785, y: 418, t: "4", anchor: "end" },
-  { x: 910, y: 168, t: "8", anchor: "end" },
-  { x: 910, y: 208, t: "6", anchor: "end" },
-  { x: 975, y: 378, t: "8", anchor: "end" },
-  { x: 975, y: 418, t: "6", anchor: "end" },
-  { x: 1040, y: 168, t: "4", anchor: "end" },
-  { x: 1040, y: 208, t: "10", anchor: "end" },
-  { x: 1100, y: 168, t: "4", anchor: "end" },
-  { x: 1100, y: 208, t: "10", anchor: "end" }
+  { key: "eocrnc-1", x: 460, y: 124, t: "4", anchor: "middle" },
+  { key: "eocrnc-2", x: 502, y: 124, t: "10", anchor: "middle" },
+  { key: "eocrno-1", x: 455, y: 258, t: "5", anchor: "end" },
+  { key: "eocrno-2", x: 455, y: 298, t: "11", anchor: "end" },
+  { key: "frnc-1", x: 515, y: 348, t: "8", anchor: "end" },
+  { key: "frnc-2", x: 515, y: 388, t: "5", anchor: "end" },
+  { key: "frno-1", x: 575, y: 348, t: "8", anchor: "end" },
+  { key: "frno-2", x: 575, y: 388, t: "6", anchor: "end" },
+  { key: "flsno-1", x: 705, y: 278, t: "4", anchor: "end" },
+  { key: "flsno-2", x: 705, y: 318, t: "3", anchor: "end" },
+  { key: "thold-1", x: 845, y: 298, t: "1", anchor: "end" },
+  { key: "thold-2", x: 845, y: 338, t: "3", anchor: "end" },
+  { key: "xnc-1", x: 785, y: 383, t: "1", anchor: "end" },
+  { key: "xnc-2", x: 785, y: 418, t: "4", anchor: "end" },
+  { key: "xno-1", x: 910, y: 168, t: "8", anchor: "end" },
+  { key: "xno-2", x: 910, y: 208, t: "6", anchor: "end" },
+  { key: "ton-1", x: 975, y: 378, t: "8", anchor: "end" },
+  { key: "ton-2", x: 975, y: 418, t: "6", anchor: "end" },
+  { key: "mc1a-1", x: 1040, y: 168, t: "4", anchor: "end" },
+  { key: "mc1a-2", x: 1040, y: 208, t: "10", anchor: "end" },
+  { key: "mc2a-1", x: 1100, y: 168, t: "4", anchor: "end" },
+  { key: "mc2a-2", x: 1100, y: 208, t: "10", anchor: "end" }
 ];
 function renderPanelSequence(dNum) {
   const box = document.getElementById("panel-seq-box");
@@ -1800,12 +1803,15 @@ function renderPanelSequence(dNum) {
   clone.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
   const svgNS = "http://www.w3.org/2000/svg";
   NS_SEQ_PIN_LABELS_01.forEach(p => {
+    const storageKey = `ns-seq-pin-01-${p.key}`;
+    const saved = localStorage.getItem(storageKey);
     const t = document.createElementNS(svgNS, "text");
     t.setAttribute("x", p.x);
     t.setAttribute("y", p.y);
     t.setAttribute("text-anchor", p.anchor);
-    t.setAttribute("class", "pin-num");
-    t.textContent = p.t;
+    t.setAttribute("class", "pin-num editable-label");
+    t.textContent = saved !== null ? saved : p.t;
+    t.addEventListener("click", () => openLabelModal("단자 번호 수정", t.textContent, storageKey, t));
     clone.appendChild(t);
   });
   box.innerHTML = "";
