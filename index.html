@@ -1177,6 +1177,10 @@
           <a href="http://www.youtube.com/watch?v=ghhWSG0cCfM" target="_blank" style="color:#38bdf8; font-size:12px; font-weight:700; text-decoration:none;">▶ VMT 참고 영상</a>
         </div>
 
+        <div id="ns-ev-seq-wrap" style="display:none; width:100%; background:#fff; border-radius:8px; padding:6px; box-sizing:border-box;">
+          <img id="ns-ev-seq-img" alt="승강기기능사 EV01번 주회로 &amp; 제어회로 시퀀스도" style="width:100%; height:auto; display:block; border-radius:6px; cursor:zoom-in;" onclick="window.open(this.src, '_blank')">
+        </div>
+
         <div class="toolbar">
           <button id="ns-btnMccb" class="btn" onclick="ns_toggle('mccb')">MCCB: OFF</button>
           <button id="ns-btnEocr" class="btn" onclick="ns_toggle('eocr')">EOCR 트립: 정상</button>
@@ -12745,6 +12749,12 @@ function applyExamType(type) {
     setEvPlaceholder("#sheet-sim", ".ns-wrap", "ev-ph-sim", "", false);
     const simTitleEl = document.querySelector("#sheet-sim strong");
     if (simTitleEl) simTitleEl.textContent = "승강기기능사 EV01번 주회로 & 제어회로 시뮬레이터 (저속→고속 2단 가속)";
+    const evSeqWrap = document.getElementById("ns-ev-seq-wrap");
+    const evSeqImg = document.getElementById("ns-ev-seq-img");
+    if (evSeqWrap && evSeqImg) {
+      if (!evSeqImg.src) evSeqImg.src = EV_SEQ_DIAGRAM_IMG;
+      evSeqWrap.style.display = "block";
+    }
     if (typeof ns_updateUI === "function") ns_updateUI();
     const evBoard = document.getElementById("board");
     evBoard.setAttribute("viewBox", EV_BOARD_VIEWBOX);
@@ -12767,6 +12777,8 @@ function applyExamType(type) {
     setEvPlaceholder("#sheet-conduit", "#conduit-svg", "ev-ph-conduit", "", false);
     setEvPlaceholder("#sheet-relay", "#relay-grid", "ev-ph-relay", "", false);
     setEvPlaceholder("#sheet-sim", ".ns-wrap", "ev-ph-sim", "", false);
+    const evSeqWrapOff = document.getElementById("ns-ev-seq-wrap");
+    if (evSeqWrapOff) evSeqWrapOff.style.display = "none";
     const elecBoard = document.getElementById("board");
     elecBoard.setAttribute("viewBox", ELEC_BOARD_VIEWBOX);
     elecBoard.setAttribute("width", "840");
