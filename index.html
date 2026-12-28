@@ -140,6 +140,8 @@
     .side-relay-cell svg, .relay-cell svg { width: 100%; height: 100%; display: block; }
     .ev-flip-hint { cursor: pointer; }
     .ev-flip-hint:hover { fill: #facc15 !important; }
+    @keyframes ev-power-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
+    .ev-live-wire, .ev-live-ring { animation: ev-power-blink 0.8s ease-in-out infinite; }
     .ev-not-ready { display: none; align-items: center; justify-content: center; width: 100%; height: 100%; color: #94a3b8; font-size: 15px; font-weight: 700; text-align: center; padding: 40px; }
 
     #sheet-conduit { background: #e2e8f0; align-items: center; }
@@ -827,9 +829,29 @@
             <filter id="drop" x="-15%" y="-15%" width="130%" height="130%">
               <feDropShadow dx="3" dy="5" stdDeviation="4" flood-color="#000" flood-opacity="0.55" />
             </filter>
+            <radialGradient id="btnRed" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fecaca" />
+              <stop offset="40%" stop-color="#ef4444" />
+              <stop offset="100%" stop-color="#7f1d1d" />
+            </radialGradient>
+            <radialGradient id="btnGreen" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#bbf7d0" />
+              <stop offset="40%" stop-color="#22c55e" />
+              <stop offset="100%" stop-color="#14532d" />
+            </radialGradient>
+            <radialGradient id="btnYellow" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#fef9c3" />
+              <stop offset="40%" stop-color="#facc15" />
+              <stop offset="100%" stop-color="#854d0e" />
+            </radialGradient>
+            <linearGradient id="lightBox" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8fafc" />
+              <stop offset="55%" stop-color="#e2e8f0" />
+              <stop offset="100%" stop-color="#cbd5e1" />
+            </linearGradient>
           </defs>
-          <rect x="0" y="0" width="960" height="900" fill="url(#woodGrain)" />
-          <rect x="0" y="0" width="960" height="900" fill="none" stroke="#6b4b12" stroke-width="6" />
+          <rect id="board-bg-fill" x="0" y="0" width="960" height="900" fill="url(#woodGrain)" />
+          <rect id="board-bg-border" x="0" y="0" width="960" height="900" fill="none" stroke="#6b4b12" stroke-width="6" />
           <g id="devices-layer"></g>
           <g id="wires-layer"></g>
           <g id="pins-layer"></g>
@@ -2243,10 +2265,13 @@ function onPinClick(id) {
   selectedPin = null; document.querySelectorAll(".pin").forEach(n => n.classList.remove("selected"));
   renderWires(); setStatus(`연결됨 (${st.label}): ${p1.id} ↔ ${p2.id}`);
 }
+const EV_POWER_PIN_IDS = ["L:1T", "L:2T", "L:3T"];
 function renderWires() {
   const layer = document.getElementById("wires-layer"); layer.innerHTML = "";
   wires.forEach((w, i) => {
-    const p = el("path", { d: w.path, stroke: w.stroke, "stroke-width": w.width, class: "wire" }, layer);
+    const isLive = examType === "elevator" && evPowerOn &&
+      (EV_POWER_PIN_IDS.includes(w.from) || EV_POWER_PIN_IDS.includes(w.to));
+    const p = el("path", { d: w.path, stroke: w.stroke, "stroke-width": w.width, class: isLive ? "wire ev-live-wire" : "wire" }, layer);
     p.addEventListener("click", (e) => { e.stopPropagation(); wires.splice(i, 1); renderWires(); setStatus("전선이 삭제되었습니다."); });
   });
   document.getElementById("wireCount").textContent = `전선: ${wires.length}개`;
@@ -11825,24 +11850,53 @@ setInterval(() => {
    ======================================================================== */
 let examType = "elec";
 let lastElecDrawing = "01";
+let evPowerOn = false;
+
+// L1·L2·L3 전원 투입 플러그 — 꽂으면 입력 단자와 거기 연결된 전선이 깜빡여 "전류가
+// 흐른다"는 느낌을 준다. 실제 회로 통전 계산(동작시험)까지는 아직 아니고, 입력단만
+// 표시하는 간단한 연출이다.
+function drawEvPowerPlug(parent) {
+  const g = el("g", { id: "ev-power-plug", transform: "translate(10,60)", style: "cursor:pointer;" }, parent);
+  el("rect", { class: "ev-plug-body", x: 0, y: 0, width: 34, height: 30, rx: 5, fill: "#334155", stroke: "#0f172a", "stroke-width": 1.5 }, g);
+  el("line", { x1: 11, y1: -7, x2: 11, y2: 1, stroke: "#facc15", "stroke-width": 3.2, "stroke-linecap": "round" }, g);
+  el("line", { x1: 23, y1: -7, x2: 23, y2: 1, stroke: "#facc15", "stroke-width": 3.2, "stroke-linecap": "round" }, g);
+  el("text", { x: 17, y: 44, "text-anchor": "middle", "font-size": 9, "font-weight": 800, fill: "#facc15" }, g).textContent = "전원 플러그";
+  g.addEventListener("click", (e) => { e.stopPropagation(); toggleEvPower(); });
+}
+function toggleEvPower() {
+  evPowerOn = !evPowerOn;
+  const plugG = document.getElementById("ev-power-plug");
+  if (plugG) {
+    plugG.setAttribute("transform", evPowerOn ? "translate(44,60)" : "translate(10,60)");
+    const body = plugG.querySelector(".ev-plug-body");
+    if (body) body.setAttribute("fill", evPowerOn ? "#854d0e" : "#334155");
+  }
+  [1, 2, 3].forEach(i => {
+    const ring = document.getElementById(`ev-power-ind-${i}`);
+    if (ring) ring.classList.toggle("ev-live-ring", evPowerOn);
+  });
+  renderWires();
+  setStatus(evPowerOn ? "⚡ 전원이 투입되었습니다. L1·L2·L3에 전류가 흐릅니다." : "전원이 차단되었습니다.");
+}
 
 // 클릭하면 앞면↔뒷면이 바뀌는 기구(배관도의 "뒷면" 자산을 재사용해 실제 배선 가능하게 함).
-// drawScrew가 만드는 단자(screw-hit)는 앞면/뒷면 그룹이 아니라 전역 #pins-layer에
-// 따로 쌓이므로, 뒷면이 숨겨져 있을 때도 단자가 투명하게 클릭되는 걸 막기 위해
-// 뒷면으로 넘어갈 때만 실제로 그리고, 앞면으로 돌아올 때 그 단자들을 완전히 제거한다.
+// 스위치/램프 그림 아무 곳이나 클릭해도 바로 뒤집히고, 뒷면에서도 (단자가 아닌 곳을
+// 클릭하면) 다시 앞면으로 뒤집힌다. 이미 연결한 전선(wires[])은 절대 건드리지 않으므로
+// 몇 번을 뒤집어도 배선은 그대로 남는다 — 지워지는 건 뒷면 단자의 "클릭 가능 영역"뿐이고,
+// 그 영역은 drawScrew가 전역 #pins-layer에 겹쳐 쌓는 것이라 뒷면이 안 보일 때도 숨겨두지
+// 않으면 앞면 위에서 투명하게 클릭되는 유령 단자가 생기기 때문에 그때만 제거한다.
 function drawFlippable(parent, ox, oy, frontFn, backFn, hintX, hintY) {
   const wrap = el("g", { transform: `translate(${ox},${oy})` }, parent);
-  const front = el("g", {}, wrap);
-  const back = el("g", { style: "display:none;" }, wrap);
+  const front = el("g", { style: "cursor:pointer;" }, wrap);
+  const back = el("g", { style: "display:none; cursor:pointer;" }, wrap);
   frontFn(front);
   const hint = el("text", {
     x: hintX, y: hintY, "text-anchor": "middle", "font-size": 10, "font-weight": 700,
     fill: "#38bdf8", class: "ev-flip-hint"
   }, wrap);
-  hint.textContent = "🔄 뒷면(배선) 보기";
+  hint.textContent = "🔄 클릭하면 뒷면(배선)";
   let isBack = false;
-  hint.addEventListener("click", (e) => {
-    e.stopPropagation();
+  function flip() {
     isBack = !isBack;
     if (isBack) {
       backFn(back, ox, oy);
@@ -11858,20 +11912,43 @@ function drawFlippable(parent, ox, oy, frontFn, backFn, hintX, hintY) {
       front.style.display = "";
       back.style.display = "none";
     }
-    hint.textContent = isBack ? "🔄 앞면 보기" : "🔄 뒷면(배선) 보기";
-  });
+    hint.textContent = isBack ? "🔄 클릭하면 앞면" : "🔄 클릭하면 뒷면(배선)";
+  }
+  // 뒷면의 실제 나사 단자(drawScrew가 #pins-layer에 올려둔 screw-hit)는 devices-layer보다
+  // 위 레이어라 클릭 시 그 단자가 우선 반응하고, 이 리스너까지 버블링되지 않는다.
+  front.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
+  back.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
+  hint.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
   return wrap;
+}
+
+// 램프/버튼 캡 하나(크롬 테두리 + 널링 링 + 광택 도는 색 돔) — 사진 속 신호등·버튼 느낌
+function drawEvCap(g, cx, cy, gradId, r = 34) {
+  el("circle", { cx, cy, r: r + 4, fill: "#1f2937" }, g);
+  el("circle", { cx, cy, r: r, fill: "#71717a", stroke: "#27272a", "stroke-width": 1.2 }, g);
+  el("circle", { cx, cy, r: r - 2.5, fill: "none", stroke: "#a1a1aa", "stroke-width": 1.6, "stroke-dasharray": "2 2.4" }, g);
+  el("circle", { cx, cy, r: r - 9, fill: `url(#${gradId})`, stroke: "#111827", "stroke-width": 1.4 }, g);
+  el("ellipse", { cx: cx - r * 0.28, cy: cy - r * 0.32, rx: r * 0.22, ry: r * 0.14, fill: "rgba(255,255,255,0.55)" }, g);
+}
+// 플라스틱 컨트롤박스 본체 (사진처럼 밝은 회색 + 둥근 모서리 + 모서리 나사)
+function drawEvBoxBody(g, w, h) {
+  el("rect", { x: 0, y: 0, width: w, height: h, rx: 10, fill: "url(#lightBox)", stroke: "#94a3b8", "stroke-width": 1.5 }, g);
+  el("rect", { x: 3, y: 3, width: w - 6, height: h - 6, rx: 8, fill: "none", stroke: "#fff", "stroke-width": 1, opacity: 0.65 }, g);
+  const pad = 11;
+  [[pad, pad], [w - pad, pad], [pad, h - pad], [w - pad, h - pad]].forEach(([cx, cy]) => {
+    el("circle", { cx, cy, r: 5, fill: "#cbd5e1", stroke: "#64748b", "stroke-width": 0.8 }, g);
+    el("line", { x1: cx - 3, y1: cy, x2: cx + 3, y2: cy, stroke: "#475569", "stroke-width": 1 }, g);
+  });
 }
 
 // 램프박스(3구: RL·GL·YL) — 앞면: 표시등, 뒷면: 배관도 "램프 뒷면(2단자)" 재사용
 function drawEvLampBoxFront(g) {
   const w = 350, h = 150;
-  el("rect", { x: 0, y: 0, width: w, height: h, fill: "none", stroke: "#1f2937", "stroke-width": 2.5, rx: 6 }, g);
-  [["RL", "#ef4444"], ["GL", "#22c55e"], ["YL", "#facc15"]].forEach(([name, color], i) => {
-    const cx = 58 + i * 117;
-    el("circle", { cx, cy: h / 2 - 8, r: 42, fill: color, stroke: "#111827", "stroke-width": 3 }, g);
-    el("circle", { cx, cy: h / 2 - 8, r: 42, fill: "rgba(255,255,255,0.22)" }, g);
-    el("text", { x: cx, y: h / 2 - 2, "text-anchor": "middle", "font-size": 18, "font-weight": 800, fill: "#111827" }, g).textContent = name;
+  drawEvBoxBody(g, w, h);
+  [["RL", "btnRed"], ["GL", "btnGreen"], ["YL", "btnYellow"]].forEach(([name, grad], i) => {
+    const cx = 58 + i * 117, cy = 62;
+    drawEvCap(g, cx, cy, grad, 36);
+    el("text", { x: cx, y: 128, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#334155" }, g).textContent = name;
   });
 }
 function drawEvLampBoxRear(g, ox, oy) {
@@ -11893,12 +11970,10 @@ function drawEvLampBoxRear(g, ox, oy) {
 // 컨트롤박스(2구: PB0·PB1) — 앞면: 누름버튼, 뒷면: 배관도 "푸쉬버튼 스위치 뒷면(4단자)" 재사용
 function drawEvPBBoxFront(g) {
   const w = 200, h = 120;
-  el("rect", { x: 0, y: 0, width: w, height: h, fill: "url(#bakelite)", stroke: "#3f3f46", "stroke-width": 1.5, rx: 6 }, g);
-  [["PB1", "기동", "#16a34a", 56], ["PB0", "정지", "#dc2626", 144]].forEach(([name, label, color, cx]) => {
-    el("circle", { cx, cy: h / 2 - 8, r: 30, fill: color, stroke: "#111827", "stroke-width": 3 }, g);
-    el("circle", { cx, cy: h / 2 - 8, r: 30, fill: "rgba(255,255,255,0.18)" }, g);
-    el("text", { x: cx, y: h / 2 - 4, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#fff" }, g).textContent = name;
-    el("text", { x: cx, y: h - 12, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#f8fafc" }, g).textContent = label;
+  drawEvBoxBody(g, w, h);
+  [["PB1", "기동", "btnGreen", 56], ["PB0", "정지", "btnRed", 144]].forEach(([name, label, grad, cx]) => {
+    drawEvCap(g, cx, 48, grad, 28);
+    el("text", { x: cx, y: 102, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: "#334155" }, g).textContent = `${name} (${label})`;
   });
 }
 function drawEvPBRear(g, name, localOx, localOy, capColor, ox, oy) {
@@ -11937,6 +12012,14 @@ function renderElevatorPanel() {
 
   drawTerminalStrip(dev, "L", 70, 60, ["L1", "L2", "L3"], ["L1", "L2", "L3"], 260);
   drawTerminalStrip(dev, "UVW", 70, 650, ["U", "V", "W"], [null, null, null], 500);
+  evPowerOn = false;
+  drawEvPowerPlug(dev);
+  [0, 1, 2].forEach(i => {
+    el("circle", {
+      id: `ev-power-ind-${i + 1}`, cx: 95 + i * 30, cy: 75, r: 15,
+      fill: "none", stroke: "#facc15", "stroke-width": 2.6, "pointer-events": "none"
+    }, dev);
+  });
 
   drawFlippable(dev, 520, 50, drawEvLampBoxFront, drawEvLampBoxRear, 175, 172);
 
@@ -11953,6 +12036,30 @@ function renderElevatorPanel() {
   renderWires();
   renderPanelSequence("EV01");
   setStatus("승강기기능사 제어판(시범)으로 전환되었습니다. 뒷면(배선) 보기를 눌러 단자를 배선해 보세요.");
+}
+
+const EV_BOARD_VIEWBOX = "0 0 600 400";
+const ELEC_BOARD_VIEWBOX = "0 0 960 900";
+const EV_SCALED_LAYERS = ["devices-layer", "wires-layer", "pins-layer", "labels-layer"];
+// 승강기 제어판을 가로 600 x 세로 400 캔버스에 맞춰 넣는다. 실제 좌표는 그대로 두고
+// devices/wires/pins/labels 네 레이어 전체에 동일한 translate+scale을 적용해서, 화면에
+//보이는 그림과 전선 끝점·나사 클릭 영역이 항상 같은 좌표계를 공유하게 한다.
+function fitElevatorBoardToViewport() {
+  const layers = EV_SCALED_LAYERS.map(id => document.getElementById(id));
+  layers.forEach(l => l && l.removeAttribute("transform"));
+  const dev = document.getElementById("devices-layer");
+  const margin = 15, targetW = 600, targetH = 400;
+  let s = 0.52, tx = 65, ty = -5; // getBBox를 쓸 수 없는 환경(jsdom 등)을 위한 안전한 기본값
+  try {
+    const bbox = dev.getBBox();
+    if (bbox && bbox.width > 0 && bbox.height > 0) {
+      s = Math.min((targetW - margin * 2) / bbox.width, (targetH - margin * 2) / bbox.height);
+      tx = margin - bbox.x * s + ((targetW - margin * 2) - bbox.width * s) / 2;
+      ty = margin - bbox.y * s + ((targetH - margin * 2) - bbox.height * s) / 2;
+    }
+  } catch (e) { /* getBBox 미지원 환경: 기본값 사용 */ }
+  const t = `translate(${tx.toFixed(2)},${ty.toFixed(2)}) scale(${s.toFixed(4)})`;
+  layers.forEach(l => l && l.setAttribute("transform", t));
 }
 
 function setEvPlaceholder(sheetSel, realSel, phId, msg, show) {
@@ -11990,7 +12097,16 @@ function applyExamType(type) {
     setEvPlaceholder("#sheet-conduit", "#conduit-svg", "ev-ph-conduit", "🚧 승강기기능사 배관도는 준비 중입니다.", true);
     setEvPlaceholder("#sheet-relay", "#relay-grid", "ev-ph-relay", "🚧 승강기기능사 내부회로도는 준비 중입니다.", true);
     setEvPlaceholder("#sheet-sim", ".ns-wrap", "ev-ph-sim", "🚧 승강기기능사 시뮬레이션은 준비 중입니다.", true);
+    const evBoard = document.getElementById("board");
+    evBoard.setAttribute("viewBox", EV_BOARD_VIEWBOX);
+    evBoard.setAttribute("width", "600");
+    evBoard.setAttribute("height", "400");
+    document.getElementById("board-bg-fill").setAttribute("width", "600");
+    document.getElementById("board-bg-fill").setAttribute("height", "400");
+    document.getElementById("board-bg-border").setAttribute("width", "600");
+    document.getElementById("board-bg-border").setAttribute("height", "400");
     renderElevatorPanel();
+    fitElevatorBoardToViewport();
   } else {
     title.textContent = "전기기능사 시뮬레이터";
     dSel.style.display = "";
@@ -12002,6 +12118,15 @@ function applyExamType(type) {
     setEvPlaceholder("#sheet-conduit", "#conduit-svg", "ev-ph-conduit", "", false);
     setEvPlaceholder("#sheet-relay", "#relay-grid", "ev-ph-relay", "", false);
     setEvPlaceholder("#sheet-sim", ".ns-wrap", "ev-ph-sim", "", false);
+    const elecBoard = document.getElementById("board");
+    elecBoard.setAttribute("viewBox", ELEC_BOARD_VIEWBOX);
+    elecBoard.setAttribute("width", "840");
+    elecBoard.setAttribute("height", "787");
+    document.getElementById("board-bg-fill").setAttribute("width", "960");
+    document.getElementById("board-bg-fill").setAttribute("height", "900");
+    document.getElementById("board-bg-border").setAttribute("width", "960");
+    document.getElementById("board-bg-border").setAttribute("height", "900");
+    EV_SCALED_LAYERS.forEach(id => document.getElementById(id)?.removeAttribute("transform"));
     applyDrawingUI(dSel.value);
   }
 }
