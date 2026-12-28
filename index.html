@@ -44,6 +44,11 @@
     #gradeBtn:hover { background: #15803d; }
 
     main { flex: 1; position: relative; overflow: hidden; }
+    #ev-shock-overlay {
+      display: none; position: fixed; inset: 0; z-index: 9999;
+      justify-content: center; align-items: center; pointer-events: none;
+    }
+    #ev-shock-overlay img { width: 300px; height: auto; display: block; }
     .sheet {
       display: none; width: 100%; height: 100%; overflow: auto;
       padding: 8px; justify-content: center; align-items: flex-start; position: relative;
@@ -510,6 +515,7 @@
   </style>
 </head>
 <body>
+  <div id="ev-shock-overlay"><img id="ev-shock-img" src="" alt="전원 투입"></div>
   <header>
     <div class="header-left">
       <div class="title" id="appTitle">전기기능사 시뮬레이터</div>
@@ -12327,6 +12333,16 @@ function toggleEvPower() {
   renderWires();
   if (typeof ptStateEv !== "undefined" && ptStateEv.active) ptEvaluateEv();
   setStatus(evPowerOn ? "⚡ 전원이 투입되었습니다. L1·L2·L3에 전류가 흐릅니다." : "전원이 차단되었습니다.");
+  if (evPowerOn) showEvShockEffect();
+}
+function showEvShockEffect() {
+  const overlay = document.getElementById("ev-shock-overlay");
+  const img = document.getElementById("ev-shock-img");
+  if (!overlay || !img) return;
+  img.src = "assets/electric_shock.gif?t=" + Date.now();
+  overlay.style.display = "flex";
+  clearTimeout(showEvShockEffect._t);
+  showEvShockEffect._t = setTimeout(() => { overlay.style.display = "none"; }, 1400);
 }
 
 // 클릭하면 앞면↔뒷면이 바뀌는 기구(배관도의 "뒷면" 자산을 재사용해 실제 배선 가능하게 함).
