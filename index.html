@@ -8220,7 +8220,7 @@ function nsControlCircuitSVGEV01(prefix, coilX) {
     ${nsBlockCoil(`${prefix}-lamp-gl`, O(660), 480, "GL", { cls: "lamp-gl" })}
     <path id="${prefix}-w-gl-ret" class="wire ctrl" d="M${O(660)} 500 V545"/>
 
-    <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 515 V545 H${O(660)}"/>
+    <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 545 H${O(660)}"/>
   `;
 }
 function ns_applyMainCircuitVisualsEV01(prefix, s) {
@@ -8295,7 +8295,7 @@ function ns_applyControlVisualsEV01(prefix, s) {
 }
 (function () {
   const nsSlotEV01 = document.getElementById("nsEV01-main-circuit-slot");
-  if (nsSlotEV01) nsSlotEV01.innerHTML = nsMainCircuitSVGEV01("nsEV01", 480, 515);
+  if (nsSlotEV01) nsSlotEV01.innerHTML = nsMainCircuitSVGEV01("nsEV01", 480, 545);
   const ctrlSlotEV01 = document.getElementById("nsEV01-ctrl-circuit-slot");
   if (ctrlSlotEV01) ctrlSlotEV01.innerHTML = nsControlCircuitSVGEV01("nsEV01", 405);
 })();
