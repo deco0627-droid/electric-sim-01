@@ -8467,11 +8467,13 @@ function ns_applyControlVisualsEV02(prefix, s) {
   if (ctrlSlotEV02) ctrlSlotEV02.innerHTML = nsControlCircuitSVGEV02("nsEV02", 405);
 })();
 
-// EV03(승강기기능사 03번) 전용 제어회로. 주회로·제어로직은 EV02와 완전히 동일하나(동일한
-// nsMainCircuitSVGEV01 주회로, 동일한 PB1/T1자기유지→T1한시b+MC2(b)→MC1 저속 기동→
-// T1한시a→T2 기동→T2한시a+MC1(b)→MC2 고속 전환 게이팅), 도면 배치만 RL/GL 표시등을
-// 좌측(EOCR 바로 옆)이 아니라 전체 캐스케이드의 우측 끝으로 재배열해 가로 간격이 150px
-// 간격으로 고르게 분포하도록(YL·PB1·T1·T2·MC2·RL·GL 7열 균등 배치) 새로 그린다.
+// EV03(승강기기능사 03번) 전용 제어회로. 주회로는 EV01/EV02와 동일한 nsMainCircuitSVGEV01을
+// 재사용하지만, 중간 T1/T2/MC1/MC2 캐스케이드는 참고 도면(사진)을 그대로 재현한다: T1한시b
+// 접점+MC2(b)로 MC1 저속 기동; T1코일은 T2한시b접점을 거쳐 급전되어(자기 완료 후 T2 경과
+// 시 T1코일 자체가 끊겨 리셋됨) 자기 완료 유지; T1한시a접점이 닫히면(T2를 기다리지 않고)
+// 그 즉시 분기점이 급전되어 T2코일과 MC1(b)-MC2코일 양쪽에 동시 공급(MC2는 T1 경과만으로
+// 즉시 고속 전환, T2는 그 뒤 T1코일을 끊어 전체를 리셋시키는 역할). 도면 배치는 RL/GL
+// 표시등만 전체 캐스케이드 우측 끝으로 재배열해 가로 간격이 균등하도록 했다.
 function nsControlCircuitSVGEV03(prefix, coilX) {
   const cx = coilX || 405;
   const O = (n) => cx + n;
@@ -8514,27 +8516,26 @@ function nsControlCircuitSVGEV03(prefix, coilX) {
     <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(280)} 740 V780"/>
     ${nsJunctionDot(O(280), 780)}
 
-    <path id="${prefix}-w-t1-coil-feed" class="wire ctrl" d="M${O(410)} 260 V700"/>
+    <path id="${prefix}-w-t1chain-top" class="wire ctrl" d="M${O(410)} 260 V320"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t2-nc`, O(410), 320, 360, "T2", { type: "nc" })}
+    <path id="${prefix}-w-t1-coil-feed" class="wire ctrl" d="M${O(410)} 360 V700"/>
     ${nsBlockCoil(`${prefix}-coil-t1`, O(410), 720, "T1", { sub: "3.0s", subId: `${prefix}-t1-disp`, subColor: "#dc2626" })}
     <path id="${prefix}-w-t1-ret" class="wire ctrl" d="M${O(410)} 740 V780"/>
     ${nsJunctionDot(O(410), 780)}
 
     <path id="${prefix}-w-col3-tie" class="wire ctrl" d="M${O(410)} 260 H${O(540)} V320"/>
     ${nsBlockContactOnDelay(`${prefix}-c-t1-no`, O(540), 320, 360, "T1")}
-    <path id="${prefix}-w-col3-mid" class="wire ctrl" d="M${O(540)} 360 V460"/>
-    ${nsJunctionDot(O(540), 460)}
-    <path id="${prefix}-w-t2-coil-feed" class="wire ctrl" d="M${O(540)} 460 V700"/>
-    ${nsBlockCoil(`${prefix}-coil-t2`, O(540), 720, "T2", { sub: "3.0s", subId: `${prefix}-t2-disp`, subColor: "#dc2626" })}
-    <path id="${prefix}-w-t2-ret" class="wire ctrl" d="M${O(540)} 740 V780"/>
+    <path id="${prefix}-w-col3-mid" class="wire ctrl" d="M${O(540)} 360 V420"/>
+    ${nsJunctionDot(O(540), 420)}
+    ${nsBlockContact(`${prefix}-c-mc1-nc-mc2`, O(540), 420, 460, "nc", "MC1")}
+    <path id="${prefix}-w-mc2-coil-feed" class="wire ctrl" d="M${O(540)} 460 V700"/>
+    ${nsBlockCoil(`${prefix}-coil-mc2`, O(540), 720, "MC2")}
+    <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(540)} 740 V780"/>
     ${nsJunctionDot(O(540), 780)}
 
-    <path id="${prefix}-w-col4-tie" class="wire ctrl" d="M${O(540)} 460 H${O(670)} V520"/>
-    ${nsBlockContactOnDelay(`${prefix}-c-t2-no`, O(670), 520, 560, "T2")}
-    <path id="${prefix}-w-col4-mid" class="wire ctrl" d="M${O(670)} 560 V620"/>
-    ${nsBlockContact(`${prefix}-c-mc1-nc-mc2`, O(670), 620, 660, "nc", "MC1")}
-    <path id="${prefix}-w-mc2-coil-feed" class="wire ctrl" d="M${O(670)} 660 V700"/>
-    ${nsBlockCoil(`${prefix}-coil-mc2`, O(670), 720, "MC2")}
-    <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(670)} 740 V780"/>
+    <path id="${prefix}-w-col4-tie" class="wire ctrl" d="M${O(540)} 420 H${O(670)} V700"/>
+    ${nsBlockCoil(`${prefix}-coil-t2`, O(670), 720, "T2", { sub: "3.0s", subId: `${prefix}-t2-disp`, subColor: "#dc2626" })}
+    <path id="${prefix}-w-t2-ret" class="wire ctrl" d="M${O(670)} 740 V780"/>
     ${nsJunctionDot(O(670), 780)}
 
     <path id="${prefix}-w-rl-top" class="wire ctrl" d="M${O(800)} 100 V170"/>
@@ -8583,24 +8584,23 @@ function ns_applyControlVisualsEV03(prefix, s) {
   ns_setClass(P("-w-mc1-ret"), "live", s.mc1);
   ns_setClass(P("-coil-mc1"), "on", s.mc1);
 
+  ns_setClass(P("-w-t1chain-top"), "live", s.run);
+  ns_setClass(P("-c-t2-nc"), "open", s.t2On);
   ns_setClass(P("-w-t1-coil-feed"), "live", s.t1Coil);
   ns_setClass(P("-w-t1-ret"), "live", s.t1Coil);
   ns_setClass(P("-coil-t1"), "on", s.t1Coil);
 
-  ns_setClass(P("-w-col3-tie"), "live", s.t1Coil);
+  ns_setClass(P("-w-col3-tie"), "live", s.run);
   ns_setClass(P("-c-t1-no"), "closed", s.t1On);
-  ns_setClass(P("-w-col3-mid"), "live", s.t1On);
-  ns_setClass(P("-w-t2-coil-feed"), "live", s.t2Coil);
-  ns_setClass(P("-w-t2-ret"), "live", s.t2Coil);
-  ns_setClass(P("-coil-t2"), "on", s.t2Coil);
-
-  ns_setClass(P("-w-col4-tie"), "live", s.t1On);
-  ns_setClass(P("-c-t2-no"), "closed", s.t2On);
-  ns_setClass(P("-w-col4-mid"), "live", s.t2On);
+  ns_setClass(P("-w-col3-mid"), "live", s.t2Coil);
   ns_setClass(P("-c-mc1-nc-mc2"), "open", s.mc1);
   ns_setClass(P("-w-mc2-coil-feed"), "live", s.mc2);
   ns_setClass(P("-w-mc2-ret"), "live", s.mc2);
   ns_setClass(P("-coil-mc2"), "on", s.mc2);
+
+  ns_setClass(P("-w-col4-tie"), "live", s.t2Coil);
+  ns_setClass(P("-w-t2-ret"), "live", s.t2Coil);
+  ns_setClass(P("-coil-t2"), "on", s.t2Coil);
 
   ns_setClass(P("-w-rl-top"), "live", s.ctrl);
   ns_setClass(P("-c-mc1-ind"), "closed", s.mc1);
@@ -8711,10 +8711,10 @@ let ns_state = {
   // 다른 도면과 완전히 분리
   mc1OnEV02: false, mc2OnEV02: false, runHoldEV02: false, t1GateEV02: false, t1ElapsedEV02: 0, t1OnEV02: false,
   t2GateEV02: false, t2ElapsedEV02: 0, t2OnEV02: false,
-  // EV03(승강기기능사 03번) 전용 상태: 로직은 EV02와 완전히 동일(PB1·T1순시자기유지→T1코일
-  // 직결; T1 한시b접점·MC2 인터록으로 MC1 저속 기동; T1 한시a접점이 닫히면 MC1이 끊기며
-  // T2코일이 급전되고, T2 한시a접점·MC1 인터록으로 MC2 고속 전환), 도면 배치만 RL/GL을
-  // 우측 끝으로 재배열한 변형: 다른 도면과 완전히 분리
+  // EV03(승강기기능사 03번) 전용 상태: PB1·T1순시자기유지→T1코일은 T2한시b접점을 거쳐
+  // 급전(T2 경과 시 T1코일 자체가 끊겨 리셋); T1 한시b접점·MC2 인터록으로 MC1 저속 기동;
+  // T1 한시a접점이 닫히면(T2를 기다리지 않고) T2코일과 MC1 인터록 경유 MC2코일에 동시
+  // 급전되어 즉시 고속 전환: 다른 도면과 완전히 분리
   mc1OnEV03: false, mc2OnEV03: false, runHoldEV03: false, t1GateEV03: false, t1ElapsedEV03: 0, t1OnEV03: false,
   t2GateEV03: false, t2ElapsedEV03: 0, t2OnEV03: false
 };
@@ -9455,20 +9455,22 @@ function ns_updateUI() {
   ns_state.mc2OnEV02 = mc2NextEV02;
   const sEV02 = { ctrl: ctrlEV02, eocr: inEV02.eocr, pb0: inEV02.pb0, pb1: inEV02.pb1, run: runRawEV02, t1Coil: t1CoilEV02, t1On: ns_state.t1OnEV02, t2Coil: t2CoilEV02, t2On: ns_state.t2OnEV02, mc1: mc1NextEV02, mc2: mc2NextEV02, f2Id: `nsEV02-w-f2` };
 
-  // EV03(승강기기능사 03번) 전용: 로직은 EV02와 완전히 동일(도면 배치만 RL/GL을 우측 끝으로
-  // 재배열한 변형이므로 게이팅 수식도 그대로 재사용). 다른 도면과 완전히 분리된 입력·상태를 쓴다.
+  // EV03(승강기기능사 03번) 전용: 참고 도면(사진) 그대로 T1코일을 T2한시b접점을 거쳐
+  // 급전한다(자기 완료 유지 중 T2가 경과하면 T1코일 자체가 끊겨 전체가 리셋된다). T1한시a
+  // 접점이 닫히면(운전모선+T1경과) 그 분기점이 T2코일과 MC1(b)-MC2코일 양쪽에 동시에
+  // 급전되므로 MC2는 T2 경과를 기다리지 않고 T1 경과만으로 즉시 고속 전환된다.
   const inEV03 = ns_bucket("EV03");
   const ctrlEV03 = !inEV03.eocr && !inEV03.pb0;
   const runRawEV03 = ctrlEV03 && (!!inEV03.pb1 || ns_state.runHoldEV03);
   ns_state.runHoldEV03 = runRawEV03;
-  ns_state.t1GateEV03 = runRawEV03;
+  const t1CoilEV03 = runRawEV03 && !ns_state.t2OnEV03;
+  ns_state.t1GateEV03 = t1CoilEV03;
   if (!ns_state.t1GateEV03) { ns_state.t1ElapsedEV03 = 0; ns_state.t1OnEV03 = false; }
-  const t1CoilEV03 = runRawEV03;
-  ns_state.t2GateEV03 = runRawEV03 && ns_state.t1OnEV03;
+  const t2CoilEV03 = runRawEV03 && ns_state.t1OnEV03;
+  ns_state.t2GateEV03 = t2CoilEV03;
   if (!ns_state.t2GateEV03) { ns_state.t2ElapsedEV03 = 0; ns_state.t2OnEV03 = false; }
-  const t2CoilEV03 = ns_state.t2GateEV03;
   const mc1NextEV03 = runRawEV03 && !ns_state.t1OnEV03 && !ns_state.mc2OnEV03;
-  const mc2NextEV03 = ns_state.t2GateEV03 && ns_state.t2OnEV03 && !mc1NextEV03;
+  const mc2NextEV03 = t2CoilEV03 && !mc1NextEV03;
   ns_state.mc1OnEV03 = mc1NextEV03;
   ns_state.mc2OnEV03 = mc2NextEV03;
   const sEV03 = { ctrl: ctrlEV03, eocr: inEV03.eocr, pb0: inEV03.pb0, pb1: inEV03.pb1, run: runRawEV03, t1Coil: t1CoilEV03, t1On: ns_state.t1OnEV03, t2Coil: t2CoilEV03, t2On: ns_state.t2OnEV03, mc1: mc1NextEV03, mc2: mc2NextEV03, f2Id: `nsEV03-w-f2` };
@@ -9850,9 +9852,9 @@ function ns_updateUI() {
     ns_setText("ns-st-fr", "OFF", false);
     ns_setText("ns-st-fls", "OFF", false);
     ns_setText("ns-st-x", "OFF", false);
-    ns_setText("ns-st-t", ns_state.t1OnEV03 ? "ON(완료·MC1 차단)" : (ns_state.t1GateEV03 ? `계시중(${ns_state.t1ElapsedEV03.toFixed(1)}s)` : "OFF"), ns_state.t1GateEV03);
+    ns_setText("ns-st-t", ns_state.t1OnEV03 ? "ON(완료·MC1 차단+MC2 기동)" : (ns_state.t1GateEV03 ? `계시중(${ns_state.t1ElapsedEV03.toFixed(1)}s)` : "OFF"), ns_state.t1GateEV03);
     ns_setText("ns-st-x2", "OFF", false);
-    ns_setText("ns-st-t2", ns_state.t2OnEV03 ? "ON(완료·고속전환)" : (ns_state.t2GateEV03 ? `계시중(${ns_state.t2ElapsedEV03.toFixed(1)}s)` : "OFF"), ns_state.t2GateEV03);
+    ns_setText("ns-st-t2", ns_state.t2OnEV03 ? "ON(완료·T1 차단·리셋)" : (ns_state.t2GateEV03 ? `계시중(${ns_state.t2ElapsedEV03.toFixed(1)}s)` : "OFF"), ns_state.t2GateEV03);
     ns_setText("ns-st-mc1", mc1NextEV03 ? "ON(저속)" : "OFF", mc1NextEV03);
     ns_setText("ns-st-mc2", mc2NextEV03 ? "ON(고속)" : "OFF", mc2NextEV03);
     const t1DispEV03 = document.getElementById(`${prefix}-t1-disp`);
