@@ -143,6 +143,7 @@
     .ev-cap { cursor: pointer; transition: transform 0.08s ease-out, filter 0.08s ease-out; }
     .ev-cap.pressable:hover { filter: brightness(1.08); }
     .ev-cap.pressed { filter: brightness(0.6); }
+    .ev-cap.lit { filter: brightness(1.7) drop-shadow(0 0 9px rgba(255,255,255,0.85)); }
     @keyframes ev-power-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
     .ev-live-wire, .ev-live-ring { animation: ev-power-blink 0.8s ease-in-out infinite; }
     .ev-not-ready { display: none; align-items: center; justify-content: center; width: 100%; height: 100%; color: #94a3b8; font-size: 15px; font-weight: 700; text-align: center; padding: 40px; }
@@ -870,6 +871,20 @@
             <div class="ext-bar-sep"></div>
             <span id="pt-m1" class="pt-ind"><span class="pt-dot"></span><span class="pt-spin">⚙</span> M1(U1·V1·W1)</span>
             <span id="pt-t-info" style="font-size:10.5px; color:#facc15; font-variant-numeric:tabular-nums; margin-left:4px;"></span>
+          </div>
+          <div id="ev-pt-bar" class="ext-bar" title="승강기기능사 제어판 동작시험">
+            <button id="ev-pt-power" class="pt-btn pb1">전원: OFF</button>
+            <div class="ext-bar-sep"></div>
+            <button id="ev-pt-pb1" class="pt-btn pb1">PB1 기동</button>
+            <button id="ev-pt-pb0" class="pt-btn pb0">PB0 정지</button>
+            <button id="ev-pt-eocr" class="pt-btn trip">EOCR: 정상</button>
+            <div class="ext-bar-sep"></div>
+            <span id="ev-pt-rl" class="pt-ind"><span class="pt-dot"></span>RL</span>
+            <span id="ev-pt-gl" class="pt-ind"><span class="pt-dot"></span>GL</span>
+            <span id="ev-pt-yl" class="pt-ind"><span class="pt-dot"></span>YL</span>
+            <div class="ext-bar-sep"></div>
+            <span id="ev-pt-motor" class="pt-ind"><span class="pt-dot"></span><span class="pt-spin">⚙</span> 전동기(U·V·W)</span>
+            <span id="ev-pt-coils" style="font-size:10px; color:#94a3b8; margin-left:4px;"></span>
           </div>
         </div>
         <div class="side-seq-col">
@@ -11654,6 +11669,33 @@ function ptEvaluate() {
   ptUpdateUI();
 }
 
+// 계전기 발광 및 접점 이동 헬퍼 — 전기기능사(ptState)와 승강기기능사(ptStateEv) 양쪽의
+// 동작시험 UI가 공통으로 쓴다. active 인자를 생략하면 기존 전기기능사 호출과 동일하게
+// ptState.active를 기본값으로 쓰므로 기존 호출부는 그대로 둬도 동작이 바뀌지 않는다.
+function setDevAnim(name, energized, opts = {}, active = ptState.active) {
+  const glow = document.getElementById(`dev-glow-${name}`);
+  const led = document.getElementById(`dev-led-${name}`);
+  const arm = document.getElementById(`dev-arm-${name}`);
+  const st = document.getElementById(`dev-st-${name}`);
+  const activeOn = active && energized;
+  if (glow) {
+    glow.classList.toggle("on", activeOn);
+    glow.classList.toggle("blink", activeOn && !!opts.blink);
+  }
+  if (led) {
+    led.className.baseVal = activeOn ? `dev-led ${opts.ledCls || "on-amber"}` : "dev-led";
+  }
+  if (arm) {
+    arm.className.baseVal = activeOn
+      ? `dev-contact-arm ${opts.armCls || "closed"}`
+      : "dev-contact-arm open";
+  }
+  if (st) {
+    st.textContent = activeOn ? (opts.onText || "여자") : (opts.offText || "소자");
+    st.setAttribute("fill", activeOn ? (opts.textColor || "#fde047") : "#94a3b8");
+  }
+}
+
 function ptUpdateUI() {
   const bMccb = document.getElementById("pt-mccb");
   bMccb.textContent = `MCCB: ${ptState.mccb ? "ON" : "OFF"}`;
@@ -11707,31 +11749,6 @@ function ptUpdateUI() {
     mccbTxt.setAttribute("fill", (isAct && ptState.mccb) ? "#4ade80" : "#94a3b8");
   }
 
-  // 계전기 발광 및 접점 이동 헬퍼
-  const setDevAnim = (name, energized, opts = {}) => {
-    const glow = document.getElementById(`dev-glow-${name}`);
-    const led = document.getElementById(`dev-led-${name}`);
-    const arm = document.getElementById(`dev-arm-${name}`);
-    const st = document.getElementById(`dev-st-${name}`);
-    const activeOn = isAct && energized;
-    if (glow) {
-      glow.classList.toggle("on", activeOn);
-      glow.classList.toggle("blink", activeOn && !!opts.blink);
-    }
-    if (led) {
-      led.className.baseVal = activeOn ? `dev-led ${opts.ledCls || "on-amber"}` : "dev-led";
-    }
-    if (arm) {
-      arm.className.baseVal = activeOn
-        ? `dev-contact-arm ${opts.armCls || "closed"}`
-        : "dev-contact-arm open";
-    }
-    if (st) {
-      st.textContent = activeOn ? (opts.onText || "여자") : (opts.offText || "소자");
-      st.setAttribute("fill", activeOn ? (opts.textColor || "#fde047") : "#94a3b8");
-    }
-  };
-
   setDevAnim("EOCR", ptState.eocrTrip, { ledCls: "on-red", armCls: "trip", blink: true, onText: "트립!", offText: "정상", textColor: "#fca5a5" });
   setDevAnim("MC1", ptState.mc1, { ledCls: "on-amber", onText: "여자", offText: "소자" });
   setDevAnim("MC2", ptState.mc2, { ledCls: "on-amber", onText: "여자", offText: "소자" });
@@ -11749,6 +11766,20 @@ function ptUpdateUI() {
 }
 
 document.getElementById("panelTestBtn").addEventListener("click", () => {
+  if (examType === "elevator") {
+    ptStateEv.active = !ptStateEv.active;
+    document.getElementById("panelTestBtn").classList.toggle("active", ptStateEv.active);
+    document.getElementById("ev-pt-bar")?.classList.toggle("open", ptStateEv.active);
+    document.body.classList.toggle("pt-mode", ptStateEv.active);
+    if (ptStateEv.active) {
+      ptEvaluateEv();
+      setStatus("동작시험 모드 ON: 전원 플러그·PB1·PB0·EOCR을 조작해 실제 배선을 검증하세요.");
+    } else {
+      ptUpdateUIEv();
+      setStatus("동작시험 모드 OFF: 배선 편집 모드로 돌아왔습니다.");
+    }
+    return;
+  }
   ptState.active = !ptState.active;
   document.getElementById("panelTestBtn").classList.toggle("active", ptState.active);
   document.getElementById("ext-bar-top").classList.toggle("open", ptState.active);
@@ -11856,8 +11887,8 @@ let lastElecDrawing = "01";
 let evPowerOn = false;
 
 // L1·L2·L3 전원 투입 플러그 — 꽂으면 입력 단자와 거기 연결된 전선이 깜빡여 "전류가
-// 흐른다"는 느낌을 준다. 실제 회로 통전 계산(동작시험)까지는 아직 아니고, 입력단만
-// 표시하는 간단한 연출이다.
+// 흐른다"는 느낌을 준다. 동작시험 모드가 켜져 있으면 ptEvaluateEv()도 함께 돌려 실제
+// 회로 상태(코일 여자, 램프 점등, 전동기 기동)까지 갱신한다.
 function drawEvPowerPlug(parent) {
   const g = el("g", { id: "ev-power-plug", transform: "translate(10,60)", style: "cursor:pointer;" }, parent);
   el("rect", { class: "ev-plug-body", x: 0, y: 0, width: 34, height: 30, rx: 5, fill: "#334155", stroke: "#0f172a", "stroke-width": 1.5 }, g);
@@ -11879,6 +11910,7 @@ function toggleEvPower() {
     if (ring) ring.classList.toggle("ev-live-ring", evPowerOn);
   });
   renderWires();
+  if (typeof ptStateEv !== "undefined" && ptStateEv.active) ptEvaluateEv();
   setStatus(evPowerOn ? "⚡ 전원이 투입되었습니다. L1·L2·L3에 전류가 흐릅니다." : "전원이 차단되었습니다.");
 }
 
@@ -11900,6 +11932,7 @@ function drawFlippable(parent, ox, oy, frontFn, backFn, hintX, hintY) {
   hint.textContent = "🔄 클릭하면 뒷면(배선)";
   let isBack = false;
   function flip() {
+    if (typeof ptStateEv !== "undefined" && ptStateEv.active) return; // 동작시험 중에는 뒤집지 않는다
     isBack = !isBack;
     if (isBack) {
       backFn(back, ox, oy);
@@ -11927,21 +11960,31 @@ function drawFlippable(parent, ox, oy, frontFn, backFn, hintX, hintY) {
 
 // 램프/버튼 캡 하나(크롬 테두리 + 널링 링 + 광택 도는 색 돔) — 사진 속 신호등·버튼 느낌.
 // pressable=true면 실제 누름버튼처럼 누르는 동안 캡이 살짝 가라앉았다 올라온다(PB용).
-function drawEvCap(g, cx, cy, gradId, r = 34, pressable = false) {
+// simKey를 주면(예: "pb1") 동작시험 모드가 켜져 있을 때 누르는 동안 ptStateEv[simKey]를
+// true로, 떼면 false로 바꿔 실제 배선 시뮬레이션까지 함께 동작한다.
+function drawEvCap(g, cx, cy, gradId, r = 34, pressable = false, simKey = null) {
   const capG = el("g", { class: pressable ? "ev-cap pressable" : "ev-cap" }, g);
   el("circle", { cx, cy, r: r + 4, fill: "#1f2937" }, capG);
   el("circle", { cx, cy, r: r, fill: "#71717a", stroke: "#27272a", "stroke-width": 1.2 }, capG);
   el("circle", { cx, cy, r: r - 2.5, fill: "none", stroke: "#a1a1aa", "stroke-width": 1.6, "stroke-dasharray": "2 2.4" }, capG);
   el("circle", { cx, cy, r: r - 9, fill: `url(#${gradId})`, stroke: "#111827", "stroke-width": 1.4 }, capG);
   el("ellipse", { cx: cx - r * 0.28, cy: cy - r * 0.32, rx: r * 0.22, ry: r * 0.14, fill: "rgba(255,255,255,0.55)" }, capG);
-  if (pressable) armEvCapPress(capG, cx, cy);
+  if (pressable) armEvCapPress(capG, cx, cy, simKey);
   return capG;
 }
 // 포인터를 누르고 있는 동안만 캡을 중심 기준으로 축소+음영 처리해 "눌림" 느낌을 준다.
 // click 이벤트 자체는 건드리지 않으므로 기존 앞/뒷면 뒤집기(front의 click 리스너)는 그대로 동작한다.
-function armEvCapPress(capG, cx, cy) {
-  const press = () => { capG.setAttribute("transform", `translate(${cx},${cy + 2.5}) scale(0.8) translate(${-cx},${-cy})`); capG.classList.add("pressed"); };
-  const release = () => { capG.removeAttribute("transform"); capG.classList.remove("pressed"); };
+function armEvCapPress(capG, cx, cy, simKey) {
+  const press = () => {
+    capG.setAttribute("transform", `translate(${cx},${cy + 2.5}) scale(0.8) translate(${-cx},${-cy})`);
+    capG.classList.add("pressed");
+    if (simKey && typeof ptStateEv !== "undefined" && ptStateEv.active) { ptStateEv[simKey] = true; ptEvaluateEv(); }
+  };
+  const release = () => {
+    capG.removeAttribute("transform");
+    capG.classList.remove("pressed");
+    if (simKey && typeof ptStateEv !== "undefined" && ptStateEv.active) { ptStateEv[simKey] = false; ptEvaluateEv(); }
+  };
   capG.addEventListener("pointerdown", press);
   capG.addEventListener("pointerup", release);
   capG.addEventListener("pointerleave", release);
@@ -11964,7 +12007,8 @@ function drawEvLampBoxFront(g) {
   drawEvBoxBody(g, w, h);
   [["RL", "btnRed"], ["GL", "btnGreen"], ["YL", "btnYellow"]].forEach(([name, grad], i) => {
     const cx = 58 + i * 117, cy = 62;
-    drawEvCap(g, cx, cy, grad, 36);
+    const cap = drawEvCap(g, cx, cy, grad, 36);
+    cap.id = `ev-lamp-cap-${name}`;
     el("text", { x: cx, y: 128, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#334155" }, g).textContent = name;
   });
 }
@@ -11989,7 +12033,7 @@ function drawEvPBBoxFront(g) {
   const w = 200, h = 120;
   drawEvBoxBody(g, w, h);
   [["PB1", "기동", "btnGreen", 56], ["PB0", "정지", "btnRed", 144]].forEach(([name, label, grad, cx]) => {
-    drawEvCap(g, cx, 48, grad, 28, true);
+    drawEvCap(g, cx, 48, grad, 28, true, name === "PB1" ? "pb1" : "pb0");
     el("text", { x: cx, y: 102, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: "#334155" }, g).textContent = `${name} (${label})`;
   });
 }
@@ -12079,6 +12123,197 @@ function fitElevatorBoardToViewport() {
   layers.forEach(l => l && l.setAttribute("transform", t));
 }
 
+/* ============================================================
+   승강기기능사 제어판 — 실제 배선(Union-Find) 기반 동작시험 엔진.
+   전기기능사의 ptState/ptBuildGraph와 같은 방식(실제 기구 핀아웃 +
+   사용자가 연결한 wires[]만으로 통전을 계산)을 그대로 따르되, 승강기
+   제어판의 기구 구성(EOCR·MC1·MC2·T1·T2·PB0·PB1·RL·GL·YL·L·UVW)에
+   맞춰 독립된 그래프/상태로 돌아간다. 전기기능사 쪽 ptState·ptBuildGraph는
+   전혀 건드리지 않는다. 아직 "정답 회로"가 없으므로 채점이 아니라, 실제로
+   꽂혀 있는 배선 그대로 전류가 흐르는지 보여주는 물리 시뮬레이션이다.
+   ======================================================== */
+const ptStateEv = {
+  active: false,
+  eocrTrip: false, pb0: false, pb1: false,
+  t1: false, t1Elapsed: 0, t1Done: false,
+  t2: false, t2Elapsed: 0, t2Done: false,
+  mc1: false, mc2: false,
+  rl: false, gl: false, yl: false, motor: false
+};
+const EV_T1_SET = 3, EV_T2_SET = 3; // 타이머 설정 시간(초), 고정값
+
+function ptBuildGraphEv() {
+  const uf = makeUF();
+  wires.forEach(w => uf.union(w.from, w.to));
+
+  // 단자대(L, UVW) 상·하 내부 직결
+  ["L", "UVW"].forEach(name => {
+    for (let i = 1; i <= 3; i++) uf.union(`${name}:${i}T`, `${name}:${i}B`);
+  });
+
+  // EOCR(12핀): 3상 발열체 통과선(1-7,2-8,3-9, 항상 통전) + 내부 공통(10-11) + 접점(4 NC, 5 NO)
+  uf.union("EOCR:1", "EOCR:7");
+  uf.union("EOCR:2", "EOCR:8");
+  uf.union("EOCR:3", "EOCR:9");
+  uf.union("EOCR:10", "EOCR:11");
+  if (!ptStateEv.eocrTrip) uf.union("EOCR:4", "EOCR:10");
+  else uf.union("EOCR:5", "EOCR:10");
+
+  // MC1, MC2(12핀): 주접점 1-7,2-8,3-9 / 보조 4-10 NO, 5-11 NC / 코일 6-12
+  if (ptStateEv.mc1) {
+    uf.union("MC1:1", "MC1:7"); uf.union("MC1:2", "MC1:8"); uf.union("MC1:3", "MC1:9");
+    uf.union("MC1:4", "MC1:10");
+  } else {
+    uf.union("MC1:5", "MC1:11");
+  }
+  if (ptStateEv.mc2) {
+    uf.union("MC2:1", "MC2:7"); uf.union("MC2:2", "MC2:8"); uf.union("MC2:3", "MC2:9");
+    uf.union("MC2:4", "MC2:10");
+  } else {
+    uf.union("MC2:5", "MC2:11");
+  }
+
+  // T1, T2(8핀 한시 타이머): 순시 1-3a/1-4b, 한시 8-6a/8-5b, 코일 2-7
+  ["T1", "T2"].forEach(tn => {
+    const on = tn === "T1" ? ptStateEv.t1 : ptStateEv.t2;
+    const done = tn === "T1" ? ptStateEv.t1Done : ptStateEv.t2Done;
+    if (on) uf.union(`${tn}:1`, `${tn}:3`); else uf.union(`${tn}:1`, `${tn}:4`);
+    if (on && done) uf.union(`${tn}:8`, `${tn}:6`); else uf.union(`${tn}:8`, `${tn}:5`);
+  });
+
+  // PB1, PB0: NO접점/NC접점이 완전히 분리된 2회로 푸쉬버튼(눌렀을 때만 NO 통전, 안 눌렀을 때만 NC 통전)
+  if (ptStateEv.pb1) uf.union("PB1:NO1", "PB1:NO2"); else uf.union("PB1:NC1", "PB1:NC2");
+  if (ptStateEv.pb0) uf.union("PB0:NO1", "PB0:NO2"); else uf.union("PB0:NC1", "PB0:NC2");
+
+  return uf;
+}
+
+function ptPhaseOfEv(uf, pin) {
+  if (!evPowerOn) return null;
+  if (uf.connected(pin, "L:1B")) return "L1";
+  if (uf.connected(pin, "L:2B")) return "L2";
+  if (uf.connected(pin, "L:3B")) return "L3";
+  return null;
+}
+function ptIsEnergized220Ev(uf, pA, pB) {
+  const phA = ptPhaseOfEv(uf, pA), phB = ptPhaseOfEv(uf, pB);
+  return !!(phA && phB && phA !== phB);
+}
+function ptIsMotorOnEv(uf) {
+  const s = new Set([ptPhaseOfEv(uf, "UVW:1B"), ptPhaseOfEv(uf, "UVW:2B"), ptPhaseOfEv(uf, "UVW:3B")]);
+  return s.has("L1") && s.has("L2") && s.has("L3");
+}
+
+function ptEvaluateEv() {
+  for (let iter = 0; iter < 4; iter++) {
+    const uf = ptBuildGraphEv();
+    const nxMc1 = ptIsEnergized220Ev(uf, "MC1:6", "MC1:12");
+    const nxMc2 = ptIsEnergized220Ev(uf, "MC2:6", "MC2:12");
+    const nxT1 = ptIsEnergized220Ev(uf, "T1:2", "T1:7");
+    const nxT2 = ptIsEnergized220Ev(uf, "T2:2", "T2:7");
+    const changed = (nxMc1 !== ptStateEv.mc1) || (nxMc2 !== ptStateEv.mc2) ||
+                    (nxT1 !== ptStateEv.t1) || (nxT2 !== ptStateEv.t2);
+    ptStateEv.mc1 = nxMc1; ptStateEv.mc2 = nxMc2; ptStateEv.t1 = nxT1; ptStateEv.t2 = nxT2;
+    if (!ptStateEv.t1) { ptStateEv.t1Elapsed = 0; ptStateEv.t1Done = false; }
+    if (!ptStateEv.t2) { ptStateEv.t2Elapsed = 0; ptStateEv.t2Done = false; }
+    if (!changed) break;
+  }
+  const uf = ptBuildGraphEv();
+  ptStateEv.rl = ptIsEnergized220Ev(uf, "RL:1", "RL:2");
+  ptStateEv.gl = ptIsEnergized220Ev(uf, "GL:1", "GL:2");
+  ptStateEv.yl = ptIsEnergized220Ev(uf, "YL:1", "YL:2");
+  ptStateEv.motor = ptIsMotorOnEv(uf);
+  ptUpdateUIEv();
+}
+
+function ptUpdateUIEv() {
+  const bPower = document.getElementById("ev-pt-power");
+  if (bPower) { bPower.textContent = `전원: ${evPowerOn ? "ON" : "OFF"}`; bPower.classList.toggle("active", evPowerOn); }
+  const bEocr = document.getElementById("ev-pt-eocr");
+  if (bEocr) { bEocr.textContent = `EOCR: ${ptStateEv.eocrTrip ? "트립!" : "정상"}`; bEocr.classList.toggle("active", ptStateEv.eocrTrip); }
+  document.getElementById("ev-pt-pb0")?.classList.toggle("active", ptStateEv.pb0);
+  document.getElementById("ev-pt-pb1")?.classList.toggle("active", ptStateEv.pb1);
+  document.getElementById("ev-pt-rl")?.classList.toggle("on-rl", ptStateEv.rl);
+  document.getElementById("ev-pt-gl")?.classList.toggle("on-gl", ptStateEv.gl);
+  document.getElementById("ev-pt-yl")?.classList.toggle("on-yl", ptStateEv.yl);
+  document.getElementById("ev-pt-motor")?.classList.toggle("on-m", ptStateEv.motor);
+
+  const onList = [];
+  if (ptStateEv.mc1) onList.push("MC1");
+  if (ptStateEv.mc2) onList.push("MC2");
+  if (ptStateEv.t1) onList.push("T1");
+  if (ptStateEv.t2) onList.push("T2");
+  const coilsEl = document.getElementById("ev-pt-coils");
+  if (coilsEl) coilsEl.textContent = onList.length ? `여자: ${onList.join("·")}` : "여자: 없음";
+
+  ["RL", "GL", "YL"].forEach(name => {
+    document.getElementById(`ev-lamp-cap-${name}`)?.classList.toggle("lit", !!ptStateEv[name.toLowerCase()]);
+  });
+
+  const isAct = ptStateEv.active;
+  setDevAnim("EOCR", ptStateEv.eocrTrip, { ledCls: "on-red", armCls: "trip", blink: true, onText: "트립!", offText: "정상", textColor: "#fca5a5" }, isAct);
+  setDevAnim("MC1", ptStateEv.mc1, { ledCls: "on-amber" }, isAct);
+  setDevAnim("MC2", ptStateEv.mc2, { ledCls: "on-amber" }, isAct);
+  setDevAnim("T1", ptStateEv.t1, {
+    ledCls: ptStateEv.t1Done ? "on-green" : "timing",
+    armCls: ptStateEv.t1Done ? "closed" : "open",
+    onText: ptStateEv.t1Done ? "완료" : `${ptStateEv.t1Elapsed.toFixed(1)}s`,
+    offText: "소자",
+    textColor: ptStateEv.t1Done ? "#86efac" : "#fdba74"
+  }, isAct);
+  setDevAnim("T2", ptStateEv.t2, {
+    ledCls: ptStateEv.t2Done ? "on-green" : "timing",
+    armCls: ptStateEv.t2Done ? "closed" : "open",
+    onText: ptStateEv.t2Done ? "완료" : `${ptStateEv.t2Elapsed.toFixed(1)}s`,
+    offText: "소자",
+    textColor: ptStateEv.t2Done ? "#86efac" : "#fdba74"
+  }, isAct);
+}
+
+function ptForceOff() {
+  if (!ptState.active) return;
+  ptState.active = false;
+  document.getElementById("panelTestBtn")?.classList.remove("active");
+  document.getElementById("ext-bar-top")?.classList.remove("open");
+  document.getElementById("ext-bar-bot")?.classList.remove("open");
+  document.body.classList.remove("pt-mode");
+}
+function ptEvForceOff() {
+  if (!ptStateEv.active) return;
+  ptStateEv.active = false;
+  document.getElementById("panelTestBtn")?.classList.remove("active");
+  document.getElementById("ev-pt-bar")?.classList.remove("open");
+  document.body.classList.remove("pt-mode");
+}
+
+document.getElementById("ev-pt-power")?.addEventListener("click", () => { toggleEvPower(); });
+document.getElementById("ev-pt-eocr")?.addEventListener("click", () => { ptStateEv.eocrTrip = !ptStateEv.eocrTrip; ptEvaluateEv(); });
+["pb0", "pb1"].forEach(k => {
+  const b = document.getElementById(`ev-pt-${k}`);
+  if (!b) return;
+  const set = (v) => { ptStateEv[k] = v; ptEvaluateEv(); };
+  b.addEventListener("pointerdown", () => set(true));
+  b.addEventListener("pointerup", () => set(false));
+  b.addEventListener("pointerleave", () => set(false));
+  b.addEventListener("pointercancel", () => set(false));
+});
+
+setInterval(() => {
+  if (!ptStateEv.active) return;
+  let dirty = false;
+  if (ptStateEv.t1 && !ptStateEv.t1Done) {
+    ptStateEv.t1Elapsed = Math.min(EV_T1_SET, ptStateEv.t1Elapsed + 0.1);
+    if (ptStateEv.t1Elapsed >= EV_T1_SET) ptStateEv.t1Done = true;
+    dirty = true;
+  }
+  if (ptStateEv.t2 && !ptStateEv.t2Done) {
+    ptStateEv.t2Elapsed = Math.min(EV_T2_SET, ptStateEv.t2Elapsed + 0.1);
+    if (ptStateEv.t2Elapsed >= EV_T2_SET) ptStateEv.t2Done = true;
+    dirty = true;
+  }
+  if (dirty) ptEvaluateEv();
+}, 100);
+
 function setEvPlaceholder(sheetSel, realSel, phId, msg, show) {
   const sheet = document.querySelector(sheetSel);
   const real = sheet ? sheet.querySelector(realSel) : null;
@@ -12096,6 +12331,8 @@ function setEvPlaceholder(sheetSel, realSel, phId, msg, show) {
 }
 
 function applyExamType(type) {
+  ptForceOff();
+  ptEvForceOff();
   examType = type;
   const title = document.getElementById("appTitle");
   const evLabel = document.getElementById("evDrawingLabel");
@@ -12110,7 +12347,7 @@ function applyExamType(type) {
     dSel.value = "EV01";
     if (loadPresetBtn) loadPresetBtn.style.display = "none";
     if (gradeBtnEl) gradeBtnEl.style.display = "none";
-    if (ptBtn) ptBtn.style.display = "none";
+    if (ptBtn) ptBtn.style.display = "";
     setEvPlaceholder("#sheet-conduit", "#conduit-svg", "ev-ph-conduit", "🚧 승강기기능사 배관도는 준비 중입니다.", true);
     setEvPlaceholder("#sheet-relay", "#relay-grid", "ev-ph-relay", "🚧 승강기기능사 내부회로도는 준비 중입니다.", true);
     setEvPlaceholder("#sheet-sim", ".ns-wrap", "ev-ph-sim", "🚧 승강기기능사 시뮬레이션은 준비 중입니다.", true);
