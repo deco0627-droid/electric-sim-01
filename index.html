@@ -8033,9 +8033,10 @@ function nsControlCircuitSVG6(prefix, coilX) {
 // 통과시키는 모니터링 전용 박스로만 표시한다. 모터가 1대뿐이므로 MC1·MC2의 3극 주접점을
 // 공용 템플릿처럼 서로 다른 모터에 연결하지 않고, 두 접점 모두 같은 U·V·W 모선에 병렬로
 // 합류시켜 단일 모터 M을 저속(MC1)/고속(MC2)으로 전환 구동한다.
-function nsMainCircuitSVGEV01(p, eocrCoilY = 455, f2Y = 515) {
+function nsMainCircuitSVGEV01(p, eocrCoilY = 455, f2Y = 515, tb2Y = 505) {
   const coilX = 405, f1EndX = 458, f2EndX = coilX;
   const f2Id = `${p}-w-f2`;
+  const my = tb2Y + 82;
   return `
     <text x="58" y="28" class="label" fill="#8b4513">L1</text>
     <text x="98" y="28" class="label">L2</text>
@@ -8051,7 +8052,7 @@ function nsMainCircuitSVGEV01(p, eocrCoilY = 455, f2Y = 515) {
     <path id="${p}-w-m-top1" class="wire l1" d="M65 62 V220"/>
     <path id="${p}-w-m-top2" class="wire l2" d="M105 62 V220"/>
     <path id="${p}-w-m-top3" class="wire l3" d="M145 62 V220"/>
-    <path class="wire pe" d="M185 62 V505"/>
+    <path class="wire pe" d="M185 62 V${tb2Y}"/>
     <rect x="40" y="220" width="125" height="32" fill="#fff" stroke="#0f172a" stroke-width="2"/>
     <text x="82" y="241" class="label">EOCR</text>
     <path id="${p}-w-m-mc1-1" class="wire l1" d="M65 252 V341"/>
@@ -8083,38 +8084,38 @@ function nsMainCircuitSVGEV01(p, eocrCoilY = 455, f2Y = 515) {
       <circle cx="295" cy="345" r="4" class="pin-dot"/><circle cx="295" cy="385" r="4" class="pin-dot"/>
       <g id="${p}-mc2-mb3" class="mc-main-bar open"><line x1="295" y1="385" x2="307" y2="345"/><path d="M 307.0 345.0 A 6.5 6.5 0 0 0 303.3 357.5 Z"/></g>
     </g>
-    <path id="${p}-w-m1-out1" class="wire l1" d="M65 385 V505"/>
-    <path id="${p}-w-m1-out2" class="wire l2" d="M105 385 V505"/>
-    <path id="${p}-w-m1-out3" class="wire l3" d="M145 385 V505"/>
+    <path id="${p}-w-m1-out1" class="wire l1" d="M65 385 V${tb2Y}"/>
+    <path id="${p}-w-m1-out2" class="wire l2" d="M105 385 V${tb2Y}"/>
+    <path id="${p}-w-m1-out3" class="wire l3" d="M145 385 V${tb2Y}"/>
     <path id="${p}-w-m2-out1" class="wire l1" d="M215 385 V490 H65"/>
     <path id="${p}-w-m2-out2" class="wire l2" d="M255 385 V445 H105"/>
     <path id="${p}-w-m2-out3" class="wire l3" d="M295 385 V400 H145"/>
     ${nsJunctionDot(145, 400)}
     ${nsJunctionDot(105, 445)}
     ${nsJunctionDot(65, 490)}
-    <rect x="50" y="505" width="146" height="22" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-    <text x="16" y="521" class="label">TB2</text>
-    <circle cx="65" cy="516" r="3.5" class="pin-dot"/>
-    <circle cx="105" cy="516" r="3.5" class="pin-dot"/>
-    <circle cx="145" cy="516" r="3.5" class="pin-dot"/>
-    <circle cx="185" cy="516" r="3.5" class="pin-dot"/>
-    <path class="wire l1" d="M65 519.5 V549 L88 574"/>
-    <path class="wire l2" d="M105 519.5 V566"/>
-    <path class="wire l3" d="M145 519.5 V549 L122 574"/>
-    <circle cx="65" cy="549" r="3.2" class="pin-dot"/>
-    <circle cx="105" cy="549" r="3.2" class="pin-dot"/>
-    <circle cx="145" cy="549" r="3.2" class="pin-dot"/>
-    <circle id="${p}-m1-circle" cx="105" cy="587" r="21" class="coil-circle"/>
+    <rect x="50" y="${tb2Y}" width="146" height="22" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <text x="16" y="${tb2Y + 16}" class="label">TB2</text>
+    <circle cx="65" cy="${tb2Y + 11}" r="3.5" class="pin-dot"/>
+    <circle cx="105" cy="${tb2Y + 11}" r="3.5" class="pin-dot"/>
+    <circle cx="145" cy="${tb2Y + 11}" r="3.5" class="pin-dot"/>
+    <circle cx="185" cy="${tb2Y + 11}" r="3.5" class="pin-dot"/>
+    <path class="wire l1" d="M65 ${tb2Y + 14.5} V${tb2Y + 44} L88 ${tb2Y + 69}"/>
+    <path class="wire l2" d="M105 ${tb2Y + 14.5} V${tb2Y + 61}"/>
+    <path class="wire l3" d="M145 ${tb2Y + 14.5} V${tb2Y + 44} L122 ${tb2Y + 69}"/>
+    <circle cx="65" cy="${tb2Y + 44}" r="3.2" class="pin-dot"/>
+    <circle cx="105" cy="${tb2Y + 44}" r="3.2" class="pin-dot"/>
+    <circle cx="145" cy="${tb2Y + 44}" r="3.2" class="pin-dot"/>
+    <circle id="${p}-m1-circle" cx="105" cy="${my}" r="21" class="coil-circle"/>
     <g id="${p}-m1-fan" class="motor-fan">
-      <path d="M105 587 C100 573, 110 569, 112 573 C113 578, 108 583, 105 587 Z" fill="#ef4444" opacity="0.55"/>
-      <path d="M105 587 C119 591, 120 600, 115 601 C110 601, 107 592, 105 587 Z" fill="#ef4444" opacity="0.55"/>
-      <path d="M105 587 C93 598, 86 591, 88 586 C91 582, 99 585, 105 587 Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M105 ${my} C100 ${my - 14}, 110 ${my - 18}, 112 ${my - 14} C113 ${my - 9}, 108 ${my - 4}, 105 ${my} Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M105 ${my} C119 ${my + 4}, 120 ${my + 13}, 115 ${my + 14} C110 ${my + 14}, 107 ${my + 5}, 105 ${my} Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M105 ${my} C93 ${my + 11}, 86 ${my + 4}, 88 ${my - 1} C91 ${my - 5}, 99 ${my - 2}, 105 ${my} Z" fill="#ef4444" opacity="0.55"/>
     </g>
-    <text x="105" y="587" text-anchor="middle" dominant-baseline="central" class="label">M</text>
-    <path class="wire pe" d="M185 519.5 V594"/>
-    <line x1="174" y1="594" x2="196" y2="594" stroke="#0f172a" stroke-width="1.8"/>
-    <line x1="178" y1="598.5" x2="192" y2="598.5" stroke="#0f172a" stroke-width="1.8"/>
-    <line x1="182" y1="603" x2="188" y2="603" stroke="#0f172a" stroke-width="1.8"/>
+    <text x="105" y="${my}" text-anchor="middle" dominant-baseline="central" class="label">M</text>
+    <path class="wire pe" d="M185 ${tb2Y + 14.5} V${tb2Y + 89}"/>
+    <line x1="174" y1="${tb2Y + 89}" x2="196" y2="${tb2Y + 89}" stroke="#0f172a" stroke-width="1.8"/>
+    <line x1="178" y1="${tb2Y + 93.5}" x2="192" y2="${tb2Y + 93.5}" stroke="#0f172a" stroke-width="1.8"/>
+    <line x1="182" y1="${tb2Y + 98}" x2="188" y2="${tb2Y + 98}" stroke="#0f172a" stroke-width="1.8"/>
     <path id="${p}-w-f1" class="wire l1" d="M65 180 H380 V100 H${f1EndX}"/>
     ${nsJunctionDot(65, 180)}
     <text x="294" y="162" text-anchor="middle" class="sub-label">FUSE</text>
@@ -8452,7 +8453,7 @@ function ns_applyControlVisualsEV02(prefix, s) {
 }
 (function () {
   const nsSlotEV02 = document.getElementById("nsEV02-main-circuit-slot");
-  if (nsSlotEV02) nsSlotEV02.innerHTML = nsMainCircuitSVGEV01("nsEV02", 720, 780);
+  if (nsSlotEV02) nsSlotEV02.innerHTML = nsMainCircuitSVGEV01("nsEV02", 720, 780, 682);
   const ctrlSlotEV02 = document.getElementById("nsEV02-ctrl-circuit-slot");
   if (ctrlSlotEV02) ctrlSlotEV02.innerHTML = nsControlCircuitSVGEV02("nsEV02", 405);
 })();
