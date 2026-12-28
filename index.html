@@ -8033,10 +8033,11 @@ function nsControlCircuitSVG6(prefix, coilX) {
 // 통과시키는 모니터링 전용 박스로만 표시한다. 모터가 1대뿐이므로 MC1·MC2의 3극 주접점을
 // 공용 템플릿처럼 서로 다른 모터에 연결하지 않고, 두 접점 모두 같은 U·V·W 모선에 병렬로
 // 합류시켜 단일 모터 M을 저속(MC1)/고속(MC2)으로 전환 구동한다.
-function nsMainCircuitSVGEV01(p, eocrCoilY = 455, f2Y = 515, tb2Y = 505) {
+function nsMainCircuitSVGEV01(p, eocrCoilY = 455, f2Y = 515, tb2Y = 505, mcY = 0) {
   const coilX = 405, f1EndX = 458, f2EndX = coilX;
   const f2Id = `${p}-w-f2`;
   const my = tb2Y + 82;
+  const M = (n) => n + mcY;
   return `
     <text x="58" y="28" class="label" fill="#8b4513">L1</text>
     <text x="98" y="28" class="label">L2</text>
@@ -8055,44 +8056,44 @@ function nsMainCircuitSVGEV01(p, eocrCoilY = 455, f2Y = 515, tb2Y = 505) {
     <path class="wire pe" d="M185 62 V${tb2Y}"/>
     <rect x="40" y="220" width="125" height="32" fill="#fff" stroke="#0f172a" stroke-width="2"/>
     <text x="82" y="241" class="label">EOCR</text>
-    <path id="${p}-w-m-mc1-1" class="wire l1" d="M65 252 V341"/>
-    <path id="${p}-w-m-mc1-2" class="wire l2" d="M105 252 V341"/>
-    <path id="${p}-w-m-mc1-3" class="wire l3" d="M145 252 V341"/>
-    <path id="${p}-w-m-mc2-1" class="wire l1" d="M65 315 H215 V341"/>
-    <path id="${p}-w-m-mc2-2" class="wire l2" d="M105 300 H255 V341"/>
-    <path id="${p}-w-m-mc2-3" class="wire l3" d="M145 285 H295 V341"/>
-    ${nsJunctionDot(65, 315)}
-    ${nsJunctionDot(105, 300)}
-    ${nsJunctionDot(145, 285)}
-    <text x="12" y="370" class="label">MC1</text>
+    <path id="${p}-w-m-mc1-1" class="wire l1" d="M65 252 V${M(341)}"/>
+    <path id="${p}-w-m-mc1-2" class="wire l2" d="M105 252 V${M(341)}"/>
+    <path id="${p}-w-m-mc1-3" class="wire l3" d="M145 252 V${M(341)}"/>
+    <path id="${p}-w-m-mc2-1" class="wire l1" d="M65 ${M(315)} H215 V${M(341)}"/>
+    <path id="${p}-w-m-mc2-2" class="wire l2" d="M105 ${M(300)} H255 V${M(341)}"/>
+    <path id="${p}-w-m-mc2-3" class="wire l3" d="M145 ${M(285)} H295 V${M(341)}"/>
+    ${nsJunctionDot(65, M(315))}
+    ${nsJunctionDot(105, M(300))}
+    ${nsJunctionDot(145, M(285))}
+    <text x="12" y="${M(370)}" class="label">MC1</text>
     <g id="${p}-mc1-main">
-      <line x1="65" y1="365" x2="152" y2="365" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4 3"/>
-      <circle cx="65" cy="345" r="4" class="pin-dot"/><circle cx="65" cy="385" r="4" class="pin-dot"/>
-      <g id="${p}-mc1-mb1" class="mc-main-bar open"><line x1="65" y1="385" x2="77" y2="345"/><path d="M 77.0 345.0 A 6.5 6.5 0 0 0 73.3 357.5 Z"/></g>
-      <circle cx="105" cy="345" r="4" class="pin-dot"/><circle cx="105" cy="385" r="4" class="pin-dot"/>
-      <g id="${p}-mc1-mb2" class="mc-main-bar open"><line x1="105" y1="385" x2="117" y2="345"/><path d="M 117.0 345.0 A 6.5 6.5 0 0 0 113.3 357.5 Z"/></g>
-      <circle cx="145" cy="345" r="4" class="pin-dot"/><circle cx="145" cy="385" r="4" class="pin-dot"/>
-      <g id="${p}-mc1-mb3" class="mc-main-bar open"><line x1="145" y1="385" x2="157" y2="345"/><path d="M 157.0 345.0 A 6.5 6.5 0 0 0 153.3 357.5 Z"/></g>
+      <line x1="65" y1="${M(365)}" x2="152" y2="${M(365)}" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <circle cx="65" cy="${M(345)}" r="4" class="pin-dot"/><circle cx="65" cy="${M(385)}" r="4" class="pin-dot"/>
+      <g id="${p}-mc1-mb1" class="mc-main-bar open"><line x1="65" y1="${M(385)}" x2="77" y2="${M(345)}"/><path d="M 77.0 ${M(345.0)} A 6.5 6.5 0 0 0 73.3 ${M(357.5)} Z"/></g>
+      <circle cx="105" cy="${M(345)}" r="4" class="pin-dot"/><circle cx="105" cy="${M(385)}" r="4" class="pin-dot"/>
+      <g id="${p}-mc1-mb2" class="mc-main-bar open"><line x1="105" y1="${M(385)}" x2="117" y2="${M(345)}"/><path d="M 117.0 ${M(345.0)} A 6.5 6.5 0 0 0 113.3 ${M(357.5)} Z"/></g>
+      <circle cx="145" cy="${M(345)}" r="4" class="pin-dot"/><circle cx="145" cy="${M(385)}" r="4" class="pin-dot"/>
+      <g id="${p}-mc1-mb3" class="mc-main-bar open"><line x1="145" y1="${M(385)}" x2="157" y2="${M(345)}"/><path d="M 157.0 ${M(345.0)} A 6.5 6.5 0 0 0 153.3 ${M(357.5)} Z"/></g>
     </g>
-    <text x="172" y="370" class="label">MC2</text>
+    <text x="172" y="${M(370)}" class="label">MC2</text>
     <g id="${p}-mc2-main">
-      <line x1="215" y1="365" x2="302" y2="365" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4 3"/>
-      <circle cx="215" cy="345" r="4" class="pin-dot"/><circle cx="215" cy="385" r="4" class="pin-dot"/>
-      <g id="${p}-mc2-mb1" class="mc-main-bar open"><line x1="215" y1="385" x2="227" y2="345"/><path d="M 227.0 345.0 A 6.5 6.5 0 0 0 223.3 357.5 Z"/></g>
-      <circle cx="255" cy="345" r="4" class="pin-dot"/><circle cx="255" cy="385" r="4" class="pin-dot"/>
-      <g id="${p}-mc2-mb2" class="mc-main-bar open"><line x1="255" y1="385" x2="267" y2="345"/><path d="M 267.0 345.0 A 6.5 6.5 0 0 0 263.3 357.5 Z"/></g>
-      <circle cx="295" cy="345" r="4" class="pin-dot"/><circle cx="295" cy="385" r="4" class="pin-dot"/>
-      <g id="${p}-mc2-mb3" class="mc-main-bar open"><line x1="295" y1="385" x2="307" y2="345"/><path d="M 307.0 345.0 A 6.5 6.5 0 0 0 303.3 357.5 Z"/></g>
+      <line x1="215" y1="${M(365)}" x2="302" y2="${M(365)}" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <circle cx="215" cy="${M(345)}" r="4" class="pin-dot"/><circle cx="215" cy="${M(385)}" r="4" class="pin-dot"/>
+      <g id="${p}-mc2-mb1" class="mc-main-bar open"><line x1="215" y1="${M(385)}" x2="227" y2="${M(345)}"/><path d="M 227.0 ${M(345.0)} A 6.5 6.5 0 0 0 223.3 ${M(357.5)} Z"/></g>
+      <circle cx="255" cy="${M(345)}" r="4" class="pin-dot"/><circle cx="255" cy="${M(385)}" r="4" class="pin-dot"/>
+      <g id="${p}-mc2-mb2" class="mc-main-bar open"><line x1="255" y1="${M(385)}" x2="267" y2="${M(345)}"/><path d="M 267.0 ${M(345.0)} A 6.5 6.5 0 0 0 263.3 ${M(357.5)} Z"/></g>
+      <circle cx="295" cy="${M(345)}" r="4" class="pin-dot"/><circle cx="295" cy="${M(385)}" r="4" class="pin-dot"/>
+      <g id="${p}-mc2-mb3" class="mc-main-bar open"><line x1="295" y1="${M(385)}" x2="307" y2="${M(345)}"/><path d="M 307.0 ${M(345.0)} A 6.5 6.5 0 0 0 303.3 ${M(357.5)} Z"/></g>
     </g>
-    <path id="${p}-w-m1-out1" class="wire l1" d="M65 385 V${tb2Y}"/>
-    <path id="${p}-w-m1-out2" class="wire l2" d="M105 385 V${tb2Y}"/>
-    <path id="${p}-w-m1-out3" class="wire l3" d="M145 385 V${tb2Y}"/>
-    <path id="${p}-w-m2-out1" class="wire l1" d="M215 385 V490 H65"/>
-    <path id="${p}-w-m2-out2" class="wire l2" d="M255 385 V445 H105"/>
-    <path id="${p}-w-m2-out3" class="wire l3" d="M295 385 V400 H145"/>
-    ${nsJunctionDot(145, 400)}
-    ${nsJunctionDot(105, 445)}
-    ${nsJunctionDot(65, 490)}
+    <path id="${p}-w-m1-out1" class="wire l1" d="M65 ${M(385)} V${tb2Y}"/>
+    <path id="${p}-w-m1-out2" class="wire l2" d="M105 ${M(385)} V${tb2Y}"/>
+    <path id="${p}-w-m1-out3" class="wire l3" d="M145 ${M(385)} V${tb2Y}"/>
+    <path id="${p}-w-m2-out1" class="wire l1" d="M215 ${M(385)} V${M(490)} H65"/>
+    <path id="${p}-w-m2-out2" class="wire l2" d="M255 ${M(385)} V${M(445)} H105"/>
+    <path id="${p}-w-m2-out3" class="wire l3" d="M295 ${M(385)} V${M(400)} H145"/>
+    ${nsJunctionDot(145, M(400))}
+    ${nsJunctionDot(105, M(445))}
+    ${nsJunctionDot(65, M(490))}
     <rect x="50" y="${tb2Y}" width="146" height="22" fill="#fff" stroke="#0f172a" stroke-width="2"/>
     <text x="16" y="${tb2Y + 16}" class="label">TB2</text>
     <circle cx="65" cy="${tb2Y + 11}" r="3.5" class="pin-dot"/>
@@ -8453,7 +8454,7 @@ function ns_applyControlVisualsEV02(prefix, s) {
 }
 (function () {
   const nsSlotEV02 = document.getElementById("nsEV02-main-circuit-slot");
-  if (nsSlotEV02) nsSlotEV02.innerHTML = nsMainCircuitSVGEV01("nsEV02", 720, 780, 682);
+  if (nsSlotEV02) nsSlotEV02.innerHTML = nsMainCircuitSVGEV01("nsEV02", 720, 780, 682, 130);
   const ctrlSlotEV02 = document.getElementById("nsEV02-ctrl-circuit-slot");
   if (ctrlSlotEV02) ctrlSlotEV02.innerHTML = nsControlCircuitSVGEV02("nsEV02", 405);
 })();
