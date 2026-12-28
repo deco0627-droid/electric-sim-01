@@ -855,6 +855,11 @@
               <stop offset="55%" stop-color="#e2e8f0" />
               <stop offset="100%" stop-color="#cbd5e1" />
             </linearGradient>
+            <linearGradient id="yellowBox" x1="0" y1="0" x2="0.6" y2="1">
+              <stop offset="0%" stop-color="#ffe27a" />
+              <stop offset="35%" stop-color="#f2b705" />
+              <stop offset="100%" stop-color="#a87d00" />
+            </linearGradient>
           </defs>
           <rect id="board-bg-fill" x="0" y="0" width="960" height="900" fill="url(#woodGrain)" />
           <rect id="board-bg-border" x="0" y="0" width="960" height="900" fill="none" stroke="#6b4b12" stroke-width="6" />
@@ -12347,10 +12352,10 @@ function armEvCapPress(capG, cx, cy, simKey) {
   capG.addEventListener("pointerleave", release);
   capG.addEventListener("pointercancel", release);
 }
-// 플라스틱 컨트롤박스 본체 (사진처럼 밝은 회색 + 둥근 모서리 + 십자 나사 + 은은한 금속 광택)
+// 플라스틱 컨트롤박스 본체 (사진처럼 노란색 + 둥근 모서리 + 십자 나사 + 은은한 금속 광택)
 function drawEvBoxBody(g, w, h) {
-  el("rect", { x: 0, y: 0, width: w, height: h, rx: 10, fill: "url(#lightBox)", stroke: "#94a3b8", "stroke-width": 1.5 }, g);
-  el("rect", { x: 3, y: 3, width: w - 6, height: h - 6, rx: 8, fill: "none", stroke: "#fff", "stroke-width": 1, opacity: 0.65 }, g);
+  el("rect", { x: 0, y: 0, width: w, height: h, rx: 10, fill: "url(#yellowBox)", stroke: "#8a6400", "stroke-width": 1.5 }, g);
+  el("rect", { x: 3, y: 3, width: w - 6, height: h - 6, rx: 8, fill: "none", stroke: "#fff", "stroke-width": 1, opacity: 0.5 }, g);
   // 브러시드 메탈 느낌의 대각선 광택 띠 (좌상단 삼각형 하이라이트, 둥근 모서리 안쪽으로 살짝 들여서)
   el("polygon", {
     points: `6,4 ${w * 0.4},4 6,${h * 0.62}`,
