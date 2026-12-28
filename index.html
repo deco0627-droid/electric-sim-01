@@ -1804,7 +1804,16 @@ const DRAWINGS = {
   "16": { ready: true, title: "도면 16번 (완성)", presetWires: null, answerKey: null },
   "17": { ready: true, title: "도면 17번 (완성)", presetWires: null, answerKey: null },
   "18": { ready: true, title: "도면 18번 (완성)", presetWires: null, answerKey: null },
-  "EV01": { ready: true, title: "승강기 01번 (완성)", presetWires: null, answerKey: null }
+  "EV01": { ready: true, title: "승강기 01번 (완성)", presetWires: null, answerKey: null },
+  "EV02": { ready: true, title: "승강기 02번 (배치)", presetWires: null, answerKey: null },
+  "EV03": { ready: true, title: "승강기 03번 (배치)", presetWires: null, answerKey: null },
+  "EV04": { ready: true, title: "승강기 04번 (배치)", presetWires: null, answerKey: null },
+  "EV05": { ready: true, title: "승강기 05번 (배치)", presetWires: null, answerKey: null },
+  "EV06": { ready: true, title: "승강기 06번 (배치)", presetWires: null, answerKey: null },
+  "EV07": { ready: true, title: "승강기 07번 (배치)", presetWires: null, answerKey: null },
+  "EV08": { ready: true, title: "승강기 08번 (배치)", presetWires: null, answerKey: null },
+  "EV09": { ready: true, title: "승강기 09번 (배치)", presetWires: null, answerKey: null },
+  "EV10": { ready: true, title: "승강기 10번 (배치)", presetWires: null, answerKey: null }
 };
 for (let i = 3; i <= 18; i++) {
   const num = String(i).padStart(2, "0");
@@ -1822,16 +1831,19 @@ for (let i = 1; i <= 18; i++) {
   opt.textContent = cfg ? cfg.title : `도면 ${num}번 (준비중)`;
   dSel.appendChild(opt);
 }
-// 승강기기능사 모드 전용 숨은 옵션: dSel.value를 "EV01"로 두면 drawTapeLabel/
-// drawTerminalStrip이 쓰는 localStorage 키(tape_EV01_*, lbl_EV01_*)가 전기기능사
-// 도면(tape_01_* 등)과 절대 겹치지 않는다.
-(() => {
+// 승강기기능사 모드 전용 숨은 옵션들: dSel.value를 "EV01".."EV10"으로 두면 drawTapeLabel/
+// drawTerminalStrip이 쓰는 localStorage 키(tape_EV01_*, lbl_EV01_* 등)가 전기기능사
+// 도면(tape_01_* 등)과 절대 겹치지 않는다. 평소엔 숨겨뒀다가 승강기 모드로 전환할 때만
+// applyExamType이 전기 옵션(01~18)을 숨기고 이 옵션들을 보여준다.
+for (let i = 1; i <= 10; i++) {
+  const num = String(i).padStart(2, "0");
+  const key = `EV${num}`;
   const evOpt = document.createElement("option");
-  evOpt.value = "EV01";
-  evOpt.textContent = "승강기 01번 (제어판 시범)";
+  evOpt.value = key;
+  evOpt.textContent = `승강기 ${num}번 ${i === 1 ? "(제어판 시범)" : "(제어판 배치)"}`;
   evOpt.hidden = true;
   dSel.appendChild(evOpt);
-})();
+}
 /* ---------- 제어판 우측 시퀀스도 참고 패널 (현재 01번만 지원) ----------
    좌표는 #ns-circuit(도면 01번 시뮬레이터) 원본과 동일 — 내부 결선도 기준
    단자 번호: EOCR(4,10 / 5,11), X(1,3,4 / 8,5,6 두 극), T(1,3=즉시 / 8,5,6=한시),
@@ -1918,7 +1930,7 @@ function applyDrawingUI(dNum) {
     setStatus(`도면 ${dNum}번 배치는 준비중입니다. (01번 기준 동작)`, true);
   }
 }
-dSel.addEventListener("change", () => applyDrawingUI(dSel.value));
+dSel.addEventListener("change", () => { if (examType === "elec") applyDrawingUI(dSel.value); });
 
 /* ---------- 모달 ---------- */
 let editingTarget = null;
@@ -12304,6 +12316,7 @@ setInterval(() => {
    ======================================================================== */
 let examType = "elec";
 let lastElecDrawing = "01";
+let lastEvDrawing = "EV01";
 let evPowerOn = false;
 let EV_FLIP_TO = {}; // 램프박스/버튼박스 뒤집기(drawFlippable)를 외부(정답 불러오기 등)에서 제어하기 위한 핸들 모음
 
@@ -12464,18 +12477,24 @@ function drawEvBoxBody(g, w, h) {
 }
 
 // 램프박스(3구: RL·GL·YL) — 앞면: 표시등, 뒷면: 배관도 "램프 뒷면(2단자)" 재사용
-function drawEvLampBoxFront(g) {
+const EV_LAMP_META = {
+  RL: { grad: "btnRed", photo: () => EV_PHOTO_RL, color: "#ef4444" },
+  GL: { grad: "btnGreen", photo: () => EV_PHOTO_GL, color: "#22c55e" },
+  YL: { grad: "btnYellow", photo: () => EV_PHOTO_YL, color: "#facc15" }
+};
+function drawEvLampBoxFront(g, order = ["RL", "GL", "YL"]) {
   const w = 350, h = 150;
   drawEvBoxBody(g, w, h);
-  [["RL", "btnRed", EV_PHOTO_RL], ["GL", "btnGreen", EV_PHOTO_GL], ["YL", "btnYellow", EV_PHOTO_YL]].forEach(([name, grad, photo], i) => {
+  order.forEach((name, i) => {
+    const meta = EV_LAMP_META[name];
     const cx = 58 + i * 117, cy = 62;
-    const cap = drawEvCap(g, cx, cy, grad, 36, false, null, photo);
+    const cap = drawEvCap(g, cx, cy, meta.grad, 36, false, null, meta.photo());
     cap.id = `ev-lamp-cap-${name}`;
     el("text", { x: cx, y: 128, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#334155" }, g).textContent = name;
   });
 }
-function drawEvLampBoxRear(g, ox, oy) {
-  [["RL", "#ef4444", 0], ["GL", "#22c55e", 120], ["YL", "#facc15", 240]].forEach(([name, color, localOx]) => {
+function drawEvLampBoxRear(g, ox, oy, order = ["RL", "GL", "YL"]) {
+  order.map((name, i) => [name, EV_LAMP_META[name].color, i * 120]).forEach(([name, color, localOx]) => {
     const localOy = 14, w = 104, h = 92;
     const bx = el("g", { transform: `translate(${localOx},${localOy})` }, g);
     el("rect", { x: 22, y: -12, width: 60, height: 18, rx: 6, fill: color, stroke: "#cbd5e1", "stroke-width": 1.2 }, bx);
@@ -12491,12 +12510,18 @@ function drawEvLampBoxRear(g, ox, oy) {
 }
 
 // 컨트롤박스(2구: PB0·PB1) — 앞면: 누름버튼, 뒷면: 배관도 "푸쉬버튼 스위치 뒷면(4단자)" 재사용
-function drawEvPBBoxFront(g) {
+const EV_PB_META = {
+  PB1: { label: "기동", grad: "btnGreen", photo: () => EV_PHOTO_PB1, capColor: "#16a34a" },
+  PB0: { label: "정지", grad: "btnRed", photo: () => EV_PHOTO_PB0, capColor: "#dc2626" }
+};
+function drawEvPBBoxFront(g, order = ["PB1", "PB0"]) {
   const w = 200, h = 120;
   drawEvBoxBody(g, w, h);
-  [["PB1", "기동", "btnGreen", 56, EV_PHOTO_PB1], ["PB0", "정지", "btnRed", 144, EV_PHOTO_PB0]].forEach(([name, label, grad, cx, photo]) => {
-    drawEvCap(g, cx, 48, grad, 28, true, name === "PB1" ? "pb1" : "pb0", photo);
-    el("text", { x: cx, y: 102, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: "#334155" }, g).textContent = `${name} (${label})`;
+  order.forEach((name, i) => {
+    const meta = EV_PB_META[name];
+    const cx = 56 + i * 88;
+    drawEvCap(g, cx, 48, meta.grad, 28, true, name === "PB1" ? "pb1" : "pb0", meta.photo());
+    el("text", { x: cx, y: 102, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: "#334155" }, g).textContent = `${name} (${meta.label})`;
   });
 }
 function drawEvPBRear(g, name, localOx, localOy, capColor, ox, oy) {
@@ -12517,12 +12542,17 @@ function drawEvPBRear(g, name, localOx, localOy, capColor, ox, oy) {
   drawScrew(bx, `${name}:NC1`, 20, h - 14, { ox: absOx, oy: absOy, ductY: 802 });
   drawScrew(bx, `${name}:NC2`, w - 20, h - 14, { ox: absOx, oy: absOy, ductY: 802 });
 }
-function drawEvPBBoxRear(g, ox, oy) {
-  drawEvPBRear(g, "PB1", 0, 12, "#16a34a", ox, oy);
-  drawEvPBRear(g, "PB0", 150, 12, "#dc2626", ox, oy);
+function drawEvPBBoxRear(g, ox, oy, order = ["PB1", "PB0"]) {
+  order.forEach((name, i) => drawEvPBRear(g, name, i * 150, 12, EV_PB_META[name].capColor, ox, oy));
 }
 
 function renderElevatorPanel() {
+  const d = dSel.value;
+  if (EV_PANEL_LAYOUTS[d]) renderElevatorPanelGeneric(d, EV_PANEL_LAYOUTS[d]);
+  else renderElevatorPanelEV01();
+}
+
+function renderElevatorPanelEV01() {
   const dev = document.getElementById("devices-layer");
   const pinsLayer = document.getElementById("pins-layer");
   const labelsLayer = document.getElementById("labels-layer");
@@ -12560,6 +12590,95 @@ function renderElevatorPanel() {
   renderWires();
   renderPanelSequence("EV01");
   setStatus("승강기기능사 제어판(시범)으로 전환되었습니다. 뒷면(배선) 보기를 눌러 단자를 배선해 보세요.");
+}
+
+/* ---------- 승강기 02~10번: 배치도(①제어판)만 참고 이미지에 맞춰 구현 ----------
+   아직 정답 배선·시퀀스 시뮬레이션은 없고, 기구 배치(위치·순서)만 재현한다.
+   네 모서리(TL/TR/BL/BR)를 각각 명시적으로 지정한다 — 09번처럼 "좁은 요소끼리,
+   넓은 요소끼리" 같은 열에 오지 않는 예외가 있어 대각선 추론은 쓰지 않는다. */
+const UVW_LABELS = ["U", "V", "W"];
+const XYZ_LABELS = ["X", "Y", "Z"];
+const UVW1_LABELS = ["U1", "V1", "W1"];
+const UVW2_LABELS = ["U2", "V2", "W2"];
+const EV_PANEL_LAYOUTS = {
+  "EV02": { devices: ["MC1", "MC2", "EOCR", "T1", "T2"],
+    TL: { kind: "L" }, TR: { kind: "pb", order: ["PB0", "PB1"] },
+    BL: { kind: "term", strips: [{ name: "UVW", labels: UVW_LABELS }] }, BR: { kind: "lamp", order: ["RL", "GL", "YL"] } },
+  "EV03": { devices: ["T1", "T2", "MC1", "MC2", "EOCR"],
+    TL: { kind: "pb", order: ["PB1", "PB0"] }, TR: { kind: "L" },
+    BL: { kind: "term", strips: [{ name: "UVW", labels: UVW_LABELS }] }, BR: { kind: "lamp", order: ["YL", "GL", "RL"] } },
+  "EV04": { devices: ["T1", "T2", "MC1", "MC2", "EOCR"],
+    TL: { kind: "lamp", order: ["YL", "GL", "RL"] }, TR: { kind: "L" },
+    BL: { kind: "pb", order: ["PB1", "PB0"] }, BR: { kind: "term", strips: [{ name: "UVW", labels: UVW_LABELS }] } },
+  "EV05": { devices: ["T1", "T2", "MC1", "MC2", "EOCR"],
+    TL: { kind: "pb", order: ["PB1", "PB0"] }, TR: { kind: "L" },
+    BL: { kind: "lamp", order: ["YL", "RL", "GL"] }, BR: { kind: "term", strips: [{ name: "UVW", labels: UVW_LABELS }] } },
+  "EV06": { devices: ["EOCR", "MC1", "MC2", "T", "FR"],
+    TL: { kind: "L" }, TR: { kind: "lamp", order: ["RL", "GL", "YL"] },
+    BL: { kind: "term", strips: [{ name: "UVW", labels: UVW_LABELS }, { name: "XYZ", labels: XYZ_LABELS }] }, BR: { kind: "pb", order: ["PB0", "PB1"] } },
+  "EV07": { devices: ["MC1", "MC2", "EOCR", "FR", "T"],
+    TL: { kind: "L" }, TR: { kind: "pb", order: ["PB0", "PB1"] },
+    BL: { kind: "term", strips: [{ name: "UVW", labels: UVW_LABELS }, { name: "XYZ", labels: XYZ_LABELS }] }, BR: { kind: "lamp", order: ["RL", "GL", "YL"] } },
+  "EV08": { devices: ["T", "FR", "MC1", "MC2", "EOCR"],
+    TL: { kind: "pb", order: ["PB1", "PB0"] }, TR: { kind: "L" },
+    BL: { kind: "lamp", order: ["YL", "GL", "RL"] }, BR: { kind: "term", strips: [{ name: "UVW1", labels: UVW1_LABELS }, { name: "UVW2", labels: UVW2_LABELS }] } },
+  "EV09": { devices: ["T", "FR", "EOCR", "MC1", "MC2"],
+    TL: { kind: "L" }, TR: { kind: "pb", order: ["PB1", "PB0"] },
+    BL: { kind: "lamp", order: ["YL", "GL", "RL"] }, BR: { kind: "term", strips: [{ name: "UVW1", labels: UVW1_LABELS }, { name: "UVW2", labels: UVW2_LABELS }] } },
+  "EV10": { devices: ["FR", "T", "MC1", "MC2", "EOCR"],
+    TL: { kind: "lamp", order: ["YL", "RL", "GL"] }, TR: { kind: "L" },
+    BL: { kind: "pb", order: ["PB1", "PB0"] }, BR: { kind: "term", strips: [{ name: "UVW1", labels: UVW1_LABELS }, { name: "UVW2", labels: UVW2_LABELS }] } }
+};
+function evDrawCorner(dev, corner, slot) {
+  const isLeft = corner === "TL" || corner === "BL";
+  const isTop = corner === "TL" || corner === "TR";
+  if (slot.kind === "L") {
+    const w = 110, x = isLeft ? 70 : 890 - w, y = isTop ? 60 : 650;
+    drawTerminalStrip(dev, "L", x, y, ["L1", "L2", "L3"], ["L1", "L2", "L3"], 260);
+  } else if (slot.kind === "pb") {
+    const w = 200, x = isLeft ? 70 : 890 - w, y = isTop ? 50 : 630;
+    drawFlippable(dev, x, y, (g) => drawEvPBBoxFront(g, slot.order), (g, ox, oy) => drawEvPBBoxRear(g, ox, oy, slot.order), 100, 140, "pbbox");
+  } else if (slot.kind === "lamp") {
+    const w = 350, x = isLeft ? 70 : 890 - w, y = isTop ? 50 : 630;
+    drawFlippable(dev, x, y, (g) => drawEvLampBoxFront(g, slot.order), (g, ox, oy) => drawEvLampBoxRear(g, ox, oy, slot.order), 175, 172, "lampbox");
+  } else if (slot.kind === "term") {
+    const gap = 20, y = isTop ? 60 : 650;
+    const widths = slot.strips.map(s => s.labels.length * 30 + 20);
+    const totalW = widths.reduce((a, b) => a + b, 0) + gap * (slot.strips.length - 1);
+    let x = isLeft ? 70 : 890 - totalW;
+    slot.strips.forEach((s, i) => {
+      drawTerminalStrip(dev, s.name, x, y, s.labels, s.labels.map(() => null), 500);
+      x += widths[i] + gap;
+    });
+  }
+}
+function renderElevatorPanelGeneric(dNum, spec) {
+  const dev = document.getElementById("devices-layer");
+  const pinsLayer = document.getElementById("pins-layer");
+  const labelsLayer = document.getElementById("labels-layer");
+  dev.innerHTML = ""; pinsLayer.innerHTML = ""; labelsLayer.innerHTML = "";
+  Object.keys(pinMap).forEach(k => delete pinMap[k]);
+  Object.keys(stripRegistry).forEach(k => delete stripRegistry[k]);
+  EV_FLIP_TO = {};
+  evPowerOn = false;
+
+  const num = dNum.replace("EV", "");
+  el("text", { x: 480, y: 28, "text-anchor": "middle", "font-size": 16, "font-weight": 800, fill: "#1f2937" }, dev)
+    .textContent = `승강기기능사 제어판 (${num}번 · 배치)`;
+
+  ["TL", "TR", "BL", "BR"].forEach(corner => evDrawCorner(dev, corner, spec[corner]));
+
+  const items = layoutRowItems(spec.devices, 70, 890);
+  items.forEach((it) => {
+    if (it.type === "12P") draw12PinSocket(dev, it.name, it.x, 300, 260, 500);
+    else draw8PinSocket(dev, it.name, it.x, 310, 260, 500);
+  });
+
+  wires = [];
+  selectedPin = null;
+  renderWires();
+  setEvPlaceholder("#sheet-sim", ".ns-wrap", "ev-ph-sim", `승강기 ${num}번은 배치도만 준비되어 있습니다. 배선 시뮬레이션은 추후 지원 예정입니다.`, true);
+  setStatus(`승강기기능사 제어판(${num}번 · 배치)으로 전환되었습니다. 기구 배치만 참고용이며, 배선·시뮬레이션은 아직 준비 중입니다.`, true);
 }
 
 const EV_BOARD_VIEWBOX = "0 0 900 600";
@@ -12803,11 +12922,11 @@ function applyExamType(type) {
   const gradeBtnEl = document.getElementById("gradeBtn");
   const ptBtn = document.getElementById("panelTestBtn");
   if (type === "elevator") {
-    if (dSel.value !== "EV01") lastElecDrawing = dSel.value;
+    if (!dSel.value.startsWith("EV")) lastElecDrawing = dSel.value;
     title.textContent = "승강기기능사 시뮬레이터";
-    dSel.style.display = "none";
-    evLabel.style.display = "";
-    dSel.value = "EV01";
+    if (evLabel) evLabel.style.display = "none";
+    Array.from(dSel.options).forEach(o => { o.hidden = !o.value.startsWith("EV"); });
+    dSel.value = lastEvDrawing;
     if (loadPresetBtn) { loadPresetBtn.style.display = ""; loadPresetBtn.title = "승강기 01번 정답 배선 즉시 불러오기"; }
     if (gradeBtnEl) gradeBtnEl.style.display = "none";
     if (ptBtn) ptBtn.style.display = "";
@@ -12834,8 +12953,8 @@ function applyExamType(type) {
     fitElevatorBoardToViewport();
   } else {
     title.textContent = "전기기능사 시뮬레이터";
-    dSel.style.display = "";
-    evLabel.style.display = "none";
+    if (evLabel) evLabel.style.display = "none";
+    Array.from(dSel.options).forEach(o => { o.hidden = o.value.startsWith("EV"); });
     dSel.value = lastElecDrawing;
     if (loadPresetBtn) { loadPresetBtn.style.display = ""; loadPresetBtn.title = "도면 01번 정답 배선 즉시 불러오기"; }
     if (gradeBtnEl) gradeBtnEl.style.display = "";
@@ -12860,7 +12979,16 @@ function applyExamType(type) {
   }
 }
 document.getElementById("examTypeSelect").addEventListener("change", (e) => applyExamType(e.target.value));
-dSel.addEventListener("change", () => { if (examType === "elec") lastElecDrawing = dSel.value; });
+dSel.addEventListener("change", () => {
+  if (examType === "elec") { lastElecDrawing = dSel.value; return; }
+  lastEvDrawing = dSel.value;
+  setEvPlaceholder("#sheet-sim", ".ns-wrap", "ev-ph-sim", "", false);
+  const simTitleEl = document.querySelector("#sheet-sim strong");
+  if (simTitleEl) simTitleEl.textContent = dSel.value === "EV01" ? "승강기기능사 EV01번 주회로 & 제어회로 시뮬레이터 (저속→고속 2단 가속)" : `승강기기능사 ${dSel.value.replace("EV", "")}번 시뮬레이터`;
+  if (typeof ns_updateUI === "function") ns_updateUI();
+  renderElevatorPanel();
+  fitElevatorBoardToViewport();
+});
 </script>
 </body>
 </html>
