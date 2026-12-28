@@ -8033,8 +8033,8 @@ function nsControlCircuitSVG6(prefix, coilX) {
 // 통과시키는 모니터링 전용 박스로만 표시한다. 모터가 1대뿐이므로 MC1·MC2의 3극 주접점을
 // 공용 템플릿처럼 서로 다른 모터에 연결하지 않고, 두 접점 모두 같은 U·V·W 모선에 병렬로
 // 합류시켜 단일 모터 M을 저속(MC1)/고속(MC2)으로 전환 구동한다.
-function nsMainCircuitSVGEV01(p) {
-  const coilX = 405, f1EndX = 458, f2EndX = coilX, f2Y = 515, eocrCoilY = 455;
+function nsMainCircuitSVGEV01(p, eocrCoilY = 455, f2Y = 515) {
+  const coilX = 405, f1EndX = 458, f2EndX = coilX;
   const f2Id = `${p}-w-f2`;
   return `
     <text x="58" y="28" class="label" fill="#8b4513">L1</text>
@@ -8295,7 +8295,7 @@ function ns_applyControlVisualsEV01(prefix, s) {
 }
 (function () {
   const nsSlotEV01 = document.getElementById("nsEV01-main-circuit-slot");
-  if (nsSlotEV01) nsSlotEV01.innerHTML = nsMainCircuitSVGEV01("nsEV01");
+  if (nsSlotEV01) nsSlotEV01.innerHTML = nsMainCircuitSVGEV01("nsEV01", 480, 515);
   const ctrlSlotEV01 = document.getElementById("nsEV01-ctrl-circuit-slot");
   if (ctrlSlotEV01) ctrlSlotEV01.innerHTML = nsControlCircuitSVGEV01("nsEV01", 405);
 })();
@@ -8384,7 +8384,6 @@ function nsControlCircuitSVGEV02(prefix, coilX) {
     ${nsBlockCoil(`${prefix}-coil-mc2`, O(900), 720, "MC2")}
     <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(900)} 740 V780"/>
 
-    <path id="${prefix}-w-f2-ext" class="wire ctrl" d="M${cx} 515 V780"/>
     <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 780 H${O(900)}"/>
   `;
 }
@@ -8449,12 +8448,11 @@ function ns_applyControlVisualsEV02(prefix, s) {
   ns_setClass(P("-w-mc2-ret"), "live", s.mc2);
   ns_setClass(P("-coil-mc2"), "on", s.mc2);
 
-  ns_setClass(P("-w-f2-ext"), "live", true);
   ns_setClass(P("-w-ret-bus"), "live", true);
 }
 (function () {
   const nsSlotEV02 = document.getElementById("nsEV02-main-circuit-slot");
-  if (nsSlotEV02) nsSlotEV02.innerHTML = nsMainCircuitSVGEV01("nsEV02");
+  if (nsSlotEV02) nsSlotEV02.innerHTML = nsMainCircuitSVGEV01("nsEV02", 720, 780);
   const ctrlSlotEV02 = document.getElementById("nsEV02-ctrl-circuit-slot");
   if (ctrlSlotEV02) ctrlSlotEV02.innerHTML = nsControlCircuitSVGEV02("nsEV02", 405);
 })();
