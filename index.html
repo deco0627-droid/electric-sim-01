@@ -230,6 +230,20 @@
     #sheet-sim .motor-fan.spinning {
       opacity: 0.9; animation: ns-spin 0.85s linear infinite;
     }
+    #ns-ev-seq-wrap { position:relative; }
+    #ns-ev-seq-wrap .ev-seq-stage { position:relative; width:100%; }
+    #ns-ev-seq-overlay { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
+    #ns-ev-seq-overlay .ov-w {
+      fill:none; stroke:var(--ns-wire-live); stroke-width:7; stroke-linecap:round;
+      stroke-dasharray:14 8; opacity:0; transition:opacity 0.15s;
+    }
+    #ns-ev-seq-overlay .ov-w.on { opacity:0.95; animation:ns-flow 0.45s linear infinite; }
+    #ns-ev-seq-overlay .ov-glow { opacity:0; filter:blur(16px); transition:opacity 0.2s; }
+    #ns-ev-seq-overlay .ov-glow.on { opacity:0.6; }
+    #ns-ev-seq-overlay .ov-hl { fill:none; stroke-width:5; opacity:0; transition:opacity 0.2s; }
+    #ns-ev-seq-overlay .ov-hl.on { opacity:0.9; }
+    #ns-ev-seq-overlay .ov-motor-ring { fill:none; stroke:#ef4444; stroke-width:9; opacity:0; transform-box:fill-box; transform-origin:center; transition:opacity 0.2s; }
+    #ns-ev-seq-overlay .ov-motor-ring.on { opacity:0.85; animation:ns-spin 0.85s linear infinite; }
 
     #sheet-sim .contact-bar {
       stroke:#0f172a; stroke-width:2.5; stroke-linecap:round;
@@ -1178,7 +1192,55 @@
         </div>
 
         <div id="ns-ev-seq-wrap" style="display:none; width:100%; background:#fff; border-radius:8px; padding:6px; box-sizing:border-box;">
-          <img id="ns-ev-seq-img" alt="승강기기능사 EV01번 주회로 &amp; 제어회로 시퀀스도" style="width:100%; height:auto; display:block; border-radius:6px; cursor:zoom-in;" onclick="window.open(this.src, '_blank')">
+          <div class="ev-seq-stage">
+            <img id="ns-ev-seq-img" alt="승강기기능사 EV01번 주회로 &amp; 제어회로 시퀀스도" style="width:100%; height:auto; display:block; border-radius:6px; cursor:zoom-in;" onclick="window.open(this.src, '_blank')">
+            <svg id="ns-ev-seq-overlay" viewBox="0 0 2000 1132" preserveAspectRatio="none">
+              <rect id="ov-hl-eocrmain" class="ov-hl" x="45" y="325" width="250" height="110" rx="12" stroke="#f59e0b"/>
+              <rect id="ov-mc1main" class="ov-hl" x="65" y="585" width="200" height="95" rx="12" stroke="#22c55e"/>
+              <rect id="ov-mc2main" class="ov-hl" x="365" y="585" width="200" height="95" rx="12" stroke="#22c55e"/>
+              <circle id="ov-motor-ring" class="ov-motor-ring" cx="160" cy="1035" r="68"/>
+
+              <line id="ov-a" class="ov-w" x1="700" y1="283" x2="915" y2="283"/>
+              <line id="ov-b" class="ov-w" x1="985" y1="283" x2="1070" y2="283"/>
+              <line id="ov-c" class="ov-w" x1="1135" y1="283" x2="1885" y2="283"/>
+
+              <polyline id="ov-eocraux-top" class="ov-w" points="835,283 835,495 985,495 985,585"/>
+              <line id="ov-eocraux-bot" class="ov-w" x1="985" y1="650" x2="985" y2="745"/>
+              <line id="ov-t2coil-feed" class="ov-w" x1="985" y1="745" x2="985" y2="1000"/>
+              <line id="ov-t2contact-top" class="ov-w" x1="985" y1="745" x2="1135" y2="745"/>
+              <line id="ov-yl-feed" class="ov-w" x1="1135" y1="820" x2="1135" y2="1000"/>
+
+              <line id="ov-pb1-leg" class="ov-w" x1="1285" y1="283" x2="1285" y2="345"/>
+              <line id="ov-pb1-out" class="ov-w" x1="1285" y1="430" x2="1285" y2="505"/>
+              <line id="ov-t1self-leg" class="ov-w" x1="1435" y1="283" x2="1435" y2="345"/>
+              <polyline id="ov-t1self-out" class="ov-w" points="1435,430 1435,505 1285,505"/>
+              <line id="ov-run-down" class="ov-w" x1="1285" y1="505" x2="1285" y2="580"/>
+              <line id="ov-run-bus" class="ov-w" x1="1285" y1="580" x2="1585" y2="580"/>
+              <line id="ov-t1coil-feed" class="ov-w" x1="1430" y1="580" x2="1430" y2="1000"/>
+
+              <line id="ov-mc1chain-a" class="ov-w" x1="1285" y1="580" x2="1285" y2="620"/>
+              <line id="ov-mc1chain-b" class="ov-w" x1="1285" y1="725" x2="1285" y2="815"/>
+              <line id="ov-mc1chain-c" class="ov-w" x1="1285" y1="875" x2="1285" y2="1000"/>
+              <line id="ov-mc2chain-a" class="ov-w" x1="1585" y1="580" x2="1585" y2="620"/>
+              <line id="ov-mc2chain-b" class="ov-w" x1="1585" y1="725" x2="1585" y2="815"/>
+              <line id="ov-mc2chain-c" class="ov-w" x1="1585" y1="875" x2="1585" y2="1000"/>
+
+              <line id="ov-rl-leg" class="ov-w" x1="1735" y1="283" x2="1735" y2="345"/>
+              <line id="ov-rl-feed" class="ov-w" x1="1735" y1="430" x2="1735" y2="1000"/>
+              <line id="ov-gl-leg" class="ov-w" x1="1885" y1="283" x2="1885" y2="345"/>
+              <line id="ov-gl-feed" class="ov-w" x1="1885" y1="430" x2="1885" y2="1000"/>
+
+              <rect id="ov-hl-eocraux" class="ov-hl" x="775" y="915" width="120" height="130" rx="14" stroke="#f59e0b"/>
+              <rect id="ov-hl-t2" class="ov-hl" x="925" y="915" width="120" height="130" rx="14" stroke="#f59e0b"/>
+              <rect id="ov-hl-mc1" class="ov-hl" x="1215" y="915" width="120" height="130" rx="14" stroke="#22c55e"/>
+              <rect id="ov-hl-t1" class="ov-hl" x="1370" y="915" width="120" height="130" rx="14" stroke="#ef4444"/>
+              <rect id="ov-hl-mc2" class="ov-hl" x="1525" y="915" width="120" height="130" rx="14" stroke="#22c55e"/>
+
+              <circle id="ov-glow-yl" class="ov-glow" cx="1135" cy="1000" r="70" fill="#facc15"/>
+              <circle id="ov-glow-rl" class="ov-glow" cx="1735" cy="1000" r="70" fill="#ef4444"/>
+              <circle id="ov-glow-gl" class="ov-glow" cx="1885" cy="1000" r="70" fill="#22c55e"/>
+            </svg>
+          </div>
         </div>
 
         <div class="toolbar">
@@ -8289,6 +8351,51 @@ function ns_applyControlVisualsEV01(prefix, s) {
   ns_setClass(P("-w-gl-ret"), "live", s.gl);
   ns_setClass(P("-w-ret-bus"), "live", true);
 }
+// 승강기 EV01번 실사 회로도 이미지(시뮬레이션 탭 상단) 위에 겹친 SVG 오버레이를
+// 실제 상태(sEV01)에 맞춰 켜고 끈다 — 이미지 자체는 고정이고, 그 위의 선/글로우만 토글한다.
+function ns_applyEvSeqOverlay(s) {
+  if (!document.getElementById("ns-ev-seq-overlay")) return;
+  const on = (id, cond) => { const el = document.getElementById(id); if (el) el.classList.toggle("on", !!cond); };
+  const ctrl = s.ctrl, run = s.run, mc1 = s.mc1, mc2 = s.mc2, t1On = s.t1On, eocr = s.eocr, pb1 = s.pb1, rl = s.rl, gl = s.gl;
+  const yl = eocr && !s.t2On;
+  on("ov-hl-eocrmain", eocr);
+  on("ov-mc1main", mc1);
+  on("ov-mc2main", mc2);
+  on("ov-motor-ring", mc1 || mc2);
+  on("ov-a", true);
+  on("ov-b", !eocr);
+  on("ov-c", ctrl);
+  on("ov-eocraux-top", true);
+  on("ov-eocraux-bot", eocr);
+  on("ov-t2coil-feed", eocr);
+  on("ov-t2contact-top", eocr);
+  on("ov-yl-feed", yl);
+  on("ov-pb1-leg", ctrl);
+  on("ov-pb1-out", ctrl && pb1);
+  on("ov-t1self-leg", ctrl);
+  on("ov-t1self-out", run);
+  on("ov-run-down", run);
+  on("ov-run-bus", run);
+  on("ov-t1coil-feed", run);
+  on("ov-mc1chain-a", run);
+  on("ov-mc1chain-b", run && !t1On);
+  on("ov-mc1chain-c", run && !t1On && !mc2);
+  on("ov-mc2chain-a", run);
+  on("ov-mc2chain-b", run && t1On);
+  on("ov-mc2chain-c", run && t1On && !mc1);
+  on("ov-rl-leg", ctrl);
+  on("ov-rl-feed", rl);
+  on("ov-gl-leg", ctrl);
+  on("ov-gl-feed", gl);
+  on("ov-hl-eocraux", eocr);
+  on("ov-hl-t2", eocr);
+  on("ov-hl-mc1", mc1);
+  on("ov-hl-t1", run);
+  on("ov-hl-mc2", mc2);
+  on("ov-glow-yl", yl);
+  on("ov-glow-rl", rl);
+  on("ov-glow-gl", gl);
+}
 (function () {
   const nsSlotEV01 = document.getElementById("nsEV01-main-circuit-slot");
   if (nsSlotEV01) nsSlotEV01.innerHTML = nsMainCircuitSVGEV01("nsEV01");
@@ -9154,6 +9261,7 @@ function ns_updateUI() {
   } else if (dNum === "EV01") {
     ns_applyMainCircuitVisualsEV01(prefix, sEV01);
     ns_applyControlVisualsEV01(prefix, sEV01);
+    ns_applyEvSeqOverlay(sEV01);
   } else {
     ns_applyMainCircuitVisuals(prefix, s);
     ns_applyControlVisuals(prefix, s);
