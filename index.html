@@ -140,6 +140,9 @@
     .side-relay-cell svg, .relay-cell svg { width: 100%; height: 100%; display: block; }
     .ev-flip-hint { cursor: pointer; }
     .ev-flip-hint:hover { fill: #facc15 !important; }
+    .ev-cap { cursor: pointer; transition: transform 0.08s ease-out, filter 0.08s ease-out; }
+    .ev-cap.pressable:hover { filter: brightness(1.08); }
+    .ev-cap.pressed { filter: brightness(0.6); }
     @keyframes ev-power-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
     .ev-live-wire, .ev-live-ring { animation: ev-power-blink 0.8s ease-in-out infinite; }
     .ev-not-ready { display: none; align-items: center; justify-content: center; width: 100%; height: 100%; color: #94a3b8; font-size: 15px; font-weight: 700; text-align: center; padding: 40px; }
@@ -11922,13 +11925,27 @@ function drawFlippable(parent, ox, oy, frontFn, backFn, hintX, hintY) {
   return wrap;
 }
 
-// 램프/버튼 캡 하나(크롬 테두리 + 널링 링 + 광택 도는 색 돔) — 사진 속 신호등·버튼 느낌
-function drawEvCap(g, cx, cy, gradId, r = 34) {
-  el("circle", { cx, cy, r: r + 4, fill: "#1f2937" }, g);
-  el("circle", { cx, cy, r: r, fill: "#71717a", stroke: "#27272a", "stroke-width": 1.2 }, g);
-  el("circle", { cx, cy, r: r - 2.5, fill: "none", stroke: "#a1a1aa", "stroke-width": 1.6, "stroke-dasharray": "2 2.4" }, g);
-  el("circle", { cx, cy, r: r - 9, fill: `url(#${gradId})`, stroke: "#111827", "stroke-width": 1.4 }, g);
-  el("ellipse", { cx: cx - r * 0.28, cy: cy - r * 0.32, rx: r * 0.22, ry: r * 0.14, fill: "rgba(255,255,255,0.55)" }, g);
+// 램프/버튼 캡 하나(크롬 테두리 + 널링 링 + 광택 도는 색 돔) — 사진 속 신호등·버튼 느낌.
+// pressable=true면 실제 누름버튼처럼 누르는 동안 캡이 살짝 가라앉았다 올라온다(PB용).
+function drawEvCap(g, cx, cy, gradId, r = 34, pressable = false) {
+  const capG = el("g", { class: pressable ? "ev-cap pressable" : "ev-cap" }, g);
+  el("circle", { cx, cy, r: r + 4, fill: "#1f2937" }, capG);
+  el("circle", { cx, cy, r: r, fill: "#71717a", stroke: "#27272a", "stroke-width": 1.2 }, capG);
+  el("circle", { cx, cy, r: r - 2.5, fill: "none", stroke: "#a1a1aa", "stroke-width": 1.6, "stroke-dasharray": "2 2.4" }, capG);
+  el("circle", { cx, cy, r: r - 9, fill: `url(#${gradId})`, stroke: "#111827", "stroke-width": 1.4 }, capG);
+  el("ellipse", { cx: cx - r * 0.28, cy: cy - r * 0.32, rx: r * 0.22, ry: r * 0.14, fill: "rgba(255,255,255,0.55)" }, capG);
+  if (pressable) armEvCapPress(capG, cx, cy);
+  return capG;
+}
+// 포인터를 누르고 있는 동안만 캡을 중심 기준으로 축소+음영 처리해 "눌림" 느낌을 준다.
+// click 이벤트 자체는 건드리지 않으므로 기존 앞/뒷면 뒤집기(front의 click 리스너)는 그대로 동작한다.
+function armEvCapPress(capG, cx, cy) {
+  const press = () => { capG.setAttribute("transform", `translate(${cx},${cy + 2.5}) scale(0.8) translate(${-cx},${-cy})`); capG.classList.add("pressed"); };
+  const release = () => { capG.removeAttribute("transform"); capG.classList.remove("pressed"); };
+  capG.addEventListener("pointerdown", press);
+  capG.addEventListener("pointerup", release);
+  capG.addEventListener("pointerleave", release);
+  capG.addEventListener("pointercancel", release);
 }
 // 플라스틱 컨트롤박스 본체 (사진처럼 밝은 회색 + 둥근 모서리 + 모서리 나사)
 function drawEvBoxBody(g, w, h) {
@@ -11972,7 +11989,7 @@ function drawEvPBBoxFront(g) {
   const w = 200, h = 120;
   drawEvBoxBody(g, w, h);
   [["PB1", "기동", "btnGreen", 56], ["PB0", "정지", "btnRed", 144]].forEach(([name, label, grad, cx]) => {
-    drawEvCap(g, cx, 48, grad, 28);
+    drawEvCap(g, cx, 48, grad, 28, true);
     el("text", { x: cx, y: 102, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: "#334155" }, g).textContent = `${name} (${label})`;
   });
 }
@@ -12038,18 +12055,18 @@ function renderElevatorPanel() {
   setStatus("승강기기능사 제어판(시범)으로 전환되었습니다. 뒷면(배선) 보기를 눌러 단자를 배선해 보세요.");
 }
 
-const EV_BOARD_VIEWBOX = "0 0 600 400";
+const EV_BOARD_VIEWBOX = "0 0 900 600";
 const ELEC_BOARD_VIEWBOX = "0 0 960 900";
 const EV_SCALED_LAYERS = ["devices-layer", "wires-layer", "pins-layer", "labels-layer"];
-// 승강기 제어판을 가로 600 x 세로 400 캔버스에 맞춰 넣는다. 실제 좌표는 그대로 두고
+// 승강기 제어판을 가로 900 x 세로 600 캔버스에 맞춰 넣는다. 실제 좌표는 그대로 두고
 // devices/wires/pins/labels 네 레이어 전체에 동일한 translate+scale을 적용해서, 화면에
 //보이는 그림과 전선 끝점·나사 클릭 영역이 항상 같은 좌표계를 공유하게 한다.
 function fitElevatorBoardToViewport() {
   const layers = EV_SCALED_LAYERS.map(id => document.getElementById(id));
   layers.forEach(l => l && l.removeAttribute("transform"));
   const dev = document.getElementById("devices-layer");
-  const margin = 15, targetW = 600, targetH = 400;
-  let s = 0.52, tx = 65, ty = -5; // getBBox를 쓸 수 없는 환경(jsdom 등)을 위한 안전한 기본값
+  const margin = 20, targetW = 900, targetH = 600;
+  let s = 0.78, tx = 97.5, ty = -7.5; // getBBox를 쓸 수 없는 환경(jsdom 등)을 위한 안전한 기본값
   try {
     const bbox = dev.getBBox();
     if (bbox && bbox.width > 0 && bbox.height > 0) {
@@ -12099,12 +12116,12 @@ function applyExamType(type) {
     setEvPlaceholder("#sheet-sim", ".ns-wrap", "ev-ph-sim", "🚧 승강기기능사 시뮬레이션은 준비 중입니다.", true);
     const evBoard = document.getElementById("board");
     evBoard.setAttribute("viewBox", EV_BOARD_VIEWBOX);
-    evBoard.setAttribute("width", "600");
-    evBoard.setAttribute("height", "400");
-    document.getElementById("board-bg-fill").setAttribute("width", "600");
-    document.getElementById("board-bg-fill").setAttribute("height", "400");
-    document.getElementById("board-bg-border").setAttribute("width", "600");
-    document.getElementById("board-bg-border").setAttribute("height", "400");
+    evBoard.setAttribute("width", "900");
+    evBoard.setAttribute("height", "600");
+    document.getElementById("board-bg-fill").setAttribute("width", "900");
+    document.getElementById("board-bg-fill").setAttribute("height", "600");
+    document.getElementById("board-bg-border").setAttribute("width", "900");
+    document.getElementById("board-bg-border").setAttribute("height", "600");
     renderElevatorPanel();
     fitElevatorBoardToViewport();
   } else {
