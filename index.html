@@ -12407,7 +12407,7 @@ function drawFlippable(parent, ox, oy, frontFn, backFn, hintX, hintY, id = null)
 // pressable=true면 실제 누름버튼처럼 누르는 동안 캡이 살짝 가라앉았다 올라온다(PB용).
 // simKey를 주면(예: "pb1") 동작시험 모드가 켜져 있을 때 누르는 동안 ptStateEv[simKey]를
 // true로, 떼면 false로 바꿔 실제 배선 시뮬레이션까지 함께 동작한다.
-function drawEvCap(g, cx, cy, gradId, r = 34, pressable = false, simKey = null, photoHref = null) {
+function drawEvCap(g, cx, cy, gradId, r = 34, pressable = false, simKey = null, photoHref = null, photoOffset = null) {
   const capG = el("g", { class: pressable ? "ev-cap pressable" : "ev-cap" }, g);
   el("circle", { cx, cy, r: r + 4, fill: "#1f2937" }, capG);
   el("circle", { cx, cy, r: r, fill: "#71717a", stroke: "#27272a", "stroke-width": 1.2 }, capG);
@@ -12415,11 +12415,16 @@ function drawEvCap(g, cx, cy, gradId, r = 34, pressable = false, simKey = null, 
   const lensR = r - 9;
   if (photoHref) {
     // 실제 부품 사진(카탈로그에서 오려낸 렌즈 부분)을 원형으로 클리핑해서 그대로 붙여넣는다.
+    // photoOffset: 사진 원본(140x140) 안에서 스위치 중심이 사진 중심과 어긋난 만큼(px)
+    // 보정값 — 렌즈 스케일(lensR*2/140)에 맞춰 축소해 이미지 배치를 살짝 반대로 밀어준다.
     const clipId = `ev-cap-clip-${Math.round(cx)}-${Math.round(cy)}`;
     const clip = el("clipPath", { id: clipId }, capG);
     el("circle", { cx, cy, r: lensR }, clip);
+    const photoScale = (lensR * 2) / 140;
+    const offX = photoOffset ? photoOffset.dx * photoScale : 0;
+    const offY = photoOffset ? photoOffset.dy * photoScale : 0;
     el("image", {
-      x: cx - lensR, y: cy - lensR, width: lensR * 2, height: lensR * 2,
+      x: cx - lensR - offX, y: cy - lensR - offY, width: lensR * 2, height: lensR * 2,
       href: photoHref, "clip-path": `url(#${clipId})`, preserveAspectRatio: "xMidYMid slice"
     }, capG);
     el("circle", { cx, cy, r: lensR, fill: "none", stroke: "#111827", "stroke-width": 1.4 }, capG);
@@ -12511,17 +12516,17 @@ function drawEvLampBoxRear(g, ox, oy, order = ["RL", "GL", "YL"]) {
 
 // 컨트롤박스(2구: PB0·PB1) — 앞면: 누름버튼, 뒷면: 배관도 "푸쉬버튼 스위치 뒷면(4단자)" 재사용
 const EV_PB_META = {
-  PB1: { label: "기동", grad: "btnGreen", photo: () => EV_PHOTO_PB1, capColor: "#16a34a" },
-  PB0: { label: "정지", grad: "btnRed", photo: () => EV_PHOTO_PB0, capColor: "#dc2626" }
+  PB1: { label: "기동", grad: "btnGreen", photo: () => EV_PHOTO_PB1, capColor: "#16a34a", offset: { dx: 4.5, dy: 7 } },
+  PB0: { label: "정지", grad: "btnRed", photo: () => EV_PHOTO_PB0, capColor: "#dc2626", offset: { dx: 5, dy: 0 } }
 };
 function drawEvPBBoxFront(g, order = ["PB1", "PB0"]) {
-  const w = 200, h = 120;
+  const w = 229, h = 137;
   drawEvBoxBody(g, w, h);
   order.forEach((name, i) => {
     const meta = EV_PB_META[name];
-    const cx = 56 + i * 88;
-    drawEvCap(g, cx, 48, meta.grad, 28, true, name === "PB1" ? "pb1" : "pb0", meta.photo());
-    el("text", { x: cx, y: 102, "text-anchor": "middle", "font-size": 11, "font-weight": 800, fill: "#334155" }, g).textContent = `${name} (${meta.label})`;
+    const cx = 64 + i * 101;
+    drawEvCap(g, cx, 55, meta.grad, 32, true, name === "PB1" ? "pb1" : "pb0", meta.photo(), meta.offset);
+    el("text", { x: cx, y: 117, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: "#334155" }, g).textContent = `${name} (${meta.label})`;
   });
 }
 function drawEvPBRear(g, name, localOx, localOy, capColor, ox, oy) {
@@ -12583,7 +12588,7 @@ function renderElevatorPanelEV01() {
     else draw8PinSocket(dev, it.name, it.x, 310, 260, 500);
   });
 
-  drawFlippable(dev, 655, 630, drawEvPBBoxFront, drawEvPBBoxRear, 100, 140, "pbbox");
+  drawFlippable(dev, 655, 630, drawEvPBBoxFront, drawEvPBBoxRear, 115, 157, "pbbox");
 
   wires = [];
   selectedPin = null;
@@ -12636,8 +12641,8 @@ function evDrawCorner(dev, corner, slot) {
     const w = 110, x = isLeft ? 70 : 890 - w, y = isTop ? 60 : 650;
     drawTerminalStrip(dev, "L", x, y, ["L1", "L2", "L3"], ["L1", "L2", "L3"], 260);
   } else if (slot.kind === "pb") {
-    const w = 200, x = isLeft ? 70 : 890 - w, y = isTop ? 50 : 630;
-    drawFlippable(dev, x, y, (g) => drawEvPBBoxFront(g, slot.order), (g, ox, oy) => drawEvPBBoxRear(g, ox, oy, slot.order), 100, 140, "pbbox");
+    const w = 229, x = isLeft ? 70 : 890 - w, y = isTop ? 50 : 630;
+    drawFlippable(dev, x, y, (g) => drawEvPBBoxFront(g, slot.order), (g, ox, oy) => drawEvPBBoxRear(g, ox, oy, slot.order), 115, 157, "pbbox");
   } else if (slot.kind === "lamp") {
     const w = 350, x = isLeft ? 70 : 890 - w, y = isTop ? 50 : 630;
     drawFlippable(dev, x, y, (g) => drawEvLampBoxFront(g, slot.order), (g, ox, oy) => drawEvLampBoxRear(g, ox, oy, slot.order), 175, 172, "lampbox");
