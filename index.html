@@ -1797,7 +1797,8 @@ const DRAWINGS = {
   "15": { ready: true, title: "도면 15번 (완성)", presetWires: null, answerKey: null },
   "16": { ready: true, title: "도면 16번 (완성)", presetWires: null, answerKey: null },
   "17": { ready: true, title: "도면 17번 (완성)", presetWires: null, answerKey: null },
-  "18": { ready: true, title: "도면 18번 (완성)", presetWires: null, answerKey: null }
+  "18": { ready: true, title: "도면 18번 (완성)", presetWires: null, answerKey: null },
+  "EV01": { ready: true, title: "승강기 01번 (완성)", presetWires: null, answerKey: null }
 };
 for (let i = 3; i <= 18; i++) {
   const num = String(i).padStart(2, "0");
@@ -8018,7 +8019,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
 // 공용 템플릿처럼 서로 다른 모터에 연결하지 않고, 두 접점 모두 같은 U·V·W 모선에 병렬로
 // 합류시켜 단일 모터 M을 저속(MC1)/고속(MC2)으로 전환 구동한다.
 function nsMainCircuitSVGEV01(p) {
-  const coilX = 405, f1EndX = 458, f2EndX = 1175, f2Y = 515, eocrCoilY = 455;
+  const coilX = 405, f1EndX = 458, f2EndX = coilX, f2Y = 515, eocrCoilY = 455;
   const f2Id = `${p}-w-f2`;
   return `
     <text x="58" y="28" class="label" fill="#8b4513">L1</text>
@@ -8070,12 +8071,12 @@ function nsMainCircuitSVGEV01(p) {
     <path id="${p}-w-m1-out1" class="wire l1" d="M65 385 V505"/>
     <path id="${p}-w-m1-out2" class="wire l2" d="M105 385 V505"/>
     <path id="${p}-w-m1-out3" class="wire l3" d="M145 385 V505"/>
-    <path id="${p}-w-m2-out1" class="wire l1" d="M215 385 V470 H65"/>
-    <path id="${p}-w-m2-out2" class="wire l2" d="M255 385 V450 H105"/>
-    <path id="${p}-w-m2-out3" class="wire l3" d="M295 385 V430 H145"/>
-    ${nsJunctionDot(145, 430)}
-    ${nsJunctionDot(105, 450)}
-    ${nsJunctionDot(65, 470)}
+    <path id="${p}-w-m2-out1" class="wire l1" d="M215 385 V490 H65"/>
+    <path id="${p}-w-m2-out2" class="wire l2" d="M255 385 V445 H105"/>
+    <path id="${p}-w-m2-out3" class="wire l3" d="M295 385 V400 H145"/>
+    ${nsJunctionDot(145, 400)}
+    ${nsJunctionDot(105, 445)}
+    ${nsJunctionDot(65, 490)}
     <rect x="50" y="505" width="146" height="22" fill="#fff" stroke="#0f172a" stroke-width="2"/>
     <text x="16" y="521" class="label">TB2</text>
     <circle cx="65" cy="516" r="3.5" class="pin-dot"/>
@@ -8155,7 +8156,6 @@ function nsControlCircuitSVGEV01(prefix, coilX) {
     ${nsJunctionDot(O(270), 100)}
     ${nsJunctionDot(O(320), 100)}
     ${nsJunctionDot(O(590), 100)}
-    ${nsJunctionDot(O(660), 100)}
 
     <path id="${prefix}-w-pb1-top" class="wire ctrl" d="M${O(270)} 100 V194"/>
     ${nsBlockContactPB(`${prefix}-c-pb1`, O(270), 194, 234, "no", "PB1", { color: "#16a34a" })}
@@ -8167,10 +8167,7 @@ function nsControlCircuitSVGEV01(prefix, coilX) {
     ${nsJunctionDot(O(270), 254)}
     <path id="${prefix}-w-run-merge-tie" class="wire ctrl" d="M${O(270)} 254 H${O(320)}"/>
     <path id="${prefix}-w-run-down" class="wire ctrl" d="M${O(270)} 254 V320"/>
-    ${nsJunctionDot(O(270), 320)}
     <path id="${prefix}-w-run-bus" class="wire ctrl" d="M${O(270)} 320 H${O(470)}"/>
-    ${nsJunctionDot(O(370), 320)}
-    ${nsJunctionDot(O(470), 320)}
 
     <path id="${prefix}-w-mc1chain-top" class="wire ctrl" d="M${O(270)} 320 V350"/>
     ${nsBlockContactOnDelay(`${prefix}-c-t1-nc`, O(270), 350, 380, "T1", { type: "nc" })}
@@ -11645,9 +11642,65 @@ const PRESET_02_WIRES = [
   ["TB5_L:7B", "TB5_L:9B", "CTRL"]
 ];
 
+/* 승강기기능사 EV01번 정답 배선 (주회로 + 제어회로, 단자당 최대 2가닥 준수)
+   — ④시뮬레이션 탭의 EV01 추상 회로(PB1 기동→MC1 저속→T1 3초→MC2 고속,
+   EOCR 트립→T2→YL, MC1/MC2 보조접점→RL/GL)와 동일한 전기적 논리를
+   실제 12핀/8핀 기구 단자 배선으로 옮긴 것이다. */
+const PRESET_EV01_WIRES = [
+  // 주회로 L1·L2·L3 (전원 → EOCR → MC1 → MC2 병렬 입력 → U·V·W 공통 출력)
+  ["L:1B", "EOCR:1", "L1"],
+  ["L:2B", "EOCR:2", "L2"],
+  ["L:3B", "EOCR:3", "L3"],
+  ["EOCR:7", "MC1:1", "L1"],
+  ["EOCR:8", "MC1:2", "L2"],
+  ["EOCR:9", "MC1:3", "L3"],
+  ["MC1:1", "MC2:1", "L1"],
+  ["MC1:2", "MC2:2", "L2"],
+  ["MC1:3", "MC2:3", "L3"],
+  ["MC1:7", "UVW:1T", "L1"],
+  ["MC1:8", "UVW:2T", "L2"],
+  ["MC1:9", "UVW:3T", "L3"],
+  ["MC2:7", "UVW:1T", "L1"],
+  ["MC2:8", "UVW:2T", "L2"],
+  ["MC2:9", "UVW:3T", "L3"],
+  // 제어회로 기동/정지 모선: EOCR(L1) → PB0(정지 b접점) → PB1(기동 a접점)·T1(자기유지 순시a)·
+  // MC1(RL 보조a)·MC2(GL 보조a) 공통 모선
+  ["EOCR:7", "PB0:NC1", "CTRL"],
+  ["PB0:NC2", "PB1:NO1", "CTRL"],
+  ["PB1:NO1", "T1:1", "CTRL"],
+  ["T1:1", "MC1:4", "CTRL"],
+  ["MC1:4", "MC2:4", "CTRL"],
+  // 기동 후 자기유지 → T1 코일 + 한시접점 공통단자(8)로
+  ["PB1:NO2", "T1:3", "CTRL"],
+  ["T1:3", "T1:2", "CTRL"],
+  ["T1:2", "T1:8", "CTRL"],
+  // T1 한시b(8-5)→MC2 NC보조(인터록)→MC1 코일, T1 한시a(8-6)→MC1 NC보조(인터록)→MC2 코일
+  ["T1:5", "MC2:5", "CTRL"],
+  ["MC2:11", "MC1:6", "CTRL"],
+  ["T1:6", "MC1:5", "CTRL"],
+  ["MC1:11", "MC2:6", "CTRL"],
+  // MC1 보조a→RL, MC2 보조a→GL
+  ["MC1:10", "RL:1", "CTRL"],
+  ["MC2:10", "GL:1", "CTRL"],
+  // 공통 귀환선(L3): MC1·MC2 코일, RL·GL·T1·T2·YL 전부 공통 복귀
+  ["EOCR:9", "MC1:12", "CTRL"],
+  ["MC1:12", "MC2:12", "CTRL"],
+  ["MC2:12", "RL:2", "CTRL"],
+  ["RL:2", "GL:2", "CTRL"],
+  ["GL:2", "T1:7", "CTRL"],
+  ["T1:7", "T2:7", "CTRL"],
+  ["T2:7", "YL:2", "CTRL"],
+  // EOCR 트립 경보: EOCR(L2) 상시 전원 → 트립 a접점(5·10) → T2 코일 + 한시b(8-5) → YL
+  ["EOCR:8", "EOCR:5", "CTRL"],
+  ["EOCR:10", "T2:2", "CTRL"],
+  ["T2:2", "T2:8", "CTRL"],
+  ["T2:5", "YL:1", "CTRL"]
+];
+
 const ANSWER_KEYS = {
   "01": PRESET_01_WIRES.map(([a, b]) => [a, b]),
-  "02": PRESET_02_WIRES.map(([a, b]) => [a, b])
+  "02": PRESET_02_WIRES.map(([a, b]) => [a, b]),
+  "EV01": PRESET_EV01_WIRES.map(([a, b]) => [a, b])
 };
 if (DRAWINGS["01"]) {
   DRAWINGS["01"].presetWires = PRESET_01_WIRES;
@@ -11657,15 +11710,25 @@ if (DRAWINGS["02"]) {
   DRAWINGS["02"].presetWires = PRESET_02_WIRES;
   DRAWINGS["02"].answerKey = ANSWER_KEYS["02"];
 }
+if (DRAWINGS["EV01"]) {
+  DRAWINGS["EV01"].presetWires = PRESET_EV01_WIRES;
+  DRAWINGS["EV01"].answerKey = ANSWER_KEYS["EV01"];
+}
 
 function loadPresetForCurrent() {
   const d = currentDrawing();
   const cfg = DRAWINGS[d];
+  const label = d === "EV01" ? "승강기 01번" : `도면 ${d}번`;
   if (!cfg || !cfg.ready || !cfg.presetWires || cfg.presetWires.length === 0) {
-    alert(`도면 ${d}번의 정답 회로 데이터가 아직 등록되지 않았습니다.`);
+    alert(`${label}의 정답 회로 데이터가 아직 등록되지 않았습니다.`);
     return;
   }
-  if (!confirm(`도면 ${d}번 정답 배선을 불러올까요?\n(현재 작업 중인 배선은 대체됩니다.)`)) return;
+  if (!confirm(`${label} 정답 배선을 불러올까요?\n(현재 작업 중인 배선은 대체됩니다.)`)) return;
+  if (d === "EV01") {
+    // PB0·PB1·RL·GL·YL은 뒷면(배선)으로 뒤집혀 있어야 해당 단자가 pinMap에 등록된다.
+    EV_FLIP_TO.lampbox?.(true);
+    EV_FLIP_TO.pbbox?.(true);
+  }
   wires.length = 0;
   let skipped = 0;
   cfg.presetWires.forEach(([fromId, toId, mode]) => {
@@ -11677,7 +11740,8 @@ function loadPresetForCurrent() {
   selectedPin = null;
   document.querySelectorAll(".pin").forEach(n => n.classList.remove("selected"));
   renderWires();
-  setStatus(`도면 ${d}번 정답 회로 불러옴 (${wires.length}가닥${skipped ? ", 누락 " + skipped : ""}) — [▶ 동작시험] 또는 [📝 채점하기]를 눌러보세요.`);
+  const nextStep = d === "EV01" ? "[▶ 동작시험]" : "[▶ 동작시험] 또는 [📝 채점하기]";
+  setStatus(`${label} 정답 회로 불러옴 (${wires.length}가닥${skipped ? ", 누락 " + skipped : ""}) — ${nextStep}를 눌러보세요.`);
 }
 function loadPreset01() { loadPresetForCurrent(); }
 document.getElementById("loadPreset01Btn")?.addEventListener("click", loadPresetForCurrent);
@@ -12242,6 +12306,7 @@ setInterval(() => {
 let examType = "elec";
 let lastElecDrawing = "01";
 let evPowerOn = false;
+let EV_FLIP_TO = {}; // 램프박스/버튼박스 뒤집기(drawFlippable)를 외부(정답 불러오기 등)에서 제어하기 위한 핸들 모음
 
 // L1·L2·L3 전원 투입 플러그 — 꽂으면 입력 단자와 거기 연결된 전선이 깜빡여 "전류가
 // 흐른다"는 느낌을 준다. 동작시험 모드가 켜져 있으면 ptEvaluateEv()도 함께 돌려 실제
@@ -12277,7 +12342,7 @@ function toggleEvPower() {
 // 몇 번을 뒤집어도 배선은 그대로 남는다 — 지워지는 건 뒷면 단자의 "클릭 가능 영역"뿐이고,
 // 그 영역은 drawScrew가 전역 #pins-layer에 겹쳐 쌓는 것이라 뒷면이 안 보일 때도 숨겨두지
 // 않으면 앞면 위에서 투명하게 클릭되는 유령 단자가 생기기 때문에 그때만 제거한다.
-function drawFlippable(parent, ox, oy, frontFn, backFn, hintX, hintY) {
+function drawFlippable(parent, ox, oy, frontFn, backFn, hintX, hintY, id = null) {
   const wrap = el("g", { transform: `translate(${ox},${oy})` }, parent);
   const front = el("g", { style: "cursor:pointer;" }, wrap);
   const back = el("g", { style: "display:none; cursor:pointer;" }, wrap);
@@ -12312,6 +12377,7 @@ function drawFlippable(parent, ox, oy, frontFn, backFn, hintX, hintY) {
   front.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
   back.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
   hint.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
+  if (id) EV_FLIP_TO[id] = (toBack) => { if (!!toBack !== isBack) flip(); };
   return wrap;
 }
 
@@ -12454,6 +12520,7 @@ function renderElevatorPanel() {
   dev.innerHTML = ""; pinsLayer.innerHTML = ""; labelsLayer.innerHTML = "";
   Object.keys(pinMap).forEach(k => delete pinMap[k]);
   Object.keys(stripRegistry).forEach(k => delete stripRegistry[k]);
+  EV_FLIP_TO = {};
 
   el("text", { x: 480, y: 28, "text-anchor": "middle", "font-size": 16, "font-weight": 800, fill: "#1f2937" }, dev)
     .textContent = "승강기기능사 제어판 (01번 · 시범)";
@@ -12469,7 +12536,7 @@ function renderElevatorPanel() {
     }, dev);
   });
 
-  drawFlippable(dev, 520, 50, drawEvLampBoxFront, drawEvLampBoxRear, 175, 172);
+  drawFlippable(dev, 520, 50, drawEvLampBoxFront, drawEvLampBoxRear, 175, 172, "lampbox");
 
   const items = layoutRowItems(["EOCR", "MC1", "MC2", "T1", "T2"], 70, 890);
   items.forEach((it) => {
@@ -12477,7 +12544,7 @@ function renderElevatorPanel() {
     else draw8PinSocket(dev, it.name, it.x, 310, 260, 500);
   });
 
-  drawFlippable(dev, 655, 630, drawEvPBBoxFront, drawEvPBBoxRear, 100, 140);
+  drawFlippable(dev, 655, 630, drawEvPBBoxFront, drawEvPBBoxRear, 100, 140, "pbbox");
 
   wires = [];
   selectedPin = null;
@@ -12732,11 +12799,16 @@ function applyExamType(type) {
     dSel.style.display = "none";
     evLabel.style.display = "";
     dSel.value = "EV01";
-    if (loadPresetBtn) loadPresetBtn.style.display = "none";
+    if (loadPresetBtn) { loadPresetBtn.style.display = ""; loadPresetBtn.title = "승강기 01번 정답 배선 즉시 불러오기"; }
     if (gradeBtnEl) gradeBtnEl.style.display = "none";
     if (ptBtn) ptBtn.style.display = "";
-    setEvPlaceholder("#sheet-conduit", "#conduit-svg", "ev-ph-conduit", "🚧 승강기기능사 배관도는 준비 중입니다.", true);
-    setEvPlaceholder("#sheet-relay", "#relay-grid", "ev-ph-relay", "🚧 승강기기능사 내부회로도는 준비 중입니다.", true);
+    const conduitBtn = document.querySelector('.sheet-btn[data-sheet="sheet-conduit"]');
+    const relayBtn = document.querySelector('.sheet-btn[data-sheet="sheet-relay"]');
+    if (conduitBtn) conduitBtn.style.display = "none";
+    if (relayBtn) relayBtn.style.display = "none";
+    if ((conduitBtn && conduitBtn.classList.contains("active")) || (relayBtn && relayBtn.classList.contains("active"))) {
+      document.querySelector('.sheet-btn[data-sheet="sheet-panel"]')?.click();
+    }
     setEvPlaceholder("#sheet-sim", ".ns-wrap", "ev-ph-sim", "", false);
     const simTitleEl = document.querySelector("#sheet-sim strong");
     if (simTitleEl) simTitleEl.textContent = "승강기기능사 EV01번 주회로 & 제어회로 시뮬레이터 (저속→고속 2단 가속)";
@@ -12756,9 +12828,13 @@ function applyExamType(type) {
     dSel.style.display = "";
     evLabel.style.display = "none";
     dSel.value = lastElecDrawing;
-    if (loadPresetBtn) loadPresetBtn.style.display = "";
+    if (loadPresetBtn) { loadPresetBtn.style.display = ""; loadPresetBtn.title = "도면 01번 정답 배선 즉시 불러오기"; }
     if (gradeBtnEl) gradeBtnEl.style.display = "";
     if (ptBtn) ptBtn.style.display = "";
+    const conduitBtnOff = document.querySelector('.sheet-btn[data-sheet="sheet-conduit"]');
+    const relayBtnOff = document.querySelector('.sheet-btn[data-sheet="sheet-relay"]');
+    if (conduitBtnOff) conduitBtnOff.style.display = "";
+    if (relayBtnOff) relayBtnOff.style.display = "";
     setEvPlaceholder("#sheet-conduit", "#conduit-svg", "ev-ph-conduit", "", false);
     setEvPlaceholder("#sheet-relay", "#relay-grid", "ev-ph-relay", "", false);
     setEvPlaceholder("#sheet-sim", ".ns-wrap", "ev-ph-sim", "", false);
