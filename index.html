@@ -15361,8 +15361,36 @@ dSel.addEventListener("change", () => {
 });
 // 제어판 탭: 가운데 제어판이 남는 폭을 다 차지하지 않게 해서 좌우 참고 패널을 바짝 붙인다.
 function applyPanelTight() {
-  document.querySelector(".panel-layout")?.classList.toggle("tight", examType !== "elec" && dSel.value === "EV01");
+  document.querySelector(".panel-layout")?.classList.add("tight");
 }
+applyPanelTight();
+
+// 시뮬레이션 탭: 보이는 창 폭에 맞춰 도면 폭을 정하고 항상 가운데에 놓는다.
+function fitSimLayout() {
+  const sim = document.getElementById("sheet-sim");
+  const wrap = sim && sim.querySelector(".ns-wrap");
+  if (!wrap || !sim.offsetParent) return;
+  if (examType === "elec") { wrap.style.width = wrap.style.maxWidth = wrap.style.alignSelf = wrap.style.marginLeft = ""; return; }
+  const visible = Math.min(document.documentElement.clientWidth, sim.clientWidth);
+  const avail = visible - 16;
+  const width = Math.max(320, Math.min(avail, 1800));
+  wrap.style.width = width + "px";
+  wrap.style.maxWidth = width + "px";
+  wrap.style.alignSelf = "flex-start";
+  wrap.style.marginLeft = Math.max(0, (avail - width) / 2) + "px";
+}
+let simFitQueued = false;
+function queueSimFit() {
+  if (simFitQueued) return;
+  simFitQueued = true;
+  requestAnimationFrame(() => { simFitQueued = false; fitSimLayout(); });
+}
+window.addEventListener("resize", queueSimFit);
+new ResizeObserver(queueSimFit).observe(document.getElementById("sheet-sim"));
+document.querySelectorAll(".sheet-btn").forEach(b => b.addEventListener("click", queueSimFit));
+dSel.addEventListener("change", queueSimFit);
+document.getElementById("examTypeSelect").addEventListener("change", queueSimFit);
+queueSimFit();
 document.getElementById("examTypeSelect").addEventListener("change", applyPanelTight);
 dSel.addEventListener("change", applyPanelTight);
 </script>
