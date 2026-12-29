@@ -597,6 +597,34 @@
     #rail-relays svg { display: block; height: min(40vh, 420px); min-height: 280px; max-width: 100%; background: #fff; border-radius: 6px; }
     #rail-screen .rail-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-bottom: 14px; font-size: 16px; font-weight: 800; }
     #rail-screen .rail-legend i { display: inline-block; width: 13px; height: 13px; margin-right: 7px; border: 4px solid; border-radius: 50%; vertical-align: -3px; }
+    #rail-sim .rs-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-bottom: 8px; }
+    #rail-sim .rs-bar button { padding: 9px 16px; border-radius: 8px; border: 2px solid #475569; background: #1e293b; color: #e2e8f0; font-weight: 800; font-size: 15px; cursor: pointer; }
+    #rail-sim .rs-bar button.on1 { background: #ea580c; border-color: #fdba74; color: #fff; }
+    #rail-sim .rs-bar button.on2 { background: #0891b2; border-color: #67e8f9; color: #fff; }
+    #rail-sim .rs-bar button.pressed { background: #facc15; border-color: #fef08a; color: #111827; }
+    #rail-sim .rs-gap { width: 18px; }
+    #rail-sim .rs-state { text-align: center; min-height: 1.5em; margin: 0 0 8px; font-weight: 800; font-size: 15px; color: #fde68a; }
+    #rail-sim svg { display: block; margin: 0 auto; width: min(100%, 1240px, max(960px, calc((100vh - 160px) * 1.03))); height: auto; background: #fff; border-radius: 12px; font-family: inherit; user-select: none; }
+    #rail-sim .w { fill: none; stroke: #94a3b8; stroke-width: 2.5; stroke-linejoin: round; }
+    #rail-sim .w.on1 { stroke: #f97316; stroke-width: 6; }
+    #rail-sim .w.on2 { stroke: #06b6d4; stroke-width: 6; }
+    #rail-sim .bridge { fill: none; stroke: #0f172a; stroke-width: 3; visibility: hidden; }
+    #rail-sim .closed .bridge { visibility: visible; }
+    #rail-sim .closed .bridge.on1 { stroke: #f97316; stroke-width: 6; }
+    #rail-sim .closed .bridge.on2 { stroke: #06b6d4; stroke-width: 6; }
+    #rail-sim .body { fill: #fff; stroke: #0f172a; stroke-width: 2.5; }
+    #rail-sim .coil.on1 .body { fill: #ffedd5; stroke: #f97316; stroke-width: 4; }
+    #rail-sim .coil.on2 .body { fill: #cffafe; stroke: #0891b2; stroke-width: 4; }
+    #rail-sim .lamp.G.on1, #rail-sim .lamp.G.on2 { filter: drop-shadow(0 0 14px #22c55e); }
+    #rail-sim .lamp.R.on1, #rail-sim .lamp.R.on2 { filter: drop-shadow(0 0 14px #ef4444); }
+    #rail-sim .lamp.Y.on1, #rail-sim .lamp.Y.on2 { filter: drop-shadow(0 0 14px #facc15); }
+    #rail-sim .lamp.G.on1 .body, #rail-sim .lamp.G.on2 .body { fill: #4ade80; }
+    #rail-sim .lamp.R.on1 .body, #rail-sim .lamp.R.on2 .body { fill: #f87171; }
+    #rail-sim .lamp.Y.on1 .body, #rail-sim .lamp.Y.on2 .body { fill: #fde047; }
+    #rail-sim .btn { cursor: pointer; }
+    #rail-sim .btn .hit { fill: transparent; }
+    #rail-sim .btn:hover .hit { fill: rgba(250,204,21,.3); }
+    #rail-sim .pin { font-size: 14px; font-weight: 800; fill: #64748b; }
     #rail-screen .rail-note { text-align: center; color: #94a3b8; font-size: 13px; margin: 0 0 14px; }
     /* ── "Made by 꾹"을 꾹 누르면 나오는 3D 응원 화면 ── */
     #main-menu .mm-credit { position: relative; background: none; border: 0; padding: 2px 6px 8px; font-family: inherit; cursor: pointer; touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform .2s; }
@@ -655,10 +683,12 @@
     <header>
       <h1 title="메인 화면으로" id="rail-home">철도전기신호기능사 시뮬레이터</h1>
       <button type="button" data-rail="rail-parts">① 제어판 부품</button>
-      <button type="button" data-rail="rail-relays" class="active">③ 내부회로도</button>
+      <button type="button" data-rail="rail-relays">③ 내부회로도</button>
+      <button type="button" data-rail="rail-sim" class="active">④ 시퀀스 시뮬레이션</button>
       <button type="button" id="rail-back">메인 화면</button>
     </header>
-    <section id="rail-relays"></section>
+    <section id="rail-sim"></section>
+    <section id="rail-relays" hidden></section>
     <section id="rail-parts" hidden></section>
   </div>
 
@@ -2642,7 +2672,268 @@ function buildRailScreen() {
     row([["pb0_front", "PB0 정면"], ["pb0_rear", "PB0 후면"], ["pb1_front", "PB1 정면"], ["pb1_rear", "PB1 후면"], ["ss_front", "셀렉터 정면"], ["ss_rear", "셀렉터 후면"]].map(([f, n]) => fig(`rail/${f}.jpg`, n, 150))) +
     row([["lamp_red", "램프(적)"], ["lamp_green", "램프(녹)"], ["lamp_yellow", "램프(황)"], ["lamp_white", "램프(백)"], ["lamp_rear", "램프 후면"]].map(([f, n]) => fig(`rail/${f}.jpg`, n, 150)));
 }
+/* ── 무정전 급전회로 시퀀스도 + 동작 시뮬레이션 ──
+   선 위의 ∨ = a접점, 선 아래의 ∧ = b접점. B24-1(1계)과 B24-2(2계)는 서로 다른 전원이다.
+   핀 번호: 14P(SR1·SR2·SPR1·SPR2) b 1~4 / a 5~8 / 공통 9~12 / 코일 14(+)·13(-),
+   8P(RL) b 1·2 / a 3·4 / 공통 5·6 / 코일 8(+)·7(-), 타이머(STR) 전원 7(+)·2(-) / 한시 a 8-6. */
+const RAIL_STR_DELAY = 3000;
+const RAIL_TICK = 250; // 계전기가 붙고 떨어지는 순서가 보이도록 한 단계씩 진행한다.
+const railSim = { p1: false, p2: false, S1: false, C1: false, C2: false, SR1: false, SR2: false, SPR1: false, SPR2: false, STR: false, STRa: false, RL: false, since: 0 };
+// 지금 접점 상태에서 각 부하로 전류가 흐르는 길
+function railSimPaths(s) {
+  const k1 = s.p1, k2 = s.p2;
+  const p = {};
+  p.s1 = k1 && s.S1 && !s.C1;                 // S1 쪽
+  p.hold = k1 && s.SR1 && !s.C1;              // SR1 자기유지 쪽
+  p.SR1 = p.s1 || p.hold;
+  p.G = k1 && s.STRa;
+  p.SPR1 = k1 && s.SR1;
+  p.STR = p.SPR1;
+  p.SR2 = k2 && !s.SPR1 && !s.C2;
+  p.SPR2 = k2 && s.SR2;
+  p.RL1 = k1 && s.SPR1 && s.SR1 && !s.SR2;    // 1계로 RL 여자
+  p.RL2 = k2 && s.SPR2 && !s.SR1 && s.SR2;    // 2계로 RL 여자
+  p.R1 = k1 && s.SR1 && s.RL && s.SPR1;
+  p.R2 = k2 && s.SR2 && s.RL && s.SPR2;
+  p.Y = k2 && s.SPR2 && s.SR2;
+  return p;
+}
+function railSimStep(now) {
+  const s = railSim, p = railSimPaths(s);
+  if (p.STR && !s.STR) s.since = now;
+  Object.assign(s, { SR1: p.SR1, SPR1: p.SPR1, STR: p.STR, SR2: p.SR2, SPR2: p.SPR2, RL: p.RL1 || p.RL2 });
+  s.STRa = s.STR && now - s.since >= RAIL_STR_DELAY;
+}
+function buildRailSim() {
+  const root = document.getElementById("rail-sim");
+  if (root.childElementCount) return;
+  const wires = [], parts = [];
+  let svg = "";
+  const on = v => v ? (v === true ? "" : v) : "";
+  // 선: cond()가 1이면 1계, 2이면 2계 전류가 흐른다.
+  const W = (d, cond) => { svg += `<path class="w" data-w="${wires.length}" d="${d}"/>`; wires.push(cond); };
+  const T = (x, y, text, size = 19, color = "#0f172a", anchor = "middle") =>
+    { svg += `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="900" fill="${color}">${text}</text>`; };
+  const pin = (x, y, n) => { svg += `<text class="pin" x="${x}" y="${y}" text-anchor="middle">${n}</text>`; };
+  const dot = (x, y) => { svg += `<circle cx="${x}" cy="${y}" r="5" fill="#0f172a"/>`; };
+  // 접점: x 중심, 선 높이 y. type a(위 ∨) / b(아래 ∧), pins = [왼쪽, 오른쪽]
+  const contact = (x, y, relay, type, pins, flow) => {
+    const color = type === "a" ? "#2563eb" : "#dc2626", up = type === "a";
+    svg += `<g data-p="${parts.length}">
+      <path class="bridge" d="M${x - 20} ${y} H${x + 20}"/>
+      <path d="M${x - 14} ${up ? y - 20 : y + 20} L${x} ${up ? y - 6 : y + 6} L${x + 14} ${up ? y - 20 : y + 20}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="${x - 22}" cy="${y}" r="5" class="body"/><circle cx="${x + 22}" cy="${y}" r="5" class="body"/></g>`;
+    T(x - 6, up ? y - 28 : y + 42, relay, 18);
+    svg += `<g><circle cx="${x + relay.length * 6 + 8}" cy="${up ? y - 34 : y + 36}" r="10" fill="${color}"/></g>`;
+    T(x + relay.length * 6 + 8, up ? y - 29 : y + 41, type, 14, "#fff");
+    pin(x - 30, up ? y + 20 : y - 9, pins[0]);
+    pin(x + 30, up ? y + 20 : y - 9, pins[1]);
+    parts.push({ closed: () => type === "a" ? railSim[relay === "STR" ? "STRa" : relay] : !railSim[relay], flow });
+  };
+  const button = (x, y, name, type, pins, flow) => {
+    const up = type === "a", by = up ? y - 16 : y + 14;
+    svg += `<g class="btn" data-p="${parts.length}" data-press="${name}"><rect class="hit" x="${x - 40}" y="${y - 44}" width="80" height="78" rx="8"/>
+      <path class="bridge" d="M${x - 26} ${y} H${x + 26}"/>
+      <path d="M${x - 30} ${by} H${x + 30} M${x} ${by} V${by - 16}" fill="none" stroke="${up ? "#2563eb" : "#dc2626"}" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="${x - 30}" cy="${y}" r="7" class="body"/><circle cx="${x + 30}" cy="${y}" r="7" class="body"/></g>`;
+    T(x, up ? y - 40 : y - 12, `${name} (${type})`, 18, up ? "#2563eb" : "#dc2626");
+    pin(x - 38, y + 24, pins[0]);
+    pin(x + 38, y + 24, pins[1]);
+    parts.push({ closed: () => up ? railSim[name] : !railSim[name], flow });
+  };
+  const coil = (x, y, name, plus, minus, flow) => {
+    svg += `<g class="coil" data-p="${parts.length}"><rect class="body" x="${x - 62}" y="${y - 23}" width="124" height="46" rx="8"/></g>`;
+    T(x, y + 7, name, 21);
+    pin(x - 75, y + 20, plus);
+    pin(x + 75, y + 20, minus);
+    parts.push({ flow });
+  };
+  const lamp = (x, y, name, flow) => {
+    svg += `<g class="lamp ${name}" data-p="${parts.length}"><circle class="body" cx="${x}" cy="${y}" r="28"/></g>`;
+    T(x, y + 8, name, 22);
+    parts.push({ flow });
+  };
+  const source = (y, k) => {
+    T(58, y + 7, `B24-${k}`, 20, k === 1 ? "#c2410c" : "#0e7490");
+    T(1150, y + 7, `C24-${k}`, 20, k === 1 ? "#c2410c" : "#0e7490");
+    svg += `<path d="M1100 ${y - 9} l16 9 -16 9z" fill="#0f172a"/>`;
+  };
+  const title = (y, text) => T(108, y, text, 14, "#64748b", "start");
+  const P = () => railSimPaths(railSim);
+  const c = (test, k) => () => test(P()) ? k : 0;
+
+  // ① SR1 기동·자기유지
+  title(34, "① 1계 기동 · 자기유지");
+  source(84, 1);
+  W("M105 84 H190", c(p => p.SR1, 1));
+  W("M190 84 H270", c(p => p.s1, 1));
+  W("M330 84 H430", c(p => p.s1, 1));
+  W("M190 84 V160 H278", c(p => p.hold, 1));
+  W("M322 160 H430 V84", c(p => p.hold, 1));
+  W("M430 84 H530", c(p => p.SR1, 1));
+  W("M590 84 H838", c(p => p.SR1, 1));
+  W("M962 84 H1100", c(p => p.SR1, 1));
+  button(300, 84, "S1", "a", ["3", "4"], c(p => p.s1, 1));
+  contact(300, 160, "SR1", "a", [9, 5], c(p => p.hold, 1));
+  button(560, 84, "C1", "b", ["1", "2"], c(p => p.SR1, 1));
+  coil(900, 84, "SR1", 14, 13, c(p => p.SR1, 1));
+  dot(190, 84); dot(430, 84);
+  // ② STR → G
+  title(208, "② 시소 확인등");
+  source(248, 1);
+  W("M105 248 H278", c(p => p.G, 1));
+  W("M322 248 H922", c(p => p.G, 1));
+  W("M978 248 H1100", c(p => p.G, 1));
+  contact(300, 248, "STR", "a", [8, 6], c(p => p.G, 1));
+  lamp(950, 248, "G", c(p => p.G, 1));
+  // ③ SR1 → SPR1, STR
+  title(300, "③ 1계 반응 · 시소 계전기");
+  source(336, 1); T(1150, 417, "C24-1", 20, "#c2410c"); svg += `<path d="M1100 401 l16 9 -16 9z" fill="#0f172a"/>`;
+  W("M105 336 H278", c(p => p.SPR1, 1));
+  W("M322 336 H838", c(p => p.SPR1, 1));
+  W("M500 336 V410 H838", c(p => p.STR, 1));
+  W("M962 336 H1100", c(p => p.SPR1, 1));
+  W("M962 410 H1100", c(p => p.STR, 1));
+  contact(300, 336, "SR1", "a", [10, 6], c(p => p.SPR1, 1));
+  coil(900, 336, "SPR1", 14, 13, c(p => p.SPR1, 1));
+  coil(900, 410, "STR", 7, 2, c(p => p.STR, 1));
+  svg += `<text id="rs-timer" x="1000" y="398" font-size="15" font-weight="900" fill="#d97706"></text>`;
+  dot(500, 336);
+  // ④ SPR1(b) · C2 → SR2
+  title(472, "④ 2계 절체");
+  source(510, 2);
+  W("M105 510 H278", c(p => p.SR2, 2));
+  W("M322 510 H530", c(p => p.SR2, 2));
+  W("M590 510 H838", c(p => p.SR2, 2));
+  W("M962 510 H1100", c(p => p.SR2, 2));
+  contact(300, 510, "SPR1", "b", [12, 4], c(p => p.SR2, 2));
+  button(560, 510, "C2", "b", ["1", "2"], c(p => p.SR2, 2));
+  coil(900, 510, "SR2", 14, 13, c(p => p.SR2, 2));
+  // ⑤ SR2 → SPR2
+  title(570, "⑤ 2계 반응 계전기");
+  source(608, 2);
+  W("M105 608 H278", c(p => p.SPR2, 2));
+  W("M322 608 H838", c(p => p.SPR2, 2));
+  W("M962 608 H1100", c(p => p.SPR2, 2));
+  contact(300, 608, "SR2", "a", [10, 6], c(p => p.SPR2, 2));
+  coil(900, 608, "SPR2", 14, 13, c(p => p.SPR2, 2));
+  // ⑥ RL (1계 또는 2계)
+  title(660, "⑥ 급전 계전기 RL — 1계 또는 2계");
+  source(716, 1); source(828, 2);
+  W("M105 716 H218", c(p => p.RL1, 1));
+  W("M262 716 H368", c(p => p.RL1, 1));
+  W("M412 716 H480", c(p => p.RL1, 1));
+  W("M105 828 H218", c(p => p.RL2, 2));
+  W("M262 828 H368", c(p => p.RL2, 2));
+  W("M412 828 H480 V716", c(p => p.RL2, 2));
+  W("M480 716 H538", () => P().RL1 ? 1 : P().RL2 ? 2 : 0);
+  W("M662 716 H720", () => P().RL1 ? 1 : P().RL2 ? 2 : 0);
+  W("M720 716 H818", c(p => p.RL1, 1));
+  W("M862 716 H958", c(p => p.RL1, 1));
+  W("M1002 716 H1100", c(p => p.RL1, 1));
+  W("M720 716 V828 H818", c(p => p.RL2, 2));
+  W("M862 828 H958", c(p => p.RL2, 2));
+  W("M1002 828 H1100", c(p => p.RL2, 2));
+  contact(240, 716, "SPR1", "a", [9, 5], c(p => p.RL1, 1));
+  contact(390, 716, "SR1", "a", [7, 11], c(p => p.RL1, 1));
+  contact(240, 828, "SPR2", "a", [9, 5], c(p => p.RL2, 2));
+  contact(390, 828, "SR1", "b", [3, 11], c(p => p.RL2, 2));
+  coil(600, 716, "RL", 8, 7, () => P().RL1 ? 1 : P().RL2 ? 2 : 0);
+  contact(840, 716, "SR2", "b", [9, 1], c(p => p.RL1, 1));
+  contact(980, 716, "SPR1", "a", [10, 6], c(p => p.RL1, 1));
+  contact(840, 828, "SR2", "a", [9, 5], c(p => p.RL2, 2));
+  contact(980, 828, "SPR2", "a", [10, 6], c(p => p.RL2, 2));
+  dot(480, 716); dot(720, 716);
+  // ⑦ R 표시등
+  title(894, "⑦ 급전 표시등 R");
+  source(944, 1); source(1024, 2);
+  W("M105 944 H228", c(p => p.R1, 1));
+  W("M272 944 H360", c(p => p.R1, 1));
+  W("M105 1024 H228", c(p => p.R2, 2));
+  W("M272 1024 H360 V944", c(p => p.R2, 2));
+  W("M360 944 H458", () => P().R1 ? 1 : P().R2 ? 2 : 0);
+  W("M502 944 H572", () => P().R1 ? 1 : P().R2 ? 2 : 0);
+  W("M628 944 H698", () => P().R1 ? 1 : P().R2 ? 2 : 0);
+  W("M742 944 H840", () => P().R1 ? 1 : P().R2 ? 2 : 0);
+  W("M840 944 H948", c(p => p.R1, 1));
+  W("M992 944 H1100", c(p => p.R1, 1));
+  W("M840 944 V1024 H948", c(p => p.R2, 2));
+  W("M992 1024 H1100", c(p => p.R2, 2));
+  contact(250, 944, "SR1", "a", [12, 8], c(p => p.R1, 1));
+  contact(250, 1024, "SR2", "a", [11, 7], c(p => p.R2, 2));
+  contact(480, 944, "RL", "a", [5, 3], () => P().R1 ? 1 : P().R2 ? 2 : 0);
+  lamp(600, 944, "R", () => P().R1 ? 1 : P().R2 ? 2 : 0);
+  contact(720, 944, "RL", "a", [4, 6], () => P().R1 ? 1 : P().R2 ? 2 : 0);
+  contact(970, 944, "SPR1", "a", [11, 7], c(p => p.R1, 1));
+  contact(970, 1024, "SPR2", "a", [11, 7], c(p => p.R2, 2));
+  dot(360, 944); dot(840, 944);
+  // ⑧ Y 표시등
+  title(1092, "⑧ 2계 급전 표시등 Y");
+  source(1134, 2);
+  W("M105 1134 H278", c(p => p.Y, 2));
+  W("M322 1134 H458", c(p => p.Y, 2));
+  W("M502 1134 H922", c(p => p.Y, 2));
+  W("M978 1134 H1100", c(p => p.Y, 2));
+  contact(300, 1134, "SPR2", "a", [12, 8], c(p => p.Y, 2));
+  contact(480, 1134, "SR2", "a", [12, 8], c(p => p.Y, 2));
+  lamp(950, 1134, "Y", c(p => p.Y, 2));
+
+  root.innerHTML = `<div class="rs-bar">
+      <button type="button" data-act="power">⚡ 전원 투입 (1계+2계)</button>
+      <button type="button" data-act="p1">B24-1</button><button type="button" data-act="p2">B24-2</button>
+      <span class="rs-gap"></span>
+      <button type="button" data-press="S1">S1 기동</button><button type="button" data-press="C1">C1 1계 차단</button><button type="button" data-press="C2">C2 2계 차단</button>
+    </div>
+    <p class="rs-state" aria-live="polite"></p>
+    <svg viewBox="0 0 1210 1176">${svg}</svg>`;
+  const wireEls = [...root.querySelectorAll("[data-w]")], partEls = [...root.querySelectorAll("[data-p]")];
+  const state = root.querySelector(".rs-state"), timerText = root.querySelector("#rs-timer");
+  const cls = k => k ? `on${k}` : "";
+  const paint = now => {
+    wires.forEach((cond, i) => { wireEls[i].setAttribute("class", `w ${cls(cond())}`); });
+    parts.forEach((part, i) => {
+      const g = partEls[i], k = part.flow ? part.flow() : 0;
+      if (part.closed) {
+        g.classList.toggle("closed", !!part.closed());
+        g.querySelector(".bridge").setAttribute("class", `bridge ${cls(k)}`);
+      } else { g.classList.remove("on1", "on2"); if (k) g.classList.add(cls(k)); }
+    });
+    const s = railSim, p = railSimPaths(s);
+    timerText.textContent = s.STR ? (s.STRa ? "시소 완료" : `${((RAIL_STR_DELAY - (now - s.since)) / 1000).toFixed(1)}초`) : `${RAIL_STR_DELAY / 1000}초`;
+    root.querySelector("[data-act=p1]").className = s.p1 ? "on1" : "";
+    root.querySelector("[data-act=p2]").className = s.p2 ? "on2" : "";
+    root.querySelector("[data-act=power]").textContent = s.p1 || s.p2 ? "⏻ 전원 차단" : "⚡ 전원 투입 (1계+2계)";
+    root.querySelectorAll(".rs-bar [data-press]").forEach(b => b.classList.toggle("pressed", s[b.dataset.press]));
+    state.textContent = !s.p1 && !s.p2 ? "전원을 투입하세요."
+      : p.RL1 ? "1계(B24-1)로 급전 중 — C1을 누르거나 B24-1을 끄면 2계로 절체됩니다."
+      : p.RL2 ? "2계(B24-2)로 급전 중 — S1을 누르면 1계로 넘어갑니다."
+      : "절체 중 또는 급전 정지 (RL 무여자)";
+  };
+  const press = name => { // 누름 버튼: 잠깐 눌렀다가 저절로 복귀한다.
+    railSim[name] = true;
+    clearTimeout(press[name]);
+    press[name] = setTimeout(() => { railSim[name] = false; paint(performance.now()); }, 900);
+    paint(performance.now());
+  };
+  root.addEventListener("click", e => {
+    const b = e.target.closest("[data-act], [data-press]");
+    if (!b) return;
+    if (b.dataset.press) return press(b.dataset.press);
+    const s = railSim;
+    if (b.dataset.act === "power") s.p1 = s.p2 = !(s.p1 || s.p2);
+    else s[b.dataset.act] = !s[b.dataset.act];
+    paint(performance.now());
+  });
+  setInterval(() => {
+    if (document.getElementById("rail-screen").hidden || root.hidden) return;
+    const now = performance.now();
+    railSimStep(now);
+    paint(now);
+  }, RAIL_TICK);
+  paint(performance.now());
+}
 function openRailScreen() {
+  buildRailSim();
   buildRailScreen();
   document.getElementById("rail-screen").hidden = false;
 }
