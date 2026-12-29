@@ -9405,7 +9405,7 @@ function nsControlCircuitSVGEV07(prefix, coilX) {
     ${nsJunctionDot(O(1190), 835)}
 
     <path id="${prefix}-w-gl-top" class="wire ctrl" d="M${O(1020)} 535 V575"/>
-    ${nsBlockContactFR(`${prefix}-c-fr2-no`, O(1020), 575, 615, "no", "FR")}
+    ${nsBlockContactFR(`${prefix}-c-fr2-nc`, O(1020), 575, 615, "nc", "FR")}
     <path id="${prefix}-w-gl-mid" class="wire ctrl" d="M${O(1020)} 615 V755"/>
     ${nsBlockCoil(`${prefix}-lamp-gl`, O(1020), 775, "GL", { cls: "lamp-gl" })}
     <path id="${prefix}-w-gl-ret" class="wire ctrl" d="M${O(1020)} 795 V835"/>
@@ -9484,7 +9484,7 @@ function ns_applyControlVisualsEV07(prefix, s) {
   ns_setClass(P("-coil-fr"), "on", s.frOn);
 
   ns_setClass(P("-w-gl-top"), "live", s.frOn);
-  ns_setClass(P("-c-fr2-no"), "closed", ns_state.frStateEV07);
+  ns_setClass(P("-c-fr2-nc"), "closed", !ns_state.frStateEV07);
   ns_setClass(P("-w-gl-mid"), "live", s.gl);
   ns_setClass(P("-w-gl-ret"), "live", s.gl);
   ns_setClass(P("-lamp-gl"), "on", s.gl);
@@ -10491,7 +10491,7 @@ function ns_updateUI() {
   const frCoilEV07 = mc1NextEV07 || mc2NextEV07;
   ns_state.frGateEV07 = frCoilEV07;
   if (!ns_state.frGateEV07) { ns_state.frStateEV07 = false; ns_state.frElapsedEV07 = 0; ns_state.frTotalElapsedEV07 = 0; }
-  const glEV07 = frCoilEV07 && ns_state.frStateEV07;
+  const glEV07 = frCoilEV07 && !ns_state.frStateEV07;
   const sEV07 = { ctrl: ctrlEV07, eocr: inEV07.eocr, pb0: inEV07.pb0, pb1: inEV07.pb1, yl: ylEV07, tCoil: tCoilEV07, tOn: ns_state.tOnEV07, mc1: mc1NextEV07, mc2: mc2NextEV07, rl: rlEV07, gl: glEV07, frOn: frCoilEV07 };
 
   const s = { pwr, ctrl, isAuto, isMan, frCoil, ylOn, bzOn, flsCoilOn, xCoil, manHold, mc1Coil, mc2Coil, f2Id, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
