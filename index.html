@@ -9026,7 +9026,7 @@ function nsMainCircuitSVGEV06(p) {
     <path id="${p}-w-mccb-bot1" class="wire l1" d="M65 130 V155"/>
     <path id="${p}-w-mccb-bot1b" class="wire l1" d="M65 155 V220"/>
     ${nsJunctionDot(65, 155)}
-    <path id="${p}-w-ctrltap1" class="wire" d="M65 155 H458 V100"/>
+    <path id="${p}-w-ctrltap1" class="wire" d="M65 155 H405 V100"/>
     <path id="${p}-w-mccb-bot2" class="wire l2" d="M105 130 V220"/>
     <path id="${p}-w-mccb-bot3" class="wire l3" d="M145 130 V180"/>
     <path id="${p}-w-mccb-bot3b" class="wire l3" d="M145 180 V220"/>
@@ -9144,7 +9144,9 @@ function nsControlCircuitSVGEV06(prefix, coilX) {
     ${nsJunctionDot(O(680), 100)}
     ${nsJunctionDot(O(1020), 100)}
 
-    <path id="${prefix}-w-eocrind-tap" class="wire ctrl" d="M${cx} 200 V700"/>
+    ${nsJunctionDot(cx, 100)}
+    <path id="${prefix}-w-bus-lead" class="wire ctrl" d="M${cx} 100 H${O(53)}"/>
+    <path id="${prefix}-w-eocrind-tap" class="wire ctrl" d="M${cx} 100 V700"/>
     ${nsJunctionDot(cx, 200)}
     ${nsBlockCoil(`${prefix}-coil-eocrind`, cx, 720, "EOCR")}
     <path id="${prefix}-w-eocrind-ret" class="wire ctrl" d="M${cx} 740 V780"/>
@@ -9229,6 +9231,7 @@ function ns_applyControlVisualsEV06(prefix, s) {
   ns_setClass(P("-c-pb0"), "open", s.pb0);
   ns_setClass(P("-w-bus-top"), "live", s.ctrl);
 
+  ns_setClass(P("-w-bus-lead"), "live", true);
   ns_setClass(P("-w-eocrind-tap"), "live", true);
   ns_setClass(P("-w-eocrind-ret"), "live", true);
   ns_setClass(P("-coil-eocrind"), "on", true);
