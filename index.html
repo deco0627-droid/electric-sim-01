@@ -9850,60 +9850,60 @@ function nsControlCircuitSVGEV09(prefix, coilX) {
     <path id="${prefix}-w-tinst-top" class="wire ctrl" d="M${O(510)} 155 V225"/>
     ${nsBlockContact(`${prefix}-c-t-inst`, O(510), 225, 265, "no", "T")}
 
-    <path id="${prefix}-w-merge-a" class="wire ctrl" d="M${O(340)} 265 V535"/>
-    <path id="${prefix}-w-merge-b" class="wire ctrl" d="M${O(510)} 265 V535"/>
-    ${nsJunctionDot(O(340), 535)}
+    <path id="${prefix}-w-merge-a" class="wire ctrl" d="M${O(340)} 265 V400"/>
+    <path id="${prefix}-w-merge-b" class="wire ctrl" d="M${O(510)} 265 V400"/>
+    ${nsJunctionDot(O(340), 400)}
 
-    <path id="${prefix}-w-tie-row" class="wire ctrl" d="M${O(340)} 535 H${O(1190)}"/>
-    ${nsJunctionDot(O(510), 535)}
-    ${nsJunctionDot(O(850), 535)}
-    ${nsJunctionDot(O(1020), 535)}
-    ${nsJunctionDot(O(1190), 535)}
+    <path id="${prefix}-w-tie-row" class="wire ctrl" d="M${O(340)} 400 H${O(1190)}"/>
+    ${nsJunctionDot(O(510), 400)}
+    ${nsJunctionDot(O(850), 400)}
+    ${nsJunctionDot(O(1020), 400)}
+    ${nsJunctionDot(O(1190), 400)}
 
-    <path id="${prefix}-w-pb0-top" class="wire ctrl" d="M${O(340)} 535 V575"/>
-    ${nsBlockContactPB(`${prefix}-c-pb0`, O(340), 575, 615, "nc", "PB0", { color: "#dc2626" })}
-    <path id="${prefix}-w-t-coil-feed" class="wire ctrl" d="M${O(340)} 615 V755"/>
+    <path id="${prefix}-w-pb0-top" class="wire ctrl" d="M${O(340)} 400 V440"/>
+    ${nsBlockContactPB(`${prefix}-c-pb0`, O(340), 440, 480, "nc", "PB0", { color: "#dc2626" })}
+    <path id="${prefix}-w-t-coil-feed" class="wire ctrl" d="M${O(340)} 480 V755"/>
     ${nsBlockCoil(`${prefix}-coil-t`, O(340), 775, "T", { sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" })}
     <path id="${prefix}-w-t-ret" class="wire ctrl" d="M${O(340)} 795 V835"/>
     ${nsJunctionDot(O(340), 835)}
 
-    <path id="${prefix}-w-mc1chain-top" class="wire ctrl" d="M${O(510)} 535 V560"/>
-    ${nsBlockContactOnDelay(`${prefix}-c-t-delay-mc1`, O(510), 560, 600, "T")}
-    ${nsJunctionDot(O(510), 600)}
-    <path id="${prefix}-w-frcoil-branch" class="wire ctrl" d="M${O(510)} 600 H${O(680)}"/>
-    <path id="${prefix}-w-frcoil-feed" class="wire ctrl" d="M${O(680)} 600 V755"/>
+    <path id="${prefix}-w-mc1chain-top" class="wire ctrl" d="M${O(510)} 400 V430"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t-delay-mc1`, O(510), 430, 470, "T")}
+    ${nsJunctionDot(O(510), 470)}
+    <path id="${prefix}-w-frcoil-branch" class="wire ctrl" d="M${O(510)} 470 H${O(680)}"/>
+    <path id="${prefix}-w-frcoil-feed" class="wire ctrl" d="M${O(680)} 470 V755"/>
     ${nsBlockCoil(`${prefix}-coil-fr`, O(680), 775, "FR")}
     <path id="${prefix}-w-fr-ret" class="wire ctrl" d="M${O(680)} 795 V835"/>
     ${nsJunctionDot(O(680), 835)}
 
-    <path id="${prefix}-w-mc1chain-mid1" class="wire ctrl" d="M${O(510)} 600 V625"/>
-    ${nsBlockContactFR(`${prefix}-c-fr-nc`, O(510), 625, 665, "nc", "FR")}
-    <path id="${prefix}-w-mc1chain-mid2" class="wire ctrl" d="M${O(510)} 665 V690"/>
-    ${nsBlockContact(`${prefix}-c-mc2-nc`, O(510), 690, 730, "nc", "MC2")}
-    <path id="${prefix}-w-mc1-feed" class="wire ctrl" d="M${O(510)} 730 V755"/>
+    <path id="${prefix}-w-mc1chain-mid1" class="wire ctrl" d="M${O(510)} 470 V495"/>
+    ${nsBlockContactFR(`${prefix}-c-fr-nc`, O(510), 495, 535, "nc", "FR")}
+    <path id="${prefix}-w-mc1chain-mid2" class="wire ctrl" d="M${O(510)} 535 V560"/>
+    ${nsBlockContact(`${prefix}-c-mc2-nc`, O(510), 560, 600, "nc", "MC2")}
+    <path id="${prefix}-w-mc1-feed" class="wire ctrl" d="M${O(510)} 600 V755"/>
     ${nsBlockCoil(`${prefix}-coil-mc1`, O(510), 775, "MC1")}
     <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(510)} 795 V835"/>
     ${nsJunctionDot(O(510), 835)}
 
-    <path id="${prefix}-w-mc2chain-top" class="wire ctrl" d="M${O(850)} 535 V575"/>
-    ${nsBlockContactOnDelay(`${prefix}-c-t-delay-mc2`, O(850), 575, 615, "T")}
-    <path id="${prefix}-w-mc2chain-mid" class="wire ctrl" d="M${O(850)} 615 V655"/>
-    ${nsBlockContact(`${prefix}-c-mc1-nc`, O(850), 655, 695, "nc", "MC1")}
-    <path id="${prefix}-w-mc2-feed" class="wire ctrl" d="M${O(850)} 695 V755"/>
+    <path id="${prefix}-w-mc2chain-top" class="wire ctrl" d="M${O(850)} 400 V440"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t-delay-mc2`, O(850), 440, 480, "T")}
+    <path id="${prefix}-w-mc2chain-mid" class="wire ctrl" d="M${O(850)} 480 V520"/>
+    ${nsBlockContact(`${prefix}-c-mc1-nc`, O(850), 520, 560, "nc", "MC1")}
+    <path id="${prefix}-w-mc2-feed" class="wire ctrl" d="M${O(850)} 560 V755"/>
     ${nsBlockCoil(`${prefix}-coil-mc2`, O(850), 775, "MC2")}
     <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(850)} 795 V835"/>
     ${nsJunctionDot(O(850), 835)}
 
-    <path id="${prefix}-w-rl-top" class="wire ctrl" d="M${O(1020)} 535 V575"/>
-    ${nsBlockContact(`${prefix}-c-mc1-no-rl`, O(1020), 575, 615, "no", "MC1")}
-    <path id="${prefix}-w-rl-bot" class="wire ctrl" d="M${O(1020)} 615 V755"/>
+    <path id="${prefix}-w-rl-top" class="wire ctrl" d="M${O(1020)} 400 V440"/>
+    ${nsBlockContact(`${prefix}-c-mc1-no-rl`, O(1020), 440, 480, "no", "MC1")}
+    <path id="${prefix}-w-rl-bot" class="wire ctrl" d="M${O(1020)} 480 V755"/>
     ${nsBlockCoil(`${prefix}-lamp-rl`, O(1020), 775, "RL", { cls: "lamp-rl" })}
     <path id="${prefix}-w-rl-ret" class="wire ctrl" d="M${O(1020)} 795 V835"/>
     ${nsJunctionDot(O(1020), 835)}
 
-    <path id="${prefix}-w-gl-top" class="wire ctrl" d="M${O(1190)} 535 V575"/>
-    ${nsBlockContact(`${prefix}-c-mc2-no-gl`, O(1190), 575, 615, "no", "MC2")}
-    <path id="${prefix}-w-gl-bot" class="wire ctrl" d="M${O(1190)} 615 V755"/>
+    <path id="${prefix}-w-gl-top" class="wire ctrl" d="M${O(1190)} 400 V440"/>
+    ${nsBlockContact(`${prefix}-c-mc2-no-gl`, O(1190), 440, 480, "no", "MC2")}
+    <path id="${prefix}-w-gl-bot" class="wire ctrl" d="M${O(1190)} 480 V755"/>
     ${nsBlockCoil(`${prefix}-lamp-gl`, O(1190), 775, "GL", { cls: "lamp-gl" })}
     <path id="${prefix}-w-gl-ret" class="wire ctrl" d="M${O(1190)} 795 V835"/>
 
