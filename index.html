@@ -520,15 +520,20 @@
     /* 메인 화면: GIF 위에 투명 버튼을 겹쳐 종목을 고른다 */
     #main-menu { position: fixed; inset: 0; z-index: 10000; background: #ededed; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; }
     #main-menu.hidden { display: none; }
-    #main-menu .mm-stage { position: relative; width: min(94vw, 1000px, calc((100vh - 120px) * 16 / 9)); aspect-ratio: 16 / 9; }
+    #main-menu .mm-stage { position: relative; width: min(94vw, 1000px, calc((100vh - 175px) * 16 / 9)); aspect-ratio: 16 / 9; }
     #main-menu .mm-stage img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
     #main-menu .mm-hit { position: absolute; top: 11.7%; height: 77.2%; width: 29.2%; background: transparent; border: 0; border-radius: 4.5%; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, box-shadow .15s; }
     #main-menu .mm-hit:hover { background: rgba(255,255,255,0.14); box-shadow: 0 0 0 3px rgba(37,99,235,0.55); }
     #main-menu .mm-hit:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
-    #main-menu .mm-labels { position: relative; width: min(94vw, 1000px, calc((100vh - 120px) * 16 / 9)); height: 2.4em; font-size: clamp(14px, 2.6vw, 26px); }
+    #main-menu .mm-labels { position: relative; width: min(94vw, 1000px, calc((100vh - 175px) * 16 / 9)); height: 2.4em; font-size: clamp(14px, 2.6vw, 26px); }
     #main-menu .mm-label { position: absolute; top: 0; width: 29.2%; text-align: center; font-weight: 900; color: #1e293b; background: transparent; border: 0; padding: 0; cursor: pointer; font-family: inherit; font-size: inherit; line-height: 1.3; letter-spacing: -0.02em; white-space: nowrap; }
     #main-menu .mm-label:hover { color: #2563eb; }
-    #main-menu .mm-msg { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; font-weight: 700; padding: 9px 18px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    #main-menu .mm-credit { display: flex; align-items: center; gap: 14px; margin-top: 6px; color: #64748b; user-select: none; }
+    #main-menu .mm-credit::before, #main-menu .mm-credit::after { content: ""; width: clamp(28px, 8vw, 90px); height: 1px; background: linear-gradient(90deg, transparent, #94a3b8); }
+    #main-menu .mm-credit::after { transform: scaleX(-1); }
+    #main-menu .mm-credit .by { font-size: 12px; font-weight: 700; letter-spacing: 0.32em; text-transform: uppercase; }
+    #main-menu .mm-credit .who { font-size: clamp(24px, 2.8vw, 32px); font-weight: 900; letter-spacing: 0.06em; background: linear-gradient(135deg, #2563eb, #7c3aed 55%, #db2777); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #main-menu .mm-msg { position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; font-weight: 700; padding: 9px 18px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
     #main-menu .mm-msg.show { opacity: 1; }
     #appTitle { cursor: pointer; }
   </style>
@@ -546,6 +551,7 @@
       <button type="button" class="mm-label" data-exam="elevator" style="left:35.15%">승강기기능사</button>
       <button type="button" class="mm-label" data-exam="railway" style="left:67.3%">철도전기신호기능사</button>
     </div>
+    <div class="mm-credit"><span class="by">Made by</span><span class="who">꾹</span></div>
     <div class="mm-msg" id="mmMsg">철도전기신호기능사는 준비 중입니다.</div>
   </div>
   <div id="ev-shock-overlay"><img id="ev-shock-img" src="" alt="전원 투입"></div>
