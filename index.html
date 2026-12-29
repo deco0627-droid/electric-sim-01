@@ -2300,7 +2300,9 @@ function elSeqPoles(dev, list, shares) {
     }
     const c = list[k];
     const isTimer = /^T\d?$/.test(dev);
-    const poles = isTimer ? [c.timed ? 8 : 1] : c.nc ? [1, 8] : [8, 1];
+    // FR(플리커)의 c접점 공통은 8번(b 8-5, a 8-6). 같은 종류 접점이 하나 더 있을 때만 1번 묶음을 쓴다.
+    const taken8 = list.some((o, i) => i < k && assign[i] === 8 && o.nc === c.nc);
+    const poles = isTimer ? [c.timed ? 8 : 1] : dev === "FR" ? [taken8 ? 1 : 8] : c.nc ? [1, 8] : [8, 1];
     poles.forEach(com => {
       if (list.some((o, i) => i < k && assign[i] === com && o.nc === c.nc)) return;
       assign[k] = com;
