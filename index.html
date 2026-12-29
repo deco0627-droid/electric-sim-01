@@ -1952,7 +1952,7 @@ for (let i = 1; i <= 10; i++) {
   const key = `EV${num}`;
   const evOpt = document.createElement("option");
   evOpt.value = key;
-  evOpt.textContent = `승강기 ${num}번 ${i === 1 ? "(제어판 시범)" : "(제어판 배치)"}`;
+  evOpt.textContent = `승강기 ${num}번 ${i === 1 ? "(제어판 시범)" : "(제어판)"}`;
   evOpt.hidden = true;
   dSel.appendChild(evOpt);
 }
@@ -2039,14 +2039,221 @@ const EV01_SEQ_SYMBOLS = [
   ...[["EOCR 전원", 590], ["T2 코일", 760], ["YL 램프", 930], ["MC1 코일", 1100], ["T1 코일", 1270], ["MC2 코일", 1440], ["RL 램프", 1610], ["GL 램프", 1780]]
     .map(([n, x]) => [n, x - 26, 755, 52, 40])
 ];
-const EV01_SEQ_STORE = "ev01-seq-pins";
 function evSeqOverrides() {
-  try { return JSON.parse(localStorage.getItem(EV01_SEQ_STORE)) || {}; } catch (e) { return {}; }
+  try { return JSON.parse(localStorage.getItem(evSeqStore())) || {}; } catch (e) { return {}; }
 }
 // 사용자가 바꾼 단자 번호를 반영한 결선망. pins: [단자, x, y]
 function evSeqNets() {
   const o = evSeqOverrides();
-  return EV01_SEQ_NETS.map(n => ({ edges: n.edges, pins: n.pins.map(([id, x, y]) => [o[`${x},${y}`] || id, x, y]) }));
+  return evSeqModel().nets.map(n => ({ edges: n.edges, pins: n.pins.map(([id, x, y, ...at]) => [o[`${x},${y}`] || id, x, y, ...at]) }));
+}
+/* ── 02~10번: 시뮬레이션 도면의 선과 기호 좌표에서 결선망을 계산한다 ── */
+function evSeqParseWire(d) {
+  const segs = [];
+  let x = 0, y = 0;
+  (d.match(/[MHVL][^MHVL]*/g) || []).forEach(cmd => {
+    const n = cmd.slice(1).trim().split(/[ ,]+/).map(Number);
+    let nx = x, ny = y;
+    if (cmd[0] === "H") nx = n[0]; else if (cmd[0] === "V") ny = n[0]; else { nx = n[0]; ny = n[1]; }
+    if (cmd[0] !== "M") segs.push([x, y, nx, ny]);
+    x = nx; y = ny;
+  });
+  return segs;
+}
+// 도면의 기호 목록: { key, dev, kind, pts:[[x,y],[x,y]] }
+function evSeqSymbolsFromSvg(svg, dNum) {
+  const list = [];
+  svg.querySelectorAll("[id]").forEach(el => {
+    const id = el.id.replace(`ns${dNum}-`, "");
+    let m;
+    if ((m = id.match(/^(coil|lamp)-(.+)$/))) {
+      const rect = el.tagName === "rect";
+      const x = rect ? +el.getAttribute("x") + el.getAttribute("width") / 2 : +el.getAttribute("cx");
+      const y = rect ? +el.getAttribute("y") + el.getAttribute("height") / 2 : +el.getAttribute("cy");
+      const name = m[2].toUpperCase();
+      const dev = name.startsWith("EOCR") ? "EOCR" : name;
+      const nums = dev === "EOCR" ? [6, 12] : dev.startsWith("MC") ? [6, 12] : m[1] === "lamp" ? [1, 2] : [2, 7];
+      const title = dev === "EOCR" ? "EOCR 전원" : `${dev} ${m[1] === "lamp" ? "램프" : "코일"}`;
+      list.push({ title, dev, kind: "coil", nums, pts: [[x, y - 20], [x, y + 20]] });
+    } else if ((m = id.match(/^c-(eocr|pb\d|mc\d|fr\d?|t\d?)(?:-|$)/))) {
+      const b = el.previousElementSibling, a = b?.previousElementSibling;
+      if (!a) return;
+      const pts = [a, b].map(c => [+c.getAttribute("cx"), +c.getAttribute("cy")]);
+      const nc = el.classList.contains("nc-bar");
+      const t = m[1];
+      let dev = t.toUpperCase(), nums, common = null, title;
+      if (t === "eocr") { nums = [10, nc ? 4 : 5]; common = 10; title = `EOCR ${nc ? "b" : "a"}접점`; }
+      else if (t.startsWith("pb")) { nums = nc ? ["NC1", "NC2"] : ["NO1", "NO2"]; title = dev; }
+      else if (t.startsWith("mc")) { nums = nc ? [5, 11] : [4, 10]; title = `${dev} ${nc ? "b" : "a"}접점`; }
+      else {
+        dev = t.startsWith("fr") ? "FR" : dev;
+        const timed = dev === "FR" || !!el.querySelector("polygon"); // 한시 접점은 삼각형 표시가 있다
+        common = timed ? 8 : 1;
+        nums = timed ? [8, nc ? 5 : 6] : [1, nc ? 4 : 3];
+        title = `${dev} ${dev === "FR" ? "" : timed ? "한시 " : "순시 "}${nc ? "b" : "a"}접점`;
+      }
+      list.push({ title, dev, kind: "contact", nums, common, pts });
+    }
+  });
+  return list;
+}
+function evSeqModelFromSvg(dNum) {
+  const svg = document.getElementById(`ns-circuit-${dNum}`);
+  if (!svg) return null;
+  let segs = [...svg.querySelectorAll("path.wire")].flatMap(p => evSeqParseWire(p.getAttribute("d")));
+  const junctions = [...svg.querySelectorAll("circle.junction")].map(c => [+c.getAttribute("cx"), +c.getAttribute("cy")]);
+  const terms = []; // [단자, x, y]
+  const pos = {};   // "x,y" -> 번호를 적을 위치
+  const addTerm = (id, x, y, where) => { terms.push([id, x, y]); pos[`${x},${y}`] = where; };
+  const mainSyms = [];
+  // 단자대와 EOCR 주회로 상자
+  svg.querySelectorAll('rect[fill="#fff"]').forEach(r => {
+    const x = +r.getAttribute("x"), y = +r.getAttribute("y"), w = +r.getAttribute("width"), hh = +r.getAttribute("height");
+    if (w < 140 || w > 180) return;
+    const xs = [70, 125, 180].map(v => v + (x > 200 ? 220 : 0));
+    if (hh === 32) { // EOCR
+      [0, 1, 2].forEach(i => {
+        addTerm(`EOCR:${i + 1}`, xs[i], y, "t"); addTerm(`EOCR:${i + 7}`, xs[i], y + hh, "b");
+        segs.push([xs[i], y, xs[i], y + hh]);
+      });
+      mainSyms.push(["EOCR (주회로)", x, y, w, hh]);
+    } else if (y < 100) { // TB1
+      [0, 1, 2].forEach(i => {
+        addTerm(`L:${i + 1}`, xs[i], y + 12, "t");
+        // 제어판에는 MCCB가 없으므로 TB1에서 EOCR까지 이어진 것으로 본다.
+        segs.push([xs[i], y + 12, xs[i], y + hh], [xs[i], 90, xs[i], 130]);
+      });
+    } else {
+      const two = svg.querySelector('[id$="-m2-circle"]');
+      const hasXyz = [...svg.querySelectorAll("text")].some(t => t.textContent === "X/Y/Z");
+      const name = hasXyz ? (y > 500 ? "XYZ" : "UVW") : two ? (x > 200 ? "UVW2" : "UVW1") : "UVW";
+      [0, 1, 2].forEach(i => {
+        addTerm(`${name}:${i + 1}`, xs[i], y + 12, "t");
+        segs.push([xs[i], y, xs[i], y + 12], [xs[i], y + 12, xs[i], y + hh]);
+      });
+    }
+  });
+  // MC 주접점
+  svg.querySelectorAll('[id$="-main"]').forEach(g => {
+    const dev = g.id.split("-")[1].toUpperCase();
+    const dots = [...g.querySelectorAll("circle.pin-dot")].map(c => [+c.getAttribute("cx"), +c.getAttribute("cy")]);
+    dots.forEach(([x, y], i) => addTerm(`${dev}:${Math.floor(i / 2) + (i % 2 ? 7 : 1)}`, x, y, i % 2 ? "b" : "t"));
+    mainSyms.push([`${dev} 주접점`, dots[0][0] - 15, dots[0][1], dots[4][0] - dots[0][0] + 30, 40]);
+  });
+  const symbols = evSeqSymbolsFromSvg(svg, dNum);
+  const points = [...terms.map(t => [t[1], t[2]]), ...symbols.flatMap(s => s.pts), ...junctions, ...segs.flatMap(s => [[s[0], s[1]], [s[2], s[3]]])];
+
+  // 선분을 그 위에 놓인 점에서 잘라 그래프를 만든다.
+  const nodes = [];
+  const nodeAt = (x, y) => {
+    let i = nodes.findIndex(n => Math.abs(n[0] - x) <= 4 && Math.abs(n[1] - y) <= 4);
+    if (i < 0) i = nodes.push([x, y]) - 1;
+    return i;
+  };
+  points.forEach(([x, y]) => nodeAt(x, y));
+  const edges = new Map();
+  segs.forEach(([x1, y1, x2, y2]) => {
+    const dx = x2 - x1, dy = y2 - y1, len2 = dx * dx + dy * dy;
+    if (!len2) return;
+    const on = nodes.map(([px, py], i) => {
+      const t = ((px - x1) * dx + (py - y1) * dy) / len2;
+      const dist = Math.abs((px - x1) * dy - (py - y1) * dx) / Math.sqrt(len2);
+      const slack = 4 / Math.sqrt(len2);
+      return dist <= 2.5 && t >= -slack && t <= 1 + slack ? [t, i] : null;
+    }).filter(Boolean).sort((a, b) => a[0] - b[0]);
+    for (let k = 1; k < on.length; k++) {
+      const [a, b] = [on[k - 1][1], on[k][1]];
+      if (a !== b) edges.set(a < b ? `${a}-${b}` : `${b}-${a}`, [a, b]);
+    }
+  });
+  const uf = makeUF();
+  edges.forEach(([a, b]) => uf.union(`n${a}`, `n${b}`));
+  const netOf = (x, y) => { const i = nodeAt(x, y); uf.union(`n${i}`, `n${i}`); return i; };
+  const same = (i, j) => i === j || uf.connected(`n${i}`, `n${j}`);
+
+  // 공통 단자를 나눠 쓰는 접점(EOCR 10, T·FR의 1·8번)은 공통 쪽이 같은 선에 오도록 방향을 정한다.
+  const groups = new Map();
+  symbols.filter(s => s.common).forEach(s => {
+    const k = `${s.dev}:${s.common}`;
+    (groups.get(k) || groups.set(k, []).get(k)).push(s);
+  });
+  const conflicts = [];
+  groups.forEach((list, k) => {
+    if (list.length < 2) { list[0].common = null; return; }
+    const first = list[0].pts.map(p => netOf(...p));
+    const shared = first.find(n => list.every(s => s.pts.some(p => same(netOf(...p), n))));
+    if (shared === undefined) { conflicts.push(k); return; }
+    list.forEach(s => { if (!same(netOf(...s.pts[0]), shared)) s.pts = [s.pts[1], s.pts[0]]; });
+  });
+  const usage = new Map();
+  symbols.forEach(s => s.nums.filter(n => n !== s.common).forEach(n => {
+    const k = `${s.dev}:${n}`;
+    if (s.dev !== "EOCR" || (n !== 6 && n !== 12)) usage.set(k, (usage.get(k) || 0) + 1);
+  }));
+  usage.forEach((n, k) => { if (n > 1) conflicts.push(`${k}×${n}`); });
+
+  const swaps = [], boxes = [...mainSyms];
+  symbols.forEach(s => {
+    const [p, q] = s.pts, horizontal = p[1] === q[1];
+    s.pts.forEach(([x, y], i) => addTerm(`${s.dev}:${s.nums[i]}`, x, y,
+      horizontal ? (s.dev.startsWith("PB") ? "hUp" : "h") : (y === Math.min(p[1], q[1]) ? "t" : "b")));
+    if (!s.common) swaps.push([`${p[0]},${p[1]}`, `${q[0]},${q[1]}`]);
+    const xs = [p[0], q[0]], ys = [p[1], q[1]];
+    boxes.push(horizontal ? [s.title, Math.min(...xs), ys[0] - 20, Math.abs(q[0] - p[0]), 40]
+      : [s.title, p[0] - 28, Math.min(...ys), 56, Math.abs(q[1] - p[1])]);
+  });
+
+  const byNet = new Map();
+  const netFor = i => {
+    const key = [...byNet.keys()].find(k => same(k, i));
+    if (key !== undefined) return byNet.get(key);
+    const n = { pins: [], edges: [] };
+    byNet.set(i, n);
+    return n;
+  };
+  const seen = new Set();
+  terms.forEach(([id, x, y]) => {
+    if (seen.has(`${id}@${x},${y}`)) return;
+    seen.add(`${id}@${x},${y}`);
+    netFor(netOf(x, y)).pins.push([id, x, y]);
+  });
+  // 도면 좌표를 노드 좌표로 맞춰 선택한 경로가 끊기지 않게 한다.
+  const nets = [...byNet.values()];
+  nets.forEach(n => { n.pins = n.pins.map(([id, x, y]) => { const i = netOf(x, y); return [id, x, y, nodes[i][0], nodes[i][1]]; }); });
+  edges.forEach(([a, b]) => netFor(a).edges.push([...nodes[a], ...nodes[b]]));
+  return { nets, symbols: boxes, swaps, pos, conflicts };
+}
+let evSeqModelCache = {};
+function evSeqModel() {
+  const d = dSel.value;
+  if (!evSeqModelCache[d]) {
+    if (d === "EV01") evSeqModelCache[d] = { nets: EV01_SEQ_NETS, symbols: EV01_SEQ_SYMBOLS, swaps: EV01_SEQ_SWAPS, pos: null };
+    else evSeqModelCache[d] = evSeqModelFromSvg(d);
+  }
+  return evSeqModelCache[d];
+}
+function evSeqStore() { return `${dSel.value.toLowerCase()}-seq-pins`; }
+// 02~10번 정답 배선: 결선망마다 단자를 차례로 잇는다(단자당 2가닥 이내).
+function evSeqPresetWires(model) {
+  const wiresOut = [];
+  const pin = id => /^L:/.test(id) ? id + "B" : /^(UVW\d?|XYZ):/.test(id) ? id + "T" : id;
+  model.nets.forEach(net => {
+    const ids = [...new Set(net.pins.map(p => p[0]))];
+    const keys = new Set(ids.map(evSeqKey));
+    if (keys.size < 2) return;
+    const chain = list => { for (let i = 1; i < list.length; i++) wiresOut.push([pin(list[i - 1]), pin(list[i])]); };
+    const top = ids.find(id => /^EOCR:[123]$/.test(id));
+    const main = ids.filter(id => isEvMainPin(id) && !/^L:|^EOCR:/.test(id));
+    const ctrl = ids.filter(id => !isEvMainPin(id) && id !== "EOCR:11");
+    if (top) { // TB1→EOCR 1·2·3, 주회로는 7·8·9에서, 제어전원은 1·3에서
+      const bottom = `EOCR:${+top.split(":")[1] + 6}`;
+      const lead = ids.filter(id => /^L:/.test(id));
+      chain([...lead, top]);
+      if (main.length) chain([bottom, ...main]);
+      if (ctrl.length) chain([top, ...ctrl]);
+    } else chain([...main, ...ctrl]);
+  });
+  return wiresOut.map(([a, b]) => [a, b, "CTRL"]);
 }
 // 양쪽을 바꿔 꽂아도 전기적으로 같은 기호(버튼·코일·램프·공통단자를 나눠 쓰지 않는 접점): 도면 위 두 점
 const EV01_SEQ_SWAPS = [
@@ -2056,12 +2263,13 @@ const EV01_SEQ_SWAPS = [
 ].map(s => s[0].split("|"));
 // 사용자가 실제로 꽂은 방향에 맞춰 위·아래(좌·우) 단자를 바꾼 결선망을 고른다.
 function evSeqOrient(nets, uf) {
+  const swaps = evSeqModel().swaps;
   const apply = flips => {
     const move = {};
     const idAt = {};
     nets.forEach(n => n.pins.forEach(([id, x, y]) => { idAt[`${x},${y}`] = id; }));
-    flips.forEach(i => { const [a, b] = EV01_SEQ_SWAPS[i]; move[a] = idAt[b]; move[b] = idAt[a]; });
-    return nets.map(n => ({ edges: n.edges, pins: n.pins.map(([id, x, y]) => [move[`${x},${y}`] || id, x, y]) }));
+    flips.forEach(i => { const [a, b] = swaps[i]; move[a] = idAt[b]; move[b] = idAt[a]; });
+    return nets.map(n => ({ edges: n.edges, pins: n.pins.map(([id, x, y, ...at]) => [move[`${x},${y}`] || id, x, y, ...at]) }));
   };
   const score = flips => {
     const known = new Map();
@@ -2080,7 +2288,7 @@ function evSeqOrient(nets, uf) {
   };
   let flips = new Set(), best = score(flips);
   const toggled = idx => { const f = new Set(flips); idx.forEach(i => f.has(i) ? f.delete(i) : f.add(i)); return f; };
-  const n = EV01_SEQ_SWAPS.length;
+  const n = swaps.length;
   const moves = [];
   for (let i = 0; i < n; i++) moves.push([i]);
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) moves.push([i, j]);
@@ -2101,17 +2309,19 @@ function evSeqPinName(id) {
   const [dev, n] = id.split(":");
   if (dev === "L") return "L" + n;
   if (dev === "UVW") return "UVW"[n - 1];
+  if (dev === "XYZ") return "XYZ"[n - 1];
+  if (dev === "UVW1" || dev === "UVW2") return "UVW"[n - 1] + dev.slice(-1);
   if (dev === "PB0" || dev === "PB1") return n.slice(-1);
   return n;
 }
 // 내부 직결(단자대 상·하, EOCR 1-7·2-8·3-9·10-11)은 같은 단자로 본다.
 function evSeqKey(pin) {
-  return pin.replace(/^(L|UVW):(\d)[TB]$/, "$1:$2").replace("EOCR:11", "EOCR:10")
+  return pin.replace(/^(L|UVW\d?|XYZ):(\d)[TB]$/, "$1:$2").replace("EOCR:11", "EOCR:10")
     .replace(/^EOCR:([789])$/, (m, n) => `EOCR:${n - 6}`);
 }
 function evSeqUpdate() {
   const layer = document.getElementById("ev-seq-links");
-  if (!layer) return;
+  if (!layer || layer.dataset.drawing !== dSel.value) return;
   const uf = makeUF();
   wires.forEach(w => uf.union(evSeqKey(w.from), evSeqKey(w.to)));
   const NS = "http://www.w3.org/2000/svg";
@@ -2153,7 +2363,7 @@ function evSeqUpdate() {
     done += ids.length - groups.length;
     groups.filter(g => g.length > 1).forEach(g => {
       const points = net.pins.filter(p => g.includes(evSeqKey(p[0])));
-      const at = p => `${p[1]},${p[2]}`;
+      const at = p => `${p[3] ?? p[1]},${p[4] ?? p[2]}`;
       const main = points.filter(p => isEvMainPin(p[0])), ctrl = points.filter(p => !isEvMainPin(p[0]));
       // 주회로 단자끼리는 적색, 보조회로로 가는 경로는 청색
       const mainKeys = new Set(main.map(p => evSeqKey(p[0])));
@@ -2205,10 +2415,10 @@ function evSeqEdit(name, points) {
     <div><button type="submit">저장</button><button type="button" data-act="reset">전체 기본값</button><button type="button" data-act="close">취소</button></div>
   </form>`;
   document.body.appendChild(wrap);
-  const done = () => { wrap.remove(); renderPanelSequence("EV01"); };
+  const done = () => { wrap.remove(); renderPanelSequence(dSel.value); };
   wrap.addEventListener("click", e => {
     if (e.target === wrap || e.target.dataset.act === "close") wrap.remove();
-    if (e.target.dataset.act === "reset") { localStorage.removeItem(EV01_SEQ_STORE); done(); }
+    if (e.target.dataset.act === "reset") { localStorage.removeItem(evSeqStore()); done(); }
   });
   wrap.querySelector("form").addEventListener("submit", e => {
     e.preventDefault();
@@ -2220,14 +2430,15 @@ function evSeqEdit(name, points) {
       if (id !== r.id && !rear && !pinMap[id] && !pinMap[id + "T"]) { wrap.querySelector("p").textContent = `제어판에 없는 단자입니다: ${id}`; return; }
       if (id === r.id) delete next[r.at]; else next[r.at] = id;
     }
-    localStorage.setItem(EV01_SEQ_STORE, JSON.stringify(next));
+    localStorage.setItem(evSeqStore(), JSON.stringify(next));
     done();
   });
   wrap.querySelector("input")?.select();
 }
 function evSeqBuild(box) {
-  const src = document.getElementById("ns-circuit-EV01");
-  if (!src) return;
+  const src = document.getElementById(`ns-circuit-${dSel.value}`);
+  const model = evSeqModel();
+  if (!src || !model) return;
   const NS = "http://www.w3.org/2000/svg";
   const clone = src.cloneNode(true);
   clone.removeAttribute("id");
@@ -2237,11 +2448,12 @@ function evSeqBuild(box) {
   clone.querySelectorAll(".live, .on, .spinning").forEach(n => n.classList.remove("live", "on", "spinning"));
   const links = document.createElementNS(NS, "g");
   links.id = "ev-seq-links";
+  links.dataset.drawing = dSel.value;
   clone.appendChild(links);
   const points = evSeqNets().flatMap(n => n.pins);
-  const defaults = EV01_SEQ_NETS.flatMap(n => n.pins);
+  const defaults = model.nets.flatMap(n => n.pins);
   // 기호 위의 투명한 클릭 영역
-  EV01_SEQ_SYMBOLS.forEach(([name, rx, ry, w, hh]) => {
+  model.symbols.forEach(([name, rx, ry, w, hh]) => {
     const inside = defaults.filter(([, x, y]) => x >= rx && x <= rx + w && y >= ry && y <= ry + hh);
     if (!inside.length) return;
     const r = document.createElementNS(NS, "rect");
@@ -2253,18 +2465,22 @@ function evSeqBuild(box) {
     clone.appendChild(r);
   });
   points.forEach(([id, x, y]) => {
-    if (id.startsWith("L:")) return; // TB1의 L1·L2·L3 글자는 도면에 이미 있다.
+    if (/^(L|UVW[12]):/.test(id)) return; // 단자대 글자는 도면에 이미 있다.
     // 단자 번호: 위쪽 단자는 왼쪽 위, 아래쪽 단자는 왼쪽 아래에 적는다.
-    const bottom = [252, 315, 470, 475, 635, 795].includes(y);
-    const horizontal = y === 155;
+    const where = model.pos?.[`${x},${y}`];
+    const bottom = where ? where === "b" : [252, 315, 470, 475, 635, 795].includes(y);
+    const horizontal = where ? where[0] === "h" : y === 155;
+    const above = where ? where === "hUp" : x >= 730 && x <= 790;
     const t = document.createElementNS(NS, "text");
     t.setAttribute("x", horizontal ? x : x - 9);
-    t.setAttribute("y", horizontal ? (x >= 730 && x <= 790 ? y - 12 : y + 26) : (bottom ? y + 17 : y - 6));
+    t.setAttribute("y", horizontal ? (above ? y - 12 : y + 26) : (bottom ? y + 17 : y - 6));
     t.setAttribute("text-anchor", horizontal ? "middle" : "end");
+    // 단자대 글자는 테두리 위로 띄운다.
+    if (/^(UVW|XYZ):/.test(id) && where) t.setAttribute("y", y - 18);
     t.setAttribute("class", "ev-seq-pin");
     t.setAttribute("data-at", `${x},${y}`);
     t.textContent = evSeqPinName(id);
-    const sym = EV01_SEQ_SYMBOLS.find(([, rx, ry, w, hh]) => x >= rx && x <= rx + w && y >= ry && y <= ry + hh);
+    const sym = model.symbols.find(([, rx, ry, w, hh]) => x >= rx && x <= rx + w && y >= ry && y <= ry + hh);
     if (sym) t.addEventListener("click", () => evSeqEdit(sym[0], defaults.filter(([, px, py]) => px >= sym[1] && px <= sym[1] + sym[3] && py >= sym[2] && py <= sym[2] + sym[4])));
     clone.appendChild(t);
   });
@@ -2276,7 +2492,7 @@ function evSeqBuild(box) {
 function evSeqLayout() {
   const layout = document.querySelector(".panel-layout");
   if (!layout) return;
-  const active = examType === "elevator" && dSel.value === "EV01";
+  const active = examType === "elevator";
   layout.classList.toggle("ev-seq", active);
   const timer = document.querySelector(".panel-timer");
   const home = document.querySelector(".side-relay-col"), seq = document.querySelector(".side-seq-col");
@@ -2284,15 +2500,12 @@ function evSeqLayout() {
   const header = document.querySelector(".side-seq-header");
   if (header) header.textContent = active ? "📋 시퀀스 회로도 — 연결한 선: 주회로 적색 · 보조회로 청색 (숫자: 기구 단자 번호)" : "📋 시퀀스도 참고 (숫자: 기구 단자 번호)";
   const box = document.getElementById("panel-seq-box");
-  if (!active && box && document.getElementById("ev-seq-links") && examType === "elevator") {
-    box.innerHTML = `<div class="seq-placeholder">${dSel.value.replace("EV", "")}번 도면의 시퀀스도 참고 패널은 아직 준비 중입니다.</div>`;
-  }
 }
 
 function renderPanelSequence(dNum) {
   const box = document.getElementById("panel-seq-box");
   if (!box) return;
-  if (dNum === "EV01") { evSeqLayout(); evSeqBuild(box); return; }
+  if (dNum.startsWith("EV")) { evSeqLayout(); evSeqBuild(box); return; }
   if (dNum !== "01") {
     box.innerHTML = `<div class="seq-placeholder">${dNum}번 도면의 시퀀스도 참고 패널은 아직 준비 중입니다.</div>`;
     return;
@@ -14485,14 +14698,15 @@ if (DRAWINGS["EV01"]) {
 
 function loadPresetForCurrent() {
   const d = currentDrawing();
-  const cfg = DRAWINGS[d];
-  const label = d === "EV01" ? "승강기 01번" : `도면 ${d}번`;
+  const generated = d.startsWith("EV") && d !== "EV01";
+  const cfg = generated ? { ready: true, presetWires: evSeqPresetWires(evSeqModel()) } : DRAWINGS[d];
+  const label = d.startsWith("EV") ? `승강기 ${d.slice(2)}번` : `도면 ${d}번`;
   if (!cfg || !cfg.ready || !cfg.presetWires || cfg.presetWires.length === 0) {
     alert(`${label}의 정답 회로 데이터가 아직 등록되지 않았습니다.`);
     return;
   }
   if (!confirm(`${label} 정답 배선을 불러올까요?\n(현재 작업 중인 배선은 대체됩니다.)`)) return;
-  if (d === "EV01") {
+  if (d.startsWith("EV")) {
     // PB0·PB1·RL·GL·YL은 뒷면(배선)으로 뒤집혀 있어야 해당 단자가 pinMap에 등록된다.
     EV_FLIP_TO.lampbox?.(true);
     EV_FLIP_TO.pbbox?.(true);
@@ -14508,7 +14722,7 @@ function loadPresetForCurrent() {
   selectedPin = null;
   document.querySelectorAll(".pin").forEach(n => n.classList.remove("selected"));
   renderWires();
-  const nextStep = d === "EV01" ? "[▶ 동작시험]" : "[▶ 동작시험] 또는 [📝 채점하기]";
+  const nextStep = d.startsWith("EV") ? "[▶ 동작시험]" : "[▶ 동작시험] 또는 [📝 채점하기]";
   setStatus(`${label} 정답 회로 불러옴 (${wires.length}가닥${skipped ? ", 누락 " + skipped : ""}) — ${nextStep}를 눌러보세요.`);
 }
 function loadPreset01() { loadPresetForCurrent(); }
@@ -15410,6 +15624,7 @@ function renderElevatorPanel() {
 }
 
 function renderElevatorPanelEV01() {
+  ptEvForceOff();
   const dev = document.getElementById("devices-layer");
   const pinsLayer = document.getElementById("pins-layer");
   const labelsLayer = document.getElementById("labels-layer");
@@ -15492,6 +15707,11 @@ function evDrawCorner(dev, corner, slot) {
   if (slot.kind === "L") {
     const w = 110, x = isLeft ? 70 : 890 - w, y = isTop ? 60 : 650;
     drawTerminalStrip(dev, "L", x, y, ["L1", "L2", "L3"], ["L1", "L2", "L3"], 260);
+    drawEvPowerPlug(dev, x, y);
+    [0, 2].forEach(i => el("circle", {
+      id: `ev-power-ind-${i + 1}`, cx: x + 25 + i * 30, cy: y + 15, r: 15,
+      fill: "none", stroke: "#facc15", "stroke-width": 2.6, "pointer-events": "none"
+    }, dev));
   } else if (slot.kind === "pb") {
     const w = 229, x = isLeft ? 70 : 890 - w, y = isTop ? 50 : 630;
     drawFlippable(dev, x, y, (g) => drawEvPBBoxFront(g, slot.order), (g, ox, oy) => drawEvPBBoxRear(g, ox, oy, slot.order), 115, 157, "pbbox");
@@ -15517,11 +15737,12 @@ function renderElevatorPanelGeneric(dNum, spec) {
   Object.keys(pinMap).forEach(k => delete pinMap[k]);
   Object.keys(stripRegistry).forEach(k => delete stripRegistry[k]);
   EV_FLIP_TO = {};
+  ptEvForceOff();
   evPowerOn = false;
 
   const num = dNum.replace("EV", "");
   el("text", { x: 480, y: 28, "text-anchor": "middle", "font-size": 16, "font-weight": 800, fill: "#1f2937" }, dev)
-    .textContent = `승강기기능사 제어판 (${num}번 · 배치)`;
+    .textContent = `승강기기능사 제어판 (${num}번)`;
 
   ["TL", "TR", "BL", "BR"].forEach(corner => evDrawCorner(dev, corner, spec[corner]));
 
@@ -15537,7 +15758,8 @@ function renderElevatorPanelGeneric(dNum, spec) {
   const simReady = dNum === "EV02" || dNum === "EV03" || dNum === "EV04" || dNum === "EV05" || dNum === "EV06" || dNum === "EV07" || dNum === "EV08" || dNum === "EV09" || dNum === "EV10";
   if (simReady) {
     setEvPlaceholder("#sheet-sim", ".ns-wrap", "ev-ph-sim", "", false);
-    setStatus(`승강기기능사 제어판(${num}번)으로 전환되었습니다.`, true);
+    setStatus(`승강기기능사 제어판(${num}번)으로 전환되었습니다. 뒷면(배선) 보기를 눌러 단자를 배선해 보세요.`);
+    renderPanelSequence(dNum);
   } else {
     setEvPlaceholder("#sheet-sim", ".ns-wrap", "ev-ph-sim", `승강기 ${num}번은 배치도만 준비되어 있습니다. 배선 시뮬레이션은 추후 지원 예정입니다.`, true);
     setStatus(`승강기기능사 제어판(${num}번 · 배치)으로 전환되었습니다. 기구 배치만 참고용이며, 배선·시뮬레이션은 아직 준비 중입니다.`, true);
@@ -15582,9 +15804,12 @@ const ptStateEv = {
   eocrTrip: false, pb0: false, pb1: false,
   t1: false, t1Elapsed: 0, t1Done: false,
   t2: false, t2Elapsed: 0, t2Done: false,
+  t: false, tElapsed: 0, tDone: false,
+  fr: false, frElapsed: 0, frOut: false,
   mc1: false, mc2: false,
   rl: false, gl: false, yl: false, motor: false
 };
+const EV_FR_HALF = 1; // 플리커 점멸 간격(초)
 const EV_T1_SET = 3, EV_T2_SET = 3; // 타이머 설정 시간(초), 고정값
 
 function ptBuildGraphEv() {
@@ -15592,9 +15817,11 @@ function ptBuildGraphEv() {
   wires.forEach(w => uf.union(w.from, w.to));
 
   // 단자대(L, UVW) 상·하 내부 직결
-  ["L", "UVW"].forEach(name => {
+  ["L", "UVW", "XYZ", "UVW1", "UVW2"].forEach(name => {
     for (let i = 1; i <= 3; i++) uf.union(`${name}:${i}T`, `${name}:${i}B`);
   });
+  // FR(8핀): b접점 8-5, a접점 8-6 (점멸)
+  if (ptStateEv.fr && ptStateEv.frOut) uf.union("FR:8", "FR:6"); else uf.union("FR:8", "FR:5");
 
   // EOCR(12핀): 3상 발열체 통과선(1-7,2-8,3-9, 항상 통전) + 내부 공통(10-11) + 접점(4 NC, 5 NO)
   uf.union("EOCR:1", "EOCR:7");
@@ -15619,9 +15846,10 @@ function ptBuildGraphEv() {
   }
 
   // T1, T2(8핀 한시 타이머): 순시 1-3a/1-4b, 한시 8-6a/8-5b, 코일 2-7
-  ["T1", "T2"].forEach(tn => {
-    const on = tn === "T1" ? ptStateEv.t1 : ptStateEv.t2;
-    const done = tn === "T1" ? ptStateEv.t1Done : ptStateEv.t2Done;
+  ["T1", "T2", "T"].forEach(tn => {
+    const key = tn.toLowerCase();
+    const on = ptStateEv[key];
+    const done = ptStateEv[`${key}Done`];
     if (on) uf.union(`${tn}:1`, `${tn}:3`); else uf.union(`${tn}:1`, `${tn}:4`);
     if (on && done) uf.union(`${tn}:8`, `${tn}:6`); else uf.union(`${tn}:8`, `${tn}:5`);
   });
@@ -15645,8 +15873,17 @@ function ptIsEnergized220Ev(uf, pA, pB) {
   return !!(phA && phB && phA !== phB && phA !== "L2" && phB !== "L2");
 }
 function ptIsMotorOnEv(uf) {
-  const s = new Set([ptPhaseOfEv(uf, "UVW:1B"), ptPhaseOfEv(uf, "UVW:2B"), ptPhaseOfEv(uf, "UVW:3B")]);
-  return s.has("L1") && s.has("L2") && s.has("L3");
+  // 스타-델타(XYZ 단자대가 있는 도면): 권선 끝 X·Y·Z가 스타로 묶이거나 델타로 전원이 들어와야 돈다.
+  if (pinMap["XYZ:1T"]) {
+    const end = i => `XYZ:${i}B`;
+    const star = uf.connected(end(1), end(2)) && uf.connected(end(2), end(3));
+    const delta = [1, 2, 3].every(i => ptPhaseOfEv(uf, end(i)));
+    if (!star && !delta) return false;
+  }
+  return ["UVW", "UVW1", "UVW2"].some(name => {
+    const s = new Set([1, 2, 3].map(i => ptPhaseOfEv(uf, `${name}:${i}B`)));
+    return s.has("L1") && s.has("L2") && s.has("L3");
+  });
 }
 
 function ptEvaluateEv() {
@@ -15656,8 +15893,15 @@ function ptEvaluateEv() {
     const nxMc2 = ptIsEnergized220Ev(uf, "MC2:6", "MC2:12");
     const nxT1 = ptIsEnergized220Ev(uf, "T1:2", "T1:7");
     const nxT2 = ptIsEnergized220Ev(uf, "T2:2", "T2:7");
+    const nxT = ptIsEnergized220Ev(uf, "T:2", "T:7");
+    const nxFr = ptIsEnergized220Ev(uf, "FR:2", "FR:7");
     const changed = (nxMc1 !== ptStateEv.mc1) || (nxMc2 !== ptStateEv.mc2) ||
-                    (nxT1 !== ptStateEv.t1) || (nxT2 !== ptStateEv.t2);
+                    (nxT1 !== ptStateEv.t1) || (nxT2 !== ptStateEv.t2) ||
+                    (nxT !== ptStateEv.t) || (nxFr !== ptStateEv.fr);
+    ptStateEv.t = nxT;
+    if (nxFr && !ptStateEv.fr) { ptStateEv.frOut = false; ptStateEv.frElapsed = 0; }
+    ptStateEv.fr = nxFr;
+    if (!nxT) { ptStateEv.tElapsed = 0; ptStateEv.tDone = false; }
     ptStateEv.mc1 = nxMc1; ptStateEv.mc2 = nxMc2; ptStateEv.t1 = nxT1; ptStateEv.t2 = nxT2;
     if (!ptStateEv.t1) { ptStateEv.t1Elapsed = 0; ptStateEv.t1Done = false; }
     if (!ptStateEv.t2) { ptStateEv.t2Elapsed = 0; ptStateEv.t2Done = false; }
@@ -15688,6 +15932,8 @@ function ptUpdateUIEv() {
   if (ptStateEv.mc2) onList.push("MC2");
   if (ptStateEv.t1) onList.push("T1");
   if (ptStateEv.t2) onList.push("T2");
+  if (ptStateEv.t) onList.push("T");
+  if (ptStateEv.fr) onList.push("FR");
   const coilsEl = document.getElementById("ev-pt-coils");
   if (coilsEl) coilsEl.textContent = onList.length ? `여자: ${onList.join("·")}` : "여자: 없음";
 
@@ -15713,6 +15959,14 @@ function ptUpdateUIEv() {
     offText: "소자",
     textColor: ptStateEv.t2Done ? "#86efac" : "#fdba74"
   }, isAct);
+  setDevAnim("T", ptStateEv.t, {
+    ledCls: ptStateEv.tDone ? "on-green" : "timing",
+    armCls: ptStateEv.tDone ? "closed" : "open",
+    onText: ptStateEv.tDone ? "완료" : `${ptStateEv.tElapsed.toFixed(1)}s`,
+    offText: "소자",
+    textColor: ptStateEv.tDone ? "#86efac" : "#fdba74"
+  }, isAct);
+  setDevAnim("FR", ptStateEv.fr, { ledCls: "on-amber", armCls: ptStateEv.frOut ? "closed" : "open", onText: "점멸" }, isAct);
 }
 
 function ptForceOff() {
@@ -15755,6 +16009,15 @@ setInterval(() => {
     ptStateEv.t2Elapsed = Math.min(EV_T2_SET, ptStateEv.t2Elapsed + 0.1);
     if (ptStateEv.t2Elapsed >= EV_T2_SET) ptStateEv.t2Done = true;
     dirty = true;
+  }
+  if (ptStateEv.t && !ptStateEv.tDone) {
+    ptStateEv.tElapsed = Math.min(EV_T1_SET, ptStateEv.tElapsed + 0.1);
+    if (ptStateEv.tElapsed >= EV_T1_SET) ptStateEv.tDone = true;
+    dirty = true;
+  }
+  if (ptStateEv.fr) {
+    ptStateEv.frElapsed += 0.1;
+    if (ptStateEv.frElapsed >= EV_FR_HALF - 0.05) { ptStateEv.frElapsed = 0; ptStateEv.frOut = !ptStateEv.frOut; dirty = true; }
   }
   if (dirty) ptEvaluateEv();
 }, 100);
