@@ -9060,13 +9060,13 @@ function nsMainCircuitSVGEV06(p) {
     </g>
 
     <rect x="50" y="400" width="146" height="22" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-    <text x="16" y="416" class="label">U/V/W</text>
+    <text x="44" y="416" text-anchor="end" class="label">U/V/W</text>
     <circle cx="65" cy="411" r="3.5" class="pin-dot"/>
     <circle cx="105" cy="411" r="3.5" class="pin-dot"/>
     <circle cx="145" cy="411" r="3.5" class="pin-dot"/>
-    <path id="${p}-w-m-in1" class="wire l1" d="M65 422 V438"/>
-    <path id="${p}-w-m-in2" class="wire l2" d="M105 422 V438"/>
-    <path id="${p}-w-m-in3" class="wire l3" d="M145 422 V438"/>
+    <path id="${p}-w-m-in1" class="wire l1" d="M65 422 L88 447"/>
+    <path id="${p}-w-m-in2" class="wire l2" d="M105 422 V439"/>
+    <path id="${p}-w-m-in3" class="wire l3" d="M145 422 L122 447"/>
 
     <circle id="${p}-m1-circle" cx="105" cy="${my}" r="21" class="coil-circle"/>
     <g id="${p}-m1-fan" class="motor-fan">
@@ -9076,11 +9076,11 @@ function nsMainCircuitSVGEV06(p) {
     </g>
     <text x="105" y="${my}" text-anchor="middle" dominant-baseline="central" class="label">M</text>
 
-    <path id="${p}-w-m-out1" class="wire l1" d="M65 482 V498"/>
-    <path id="${p}-w-m-out2" class="wire l2" d="M105 482 V498"/>
-    <path id="${p}-w-m-out3" class="wire l3" d="M145 482 V498"/>
+    <path id="${p}-w-m-out1" class="wire l1" d="M88 473 L65 498"/>
+    <path id="${p}-w-m-out2" class="wire l2" d="M105 481 V498"/>
+    <path id="${p}-w-m-out3" class="wire l3" d="M122 473 L145 498"/>
     <rect x="50" y="498" width="146" height="22" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-    <text x="16" y="514" class="label">X/Y/Z</text>
+    <text x="44" y="514" text-anchor="end" class="label">X/Y/Z</text>
     <circle cx="65" cy="509" r="3.5" class="pin-dot"/>
     <circle cx="105" cy="509" r="3.5" class="pin-dot"/>
     <circle cx="145" cy="509" r="3.5" class="pin-dot"/>
