@@ -9016,14 +9016,13 @@ function nsMainCircuitSVGEV06(p) {
     <path id="${p}-w-m-top3" class="wire l3" d="M145 62 V90"/>
 
     <text x="206" y="104" class="label">MCCB</text>
-    <text x="206" y="124" class="sub-label">(생략)</text>
     <line x1="65" y1="110" x2="145" y2="110" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="4 3"/>
     <circle cx="65" cy="90" r="4" class="pin-dot"/><circle cx="65" cy="130" r="4" class="pin-dot"/>
-    <g class="mc-main-bar open"><line x1="65" y1="130" x2="77" y2="90"/><path d="M 77.0 90.0 A 6.5 6.5 0 0 0 73.3 102.5 Z"/></g>
+    <path id="${p}-mccb-b1" class="contact-bar" d="M65 130 Q77 110 65 90" fill="none"/>
     <circle cx="105" cy="90" r="4" class="pin-dot"/><circle cx="105" cy="130" r="4" class="pin-dot"/>
-    <g class="mc-main-bar open"><line x1="105" y1="130" x2="117" y2="90"/><path d="M 117.0 90.0 A 6.5 6.5 0 0 0 113.3 102.5 Z"/></g>
+    <path id="${p}-mccb-b2" class="contact-bar" d="M105 130 Q117 110 105 90" fill="none"/>
     <circle cx="145" cy="90" r="4" class="pin-dot"/><circle cx="145" cy="130" r="4" class="pin-dot"/>
-    <g class="mc-main-bar open"><line x1="145" y1="130" x2="157" y2="90"/><path d="M 157.0 90.0 A 6.5 6.5 0 0 0 153.3 102.5 Z"/></g>
+    <path id="${p}-mccb-b3" class="contact-bar" d="M145 130 Q157 110 145 90" fill="none"/>
 
     <path id="${p}-w-mccb-bot1" class="wire l1" d="M65 130 V155"/>
     <path id="${p}-w-mccb-bot1b" class="wire l1" d="M65 155 V220"/>
@@ -9112,11 +9111,11 @@ function nsMainCircuitSVGEV06(p) {
 }
 function ns_applyMainCircuitVisualsEV06(prefix, s) {
   const P = (n) => `${prefix}${n}`;
-  [P("-w-m-top1"), P("-w-m-top2"), P("-w-m-top3")].forEach(id => ns_setClass(id, "live", true));
-  [P("-w-mccb-bot1"), P("-w-mccb-bot1b"), P("-w-mccb-bot2"), P("-w-mccb-bot3"), P("-w-mccb-bot3b"), P("-w-ctrltap1"), P("-w-ctrltap2")].forEach(id => ns_setClass(id, "live", true));
-  [P("-w-uvw-1"), P("-w-uvw-2"), P("-w-uvw-3")].forEach(id => ns_setClass(id, "live", true));
-  [P("-w-mc2tap-1"), P("-w-mc2tap-2"), P("-w-mc2tap-3")].forEach(id => ns_setClass(id, "live", true));
-  [P("-w-m-in1"), P("-w-m-in2"), P("-w-m-in3")].forEach(id => ns_setClass(id, "live", true));
+  [P("-w-m-top1"), P("-w-m-top2"), P("-w-m-top3")].forEach(id => ns_setClass(id, "live", s.pwr));
+  [P("-w-mccb-bot1"), P("-w-mccb-bot1b"), P("-w-mccb-bot2"), P("-w-mccb-bot3"), P("-w-mccb-bot3b"), P("-w-ctrltap1"), P("-w-ctrltap2")].forEach(id => ns_setClass(id, "live", s.pwr));
+  [P("-w-uvw-1"), P("-w-uvw-2"), P("-w-uvw-3")].forEach(id => ns_setClass(id, "live", s.pwr));
+  [P("-w-mc2tap-1"), P("-w-mc2tap-2"), P("-w-mc2tap-3")].forEach(id => ns_setClass(id, "live", s.pwr));
+  [P("-w-m-in1"), P("-w-m-in2"), P("-w-m-in3")].forEach(id => ns_setClass(id, "live", s.pwr));
   [P("-mc2-mb1"), P("-mc2-mb2"), P("-mc2-mb3")].forEach(id => { ns_setClass(id, "closed", s.mc2); ns_setClass(id, "open", !s.mc2); });
   [P("-mc1-mb1"), P("-mc1-mb2"), P("-mc1-mb3")].forEach(id => { ns_setClass(id, "closed", s.mc1); ns_setClass(id, "open", !s.mc1); });
   [P("-w-m-out1"), P("-w-m-out2"), P("-w-m-out3"), P("-w-xyz-1"), P("-w-xyz-2"), P("-w-xyz-3")].forEach(id => ns_setClass(id, "live", s.mc1 || s.mc2));
@@ -9229,23 +9228,23 @@ function nsControlCircuitSVGEV06(prefix, coilX) {
 function ns_applyControlVisualsEV06(prefix, s) {
   const P = (n) => `${prefix}${n}`;
   ns_setClass(P("-c-eocr-nc"), "open", s.eocr);
-  ns_setClass(P("-w-pb0-feed"), "live", !s.eocr);
+  ns_setClass(P("-w-pb0-feed"), "live", s.pwr && !s.eocr);
   ns_setClass(P("-c-pb0"), "open", s.pb0);
   ns_setClass(P("-w-bus-top"), "live", s.ctrl);
 
-  ns_setClass(P("-w-bus-lead"), "live", true);
-  ns_setClass(P("-w-eocrind-tap"), "live", true);
-  ns_setClass(P("-w-eocrind-ret"), "live", true);
-  ns_setClass(P("-coil-eocrind"), "on", true);
+  ns_setClass(P("-w-bus-lead"), "live", s.pwr);
+  ns_setClass(P("-w-eocrind-tap"), "live", s.pwr);
+  ns_setClass(P("-w-eocrind-ret"), "live", s.pwr);
+  ns_setClass(P("-coil-eocrind"), "on", s.pwr);
 
-  ns_setClass(P("-w-fr-top"), "live", true);
+  ns_setClass(P("-w-fr-top"), "live", s.pwr);
   ns_setClass(P("-c-eocr-no"), "closed", s.eocr);
-  ns_setClass(P("-w-fr-mid"), "live", s.eocr);
-  ns_setClass(P("-w-fr-coil-feed"), "live", s.eocr);
-  ns_setClass(P("-w-fr-ret"), "live", s.eocr);
-  ns_setClass(P("-coil-fr"), "on", s.eocr);
+  ns_setClass(P("-w-fr-mid"), "live", s.pwr && s.eocr);
+  ns_setClass(P("-w-fr-coil-feed"), "live", s.pwr && s.eocr);
+  ns_setClass(P("-w-fr-ret"), "live", s.pwr && s.eocr);
+  ns_setClass(P("-coil-fr"), "on", s.pwr && s.eocr);
 
-  ns_setClass(P("-w-yl-top"), "live", s.eocr);
+  ns_setClass(P("-w-yl-top"), "live", s.pwr && s.eocr);
   ns_setClass(P("-c-fr-no"), "closed", ns_state.frStateEV06);
   ns_setClass(P("-w-yl-mid"), "live", s.yl);
   ns_setClass(P("-w-yl-ret"), "live", s.yl);
@@ -9295,7 +9294,7 @@ function ns_applyControlVisualsEV06(prefix, s) {
   ns_setClass(P("-w-gl-ret"), "live", s.gl);
   ns_setClass(P("-lamp-gl"), "on", s.gl);
 
-  ns_setClass(P("-w-ret-bus"), "live", true);
+  ns_setClass(P("-w-ret-bus"), "live", s.pwr);
 }
 (function () {
   const nsSlotEV06 = document.getElementById("nsEV06-main-circuit-slot");
@@ -9420,12 +9419,12 @@ function ns_applyControlVisualsEV07(prefix, s) {
   ns_setClass(P("-c-eocr-nc"), "open", s.eocr);
   ns_setClass(P("-w-bus-top"), "live", s.ctrl);
 
-  ns_setClass(P("-w-bus-lead"), "live", true);
-  ns_setClass(P("-w-eocrind-tap"), "live", true);
-  ns_setClass(P("-w-eocrind-ret"), "live", true);
-  ns_setClass(P("-coil-eocrind"), "on", true);
+  ns_setClass(P("-w-bus-lead"), "live", s.pwr);
+  ns_setClass(P("-w-eocrind-tap"), "live", s.pwr);
+  ns_setClass(P("-w-eocrind-ret"), "live", s.pwr);
+  ns_setClass(P("-coil-eocrind"), "on", s.pwr);
 
-  ns_setClass(P("-w-yl-top"), "live", s.eocr);
+  ns_setClass(P("-w-yl-top"), "live", s.pwr && s.eocr);
   ns_setClass(P("-c-eocr-no"), "closed", s.eocr);
   ns_setClass(P("-w-yl-mid"), "live", s.yl);
   ns_setClass(P("-w-yl-ret"), "live", s.yl);
@@ -9490,7 +9489,7 @@ function ns_applyControlVisualsEV07(prefix, s) {
   ns_setClass(P("-w-gl-ret"), "live", s.gl);
   ns_setClass(P("-lamp-gl"), "on", s.gl);
 
-  ns_setClass(P("-w-ret-bus"), "live", true);
+  ns_setClass(P("-w-ret-bus"), "live", s.pwr);
 }
 (function () {
   const nsSlotEV07 = document.getElementById("nsEV07-main-circuit-slot");
@@ -10058,7 +10057,7 @@ function ns_updateUI() {
   const bMccb = document.getElementById("ns-btnMccb");
   bMccb.textContent = `MCCB: ${curIn.mccb ? "ON" : "OFF"}`;
   bMccb.classList.toggle("active", curIn.mccb);
-  bMccb.style.display = dNum.startsWith("EV") ? "none" : "";
+  bMccb.style.display = (dNum.startsWith("EV") && dNum !== "EV06" && dNum !== "EV07") ? "none" : "";
 
   const bEocr = document.getElementById("ns-btnEocr");
   bEocr.textContent = `EOCR 트립: ${curIn.eocr ? "트립!" : "정상"}`;
@@ -10776,8 +10775,9 @@ function ns_updateUI() {
   // T한시b접점(=경과 전, 즉시 통전)+MC2(b)인터록→MC1(스타)코일과, T한시a접점(=경과 후
   // 통전)+MC1(b)인터록→MC2(델타)코일로 갈라진다. tOnEV06의 참/거짓이 배타적이라 경합 없음.
   const inEV06 = ns_bucket("EV06");
-  const ctrlEV06 = !inEV06.eocr && !inEV06.pb0;
-  const frCoilEV06 = !!inEV06.eocr;
+  const pwrEV06 = !!inEV06.mccb;
+  const ctrlEV06 = pwrEV06 && !inEV06.eocr && !inEV06.pb0;
+  const frCoilEV06 = pwrEV06 && !!inEV06.eocr;
   ns_state.frGateEV06 = frCoilEV06;
   if (!ns_state.frGateEV06) { ns_state.frStateEV06 = false; ns_state.frElapsedEV06 = 0; ns_state.frTotalElapsedEV06 = 0; }
   const ylEV06 = frCoilEV06 && !ns_state.frStateEV06;
@@ -10792,7 +10792,7 @@ function ns_updateUI() {
   ns_state.mc2OnEV06 = mc2NextEV06;
   const rlEV06 = mc1NextEV06;
   const glEV06 = mc2NextEV06;
-  const sEV06 = { ctrl: ctrlEV06, eocr: inEV06.eocr, pb0: inEV06.pb0, pb1: inEV06.pb1, yl: ylEV06, tCoil: tCoilEV06, tOn: ns_state.tOnEV06, mc1: mc1NextEV06, mc2: mc2NextEV06, rl: rlEV06, gl: glEV06 };
+  const sEV06 = { pwr: pwrEV06, ctrl: ctrlEV06, eocr: inEV06.eocr, pb0: inEV06.pb0, pb1: inEV06.pb1, yl: ylEV06, tCoil: tCoilEV06, tOn: ns_state.tOnEV06, mc1: mc1NextEV06, mc2: mc2NextEV06, rl: rlEV06, gl: glEV06 };
 
   // EV07(승강기기능사 07번) 전용: 주회로는 EV06과 동일(스타-델타). 제어회로는 EOCR(nc) 단독이
   // 모선을 게이트하고(PB0는 모선에 없음), PB1∥T순시a접점 합류(자기유지)가 PB0(nc)를 거쳐
@@ -10802,7 +10802,8 @@ function ns_updateUI() {
   // FR=MC1·MC2 a접점 합류 직결 상시표시, GL=그 합류점을 FR 자신의 a접점으로 한번 더 거른
   // 점멸 표시등(frStateEV07 토글).
   const inEV07 = ns_bucket("EV07");
-  const ctrlEV07 = !inEV07.eocr;
+  const pwrEV07 = !!inEV07.mccb;
+  const ctrlEV07 = pwrEV07 && !inEV07.eocr;
   const mergeRawEV07 = ctrlEV07 && (!!inEV07.pb1 || ns_state.runHoldEV07);
   const tCoilEV07 = mergeRawEV07 && !inEV07.pb0;
   ns_state.runHoldEV07 = tCoilEV07;
@@ -10813,12 +10814,12 @@ function ns_updateUI() {
   ns_state.mc1OnEV07 = mc1NextEV07;
   ns_state.mc2OnEV07 = mc2NextEV07;
   const rlEV07 = mc1NextEV07;
-  const ylEV07 = !!inEV07.eocr;
+  const ylEV07 = pwrEV07 && !!inEV07.eocr;
   const frCoilEV07 = mc1NextEV07 || mc2NextEV07;
   ns_state.frGateEV07 = frCoilEV07;
   if (!ns_state.frGateEV07) { ns_state.frStateEV07 = false; ns_state.frElapsedEV07 = 0; ns_state.frTotalElapsedEV07 = 0; }
   const glEV07 = frCoilEV07 && !ns_state.frStateEV07;
-  const sEV07 = { ctrl: ctrlEV07, eocr: inEV07.eocr, pb0: inEV07.pb0, pb1: inEV07.pb1, yl: ylEV07, tCoil: tCoilEV07, tOn: ns_state.tOnEV07, mc1: mc1NextEV07, mc2: mc2NextEV07, rl: rlEV07, gl: glEV07, frOn: frCoilEV07 };
+  const sEV07 = { pwr: pwrEV07, ctrl: ctrlEV07, eocr: inEV07.eocr, pb0: inEV07.pb0, pb1: inEV07.pb1, yl: ylEV07, tCoil: tCoilEV07, tOn: ns_state.tOnEV07, mc1: mc1NextEV07, mc2: mc2NextEV07, rl: rlEV07, gl: glEV07, frOn: frCoilEV07 };
 
   // EV08(승강기기능사 08번) 전용: 주회로는 전기기능사 주회로(두 대 독립 전동기, EOCR 공유)에
   // 명칭만 승강기용으로 바뀐 것. 제어회로는 점멸 없는 1회성 전동기 순차 전환이다: EOCR(nc)
