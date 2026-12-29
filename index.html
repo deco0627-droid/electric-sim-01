@@ -9505,7 +9505,7 @@ function ns_applyControlVisualsEV07(prefix, s) {
 // 스타점으로 합류하지 않고 각자 독립된 U1V1W1·U2V2W2 단자대를 거쳐 서로 다른 전동기
 // (M1·M2)로 끝난다.
 function nsMainCircuitSVGEV08(p) {
-  const my = 567;
+  const my = 725;
   return `
     <text x="63" y="28" class="label" fill="#8b4513">L1</text>
     <text x="118" y="28" class="label">L2</text>
@@ -9533,12 +9533,12 @@ function nsMainCircuitSVGEV08(p) {
     <path id="${p}-w-mccb-bot1" class="wire l1" d="M70 130 V155"/>
     <path id="${p}-w-mccb-bot1b" class="wire l1" d="M70 155 V220"/>
     ${nsJunctionDot(70, 155)}
-    <path id="${p}-w-ctrltap1" class="wire" d="M70 155 H490"/>
+    <path id="${p}-w-ctrltap1" class="wire" d="M70 155 H560"/>
     <path id="${p}-w-mccb-bot2" class="wire l2" d="M125 130 V220"/>
     <path id="${p}-w-mccb-bot3" class="wire l3" d="M180 130 V180"/>
     <path id="${p}-w-mccb-bot3b" class="wire l3" d="M180 180 V220"/>
     ${nsJunctionDot(180, 180)}
-    <path id="${p}-w-ctrltap2" class="wire" d="M180 180 H350 V835 H490"/>
+    <path id="${p}-w-ctrltap2" class="wire" d="M180 180 H350 V835 H560"/>
 
     <rect x="45" y="220" width="170" height="32" fill="#fff" stroke="#0f172a" stroke-width="2"/>
     <text x="130" y="241" text-anchor="middle" class="label">EOCR</text>
@@ -9573,19 +9573,19 @@ function nsMainCircuitSVGEV08(p) {
       <g id="${p}-mc2-mb3" class="mc-main-bar open"><line x1="400" y1="470" x2="412" y2="430"/><path d="M 412.0 430.0 A 6.5 6.5 0 0 0 408.3 442.5 Z"/></g>
     </g>
 
-    <path id="${p}-w-m1-in1" class="wire l1" d="M70 470 V505"/>
-    <path id="${p}-w-m1-in2" class="wire l2" d="M125 470 V505"/>
-    <path id="${p}-w-m1-in3" class="wire l3" d="M180 470 V505"/>
-    <text x="70" y="499" text-anchor="middle" class="sub-label">U1</text>
-    <text x="125" y="499" text-anchor="middle" class="sub-label">V1</text>
-    <text x="180" y="499" text-anchor="middle" class="sub-label">W1</text>
-    <rect x="50" y="505" width="150" height="24" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-    <circle cx="70" cy="517" r="3.5" class="pin-dot"/>
-    <circle cx="125" cy="517" r="3.5" class="pin-dot"/>
-    <circle cx="180" cy="517" r="3.5" class="pin-dot"/>
-    <path id="${p}-w-m1-out1" class="wire l1" d="M70 529 L102 554"/>
-    <path id="${p}-w-m1-out2" class="wire l2" d="M125 529 V546"/>
-    <path id="${p}-w-m1-out3" class="wire l3" d="M180 529 L148 554"/>
+    <path id="${p}-w-m1-in1" class="wire l1" d="M70 470 V650"/>
+    <path id="${p}-w-m1-in2" class="wire l2" d="M125 470 V650"/>
+    <path id="${p}-w-m1-in3" class="wire l3" d="M180 470 V650"/>
+    <text x="70" y="644" text-anchor="middle" class="sub-label">U1</text>
+    <text x="125" y="644" text-anchor="middle" class="sub-label">V1</text>
+    <text x="180" y="644" text-anchor="middle" class="sub-label">W1</text>
+    <rect x="50" y="650" width="150" height="24" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <circle cx="70" cy="662" r="3.5" class="pin-dot"/>
+    <circle cx="125" cy="662" r="3.5" class="pin-dot"/>
+    <circle cx="180" cy="662" r="3.5" class="pin-dot"/>
+    <path id="${p}-w-m1-out1" class="wire l1" d="M70 674 L102 699"/>
+    <path id="${p}-w-m1-out2" class="wire l2" d="M125 674 V691"/>
+    <path id="${p}-w-m1-out3" class="wire l3" d="M180 674 L148 699"/>
     <circle id="${p}-m1-circle" cx="125" cy="${my}" r="24" class="coil-circle"/>
     <g id="${p}-m1-fan" class="motor-fan">
       <path d="M125 ${my} C120 ${my - 16}, 131 ${my - 20}, 133 ${my - 16} C134 ${my - 10}, 129 ${my - 5}, 125 ${my} Z" fill="#ef4444" opacity="0.55"/>
@@ -9594,19 +9594,19 @@ function nsMainCircuitSVGEV08(p) {
     </g>
     <text x="125" y="${my}" text-anchor="middle" dominant-baseline="central" class="label">M1</text>
 
-    <path id="${p}-w-m2-in1" class="wire l1" d="M290 470 V505"/>
-    <path id="${p}-w-m2-in2" class="wire l2" d="M345 470 V505"/>
-    <path id="${p}-w-m2-in3" class="wire l3" d="M400 470 V505"/>
-    <text x="290" y="499" text-anchor="middle" class="sub-label">U2</text>
-    <text x="345" y="499" text-anchor="middle" class="sub-label">V2</text>
-    <text x="400" y="499" text-anchor="middle" class="sub-label">W2</text>
-    <rect x="270" y="505" width="150" height="24" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-    <circle cx="290" cy="517" r="3.5" class="pin-dot"/>
-    <circle cx="345" cy="517" r="3.5" class="pin-dot"/>
-    <circle cx="400" cy="517" r="3.5" class="pin-dot"/>
-    <path id="${p}-w-m2-out1" class="wire l1" d="M290 529 L322 554"/>
-    <path id="${p}-w-m2-out2" class="wire l2" d="M345 529 V546"/>
-    <path id="${p}-w-m2-out3" class="wire l3" d="M400 529 L368 554"/>
+    <path id="${p}-w-m2-in1" class="wire l1" d="M290 470 V650"/>
+    <path id="${p}-w-m2-in2" class="wire l2" d="M345 470 V650"/>
+    <path id="${p}-w-m2-in3" class="wire l3" d="M400 470 V650"/>
+    <text x="290" y="644" text-anchor="middle" class="sub-label">U2</text>
+    <text x="345" y="644" text-anchor="middle" class="sub-label">V2</text>
+    <text x="400" y="644" text-anchor="middle" class="sub-label">W2</text>
+    <rect x="270" y="650" width="150" height="24" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <circle cx="290" cy="662" r="3.5" class="pin-dot"/>
+    <circle cx="345" cy="662" r="3.5" class="pin-dot"/>
+    <circle cx="400" cy="662" r="3.5" class="pin-dot"/>
+    <path id="${p}-w-m2-out1" class="wire l1" d="M290 674 L322 699"/>
+    <path id="${p}-w-m2-out2" class="wire l2" d="M345 674 V691"/>
+    <path id="${p}-w-m2-out3" class="wire l3" d="M400 674 L368 699"/>
     <circle id="${p}-m2-circle" cx="345" cy="${my}" r="24" class="coil-circle"/>
     <g id="${p}-m2-fan" class="motor-fan">
       <path d="M345 ${my} C340 ${my - 16}, 351 ${my - 20}, 353 ${my - 16} C354 ${my - 10}, 349 ${my - 5}, 345 ${my} Z" fill="#ef4444" opacity="0.55"/>
@@ -9805,7 +9805,7 @@ function ns_applyControlVisualsEV08(prefix, s) {
   const nsSlotEV08 = document.getElementById("nsEV08-main-circuit-slot");
   if (nsSlotEV08) nsSlotEV08.innerHTML = nsMainCircuitSVGEV08("nsEV08");
   const ctrlSlotEV08 = document.getElementById("nsEV08-ctrl-circuit-slot");
-  if (ctrlSlotEV08) ctrlSlotEV08.innerHTML = nsControlCircuitSVGEV08("nsEV08", 490);
+  if (ctrlSlotEV08) ctrlSlotEV08.innerHTML = nsControlCircuitSVGEV08("nsEV08", 560);
 })();
 
 // 01번(및 07~18번 공용)/02/03/04/05/06번 각각 독립된 조작반 입력(MCCB/EOCR/SS/FLS/PB0/PB1).
