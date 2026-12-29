@@ -653,6 +653,7 @@
     #rail-board .rb-seq .bridge, #rail-board .rb-seq [id] { visibility: hidden; }
     #rail-board .rb-seq .w, #rail-board .rb-seq .body { stroke-width: 2.5; }
     #rail-board .rb-seq .pin { font-size: 17px; fill: #0f172a; }
+    #rail-layout svg { display: block; margin: 0 auto; width: min(100%, 980px); height: auto; max-height: calc(100vh - 84px); background: #fff; border-radius: 12px; }
     #rail-screen .rail-note { text-align: center; color: #94a3b8; font-size: 13px; margin: 0 0 14px; }
     /* ── "Made by 꾹"을 꾹 누르면 나오는 3D 응원 화면 ── */
     #main-menu .mm-credit { position: relative; background: none; border: 0; padding: 2px 6px 8px; font-family: inherit; cursor: pointer; touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform .2s; }
@@ -711,11 +712,13 @@
     <header>
       <h1 title="메인 화면으로" id="rail-home">철도전기신호기능사 시뮬레이터</h1>
       <button type="button" data-rail="rail-board" class="active">① 제어판 배선</button>
+      <button type="button" data-rail="rail-layout">② 기구 배치도</button>
       <button type="button" data-rail="rail-relays">③ 내부회로도</button>
       <button type="button" data-rail="rail-sim">④ 시퀀스 시뮬레이션</button>
       <button type="button" id="rail-back">메인 화면</button>
     </header>
     <section id="rail-board"></section>
+    <section id="rail-layout" hidden></section>
     <section id="rail-sim" hidden></section>
     <section id="rail-relays" hidden></section>
   </div>
@@ -3042,23 +3045,35 @@ function buildRailBoard() {
       `<text x="${x}" y="${DUCT[duct] > y ? y - 21 : y + 34}" text-anchor="middle" font-size="18" font-weight="900" fill="#111827" paint-order="stroke" stroke="#fff" stroke-width="4">${n}</text>`;
     pin(`${name}:${n}`, x, y, duct, exit ? exit(x, y) : [], 18);
   });
+  const box = (x, y, w, h) => {
+    art +=
+      R(x - 9, y - 4, w + 18, h + 13, "#475569", 'rx="22" filter="url(#rb-drop)"') +
+      R(x, y, w, h, "url(#rb-lid)", 'rx="17" stroke="#a16207" stroke-width="2.5"') +
+      R(x + 7, y + 7, w - 14, h - 14, "none", 'rx="12" stroke="#fde68a" stroke-width="2" opacity=".75"');
+    [[x + 17, y + 17], [x + w - 17, y + 17], [x + 17, y + h - 17], [x + w - 17, y + h - 17]].forEach(([sx, sy]) => {
+      art += `<circle cx="${sx}" cy="${sy}" r="9" fill="url(#rb-steel)" stroke="#57534e" stroke-width="1.5"/><path d="M${sx - 5} ${sy - 5} l10 10 M${sx + 5} ${sy - 5} l-10 10" stroke="#475569" stroke-width="2"/>`;
+    });
+  };
   // 3구 컨트롤 박스(S1·C1·G)
-  art += R(250, 70, 480, 245, "#f5b301", 'rx="18" stroke="#92400e" stroke-width="3"');
+  box(250, 70, 480, 245);
   [["S1", "pb1_front", 335, ["3", "4"]], ["C1", "pb0_front", 490, ["1", "2"]], ["G", "lamp_green", 645, ["X1", "X2"]]].forEach(([n, file, cx, nums]) => {
     art += label(cx, 58, n);
     face(n, file, cx, 160, 64, n === "G" ? "rb-lamp G" : "");
     screws(n, nums, cx, 262, 1);
   });
-  // 2구가 아닌 1구 박스(C2)
-  art += R(245, 990, 160, 245, "#f5b301", 'rx="18" stroke="#92400e" stroke-width="3"') + label(325, 1265, "C2");
+  // 1구 컨트롤 박스(C2 · R · Y)
+  box(245, 990, 160, 245);
+  art += label(325, 1275, "C2");
   face("C2", "pb0_front", 325, 1148, 64);
   screws("C2", ["1", "2"], 325, 1035, 2);
   // 램프 R · Y
-  art += `<circle cx="1285" cy="630" r="80" fill="#1f2937"/>` + label(1180, 640, "R", 28);
-  face("R", "lamp_red", 1285, 615, 64, "rb-lamp R");
+  box(1205, 515, 160, 245);
+  art += label(1285, 802, "R", 28);
+  face("R", "lamp_red", 1285, 610, 64, "rb-lamp R");
   screws("R", ["X1", "X2"], 1285, 715, 2);
-  art += `<circle cx="745" cy="1140" r="80" fill="#1f2937"/>` + label(745, 1265, "Y", 28);
-  face("Y", "lamp_yellow", 745, 1150, 64, "rb-lamp Y");
+  box(665, 990, 160, 245);
+  art += label(745, 1275, "Y", 28);
+  face("Y", "lamp_yellow", 745, 1148, 64, "rb-lamp Y");
   screws("Y", ["X1", "X2"], 745, 1040, 2);
 
   // 10P 단자대 두 개(세로). 사진을 90도 돌려 1번이 위로 오게 한다.
@@ -3082,6 +3097,8 @@ function buildRailBoard() {
   });
   const defs = `<defs><pattern id="rb-tape" width="30" height="20" patternUnits="userSpaceOnUse"><rect width="30" height="20" fill="#e9d8a6" opacity=".75"/><path d="M0 0 H30 M0 0 V20" stroke="#a98b4f" stroke-width="1.5" fill="none"/></pattern>
     <pattern id="rb-duct" width="36" height="60" patternUnits="userSpaceOnUse"><rect width="36" height="60" fill="#cbd5e1"/><path d="M0 0 L36 60 M36 0 L0 60" stroke="#64748b" stroke-width="3"/></pattern>
+    <linearGradient id="rb-lid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd43b"/><stop offset=".55" stop-color="#f5b301"/><stop offset="1" stop-color="#d99a00"/></linearGradient>
+    <filter id="rb-drop" x="-20%" y="-20%" width="140%" height="145%"><feDropShadow dx="0" dy="8" stdDeviation="7" flood-opacity=".45"/></filter>
     <radialGradient id="rb-steel" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></radialGradient></defs>`;
 
   root.innerHTML = `<div class="rb-grid"><div>
@@ -3223,10 +3240,55 @@ function buildRailBoard() {
   }, RAIL_TICK);
   redraw();
 }
+// 기구 배치도: 제어판 배선 화면과 같은 좌표로 그린 도면
+function buildRailLayout() {
+  const root = document.getElementById("rail-layout");
+  if (root.childElementCount) return;
+  let s = "";
+  const rect = (x, y, w, h, fill = "#fff", extra = "") => { s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="#111827" stroke-width="2.5" ${extra}/>`; };
+  const text = (x, y, t, size = 30, anchor = "middle") => { s += `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="900" fill="#111827" paint-order="stroke" stroke="#fff" stroke-width="6">${t}</text>`; };
+  const circle = (x, y, r, t) => { s += `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="#111827" stroke-width="2.5"/>`; if (t) text(x, y + 11, t); };
+  [[655, 30, 365], [960, 312, 83], [1240, 312, 83], [655, 455, 400], [1240, 455, 140], [1240, 720, 135], [285, 915, 50], [500, 915, 50], [700, 915, 110], [960, 915, 40], [1240, 915, 40]]
+    .forEach(([x, y, h]) => rect(x, y, 90, h, "url(#rl-tape)"));
+  [425, 885].forEach(y => { rect(215, y - 30, 1205, 60, "url(#rl-duct)"); rect(760, y - 17, 100, 34); text(810, y + 9, "덕트", 24); });
+  [[1, 130], [2, 700]].forEach(([tb, y]) => {
+    rect(40, y, 130, 462);
+    for (let i = 1; i <= 10; i++) {
+      const cy = y + 33 + 44 * (i - 1);
+      s += `<path d="M40 ${cy + 22} H170" stroke="#111827" stroke-width="${i === 5 ? 4 : 1}"/>`;
+      circle(62, cy, 9); circle(148, cy, 9);
+      text(105, cy + 7, i, 20);
+    }
+    text(105, y - 16, `10P 단자대${tb}`, 24);
+    text(105, y + 492, `B24-${tb}, C24-${tb}`, 24);
+  });
+  rect(250, 70, 480, 245);
+  text(490, 55, "3구 컨트롤 박스", 24);
+  [["S1", 335], ["C1", 490], ["G", 645]].forEach(([n, x]) => circle(x, 192, 64, n));
+  [["R", 1205, 515, 605], ["C2", 245, 990, 1148], ["Y", 665, 990, 1148]].forEach(([n, x, y, cy]) => {
+    rect(x, y, 160, 245);
+    circle(x + 80, cy, 64, n);
+    text(x + 80, y === 515 ? 802 : 1275, "1구 컨트롤 박스", 22);
+  });
+  [["SR1", "14P", 900, 8, 209, 328], ["SPR1", "14P", 1180, 8, 209, 328], ["RL", "8P", 505, 490, 131, 328], ["STR", "8P 타이머", 420, 965, 209, 303], ["SR2", "14P", 900, 955, 209, 328], ["SPR2", "14P", 1180, 955, 209, 328]].forEach(([n, type, x, y, w, h]) => {
+    rect(x, y, w, h);
+    rect(x, y + 70, w, h - 140, "none");
+    text(x + w / 2, y + h / 2 + 4, n, 38);
+    text(x + w / 2, y + h / 2 + 40, type, 22);
+  });
+  rect(40, 1330, 90, 44, "url(#rl-tape)"); text(145, 1361, "마스킹테이프(세로)", 24, "start");
+  rect(430, 1330, 90, 44, "url(#rl-duct)"); text(535, 1361, "덕트(가로)", 24, "start");
+  text(40, 1420, "※ 10P 단자대1은 B24-1, C24-1, 10P 단자대2는 B24-2, C24-2로 사용한다.", 26, "start");
+  text(40, 1460, "※ 각 단자대 1~5번은 B24, 6~10번은 C24로 사용하며, 전원연결을 위하여 전원선을 인출하여야 한다.", 26, "start");
+  root.innerHTML = `<svg viewBox="0 -10 1440 1500" role="img" aria-label="무정전 급전회로 기구 배치도"><defs>
+    <pattern id="rl-tape" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#fff"/><path d="M0 22 L22 0" stroke="#9ca3af" stroke-width="1.5"/></pattern>
+    <pattern id="rl-duct" width="30" height="60" patternUnits="userSpaceOnUse"><rect width="30" height="60" fill="#e5e7eb"/><path d="M0 0 L30 60 M30 0 L0 60" stroke="#9ca3af" stroke-width="2"/></pattern></defs>${s}</svg>`;
+}
 function openRailScreen() {
   buildRailSim();
   buildRailScreen();
   buildRailBoard();
+  buildRailLayout();
   document.getElementById("rail-screen").hidden = false;
 }
 document.querySelectorAll("#rail-screen [data-rail]").forEach(b => b.addEventListener("click", () => {
