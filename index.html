@@ -2653,7 +2653,7 @@ function drawScrew(parent, id, x, y, opts = {}) {
   const absX = opts.ox + x, absY = opts.oy + y;
   const hit = el("circle", { class: "screw-hit", "data-id": id, cx: absX, cy: absY, r: 13 }, document.getElementById("pins-layer"));
   hit.addEventListener("click", (e) => { e.stopPropagation(); onPinClick(id); });
-  pinMap[id] = { id, x: absX, y: absY, ductY: opts.ductY, role: opts.role || null };
+  pinMap[id] = { id, x: absX, y: absY, ductY: opts.ductY, role: opts.role || null, exitX: opts.exitDx ? absX + opts.exitDx : undefined };
   return { pinGroup: g, hit };
 }
 const DEVICE_WIDTHS = {
@@ -2901,12 +2901,15 @@ function drawMCCB3P(parent, ox, oy, ductTop, ductBot, meta = null) {
 }
 function buildPath(p1, p2) {
   const off = ((wires.length % 5) - 2) * 4, d1 = p1.ductY + off, d2 = p2.ductY + off;
+  // exitX가 있는 단자는 옆으로 살짝 비켜 나와 같은 열의 다른 단자를 가리지 않는다.
+  const x1 = p1.exitX ?? p1.x, x2 = p2.exitX ?? p2.x;
+  const head = `M ${p1.x} ${p1.y} L ${x1} ${p1.y}`, tail = `L ${x2} ${p2.y} L ${p2.x} ${p2.y}`;
   if (Math.abs(d1 - d2) < 40) {
     const midY = (d1 + d2) / 2;
-    return `M ${p1.x} ${p1.y} L ${p1.x} ${midY} L ${p2.x} ${midY} L ${p2.x} ${p2.y}`;
+    return `${head} L ${x1} ${midY} L ${x2} ${midY} ${tail}`;
   }
-  const sideX = (p1.x + p2.x) / 2 < 480 ? 32 + off : 928 + off;
-  return `M ${p1.x} ${p1.y} L ${p1.x} ${d1} L ${sideX} ${d1} L ${sideX} ${d2} L ${p2.x} ${d2} L ${p2.x} ${p2.y}`;
+  const sideX = (x1 + x2) / 2 < 480 ? 32 + off : 928 + off;
+  return `${head} L ${x1} ${d1} L ${sideX} ${d1} L ${sideX} ${d2} L ${x2} ${d2} ${tail}`;
 }
 function onPinClick(id) {
   if (deleteMode) {
@@ -15302,6 +15305,7 @@ let EV_FLIP_TO = {}; // 램프박스/버튼박스 뒤집기(drawFlippable)를 �
 // 회로 상태(코일 여자, 램프 점등, 전동기 기동)까지 갱신한다.
 function drawEvPowerPlug(parent, ox, oy) {
   const g = el("g", { id: "ev-power-plug", transform: `translate(${ox},${oy})` }, parent);
+  const right = ox > 400;
   el("title", {}, g).textContent = "클릭하면 전원 플러그를 L1·L3에 연결/분리합니다.";
   const defs = el("defs", {}, g);
   const grad = (id, stops, attrs) => {
@@ -15316,7 +15320,7 @@ function drawEvPowerPlug(parent, ox, oy) {
   grad("evSuit", [["0%", "#1e3a8a"], ["40%", "#3b82f6"], ["100%", "#1e3a8a"]], { x1: 0, y1: 0, x2: 1, y2: 0 });
 
   // ── 분리 상태: 큰 입체 플러그 ──
-  const off = el("g", { class: "ev-plug-off", transform: "translate(-135,-60)" }, g);
+  const off = el("g", { class: "ev-plug-off", transform: `translate(${right ? 135 : -135},-60)` }, g);
   el("rect", { x: -4, y: 82, width: 118, height: 150, fill: "transparent" }, off);
   const hint = el("g", { class: "ev-plug-hint" }, off);
   [34, 76].forEach(x => {
@@ -15367,7 +15371,8 @@ function drawEvPowerPlug(parent, ox, oy) {
   });
   [[24, 133], [96, 133], [97, 167]].forEach(([cx, cy]) => el("circle", { cx, cy, r: 8, fill: "#fbbf24", stroke: "#92400e", "stroke-width": 1.2 }, kid));
   // 절연 탐침(L1=갈색, L3=회색): 상부 단자 위쪽으로 돌아 들어간다
-  [["M-39 73 C -20 0, 22 -45, 25 2", 25, "#8b4513"], ["M-38 107 C 0 20, 20 -75, 85 2", 85, "#64748b"]].forEach(([d, tx, color]) => {
+  // 뒤집힌 장면에서는 25↔85가 바뀌므로 색도 바꿔 L1=갈색, L3=회색을 지킨다.
+  [["M-39 73 C -20 0, 22 -45, 25 2", 25, right ? "#64748b" : "#8b4513"], ["M-38 107 C 0 20, 20 -75, 85 2", 85, right ? "#8b4513" : "#64748b"]].forEach(([d, tx, color]) => {
     el("path", { d, fill: "none", stroke: color, "stroke-width": 5, "stroke-linecap": "round", "pointer-events": "none" }, probes);
     el("line", { x1: tx, y1: 0, x2: tx, y2: 13, stroke: "#e5e7eb", "stroke-width": 3.4, "stroke-linecap": "round", "pointer-events": "none" }, probes);
     el("text", { class: "ev-spark", x: tx, y: 4, "text-anchor": "middle", "font-size": 17, fill: "#facc15", stroke: "#b45309", "stroke-width": 0.6, "pointer-events": "none" }, on).textContent = "✦";
@@ -15379,6 +15384,11 @@ function drawEvPowerPlug(parent, ox, oy) {
   el("text", { x: 55, y: 67, "text-anchor": "middle", "font-size": 13, "font-weight": 900, fill: "#b91c1c" }, fig).textContent = "통전 중… 대기";
   el("text", { x: 55, y: 82, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#1f2937" }, fig).textContent = "클릭 → 분리";
 
+  if (right) {
+    // 아이 장면을 단자대 중심(x=55)에서 거울처럼 뒤집고, 글자만 다시 바로 세운다.
+    on.setAttribute("transform", "translate(110,0) scale(-1,1)");
+    on.querySelectorAll("text").forEach(t => t.setAttribute("transform", `translate(${2 * t.getAttribute("x")},0) scale(-1,1)`));
+  }
   g.addEventListener("click", (e) => {
     e.stopPropagation();
     toggleEvPower();
@@ -15561,8 +15571,9 @@ function drawEvLampBoxRear(g, ox, oy, order = ["RL", "GL", "YL"]) {
     el("text", { x: w / 2, y: 58, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: "#f8fafc" }, bx).textContent = name;
     el("text", { x: w / 2, y: 76, "text-anchor": "middle", "font-size": 9.5, "font-weight": 700, fill: "#94a3b8" }, bx).textContent = "뒷면 (2단자)";
     const absOx = ox + localOx, absOy = oy + localOy;
-    drawScrew(bx, `${name}:1`, 21, 18, { ox: absOx, oy: absOy, ductY: 260 });
-    drawScrew(bx, `${name}:2`, w - 21, 18, { ox: absOx, oy: absOy, ductY: 260 });
+    const duct = absOy < 300 ? 260 : 500;
+    drawScrew(bx, `${name}:1`, 21, 18, { ox: absOx, oy: absOy, ductY: duct });
+    drawScrew(bx, `${name}:2`, w - 21, 18, { ox: absOx, oy: absOy, ductY: duct });
   });
 }
 
@@ -15594,10 +15605,13 @@ function drawEvPBRear(g, name, localOx, localOy, capColor, ox, oy) {
   el("rect", { x: 46, y: h - 20, width: 40, height: 18, rx: 2, fill: "#1e293b" }, bx);
   el("text", { x: w / 2, y: h - 8, "text-anchor": "middle", "font-size": 9.5, "font-weight": 800, fill: "#f87171" }, bx).textContent = "NC (B)";
   const absOx = ox + localOx, absOy = oy + localOy;
-  drawScrew(bx, `${name}:NO1`, 20, 14, { ox: absOx, oy: absOy, ductY: 500 });
-  drawScrew(bx, `${name}:NO2`, w - 20, 14, { ox: absOx, oy: absOy, ductY: 500 });
-  drawScrew(bx, `${name}:NC1`, 20, h - 14, { ox: absOx, oy: absOy, ductY: 802 });
-  drawScrew(bx, `${name}:NC2`, w - 20, h - 14, { ox: absOx, oy: absOy, ductY: 802 });
+  // 위쪽 박스는 아래(260)로, 아래쪽 박스는 위(500)로 뺀다. 통로 반대쪽 단자만 옆으로 비켜 나온다.
+  const top = absOy < 300, duct = top ? 260 : 500;
+  const no = top ? 26 : 0, nc = top ? 0 : 26;
+  drawScrew(bx, `${name}:NO1`, 20, 14, { ox: absOx, oy: absOy, ductY: duct, exitDx: no });
+  drawScrew(bx, `${name}:NO2`, w - 20, 14, { ox: absOx, oy: absOy, ductY: duct, exitDx: -no });
+  drawScrew(bx, `${name}:NC1`, 20, h - 14, { ox: absOx, oy: absOy, ductY: duct, exitDx: nc });
+  drawScrew(bx, `${name}:NC2`, w - 20, h - 14, { ox: absOx, oy: absOy, ductY: duct, exitDx: -nc });
 }
 function drawEvPBBoxRear(g, ox, oy, order = ["PB1", "PB0"]) {
   order.forEach((name, i) => drawEvPBRear(g, name, i * 150, 12, EV_PB_META[name].capColor, ox, oy));
