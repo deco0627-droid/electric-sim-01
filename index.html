@@ -413,6 +413,10 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 4px; max-height: none; flex: 1; min-width: 0;
     }
+    @media (min-width: 901px) {
+      .panel-layout.tight { gap: 20px; }
+      .panel-layout.tight .board-stage { flex: 0 1 auto; }
+    }
     .ext-bar {
       display: none; align-items: center; justify-content: center; gap: 6px;
       background: rgba(15, 23, 42, 0.92); border: 1px solid #475569; border-radius: 7px;
@@ -15412,6 +15416,12 @@ dSel.addEventListener("change", () => {
   renderElevatorPanel();
   fitElevatorBoardToViewport();
 });
+// 제어판 탭: 가운데 제어판이 남는 폭을 다 차지하지 않게 해서 좌우 참고 패널을 바짝 붙인다.
+function applyPanelTight() {
+  document.querySelector(".panel-layout")?.classList.toggle("tight", examType !== "elec" && dSel.value === "EV01");
+}
+document.getElementById("examTypeSelect").addEventListener("change", applyPanelTight);
+dSel.addEventListener("change", applyPanelTight);
 </script>
 </body>
 </html>
