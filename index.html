@@ -9819,6 +9819,164 @@ function ns_applyControlVisualsEV08(prefix, s) {
 
   ns_setClass(P("-w-ret-bus"), "live", s.pwr);
 }
+function nsControlCircuitSVGEV09(prefix, coilX) {
+  const cx = coilX || 405;
+  const O = (n) => cx + n;
+  return `
+    <text x="${O(58)}" y="139" class="label">EOCR</text>
+    ${nsBlockContactEOCRH(`${prefix}-c-eocr-nc`, O(53), O(99), 155, "")}
+    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 155 H${O(510)}"/>
+    ${nsPinDot(O(101), 155)}
+    ${nsJunctionDot(O(340), 155)}
+    ${nsJunctionDot(O(510), 155)}
+
+    ${nsJunctionDot(cx, 155)}
+    <path id="${prefix}-w-bus-lead" class="wire ctrl" d="M${cx} 155 H${O(53)}"/>
+    <path id="${prefix}-w-eocrind-tap" class="wire ctrl" d="M${cx} 155 V755"/>
+    ${nsJunctionDot(cx, 255)}
+    ${nsBlockCoil(`${prefix}-coil-eocrind`, cx, 775, "EOCR")}
+    <path id="${prefix}-w-eocrind-ret" class="wire ctrl" d="M${cx} 795 V835"/>
+    ${nsJunctionDot(cx, 835)}
+
+    <path id="${prefix}-w-yl-top" class="wire ctrl" d="M${cx} 255 H${O(170)} V355"/>
+    ${nsBlockContactEOCR(`${prefix}-c-eocr-no`, O(170), 355, 395, "no", "EOCR")}
+    <path id="${prefix}-w-yl-mid" class="wire ctrl" d="M${O(170)} 395 V755"/>
+    ${nsBlockCoil(`${prefix}-lamp-yl`, O(170), 775, "YL", { cls: "lamp-yl" })}
+    <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(170)} 795 V835"/>
+    ${nsJunctionDot(O(170), 835)}
+
+    <path id="${prefix}-w-pb1-top" class="wire ctrl" d="M${O(340)} 155 V225"/>
+    ${nsBlockContactPB(`${prefix}-c-pb1`, O(340), 225, 265, "no", "PB1", { color: "#16a34a" })}
+    <path id="${prefix}-w-tinst-top" class="wire ctrl" d="M${O(510)} 155 V225"/>
+    ${nsBlockContact(`${prefix}-c-t-inst`, O(510), 225, 265, "no", "T")}
+
+    <path id="${prefix}-w-merge-a" class="wire ctrl" d="M${O(340)} 265 V535"/>
+    <path id="${prefix}-w-merge-b" class="wire ctrl" d="M${O(510)} 265 V535"/>
+    ${nsJunctionDot(O(340), 535)}
+
+    <path id="${prefix}-w-tie-row" class="wire ctrl" d="M${O(340)} 535 H${O(1190)}"/>
+    ${nsJunctionDot(O(510), 535)}
+    ${nsJunctionDot(O(680), 535)}
+    ${nsJunctionDot(O(850), 535)}
+    ${nsJunctionDot(O(1020), 535)}
+    ${nsJunctionDot(O(1190), 535)}
+
+    <path id="${prefix}-w-pb0-top" class="wire ctrl" d="M${O(340)} 535 V575"/>
+    ${nsBlockContactPB(`${prefix}-c-pb0`, O(340), 575, 615, "nc", "PB0", { color: "#dc2626" })}
+    <path id="${prefix}-w-t-coil-feed" class="wire ctrl" d="M${O(340)} 615 V755"/>
+    ${nsBlockCoil(`${prefix}-coil-t`, O(340), 775, "T", { sub: "3.0s", subId: `${prefix}-t-disp`, subColor: "#dc2626" })}
+    <path id="${prefix}-w-t-ret" class="wire ctrl" d="M${O(340)} 795 V835"/>
+    ${nsJunctionDot(O(340), 835)}
+
+    <path id="${prefix}-w-mc1chain-top" class="wire ctrl" d="M${O(510)} 535 V575"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t-nc`, O(510), 575, 615, "T", { type: "nc" })}
+    <path id="${prefix}-w-mc1chain-mid" class="wire ctrl" d="M${O(510)} 615 V655"/>
+    ${nsBlockContact(`${prefix}-c-mc2-nc`, O(510), 655, 695, "nc", "MC2")}
+    <path id="${prefix}-w-mc1-feed" class="wire ctrl" d="M${O(510)} 695 V755"/>
+    ${nsBlockCoil(`${prefix}-coil-mc1`, O(510), 775, "MC1")}
+    <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(510)} 795 V835"/>
+    ${nsJunctionDot(O(510), 835)}
+
+    <path id="${prefix}-w-frchain-top" class="wire ctrl" d="M${O(680)} 535 V575"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t-no`, O(680), 575, 615, "T")}
+    <path id="${prefix}-w-fr-feed" class="wire ctrl" d="M${O(680)} 615 V755"/>
+    ${nsBlockCoil(`${prefix}-coil-fr`, O(680), 775, "FR")}
+    <path id="${prefix}-w-fr-ret" class="wire ctrl" d="M${O(680)} 795 V835"/>
+    ${nsJunctionDot(O(680), 835)}
+
+    <path id="${prefix}-w-mc2chain-top" class="wire ctrl" d="M${O(850)} 535 V575"/>
+    ${nsBlockContactFR(`${prefix}-c-fr-no`, O(850), 575, 615, "no", "FR")}
+    <path id="${prefix}-w-mc2chain-mid" class="wire ctrl" d="M${O(850)} 615 V655"/>
+    ${nsBlockContact(`${prefix}-c-mc1-nc`, O(850), 655, 695, "nc", "MC1")}
+    <path id="${prefix}-w-mc2-feed" class="wire ctrl" d="M${O(850)} 695 V755"/>
+    ${nsBlockCoil(`${prefix}-coil-mc2`, O(850), 775, "MC2")}
+    <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(850)} 795 V835"/>
+    ${nsJunctionDot(O(850), 835)}
+
+    <path id="${prefix}-w-rl-top" class="wire ctrl" d="M${O(1020)} 535 V575"/>
+    ${nsBlockContact(`${prefix}-c-mc1-no-rl`, O(1020), 575, 615, "no", "MC1")}
+    <path id="${prefix}-w-rl-bot" class="wire ctrl" d="M${O(1020)} 615 V755"/>
+    ${nsBlockCoil(`${prefix}-lamp-rl`, O(1020), 775, "RL", { cls: "lamp-rl" })}
+    <path id="${prefix}-w-rl-ret" class="wire ctrl" d="M${O(1020)} 795 V835"/>
+    ${nsJunctionDot(O(1020), 835)}
+
+    <path id="${prefix}-w-gl-top" class="wire ctrl" d="M${O(1190)} 535 V575"/>
+    ${nsBlockContact(`${prefix}-c-mc2-no-gl`, O(1190), 575, 615, "no", "MC2")}
+    <path id="${prefix}-w-gl-bot" class="wire ctrl" d="M${O(1190)} 615 V755"/>
+    ${nsBlockCoil(`${prefix}-lamp-gl`, O(1190), 775, "GL", { cls: "lamp-gl" })}
+    <path id="${prefix}-w-gl-ret" class="wire ctrl" d="M${O(1190)} 795 V835"/>
+
+    <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 835 H${O(1190)}"/>
+  `;
+}
+function ns_applyControlVisualsEV09(prefix, s) {
+  const P = (n) => `${prefix}${n}`;
+  ns_setClass(P("-c-eocr-nc"), "open", s.eocr);
+  ns_setClass(P("-w-bus-top"), "live", s.ctrl);
+
+  ns_setClass(P("-w-bus-lead"), "live", s.pwr);
+  ns_setClass(P("-w-eocrind-tap"), "live", s.pwr);
+  ns_setClass(P("-w-eocrind-ret"), "live", s.pwr);
+  ns_setClass(P("-coil-eocrind"), "on", s.pwr);
+
+  ns_setClass(P("-w-yl-top"), "live", s.pwr && s.eocr);
+  ns_setClass(P("-c-eocr-no"), "closed", s.eocr);
+  ns_setClass(P("-w-yl-mid"), "live", s.yl);
+  ns_setClass(P("-w-yl-ret"), "live", s.yl);
+  ns_setClass(P("-lamp-yl"), "on", s.yl);
+
+  ns_setClass(P("-w-pb1-top"), "live", s.ctrl);
+  ns_setClass(P("-c-pb1"), "closed", s.pb1);
+  ns_setClass(P("-w-tinst-top"), "live", s.ctrl);
+  ns_setClass(P("-c-t-inst"), "closed", s.tCoil);
+
+  ns_setClass(P("-w-merge-a"), "live", s.ctrl && s.pb1);
+  ns_setClass(P("-w-merge-b"), "live", s.tCoil);
+
+  ns_setClass(P("-w-tie-row"), "live", s.mergeRaw);
+
+  ns_setClass(P("-w-pb0-top"), "live", s.mergeRaw);
+  ns_setClass(P("-c-pb0"), "open", s.pb0);
+  ns_setClass(P("-w-t-coil-feed"), "live", s.tCoil);
+  ns_setClass(P("-w-t-ret"), "live", s.tCoil);
+  ns_setClass(P("-coil-t"), "on", s.tCoil);
+
+  ns_setClass(P("-c-t-nc"), "open", s.tOn);
+  ns_setClass(P("-w-mc1chain-mid"), "live", s.mergeRaw && !s.tOn);
+  ns_setClass(P("-c-mc2-nc"), "open", s.mc2);
+  ns_setClass(P("-w-mc1chain-top"), "live", s.mergeRaw);
+  ns_setClass(P("-w-mc1-feed"), "live", s.mc1);
+  ns_setClass(P("-w-mc1-ret"), "live", s.mc1);
+  ns_setClass(P("-coil-mc1"), "on", s.mc1);
+
+  ns_setClass(P("-c-t-no"), "closed", s.tOn);
+  ns_setClass(P("-w-frchain-top"), "live", s.mergeRaw);
+  ns_setClass(P("-w-fr-feed"), "live", s.frOn);
+  ns_setClass(P("-w-fr-ret"), "live", s.frOn);
+  ns_setClass(P("-coil-fr"), "on", s.frOn);
+
+  ns_setClass(P("-w-mc2chain-top"), "live", s.mergeRaw);
+  ns_setClass(P("-c-fr-no"), "closed", s.frOn);
+  ns_setClass(P("-w-mc2chain-mid"), "live", s.frOn && !s.mc1);
+  ns_setClass(P("-c-mc1-nc"), "open", s.mc1);
+  ns_setClass(P("-w-mc2-feed"), "live", s.mc2);
+  ns_setClass(P("-w-mc2-ret"), "live", s.mc2);
+  ns_setClass(P("-coil-mc2"), "on", s.mc2);
+
+  ns_setClass(P("-w-rl-top"), "live", s.mergeRaw);
+  ns_setClass(P("-c-mc1-no-rl"), "closed", s.mc1);
+  ns_setClass(P("-w-rl-bot"), "live", s.rl);
+  ns_setClass(P("-w-rl-ret"), "live", s.rl);
+  ns_setClass(P("-lamp-rl"), "on", s.rl);
+
+  ns_setClass(P("-w-gl-top"), "live", s.mergeRaw);
+  ns_setClass(P("-c-mc2-no-gl"), "closed", s.mc2);
+  ns_setClass(P("-w-gl-bot"), "live", s.gl);
+  ns_setClass(P("-w-gl-ret"), "live", s.gl);
+  ns_setClass(P("-lamp-gl"), "on", s.gl);
+
+  ns_setClass(P("-w-ret-bus"), "live", s.pwr);
+}
 (function () {
   const nsSlotEV08 = document.getElementById("nsEV08-main-circuit-slot");
   if (nsSlotEV08) nsSlotEV08.innerHTML = nsMainCircuitSVGEV08("nsEV08");
@@ -9829,7 +9987,7 @@ function ns_applyControlVisualsEV08(prefix, s) {
   const nsSlotEV09 = document.getElementById("nsEV09-main-circuit-slot");
   if (nsSlotEV09) nsSlotEV09.innerHTML = nsMainCircuitSVGEV08("nsEV09");
   const ctrlSlotEV09 = document.getElementById("nsEV09-ctrl-circuit-slot");
-  if (ctrlSlotEV09) ctrlSlotEV09.innerHTML = nsControlCircuitSVGEV08("nsEV09", 590);
+  if (ctrlSlotEV09) ctrlSlotEV09.innerHTML = nsControlCircuitSVGEV09("nsEV09", 590);
 })();
 
 // 01번(및 07~18번 공용)/02/03/04/05/06번 각각 독립된 조작반 입력(MCCB/EOCR/SS/FLS/PB0/PB1).
@@ -10880,9 +11038,11 @@ function ns_updateUI() {
 
   // EV09(승강기기능사 09번) 전용: EV08과 완전히 동일한 주회로·제어회로(두 대 독립 전동기,
   // EOCR 공유, T 한시b/a접점으로 MC1→M1 먼저 기동 후 설정시간 경과 시 FR 경유 MC2→M2로
-  // 1회성 전환)이므로 nsMainCircuitSVGEV08/nsControlCircuitSVGEV08/
-  // ns_applyMainCircuitVisualsEV08/ns_applyControlVisualsEV08를 그대로 재사용하고,
-  // 입력·상태(ns_state.*EV09)만 별도 버킷으로 분리한다.
+  // 1회성 전환)이므로 주회로는 nsMainCircuitSVGEV08/ns_applyMainCircuitVisualsEV08를
+  // 그대로 재사용한다. 단, 제어회로는 PB1∥T(순시a접점) 병렬 조합 바로 아래에서
+  // PB0·타이머 접점·MC1·MC2(RL/GL 포함) 전부로 분기되는 실제 도면 배선과 다르므로
+  // nsControlCircuitSVGEV09/ns_applyControlVisualsEV09를 별도로 둔다.
+  // 입력·상태(ns_state.*EV09)는 별도 버킷으로 분리한다.
   const inEV09 = ns_bucket("EV09");
   const pwrEV09 = !!inEV09.mccb;
   const ctrlEV09 = pwrEV09 && !inEV09.eocr;
@@ -10899,7 +11059,7 @@ function ns_updateUI() {
   const rlEV09 = mc1NextEV09;
   const glEV09 = mc2NextEV09;
   const ylEV09 = pwrEV09 && !!inEV09.eocr;
-  const sEV09 = { pwr: pwrEV09, ctrl: ctrlEV09, eocr: inEV09.eocr, pb0: inEV09.pb0, pb1: inEV09.pb1, yl: ylEV09, tCoil: tCoilEV09, tOn: ns_state.tOnEV09, mc1: mc1NextEV09, mc2: mc2NextEV09, rl: rlEV09, gl: glEV09, frOn: frNextEV09 };
+  const sEV09 = { pwr: pwrEV09, ctrl: ctrlEV09, mergeRaw: mergeRawEV09, eocr: inEV09.eocr, pb0: inEV09.pb0, pb1: inEV09.pb1, yl: ylEV09, tCoil: tCoilEV09, tOn: ns_state.tOnEV09, mc1: mc1NextEV09, mc2: mc2NextEV09, rl: rlEV09, gl: glEV09, frOn: frNextEV09 };
 
   const s = { pwr, ctrl, isAuto, isMan, frCoil, ylOn, bzOn, flsCoilOn, xCoil, manHold, mc1Coil, mc2Coil, f2Id, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
   const s7 = { pwr, ctrl, isAuto: isAuto7, isMan: isMan7, eocrTrip7, ylOn: ylOn7, bzOn: bzOn7, flsCoilOn: flsCoilOn7, xAuto7, xCoil: xCoil7, manualHold7, frCoil: frCoil7, mc1Coil: mc1Coil7, mc2Coil: mc2Coil7, f2Id: `ns7-w-f2`, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
@@ -10997,7 +11157,7 @@ function ns_updateUI() {
     ns_applyControlVisualsEV08(prefix, sEV08);
   } else if (dNum === "EV09") {
     ns_applyMainCircuitVisualsEV08(prefix, sEV09);
-    ns_applyControlVisualsEV08(prefix, sEV09);
+    ns_applyControlVisualsEV09(prefix, sEV09);
   } else {
     ns_applyMainCircuitVisuals(prefix, s);
     ns_applyControlVisuals(prefix, s);
