@@ -10991,7 +10991,7 @@ function ns_updateUI() {
   const splitCEV05 = t2CoilEV05 && !ns_state.t2OnEV05;
   const splitDEV05 = ns_state.t2OnEV05;
   const mc1NextEV05 = splitCEV05 && !ns_state.mc2OnEV05;
-  const mc2NextEV05 = splitDEV05 && !ns_state.mc1OnEV05;
+  const mc2NextEV05 = splitDEV05 && !mc1NextEV05;
   ns_state.mc1OnEV05 = mc1NextEV05;
   ns_state.mc2OnEV05 = mc2NextEV05;
   const rlEV05 = mc1NextEV05;
