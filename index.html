@@ -8509,9 +8509,9 @@ function nsControlCircuitSVGEV03(prefix, coilX) {
 
     <path id="${prefix}-w-patha-top" class="wire ctrl" d="M${O(280)} 260 V320"/>
     ${nsBlockContactOnDelay(`${prefix}-c-t1-nc`, O(280), 320, 360, "T1", { type: "nc" })}
-    <path id="${prefix}-w-patha-mid" class="wire ctrl" d="M${O(280)} 360 V510"/>
-    ${nsBlockContact(`${prefix}-c-mc2-nc-mc1`, O(280), 510, 550, "nc", "MC2")}
-    <path id="${prefix}-w-mc1-coil-feed" class="wire ctrl" d="M${O(280)} 550 V700"/>
+    <path id="${prefix}-w-patha-mid" class="wire ctrl" d="M${O(280)} 360 V600"/>
+    ${nsBlockContact(`${prefix}-c-mc2-nc-mc1`, O(280), 600, 640, "nc", "MC2")}
+    <path id="${prefix}-w-mc1-coil-feed" class="wire ctrl" d="M${O(280)} 640 V700"/>
     ${nsBlockCoil(`${prefix}-coil-mc1`, O(280), 720, "MC1")}
     <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(280)} 740 V780"/>
     ${nsJunctionDot(O(280), 780)}
@@ -8525,15 +8525,16 @@ function nsControlCircuitSVGEV03(prefix, coilX) {
 
     <path id="${prefix}-w-col3-tie" class="wire ctrl" d="M${O(410)} 260 H${O(540)} V320"/>
     ${nsBlockContactOnDelay(`${prefix}-c-t1-no`, O(540), 320, 360, "T1")}
-    <path id="${prefix}-w-col3-mid" class="wire ctrl" d="M${O(540)} 360 V510"/>
-    ${nsJunctionDot(O(540), 510)}
-    ${nsBlockContact(`${prefix}-c-mc1-nc-mc2`, O(540), 510, 550, "nc", "MC1")}
-    <path id="${prefix}-w-mc2-coil-feed" class="wire ctrl" d="M${O(540)} 550 V700"/>
+    <path id="${prefix}-w-col3-mid" class="wire ctrl" d="M${O(540)} 360 V480"/>
+    ${nsJunctionDot(O(540), 480)}
+    <path id="${prefix}-w-col3-mid2" class="wire ctrl" d="M${O(540)} 480 V600"/>
+    ${nsBlockContact(`${prefix}-c-mc1-nc-mc2`, O(540), 600, 640, "nc", "MC1")}
+    <path id="${prefix}-w-mc2-coil-feed" class="wire ctrl" d="M${O(540)} 640 V700"/>
     ${nsBlockCoil(`${prefix}-coil-mc2`, O(540), 720, "MC2")}
     <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(540)} 740 V780"/>
     ${nsJunctionDot(O(540), 780)}
 
-    <path id="${prefix}-w-col4-tie" class="wire ctrl" d="M${O(540)} 510 H${O(670)} V700"/>
+    <path id="${prefix}-w-col4-tie" class="wire ctrl" d="M${O(540)} 480 H${O(670)} V700"/>
     ${nsBlockCoil(`${prefix}-coil-t2`, O(670), 720, "T2", { sub: "3.0s", subId: `${prefix}-t2-disp`, subColor: "#dc2626" })}
     <path id="${prefix}-w-t2-ret" class="wire ctrl" d="M${O(670)} 740 V780"/>
     ${nsJunctionDot(O(670), 780)}
@@ -8593,6 +8594,7 @@ function ns_applyControlVisualsEV03(prefix, s) {
   ns_setClass(P("-w-col3-tie"), "live", s.run);
   ns_setClass(P("-c-t1-no"), "closed", s.t1On);
   ns_setClass(P("-w-col3-mid"), "live", s.t2Coil);
+  ns_setClass(P("-w-col3-mid2"), "live", s.t2Coil);
   ns_setClass(P("-c-mc1-nc-mc2"), "open", s.mc1);
   ns_setClass(P("-w-mc2-coil-feed"), "live", s.mc2);
   ns_setClass(P("-w-mc2-ret"), "live", s.mc2);
