@@ -498,6 +498,8 @@
     .pt-ind.on-m .pt-spin { display: inline-block; animation: ns-spin 0.7s linear infinite; }
     @keyframes pt-blink { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
     body.pt-mode svg#board { max-height: calc(100dvh - 178px); }
+    body.pt-mode .ev-rear-wire { display: none; }
+    body.pt-mode #wires-layer .wire { pointer-events: none; }
     #panelTestBtn.active { background: #16a34a; border-color: #4ade80; color: #fff; font-weight: 800; }
     .btn-file { background: #0f766e !important; border-color: #2dd4bf !important; color: #fff !important; font-weight: 700; }
 
@@ -2214,7 +2216,8 @@ function evSeqEdit(name, points) {
     for (const input of wrap.querySelectorAll("input")) {
       const r = rows[input.dataset.i];
       const id = `${r.id.split(":")[0]}:${input.value.trim().toUpperCase()}`;
-      if (id !== r.id && !pinMap[id] && !pinMap[id + "T"]) { wrap.querySelector("p").textContent = `제어판에 없는 단자입니다: ${id}`; return; }
+      const rear = /^PB\d:(NO|NC)[12]$/.test(id) || /^(RL|GL|YL):[12]$/.test(id);
+      if (id !== r.id && !rear && !pinMap[id] && !pinMap[id + "T"]) { wrap.querySelector("p").textContent = `제어판에 없는 단자입니다: ${id}`; return; }
       if (id === r.id) delete next[r.at]; else next[r.at] = id;
     }
     localStorage.setItem(EV01_SEQ_STORE, JSON.stringify(next));
@@ -2735,7 +2738,7 @@ function renderWires() {
     const isLive = examType === "elevator" && evPowerOn &&
       (EV_POWER_PIN_IDS.includes(w.from) || EV_POWER_PIN_IDS.includes(w.to));
     const stroke = examType === "elevator" && !w.manual ? (isEvMainPin(w.from) && isEvMainPin(w.to) ? "#dc2626" : "#2563eb") : w.stroke;
-    const p = el("path", { d: w.path, stroke, "stroke-width": w.width, class: isLive ? "wire ev-live-wire" : "wire" }, layer);
+    const p = el("path", { d: w.path, stroke, "stroke-width": w.width, class: (isLive ? "wire ev-live-wire" : "wire") + (examType === "elevator" && [w.from, w.to].some(id => /^(PB\d|RL|GL|YL):/.test(id)) ? " ev-rear-wire" : "") }, layer);
     p.addEventListener("click", (e) => { e.stopPropagation(); wires.splice(i, 1); renderWires(); setStatus("전선이 삭제되었습니다."); });
   });
   document.getElementById("wireCount").textContent = `전선: ${wires.length}개`;
@@ -14953,6 +14956,10 @@ function ptUpdateUI() {
 
 document.getElementById("panelTestBtn").addEventListener("click", () => {
   if (examType === "elevator") {
+    if (!ptStateEv.active) {
+      // 뒤집기는 동작시험 중에는 막혀 있으므로 켜기 전에 앞면으로 돌린다.
+      evFlippedBeforeTest = ["lampbox", "pbbox"].filter(id => EV_FLIP_TO[id]?.(false));
+    }
     ptStateEv.active = !ptStateEv.active;
     document.getElementById("panelTestBtn").classList.toggle("active", ptStateEv.active);
     document.getElementById("ev-pt-bar")?.classList.toggle("open", ptStateEv.active);
@@ -14962,6 +14969,7 @@ document.getElementById("panelTestBtn").addEventListener("click", () => {
       setStatus("동작시험 모드 ON: 전원 플러그·PB1·PB0·EOCR을 조작해 실제 배선을 검증하세요.");
     } else {
       ptUpdateUIEv();
+      evFlippedBeforeTest.forEach(id => EV_FLIP_TO[id]?.(true));
       setStatus("동작시험 모드 OFF: 배선 편집 모드로 돌아왔습니다.");
     }
     return;
@@ -15072,6 +15080,7 @@ let examType = "elec";
 let lastElecDrawing = "01";
 let lastEvDrawing = "EV01";
 let evPowerOn = false;
+let evFlippedBeforeTest = []; // 동작시험 때문에 앞면으로 돌린 박스
 let EV_FLIP_TO = {}; // 램프박스/버튼박스 뒤집기(drawFlippable)를 외부(정답 불러오기 등)에서 제어하기 위한 핸들 모음
 
 // L1·L2·L3 전원 투입 플러그 — 꽂으면 입력 단자와 거기 연결된 전선이 깜빡여 "전류가
@@ -15156,7 +15165,13 @@ function drawEvPowerPlug(parent, ox, oy) {
   el("text", { x: 55, y: 67, "text-anchor": "middle", "font-size": 13, "font-weight": 900, fill: "#b91c1c" }, fig).textContent = "통전 중… 대기";
   el("text", { x: 55, y: 82, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#1f2937" }, fig).textContent = "클릭 → 분리";
 
-  g.addEventListener("click", (e) => { e.stopPropagation(); toggleEvPower(); });
+  g.addEventListener("click", (e) => {
+    e.stopPropagation();
+    toggleEvPower();
+    // 꽂으면 동작시험 대기, 뽑으면 배선 편집으로
+    if (evPowerOn !== ptStateEv.active) document.getElementById("panelTestBtn").click();
+    if (evPowerOn) setStatus("⚡ 동작시험 대기: L1·L3에 전원이 들어왔습니다. PB1(기동)을 눌러 보세요.");
+  });
 }
 function toggleEvPower() {
   evPowerOn = !evPowerOn;
@@ -15221,7 +15236,8 @@ function drawFlippable(parent, ox, oy, frontFn, backFn, hintX, hintY, id = null)
   front.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
   back.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
   hint.addEventListener("click", (e) => { e.stopPropagation(); flip(); });
-  if (id) EV_FLIP_TO[id] = (toBack) => { if (!!toBack !== isBack) flip(); };
+  // 반환값: 실제로 뒤집었는지
+  if (id) EV_FLIP_TO[id] = (toBack) => { if (!!toBack === isBack) return false; flip(); return true; };
   return wrap;
 }
 
