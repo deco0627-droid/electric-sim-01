@@ -594,7 +594,9 @@
     #rail-screen .rail-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
     #rail-screen figure { margin: 0; text-align: center; font-weight: 800; font-size: 13px; }
     #rail-screen figure img { display: block; margin: 0 auto 6px; border-radius: 8px; max-width: 100%; }
-    #rail-relays svg { display: block; height: min(42vh, 420px); min-height: 280px; max-width: 100%; background: #fff; border-radius: 6px; }
+    #rail-relays svg { display: block; height: min(40vh, 420px); min-height: 280px; max-width: 100%; background: #fff; border-radius: 6px; }
+    #rail-screen .rail-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin-bottom: 14px; font-size: 16px; font-weight: 800; }
+    #rail-screen .rail-legend i { display: inline-block; width: 13px; height: 13px; margin-right: 7px; border: 4px solid; border-radius: 50%; vertical-align: -3px; }
     #rail-screen .rail-note { text-align: center; color: #94a3b8; font-size: 13px; margin: 0 0 14px; }
     /* ── "Made by 꾹"을 꾹 누르면 나오는 3D 응원 화면 ── */
     #main-menu .mm-credit { position: relative; background: none; border: 0; padding: 2px 6px 8px; font-family: inherit; cursor: pointer; touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform .2s; }
@@ -2528,8 +2530,15 @@ function elSeqModelFromSvg(dNum) {
 }
 let evSeqModelCache = {};
 /* ================= 철도전기신호기능사 (전기·승강기와 코드를 나눠 둔다) ================= */
-const RAIL_NUM = (x, y, n, sign = "") => `<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#000" stroke-width="1.4"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000">${n}</text>` +
-  (sign ? `<text x="${x}" y="${y + 22}" text-anchor="middle" font-size="10" font-weight="700" fill="#000">(${sign})</text>` : "");
+/* 한눈에 구분: b접점 = 빨강(평소 붙음), a접점 = 파랑(평소 떨어짐), C = 공통, 전원 = 주황 */
+const RAIL_KIND = { a: ["#2563eb", "#dbeafe"], b: ["#dc2626", "#fee2e2"], c: ["#374151", "#e5e7eb"], p: ["#d97706", "#fef3c7"] };
+const RAIL_NUM = (x, y, n, sign = "", kind = "") => {
+  const [stroke, fill] = RAIL_KIND[kind] || ["#000", "#fff"];
+  return `<circle cx="${x}" cy="${y}" r="10" fill="${fill}" stroke="${stroke}" stroke-width="${kind ? 2.4 : 1.4}"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000">${n}</text>` +
+    (sign ? `<text x="${x}" y="${y + 22}" text-anchor="middle" font-size="10" font-weight="700" fill="#000">(${sign})</text>` : "");
+};
+const RAIL_TAG = (x, y, kind) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="900" fill="${RAIL_KIND[kind][0]}">${kind === "c" ? "C" : kind}</text>`;
+const RAIL_PATH = (d, kind, width = 3) => `<path d="${d}" fill="none" stroke="${RAIL_KIND[kind][0]}" stroke-width="${width}" stroke-linejoin="round"/>`;
 const RAIL_LINE = d => `<path d="${d}" fill="none" stroke="#000" stroke-width="1.8"/>`;
 const RAIL_DOT = (x, y) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
 const RAIL_BAR = (x, y, w = 26) => `<rect x="${x - w / 2}" y="${y - 4}" width="${w}" height="8" fill="#000"/>`;
@@ -2545,16 +2554,17 @@ function railRelaySvg(title, w, poles, nc, no, com, minus, plus) {
   let s = "";
   for (let i = 0; i < poles; i++) {
     const x = 12 + step * i + step / 2 - 8;
-    s += RAIL_NUM(x, 52, nc[i]) + RAIL_NUM(x, 108, no[i]) + RAIL_NUM(x, 164, com[i]);
-    s += RAIL_LINE(`M${x + 10} 52 H${x + 24} V76 H${x + 14}`) + RAIL_LINE(`M${x} 98 V84 H${x + 8}`) +
-      `<path d="M${x + 14} 84 l-7 -4 v8 z" fill="#000"/>` + RAIL_DOT(x + 16, 130) +
-      RAIL_LINE(`M${x + 16} 130 L${x + 22} 78`) + RAIL_LINE(`M${x + 16} 132 V164 H${x + 10}`);
+    s += RAIL_PATH(`M${x + 10} 52 H${x + 24} V76 H${x + 15}`, "b") + RAIL_PATH(`M${x + 16} 130 L${x + 22} 76`, "b") +
+      RAIL_PATH(`M${x + 16} 132 V164 H${x + 10}`, "c", 2);
+    s += RAIL_PATH(`M${x} 98 V86 H${x + 6}`, "a") + `<path d="M${x + 12} 86 l-7 -5 v10 z" fill="${RAIL_KIND.a[0]}"/>` + RAIL_DOT(x + 16, 130);
+    s += RAIL_NUM(x, 52, nc[i], "", "b") + RAIL_NUM(x, 108, no[i], "", "a") + RAIL_NUM(x, 164, com[i], "", "c");
+    s += RAIL_TAG(x - 16, 56, "b") + RAIL_TAG(x - 16, 112, "a") + RAIL_TAG(x - 16, 168, "c");
   }
   const l = 26, r = w - 26, mid = w / 2;
   s += RAIL_LINE(`M${l} 222 V196 H${mid - 34} l4 -5 6 10 6 -10 6 10 4 -5 H${r} V222`) + RAIL_LINE(`M${l} 224 H${r}`);
   s += `<path d="M${mid + 18} 196 l14 -8 v16 z" fill="#000"/>` + RAIL_LINE(`M${mid + 18} 187 v18`) + RAIL_LINE(`M${mid + 14} 188 l-8 -8 M${mid + 22} 184 l-8 -8`);
   s += `<rect x="${mid - 6}" y="212" width="12" height="24" fill="#000"/>`;
-  s += RAIL_NUM(l, 232, minus, "-") + RAIL_NUM(r, 232, plus, "+");
+  s += RAIL_NUM(l, 232, minus, "-", "p") + RAIL_NUM(r, 232, plus, "+", "p");
   return railFrame(title, w, s);
 }
 // 8P 타이머릴레이(STR): 핀 배치와 한시접점, 전원 2(-)·7(+)
@@ -2564,32 +2574,35 @@ function railTimerSvg() {
   s += `<circle cx="100" cy="116" r="8" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
   [[-1, 4, 3, 1], [1, 5, 6, 8]].forEach(([d, b, a, com]) => {
     const X = v => 100 + d * v, bar = X(80), dot = X(62);
-    s += RAIL_LINE(`M${pins[b][0] + d * 10} 60 H${bar} V100`) + RAIL_LINE(`M${pins[a][0] + d * 10} 96 H${dot} V106`);
-    s += RAIL_LINE(`M${pins[com][0] + d * 10} 176 H${bar} V140 M${dot} 140 V158 H${bar}`) + RAIL_LINE(`M${bar} 104 V136`);
-    s += `<path d="M${bar} 112 l${d * 10} 8 l${-d * 10} 8 z" fill="#000"/>` + RAIL_DOT(bar, 102) + RAIL_DOT(bar, 138) + RAIL_DOT(dot, 108) + RAIL_DOT(dot, 138) + RAIL_DOT(bar, 158);
+    const open = X(62);
+    s += RAIL_PATH(`M${pins[b][0] + d * 10} 60 H${bar} V158`, "b") + RAIL_PATH(`M${pins[a][0] + d * 10} 96 H${open} V108`, "a");
+    s += RAIL_LINE(`M${pins[com][0] + d * 10} 176 H${bar} V158 H${open} V138`) + RAIL_PATH(`M${open} 138 L${open - d * 9} 114`, "a", 2.4);
+    s += `<path d="M${bar} 112 l${d * 10} 8 l${-d * 10} 8 z" fill="#000"/>` + RAIL_DOT(bar, 102) + RAIL_DOT(bar, 138) + RAIL_DOT(open, 108) + RAIL_DOT(open, 138) + RAIL_DOT(bar, 158);
+    s += RAIL_TAG(X(91), 108, "b") + RAIL_TAG(open + d * 9, 127, "a");
   });
   s += RAIL_LINE("M54 150 V232 H72 M146 150 V232 H128") + `<rect x="72" y="220" width="56" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
     <text x="100" y="236" text-anchor="middle" font-size="11" font-weight="700">SOURCE</text>
     <text x="62" y="248" font-size="12" font-weight="700">-</text><text x="132" y="248" font-size="12" font-weight="700">+</text>`;
-  Object.entries(pins).forEach(([n, [x, y]]) => { s += RAIL_NUM(x, y, n); });
+  const kinds = { 4: "b", 5: "b", 3: "a", 6: "a", 1: "c", 8: "c", 2: "p", 7: "p" };
+  Object.entries(pins).forEach(([n, [x, y]]) => { s += RAIL_NUM(x, y, n, "", kinds[n]); });
   return railFrame("8P 타이머릴레이(STR용)", 200, s);
 }
 // 릴레이 소켓 단자 배치: 위 b·a접점, 아래 공통·전원 (시험 자료의 DRS-09-14P, DRS-04-8P)
 function railSocketMapSvg(title, w, cols, rows, coil) {
   const gap = 34, x0 = w / 2 - gap * (cols - 1) / 2, X = i => x0 + gap * i;
-  const [ncUp, ncDown, comDown] = rows;
-  let s = "";
+  const [aRow, bRow, comRow] = rows;
+  let s = RAIL_TAG(x0 - 28, 52, "a") + RAIL_TAG(x0 - 28, 87, "b") + RAIL_TAG(x0 - 28, 246, "c");
   for (let i = 0; i < cols; i++) {
     s += RAIL_BAR(X(i), 108) + RAIL_BAR(X(i), 124) + RAIL_BAR(X(i), 144);
-    s += RAIL_LINE(`M${X(i)} 93 V104`) + RAIL_NUM(X(i), 83, ncDown[i]) + RAIL_NUM(X(i), 48, ncUp[i]);
+    s += RAIL_LINE(`M${X(i)} 93 V104`) + RAIL_NUM(X(i), 83, bRow[i], "", "b") + RAIL_NUM(X(i), 48, aRow[i], "", "a");
     const side = i < cols / 2 ? -1 : 1;
     s += RAIL_LINE(`M${X(i)} 58 V64 H${X(i) + side * 16} V116 H${X(i)} V120`);
     const outer = i === 0 || i === cols - 1;
     s += outer ? RAIL_LINE(`M${X(i)} 148 V154 H${X(i) + side * 16} V224 H${X(i)} V232`) : RAIL_LINE(`M${X(i)} 148 V232`);
-    s += RAIL_NUM(X(i), 242, comDown[i]);
+    s += RAIL_NUM(X(i), 242, comRow[i], "", "c");
   }
   [0, cols - 1].forEach((i, k) => {
-    s += `<rect x="${X(i) - 4}" y="160" width="8" height="30" fill="#000"/>` + RAIL_LINE(`M${X(i)} 190 V196`) + RAIL_NUM(X(i), 206, coil[k]);
+    s += `<rect x="${X(i) - 4}" y="160" width="8" height="30" fill="#000"/>` + RAIL_LINE(`M${X(i)} 190 V196`) + RAIL_NUM(X(i), 206, coil[k], "", "p");
   });
   return railFrame(title, w, s);
 }
@@ -2598,7 +2611,10 @@ function railTimerSocketSvg() {
   [[6, 5, 4, 3], [7, 8, 1, 2]].forEach((row, r) => row.forEach((n, i) => {
     const x = 40 + i * 40, y = r ? 232 : 66;
     s += `<rect x="${x - 17}" y="${y - 17}" width="34" height="34" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#000" stroke-width="1.5"/>` +
-      RAIL_LINE(`M${x - 7} ${y - 7} l14 14 M${x + 7} ${y - 7} l-14 14`) + `<text x="${x}" y="${r ? y - 24 : y + 34}" text-anchor="middle" font-size="15" font-weight="800">${n}</text>`;
+      RAIL_LINE(`M${x - 7} ${y - 7} l14 14 M${x + 7} ${y - 7} l-14 14`);
+    const kind = { 4: "b", 5: "b", 3: "a", 6: "a", 1: "c", 8: "c", 2: "p", 7: "p" }[n];
+    s += RAIL_NUM(x, r ? y - 30 : y + 30, n, "", kind);
+    if (kind !== "p") s += RAIL_TAG(x, r ? y + 29 : y - 21, kind);
   }));
   s += `<circle cx="100" cy="149" r="44" fill="#fff" stroke="#000" stroke-width="1.8"/><circle cx="100" cy="149" r="17" fill="none" stroke="#000" stroke-width="1.8"/><rect x="96" y="163" width="8" height="9" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
   for (let i = 0; i < 8; i++) { const a = (22.5 + 45 * i) * Math.PI / 180; s += `<circle cx="${(100 + 31 * Math.cos(a)).toFixed(1)}" cy="${(149 + 31 * Math.sin(a)).toFixed(1)}" r="5" fill="none" stroke="#000" stroke-width="1.5"/>`; }
@@ -2608,7 +2624,8 @@ function buildRailScreen() {
   const relays = document.getElementById("rail-relays"), parts = document.getElementById("rail-parts");
   if (relays.childElementCount) return;
   const cell = svg => `<div>${svg}</div>`;
-  relays.innerHTML = `<div class="rail-row">
+  const key = (kind, text) => `<span><i style="border-color:${RAIL_KIND[kind][0]};background:${RAIL_KIND[kind][1]}"></i>${text}</span>`;
+  relays.innerHTML = `<div class="rail-legend">${key("b", "b접점 — 평소에 붙어 있음")}${key("a", "a접점 — 평소에 떨어져 있음")}${key("c", "C 공통")}${key("p", "전원")}</div><div class="rail-row">
       ${cell(railRelaySvg("8P 릴레이(RL용)", 172, 2, [1, 2], [3, 4], [5, 6], 7, 8))}
       ${cell(railRelaySvg("14P 릴레이(SR1·SR2·SPR1·SPR2용)", 270, 4, [1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], 13, 14))}
       ${cell(railTimerSvg())}
