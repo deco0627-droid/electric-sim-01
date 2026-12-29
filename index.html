@@ -9505,115 +9505,115 @@ function ns_applyControlVisualsEV07(prefix, s) {
 // 스타점으로 합류하지 않고 각자 독립된 U1V1W1·U2V2W2 단자대를 거쳐 서로 다른 전동기
 // (M1·M2)로 끝난다.
 function nsMainCircuitSVGEV08(p) {
-  const my = 480;
+  const my = 567;
   return `
-    <text x="58" y="28" class="label" fill="#8b4513">L1</text>
-    <text x="98" y="28" class="label">L2</text>
-    <text x="138" y="28" class="label" fill="#6b7280">L3</text>
-    <text x="206" y="28" class="sub-label">3P AC 220V</text>
-    <rect x="40" y="38" width="120" height="24" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-    <circle cx="65" cy="50" r="4.5" class="pin-dot"/>
-    <circle cx="105" cy="50" r="4.5" class="pin-dot"/>
-    <circle cx="145" cy="50" r="4.5" class="pin-dot"/>
+    <text x="63" y="28" class="label" fill="#8b4513">L1</text>
+    <text x="118" y="28" class="label">L2</text>
+    <text x="173" y="28" class="label" fill="#6b7280">L3</text>
+    <text x="261" y="28" class="sub-label">3P AC 220V</text>
+    <rect x="45" y="38" width="170" height="24" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <circle cx="70" cy="50" r="4.5" class="pin-dot"/>
+    <circle cx="125" cy="50" r="4.5" class="pin-dot"/>
+    <circle cx="180" cy="50" r="4.5" class="pin-dot"/>
     <text x="12" y="55" class="label">TB1</text>
-    <path id="${p}-w-m-top1" class="wire l1" d="M65 62 V90"/>
-    <path id="${p}-w-m-top2" class="wire l2" d="M105 62 V90"/>
-    <path id="${p}-w-m-top3" class="wire l3" d="M145 62 V90"/>
+    <path id="${p}-w-m-top1" class="wire l1" d="M70 62 V90"/>
+    <path id="${p}-w-m-top2" class="wire l2" d="M125 62 V90"/>
+    <path id="${p}-w-m-top3" class="wire l3" d="M180 62 V90"/>
 
-    <text x="206" y="104" class="label">MCCB</text>
-    <text x="206" y="124" class="sub-label">(생략)</text>
-    <line x1="65" y1="110" x2="145" y2="110" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="4 3"/>
-    <circle cx="65" cy="90" r="4" class="pin-dot"/><circle cx="65" cy="130" r="4" class="pin-dot"/>
-    <g class="mc-main-bar open"><line x1="65" y1="130" x2="77" y2="90"/><path d="M 77.0 90.0 A 6.5 6.5 0 0 0 73.3 102.5 Z"/></g>
-    <circle cx="105" cy="90" r="4" class="pin-dot"/><circle cx="105" cy="130" r="4" class="pin-dot"/>
-    <g class="mc-main-bar open"><line x1="105" y1="130" x2="117" y2="90"/><path d="M 117.0 90.0 A 6.5 6.5 0 0 0 113.3 102.5 Z"/></g>
-    <circle cx="145" cy="90" r="4" class="pin-dot"/><circle cx="145" cy="130" r="4" class="pin-dot"/>
-    <g class="mc-main-bar open"><line x1="145" y1="130" x2="157" y2="90"/><path d="M 157.0 90.0 A 6.5 6.5 0 0 0 153.3 102.5 Z"/></g>
+    <text x="261" y="104" class="label">MCCB</text>
+    <text x="261" y="124" class="sub-label">(생략)</text>
+    <line x1="70" y1="110" x2="180" y2="110" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <circle cx="70" cy="90" r="4" class="pin-dot"/><circle cx="70" cy="130" r="4" class="pin-dot"/>
+    <g class="mc-main-bar open"><line x1="70" y1="130" x2="82" y2="90"/><path d="M 82.0 90.0 A 6.5 6.5 0 0 0 78.3 102.5 Z"/></g>
+    <circle cx="125" cy="90" r="4" class="pin-dot"/><circle cx="125" cy="130" r="4" class="pin-dot"/>
+    <g class="mc-main-bar open"><line x1="125" y1="130" x2="137" y2="90"/><path d="M 137.0 90.0 A 6.5 6.5 0 0 0 133.3 102.5 Z"/></g>
+    <circle cx="180" cy="90" r="4" class="pin-dot"/><circle cx="180" cy="130" r="4" class="pin-dot"/>
+    <g class="mc-main-bar open"><line x1="180" y1="130" x2="192" y2="90"/><path d="M 192.0 90.0 A 6.5 6.5 0 0 0 188.3 102.5 Z"/></g>
 
-    <path id="${p}-w-mccb-bot1" class="wire l1" d="M65 130 V155"/>
-    <path id="${p}-w-mccb-bot1b" class="wire l1" d="M65 155 V220"/>
-    ${nsJunctionDot(65, 155)}
-    <path id="${p}-w-ctrltap1" class="wire" d="M65 155 H405"/>
-    <path id="${p}-w-mccb-bot2" class="wire l2" d="M105 130 V220"/>
-    <path id="${p}-w-mccb-bot3" class="wire l3" d="M145 130 V180"/>
-    <path id="${p}-w-mccb-bot3b" class="wire l3" d="M145 180 V220"/>
-    ${nsJunctionDot(145, 180)}
-    <path id="${p}-w-ctrltap2" class="wire" d="M145 180 H350 V835 H405"/>
+    <path id="${p}-w-mccb-bot1" class="wire l1" d="M70 130 V155"/>
+    <path id="${p}-w-mccb-bot1b" class="wire l1" d="M70 155 V220"/>
+    ${nsJunctionDot(70, 155)}
+    <path id="${p}-w-ctrltap1" class="wire" d="M70 155 H490"/>
+    <path id="${p}-w-mccb-bot2" class="wire l2" d="M125 130 V220"/>
+    <path id="${p}-w-mccb-bot3" class="wire l3" d="M180 130 V180"/>
+    <path id="${p}-w-mccb-bot3b" class="wire l3" d="M180 180 V220"/>
+    ${nsJunctionDot(180, 180)}
+    <path id="${p}-w-ctrltap2" class="wire" d="M180 180 H350 V835 H490"/>
 
-    <rect x="40" y="220" width="125" height="32" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-    <text x="82" y="241" class="label">EOCR</text>
+    <rect x="45" y="220" width="170" height="32" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <text x="130" y="241" text-anchor="middle" class="label">EOCR</text>
 
-    <path id="${p}-w-mc1tap-1" class="wire l1" d="M65 252 V341"/>
-    <path id="${p}-w-mc1tap-2" class="wire l2" d="M105 252 V341"/>
-    <path id="${p}-w-mc1tap-3" class="wire l3" d="M145 252 V341"/>
+    <path id="${p}-w-mc1tap-1" class="wire l1" d="M70 252 V430"/>
+    <path id="${p}-w-mc1tap-2" class="wire l2" d="M125 252 V430"/>
+    <path id="${p}-w-mc1tap-3" class="wire l3" d="M180 252 V430"/>
 
-    <path id="${p}-w-mc2tap-3" class="wire l3" d="M145 270 H295 V341"/>
-    <path id="${p}-w-mc2tap-2" class="wire l2" d="M105 300 H255 V341"/>
-    <path id="${p}-w-mc2tap-1" class="wire l1" d="M65 330 H215 V341"/>
-    ${nsJunctionDot(145, 270)}${nsJunctionDot(105, 300)}${nsJunctionDot(65, 330)}
+    <path id="${p}-w-mc2tap-3" class="wire l3" d="M180 285 H400 V430"/>
+    <path id="${p}-w-mc2tap-2" class="wire l2" d="M125 345 H345 V430"/>
+    <path id="${p}-w-mc2tap-1" class="wire l1" d="M70 405 H290 V430"/>
+    ${nsJunctionDot(180, 285)}${nsJunctionDot(125, 345)}${nsJunctionDot(70, 405)}
 
-    <text x="12" y="370" class="label">MC1</text>
+    <text x="12" y="455" class="label">MC1</text>
     <g id="${p}-mc1-main">
-      <line x1="65" y1="365" x2="152" y2="365" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4 3"/>
-      <circle cx="65" cy="345" r="4" class="pin-dot"/><circle cx="65" cy="385" r="4" class="pin-dot"/>
-      <g id="${p}-mc1-mb1" class="mc-main-bar open"><line x1="65" y1="385" x2="77" y2="345"/><path d="M 77.0 345.0 A 6.5 6.5 0 0 0 73.3 357.5 Z"/></g>
-      <circle cx="105" cy="345" r="4" class="pin-dot"/><circle cx="105" cy="385" r="4" class="pin-dot"/>
-      <g id="${p}-mc1-mb2" class="mc-main-bar open"><line x1="105" y1="385" x2="117" y2="345"/><path d="M 117.0 345.0 A 6.5 6.5 0 0 0 113.3 357.5 Z"/></g>
-      <circle cx="145" cy="345" r="4" class="pin-dot"/><circle cx="145" cy="385" r="4" class="pin-dot"/>
-      <g id="${p}-mc1-mb3" class="mc-main-bar open"><line x1="145" y1="385" x2="157" y2="345"/><path d="M 157.0 345.0 A 6.5 6.5 0 0 0 153.3 357.5 Z"/></g>
+      <line x1="70" y1="450" x2="187" y2="450" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <circle cx="70" cy="430" r="4" class="pin-dot"/><circle cx="70" cy="470" r="4" class="pin-dot"/>
+      <g id="${p}-mc1-mb1" class="mc-main-bar open"><line x1="70" y1="470" x2="82" y2="430"/><path d="M 82.0 430.0 A 6.5 6.5 0 0 0 78.3 442.5 Z"/></g>
+      <circle cx="125" cy="430" r="4" class="pin-dot"/><circle cx="125" cy="470" r="4" class="pin-dot"/>
+      <g id="${p}-mc1-mb2" class="mc-main-bar open"><line x1="125" y1="470" x2="137" y2="430"/><path d="M 137.0 430.0 A 6.5 6.5 0 0 0 133.3 442.5 Z"/></g>
+      <circle cx="180" cy="430" r="4" class="pin-dot"/><circle cx="180" cy="470" r="4" class="pin-dot"/>
+      <g id="${p}-mc1-mb3" class="mc-main-bar open"><line x1="180" y1="470" x2="192" y2="430"/><path d="M 192.0 430.0 A 6.5 6.5 0 0 0 188.3 442.5 Z"/></g>
     </g>
-    <text x="172" y="370" class="label">MC2</text>
+    <text x="200" y="455" class="label">MC2</text>
     <g id="${p}-mc2-main">
-      <line x1="215" y1="365" x2="302" y2="365" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4 3"/>
-      <circle cx="215" cy="345" r="4" class="pin-dot"/><circle cx="215" cy="385" r="4" class="pin-dot"/>
-      <g id="${p}-mc2-mb1" class="mc-main-bar open"><line x1="215" y1="385" x2="227" y2="345"/><path d="M 227.0 345.0 A 6.5 6.5 0 0 0 223.3 357.5 Z"/></g>
-      <circle cx="255" cy="345" r="4" class="pin-dot"/><circle cx="255" cy="385" r="4" class="pin-dot"/>
-      <g id="${p}-mc2-mb2" class="mc-main-bar open"><line x1="255" y1="385" x2="267" y2="345"/><path d="M 267.0 345.0 A 6.5 6.5 0 0 0 263.3 357.5 Z"/></g>
-      <circle cx="295" cy="345" r="4" class="pin-dot"/><circle cx="295" cy="385" r="4" class="pin-dot"/>
-      <g id="${p}-mc2-mb3" class="mc-main-bar open"><line x1="295" y1="385" x2="307" y2="345"/><path d="M 307.0 345.0 A 6.5 6.5 0 0 0 303.3 357.5 Z"/></g>
+      <line x1="290" y1="450" x2="407" y2="450" stroke="#0f172a" stroke-width="1.8" stroke-dasharray="4 3"/>
+      <circle cx="290" cy="430" r="4" class="pin-dot"/><circle cx="290" cy="470" r="4" class="pin-dot"/>
+      <g id="${p}-mc2-mb1" class="mc-main-bar open"><line x1="290" y1="470" x2="302" y2="430"/><path d="M 302.0 430.0 A 6.5 6.5 0 0 0 298.3 442.5 Z"/></g>
+      <circle cx="345" cy="430" r="4" class="pin-dot"/><circle cx="345" cy="470" r="4" class="pin-dot"/>
+      <g id="${p}-mc2-mb2" class="mc-main-bar open"><line x1="345" y1="470" x2="357" y2="430"/><path d="M 357.0 430.0 A 6.5 6.5 0 0 0 353.3 442.5 Z"/></g>
+      <circle cx="400" cy="430" r="4" class="pin-dot"/><circle cx="400" cy="470" r="4" class="pin-dot"/>
+      <g id="${p}-mc2-mb3" class="mc-main-bar open"><line x1="400" y1="470" x2="412" y2="430"/><path d="M 412.0 430.0 A 6.5 6.5 0 0 0 408.3 442.5 Z"/></g>
     </g>
 
-    <path id="${p}-w-m1-in1" class="wire l1" d="M65 385 V420"/>
-    <path id="${p}-w-m1-in2" class="wire l2" d="M105 385 V420"/>
-    <path id="${p}-w-m1-in3" class="wire l3" d="M145 385 V420"/>
-    <text x="65" y="414" text-anchor="middle" class="sub-label">U1</text>
-    <text x="105" y="414" text-anchor="middle" class="sub-label">V1</text>
-    <text x="145" y="414" text-anchor="middle" class="sub-label">W1</text>
-    <rect x="50" y="420" width="146" height="22" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-    <circle cx="65" cy="431" r="3.5" class="pin-dot"/>
-    <circle cx="105" cy="431" r="3.5" class="pin-dot"/>
-    <circle cx="145" cy="431" r="3.5" class="pin-dot"/>
-    <path id="${p}-w-m1-out1" class="wire l1" d="M65 442 V459"/>
-    <path id="${p}-w-m1-out2" class="wire l2" d="M105 442 V459"/>
-    <path id="${p}-w-m1-out3" class="wire l3" d="M145 442 V459"/>
-    <circle id="${p}-m1-circle" cx="105" cy="${my}" r="21" class="coil-circle"/>
+    <path id="${p}-w-m1-in1" class="wire l1" d="M70 470 V505"/>
+    <path id="${p}-w-m1-in2" class="wire l2" d="M125 470 V505"/>
+    <path id="${p}-w-m1-in3" class="wire l3" d="M180 470 V505"/>
+    <text x="70" y="499" text-anchor="middle" class="sub-label">U1</text>
+    <text x="125" y="499" text-anchor="middle" class="sub-label">V1</text>
+    <text x="180" y="499" text-anchor="middle" class="sub-label">W1</text>
+    <rect x="50" y="505" width="150" height="24" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <circle cx="70" cy="517" r="3.5" class="pin-dot"/>
+    <circle cx="125" cy="517" r="3.5" class="pin-dot"/>
+    <circle cx="180" cy="517" r="3.5" class="pin-dot"/>
+    <path id="${p}-w-m1-out1" class="wire l1" d="M70 529 L102 554"/>
+    <path id="${p}-w-m1-out2" class="wire l2" d="M125 529 V546"/>
+    <path id="${p}-w-m1-out3" class="wire l3" d="M180 529 L148 554"/>
+    <circle id="${p}-m1-circle" cx="125" cy="${my}" r="24" class="coil-circle"/>
     <g id="${p}-m1-fan" class="motor-fan">
-      <path d="M105 ${my} C100 ${my - 14}, 110 ${my - 18}, 112 ${my - 14} C113 ${my - 9}, 108 ${my - 4}, 105 ${my} Z" fill="#ef4444" opacity="0.55"/>
-      <path d="M105 ${my} C119 ${my + 4}, 120 ${my + 13}, 115 ${my + 14} C110 ${my + 14}, 107 ${my + 5}, 105 ${my} Z" fill="#ef4444" opacity="0.55"/>
-      <path d="M105 ${my} C93 ${my + 11}, 86 ${my + 4}, 88 ${my - 1} C91 ${my - 5}, 99 ${my - 2}, 105 ${my} Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M125 ${my} C120 ${my - 16}, 131 ${my - 20}, 133 ${my - 16} C134 ${my - 10}, 129 ${my - 5}, 125 ${my} Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M125 ${my} C140 ${my + 5}, 141 ${my + 15}, 136 ${my + 16} C130 ${my + 16}, 127 ${my + 6}, 125 ${my} Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M125 ${my} C112 ${my + 13}, 104 ${my + 5}, 107 ${my - 1} C110 ${my - 6}, 119 ${my - 2}, 125 ${my} Z" fill="#ef4444" opacity="0.55"/>
     </g>
-    <text x="105" y="${my}" text-anchor="middle" dominant-baseline="central" class="label">M1</text>
+    <text x="125" y="${my}" text-anchor="middle" dominant-baseline="central" class="label">M1</text>
 
-    <path id="${p}-w-m2-in1" class="wire l1" d="M215 385 V420"/>
-    <path id="${p}-w-m2-in2" class="wire l2" d="M255 385 V420"/>
-    <path id="${p}-w-m2-in3" class="wire l3" d="M295 385 V420"/>
-    <text x="215" y="414" text-anchor="middle" class="sub-label">U2</text>
-    <text x="255" y="414" text-anchor="middle" class="sub-label">V2</text>
-    <text x="295" y="414" text-anchor="middle" class="sub-label">W2</text>
-    <rect x="200" y="420" width="146" height="22" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-    <circle cx="215" cy="431" r="3.5" class="pin-dot"/>
-    <circle cx="255" cy="431" r="3.5" class="pin-dot"/>
-    <circle cx="295" cy="431" r="3.5" class="pin-dot"/>
-    <path id="${p}-w-m2-out1" class="wire l1" d="M215 442 V459"/>
-    <path id="${p}-w-m2-out2" class="wire l2" d="M255 442 V459"/>
-    <path id="${p}-w-m2-out3" class="wire l3" d="M295 442 V459"/>
-    <circle id="${p}-m2-circle" cx="255" cy="${my}" r="21" class="coil-circle"/>
+    <path id="${p}-w-m2-in1" class="wire l1" d="M290 470 V505"/>
+    <path id="${p}-w-m2-in2" class="wire l2" d="M345 470 V505"/>
+    <path id="${p}-w-m2-in3" class="wire l3" d="M400 470 V505"/>
+    <text x="290" y="499" text-anchor="middle" class="sub-label">U2</text>
+    <text x="345" y="499" text-anchor="middle" class="sub-label">V2</text>
+    <text x="400" y="499" text-anchor="middle" class="sub-label">W2</text>
+    <rect x="270" y="505" width="150" height="24" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+    <circle cx="290" cy="517" r="3.5" class="pin-dot"/>
+    <circle cx="345" cy="517" r="3.5" class="pin-dot"/>
+    <circle cx="400" cy="517" r="3.5" class="pin-dot"/>
+    <path id="${p}-w-m2-out1" class="wire l1" d="M290 529 L322 554"/>
+    <path id="${p}-w-m2-out2" class="wire l2" d="M345 529 V546"/>
+    <path id="${p}-w-m2-out3" class="wire l3" d="M400 529 L368 554"/>
+    <circle id="${p}-m2-circle" cx="345" cy="${my}" r="24" class="coil-circle"/>
     <g id="${p}-m2-fan" class="motor-fan">
-      <path d="M255 ${my} C250 ${my - 14}, 260 ${my - 18}, 262 ${my - 14} C263 ${my - 9}, 258 ${my - 4}, 255 ${my} Z" fill="#ef4444" opacity="0.55"/>
-      <path d="M255 ${my} C269 ${my + 4}, 270 ${my + 13}, 265 ${my + 14} C260 ${my + 14}, 257 ${my + 5}, 255 ${my} Z" fill="#ef4444" opacity="0.55"/>
-      <path d="M255 ${my} C243 ${my + 11}, 236 ${my + 4}, 238 ${my - 1} C241 ${my - 5}, 249 ${my - 2}, 255 ${my} Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M345 ${my} C340 ${my - 16}, 351 ${my - 20}, 353 ${my - 16} C354 ${my - 10}, 349 ${my - 5}, 345 ${my} Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M345 ${my} C360 ${my + 5}, 361 ${my + 15}, 356 ${my + 16} C350 ${my + 16}, 347 ${my + 6}, 345 ${my} Z" fill="#ef4444" opacity="0.55"/>
+      <path d="M345 ${my} C332 ${my + 13}, 324 ${my + 5}, 327 ${my - 1} C330 ${my - 6}, 339 ${my - 2}, 345 ${my} Z" fill="#ef4444" opacity="0.55"/>
     </g>
-    <text x="255" y="${my}" text-anchor="middle" dominant-baseline="central" class="label">M2</text>
+    <text x="345" y="${my}" text-anchor="middle" dominant-baseline="central" class="label">M2</text>
   `;
 }
 function ns_applyMainCircuitVisualsEV08(prefix, s) {
@@ -9805,7 +9805,7 @@ function ns_applyControlVisualsEV08(prefix, s) {
   const nsSlotEV08 = document.getElementById("nsEV08-main-circuit-slot");
   if (nsSlotEV08) nsSlotEV08.innerHTML = nsMainCircuitSVGEV08("nsEV08");
   const ctrlSlotEV08 = document.getElementById("nsEV08-ctrl-circuit-slot");
-  if (ctrlSlotEV08) ctrlSlotEV08.innerHTML = nsControlCircuitSVGEV08("nsEV08", 405);
+  if (ctrlSlotEV08) ctrlSlotEV08.innerHTML = nsControlCircuitSVGEV08("nsEV08", 490);
 })();
 
 // 01번(및 07~18번 공용)/02/03/04/05/06번 각각 독립된 조작반 입력(MCCB/EOCR/SS/FLS/PB0/PB1).
