@@ -8998,26 +8998,44 @@ function ns_applyControlVisualsEV05(prefix, s) {
 // U/V/W에서 계단식으로 딴 선을 각각 Z/X/Y로 순환 교차 연결해 Δ결선을 완성한다
 // (U→Z, V→X, W→Y). MC1·MC2는 상호 인터록으로 동시 투입을 막는다.
 function nsMainCircuitSVGEV06(p) {
-  const coilX = 405, f1EndX = 458, f2EndX = coilX;
-  const eocrCoilY = 455, f2Y = 515;
-  const f2Id = `${p}-w-f2`;
   const my = 460;
   return `
     <text x="58" y="28" class="label" fill="#8b4513">L1</text>
     <text x="98" y="28" class="label">L2</text>
     <text x="138" y="28" class="label" fill="#6b7280">L3</text>
     <text x="176" y="28" class="label" fill="#16a34a">PE</text>
-    <text x="206" y="28" class="sub-label">3P3W AC 220V (MCCB 생략)</text>
+    <text x="206" y="28" class="sub-label">3P3W AC 220V</text>
     <rect x="40" y="38" width="160" height="24" fill="#fff" stroke="#0f172a" stroke-width="2"/>
     <circle cx="65" cy="50" r="4.5" class="pin-dot"/>
     <circle cx="105" cy="50" r="4.5" class="pin-dot"/>
     <circle cx="145" cy="50" r="4.5" class="pin-dot"/>
     <circle cx="185" cy="50" r="4.5" class="pin-dot"/>
     <text x="12" y="55" class="label">TB1</text>
-    <path id="${p}-w-m-top1" class="wire l1" d="M65 62 V220"/>
-    <path id="${p}-w-m-top2" class="wire l2" d="M105 62 V220"/>
-    <path id="${p}-w-m-top3" class="wire l3" d="M145 62 V220"/>
+    <path id="${p}-w-m-top1" class="wire l1" d="M65 62 V90"/>
+    <path id="${p}-w-m-top2" class="wire l2" d="M105 62 V90"/>
+    <path id="${p}-w-m-top3" class="wire l3" d="M145 62 V90"/>
     <path class="wire pe" d="M185 62 V700"/>
+
+    <text x="206" y="104" class="label">MCCB</text>
+    <text x="206" y="124" class="sub-label">(생략)</text>
+    <line x1="65" y1="110" x2="145" y2="110" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <circle cx="65" cy="90" r="4" class="pin-dot"/><circle cx="65" cy="130" r="4" class="pin-dot"/>
+    <g class="mc-main-bar open"><line x1="65" y1="130" x2="77" y2="90"/><path d="M 77.0 90.0 A 6.5 6.5 0 0 0 73.3 102.5 Z"/></g>
+    <circle cx="105" cy="90" r="4" class="pin-dot"/><circle cx="105" cy="130" r="4" class="pin-dot"/>
+    <g class="mc-main-bar open"><line x1="105" y1="130" x2="117" y2="90"/><path d="M 117.0 90.0 A 6.5 6.5 0 0 0 113.3 102.5 Z"/></g>
+    <circle cx="145" cy="90" r="4" class="pin-dot"/><circle cx="145" cy="130" r="4" class="pin-dot"/>
+    <g class="mc-main-bar open"><line x1="145" y1="130" x2="157" y2="90"/><path d="M 157.0 90.0 A 6.5 6.5 0 0 0 153.3 102.5 Z"/></g>
+
+    <path id="${p}-w-mccb-bot1" class="wire l1" d="M65 130 V155"/>
+    <path id="${p}-w-mccb-bot1b" class="wire l1" d="M65 155 V220"/>
+    ${nsJunctionDot(65, 155)}
+    <path id="${p}-w-ctrltap1" class="wire" d="M65 155 H380"/>
+    <path id="${p}-w-mccb-bot2" class="wire l2" d="M105 130 V220"/>
+    <path id="${p}-w-mccb-bot3" class="wire l3" d="M145 130 V180"/>
+    <path id="${p}-w-mccb-bot3b" class="wire l3" d="M145 180 V220"/>
+    ${nsJunctionDot(145, 180)}
+    <path id="${p}-w-ctrltap2" class="wire" d="M145 180 H380"/>
+
     <rect x="40" y="220" width="125" height="32" fill="#fff" stroke="#0f172a" stroke-width="2"/>
     <text x="82" y="241" class="label">EOCR</text>
 
@@ -9075,9 +9093,6 @@ function nsMainCircuitSVGEV06(p) {
     <path id="${p}-w-mc2out-2" class="wire l2" d="M255 470 V570 H65"/>
     <path id="${p}-w-mc2out-3" class="wire l3" d="M295 470 V600 H105"/>
     ${nsJunctionDot(145, 540)}${nsJunctionDot(65, 570)}${nsJunctionDot(105, 600)}
-    <text x="330" y="544" class="sub-label">U→Z</text>
-    <text x="330" y="574" class="sub-label">V→X</text>
-    <text x="330" y="604" class="sub-label">W→Y</text>
 
     <text x="12" y="620" class="label">MC1(Y)</text>
     <g id="${p}-mc1-main">
@@ -9094,27 +9109,12 @@ function nsMainCircuitSVGEV06(p) {
     <path id="${p}-w-star-3" class="wire" d="M145 670 V695 H105"/>
     ${nsJunctionDot(105, 695)}
     <text x="105" y="712" text-anchor="middle" class="sub-label">스타(Y)점</text>
-
-    <path id="${p}-w-f1" class="wire l1" d="M65 180 H380 V100 H${f1EndX}"/>
-    ${nsJunctionDot(65, 180)}
-    <text x="294" y="162" text-anchor="middle" class="sub-label">FUSE</text>
-    <rect x="275" y="170" width="38" height="20" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-    <line x1="275" y1="190" x2="313" y2="170" stroke="#0f172a" stroke-width="2"/>
-    <path id="${f2Id}" class="wire l3" d="M145 205 H360 V${f2Y} H${f2EndX}"/>
-    ${nsJunctionDot(145, 205)}
-    <rect x="275" y="195" width="38" height="20" fill="#fff" stroke="#0f172a" stroke-width="2"/>
-    <line x1="275" y1="215" x2="313" y2="195" stroke="#0f172a" stroke-width="2"/>
-    <path id="${p}-w-eocr-coil" class="wire" d="M${coilX} 100 V${eocrCoilY - 20}"/>
-    ${nsJunctionDot(coilX, 100)}
-    <circle id="${p}-coil-eocr" cx="${coilX}" cy="${eocrCoilY}" r="20" class="coil-circle"/>
-    <text x="${coilX}" y="${eocrCoilY}" text-anchor="middle" dominant-baseline="central" class="sub-label">EOCR</text>
-    <path id="${p}-w-eocr-ret" class="wire" d="M${coilX} ${eocrCoilY + 20} V${f2Y}"/>
-    ${nsJunctionDot(coilX, f2Y)}
   `;
 }
 function ns_applyMainCircuitVisualsEV06(prefix, s) {
   const P = (n) => `${prefix}${n}`;
   [P("-w-m-top1"), P("-w-m-top2"), P("-w-m-top3")].forEach(id => ns_setClass(id, "live", true));
+  [P("-w-mccb-bot1"), P("-w-mccb-bot1b"), P("-w-mccb-bot2"), P("-w-mccb-bot3"), P("-w-mccb-bot3b"), P("-w-ctrltap1"), P("-w-ctrltap2")].forEach(id => ns_setClass(id, "live", true));
   [P("-w-uvw-1"), P("-w-uvw-2"), P("-w-uvw-3")].forEach(id => ns_setClass(id, "live", true));
   [P("-w-mc2tap-1"), P("-w-mc2tap-2"), P("-w-mc2tap-3")].forEach(id => ns_setClass(id, "live", true));
   [P("-w-m-in1"), P("-w-m-in2"), P("-w-m-in3")].forEach(id => ns_setClass(id, "live", true));
@@ -9125,11 +9125,6 @@ function ns_applyMainCircuitVisualsEV06(prefix, s) {
   [P("-w-star-1"), P("-w-star-2"), P("-w-star-3")].forEach(id => ns_setClass(id, "live", s.mc1));
   ns_setClass(P("-m1-circle"), "on", s.mc1 || s.mc2);
   ns_setClass(P("-m1-fan"), "spinning", s.mc1 || s.mc2);
-  ns_setClass(P("-w-f1"), "live", true);
-  ns_setClass(s.f2Id, "live", true);
-  ns_setClass(P("-w-eocr-coil"), "live", true);
-  ns_setClass(P("-w-eocr-ret"), "live", true);
-  ns_setClass(P("-coil-eocr"), "on", true);
 }
 
 // EV06 전용 제어회로: EOCR(nc)+PB0(nc) 직렬이 운전모선을 게이트. EOCR의 두번째 a접점은
@@ -10263,7 +10258,7 @@ function ns_updateUI() {
   ns_state.mc2OnEV06 = mc2NextEV06;
   const rlEV06 = mc1NextEV06;
   const glEV06 = mc2NextEV06;
-  const sEV06 = { ctrl: ctrlEV06, eocr: inEV06.eocr, pb0: inEV06.pb0, pb1: inEV06.pb1, yl: ylEV06, tCoil: tCoilEV06, tOn: ns_state.tOnEV06, mc1: mc1NextEV06, mc2: mc2NextEV06, rl: rlEV06, gl: glEV06, f2Id: `nsEV06-w-f2` };
+  const sEV06 = { ctrl: ctrlEV06, eocr: inEV06.eocr, pb0: inEV06.pb0, pb1: inEV06.pb1, yl: ylEV06, tCoil: tCoilEV06, tOn: ns_state.tOnEV06, mc1: mc1NextEV06, mc2: mc2NextEV06, rl: rlEV06, gl: glEV06 };
 
   const s = { pwr, ctrl, isAuto, isMan, frCoil, ylOn, bzOn, flsCoilOn, xCoil, manHold, mc1Coil, mc2Coil, f2Id, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
   const s7 = { pwr, ctrl, isAuto: isAuto7, isMan: isMan7, eocrTrip7, ylOn: ylOn7, bzOn: bzOn7, flsCoilOn: flsCoilOn7, xAuto7, xCoil: xCoil7, manualHold7, frCoil: frCoil7, mc1Coil: mc1Coil7, mc2Coil: mc2Coil7, f2Id: `ns7-w-f2`, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
