@@ -2828,6 +2828,47 @@ function evSeqEdit(name, points) {
   });
   wrap.querySelector("input")?.select();
 }
+/* 단자 번호가 다른 번호·기호·글자와 겹치면, 같은 단자 둘레의 빈 자리로 옮긴다(도면 기호는 그대로). */
+function evSeqArrange(svg) {
+  const box = (n, padX = 0, padY = 0) => { const b = n.getBBox(); return [b.x - padX, b.y - padY, b.x + b.width + padX, b.y + b.height + padY]; };
+  const over = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  const pins = [...svg.querySelectorAll(".ev-seq-pin")];
+  const movable = pins.filter(t => t.dataset.pin);
+  const symbols = [...svg.querySelectorAll(".coil-circle, .contact-bar, .ss-bar, .mc-main-bar, polygon")].map(n => box(n, 2, 0));
+  const texts = [...svg.querySelectorAll("text:not(.ev-seq-pin)")].map(n => box(n, 0, -3));
+  const dots = [...svg.querySelectorAll(".pin-dot, .junction")].map(n => box(n));
+  const wiresAt = [...svg.querySelectorAll("path.wire")].flatMap(p => evSeqParseWire(p.getAttribute("d")))
+    .map(([x1, y1, x2, y2]) => [Math.min(x1, x2) - 2, Math.min(y1, y2) - 2, Math.max(x1, x2) + 2, Math.max(y1, y2) + 2]);
+  pins.forEach(t => t.classList.add("on")); // 연결됐을 때의 큰 글자를 기준으로 자리를 잡는다.
+  const placed = new Map(pins.filter(t => !t.dataset.pin).map(t => [t, box(t, 0, -4)]));
+  // [dx, dy, 정렬] — 앞에 있을수록 우선
+  const spots = [[-9, -6, "end"], [-9, 17, "end"], [9, -6, "start"], [9, 17, "start"], [-10, 7, "end"], [10, 7, "start"],
+    [0, -12, "middle"], [0, 26, "middle"], [-9, -17, "end"], [9, -17, "start"], [-9, 29, "end"], [9, 29, "start"], [-24, 7, "end"], [24, 7, "start"]];
+  const set = (t, [dx, dy, anchor]) => {
+    const [x, y] = t.dataset.pin.split(",").map(Number);
+    t.setAttribute("x", x + dx); t.setAttribute("y", y + dy); t.setAttribute("text-anchor", anchor);
+  };
+  const sum = (b, list) => list.reduce((s, o) => s + over(b, o), 0);
+  for (let pass = 0; pass < 3; pass++) {
+    movable.forEach(t => {
+      const own = [+t.getAttribute("x"), +t.getAttribute("y"), t.getAttribute("text-anchor")];
+      const [x, y] = t.dataset.pin.split(",").map(Number);
+      const first = t.dataset.home ? JSON.parse(t.dataset.home) : [own[0] - x, own[1] - y, own[2]];
+      t.dataset.home = JSON.stringify(first);
+      const others = [...placed].filter(([n]) => n !== t).map(([, b]) => b);
+      let best = null;
+      [first, ...spots].forEach((spot, i) => {
+        set(t, spot);
+        const b = box(t, 0, -4);
+        const cost = sum(b, others) * 12 + sum(b, texts) * 10 + sum(b, symbols) * 6 + sum(b, dots) * 4 + sum(b, wiresAt) + i * 4;
+        if (!best || cost < best.cost) best = { cost, spot, b };
+      });
+      set(t, best.spot);
+      placed.set(t, best.b);
+    });
+  }
+  pins.forEach(t => t.classList.remove("on"));
+}
 function evSeqBuild(box) {
   const src = document.getElementById(dSel.value === "01" ? "ns-circuit" : `ns-circuit-${dSel.value}`);
   const model = evSeqModel();
@@ -2873,10 +2914,10 @@ function evSeqBuild(box) {
     t.setAttribute("text-anchor", horizontal ? "middle" : "end");
     // 단자대 글자는 테두리 위로 띄운다.
     if (/^(UVW|XYZ):/.test(id) && where) t.setAttribute("y", y - 18);
-    if (where === "motor" || where === "fls") {
-      t.setAttribute("x", where === "motor" ? x : x - 22);
-      t.setAttribute("y", where === "motor" ? y - 18 : y + 5);
-      t.setAttribute("text-anchor", where === "motor" ? "middle" : "end");
+    if (where === "motor") {
+      t.setAttribute("x", x);
+      t.setAttribute("y", y - 18);
+      t.setAttribute("text-anchor", "middle");
     }
     if (where?.startsWith("fuse")) {
       const first = where.endsWith("T");
@@ -2887,6 +2928,12 @@ function evSeqBuild(box) {
     if (where === "fls") t.style.fontSize = "12px"; // 전극봉 3선은 간격이 좁다.
     t.setAttribute("class", "ev-seq-pin");
     t.setAttribute("data-at", `${x},${y}`);
+    if (!where || ["t", "b", "h", "hUp"].includes(where)) t.setAttribute("data-pin", `${x},${y}`);
+    if (where === "fls") { // 수위계전기 전극 번호(7·8·1)는 상자 오른쪽, 각 선 바로 위에 적는다.
+      t.setAttribute("x", x + 5);
+      t.setAttribute("y", y - 2);
+      t.setAttribute("text-anchor", "middle");
+    }
     t.textContent = where === "motor" ? motorName(id) : evSeqPinName(id);
     if (where === "motor") t.setAttribute("data-fixed", motorName(id));
     const sym = model.symbols.find(([, rx, ry, w, hh]) => x >= rx && x <= rx + w && y >= ry && y <= ry + hh);
@@ -2896,7 +2943,22 @@ function evSeqBuild(box) {
   const stripTip = model.groups ? " · 상N/하N = 상·하단 단자대 왼쪽부터 N번째" : "";
   box.innerHTML = `<div class="ev-seq-head"><b id="ev-seq-info"></b><span class="ev-seq-tip">기호를 누르면 단자 번호를 바꿀 수 있습니다${stripTip}</span><span id="ev-seq-wrong"></span>${model.groups && model.conflicts.length ? `<span class="ev-seq-tip">※ 8핀 기구 1개로 번호를 정할 수 없어 표기를 뺀 접점: ${model.conflicts.join(", ")}</span>` : ""}</div>`;
   box.appendChild(clone);
+  // 전극봉 E1·E2·E3 글자는 간격이 좁아 좌·아래·우로 벌린다.
+  clone.querySelectorAll("text").forEach(n => {
+    const move = { E1: [5, 0, "end"], E2: [0, 17, "middle"], E3: [-5, 0, "start"] }[n.textContent.trim()];
+    if (!move) return;
+    n.setAttribute("x", +n.getAttribute("x") + move[0]);
+    n.setAttribute("y", +n.getAttribute("y") + move[1]);
+    n.style.textAnchor = move[2];
+  });
   evSeqUpdate();
+  // 화면에 보일 때(크기를 잴 수 있을 때) 번호 위치를 정리한다.
+  if (clone.getBoundingClientRect().width) evSeqArrange(clone);
+  else new ResizeObserver((entries, observer) => {
+    if (!clone.getBoundingClientRect().width) return;
+    observer.disconnect();
+    evSeqArrange(clone);
+  }).observe(clone);
 }
 // EV01 제어판에서는 좌측 내부결선도를 감추고 타이머를 우측 도면 위로 옮긴다.
 function evSeqLayout() {
