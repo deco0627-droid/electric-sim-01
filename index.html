@@ -582,6 +582,20 @@
     #main-menu .mm-credit .who { font-size: clamp(24px, 2.8vw, 32px); font-weight: 900; letter-spacing: 0.06em; background: linear-gradient(135deg, #2563eb, #7c3aed 55%, #db2777); -webkit-background-clip: text; background-clip: text; color: transparent; }
     #main-menu .mm-msg { position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; font-weight: 700; padding: 9px 18px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
     #main-menu .mm-msg.show { opacity: 1; }
+    /* ── 철도전기신호기능사 전용 화면(전기·승강기 화면과 분리) ── */
+    #rail-screen { position: fixed; inset: 0; z-index: 10020; overflow: auto; background: #0f172a; color: #e2e8f0; }
+    #rail-screen[hidden] { display: none; }
+    #rail-screen header { position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 14px; background: #020617; border-bottom: 1px solid #334155; }
+    #rail-screen h1 { margin: 0 14px 0 0; font-size: 17px; color: #facc15; cursor: pointer; }
+    #rail-screen header button { padding: 7px 14px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #e2e8f0; font-weight: 700; cursor: pointer; }
+    #rail-screen header button.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    #rail-screen section { padding: 16px; }
+    #rail-screen section[hidden] { display: none; }
+    #rail-screen .rail-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+    #rail-screen figure { margin: 0; text-align: center; font-weight: 800; font-size: 13px; }
+    #rail-screen figure img { display: block; margin: 0 auto 6px; border-radius: 8px; max-width: 100%; }
+    #rail-relays svg { display: block; height: min(42vh, 420px); min-height: 280px; max-width: 100%; background: #fff; border-radius: 6px; }
+    #rail-screen .rail-note { text-align: center; color: #94a3b8; font-size: 13px; margin: 0 0 14px; }
     /* ── "Made by 꾹"을 꾹 누르면 나오는 3D 응원 화면 ── */
     #main-menu .mm-credit { position: relative; background: none; border: 0; padding: 2px 6px 8px; font-family: inherit; cursor: pointer; touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform .2s; }
     #main-menu .mm-credit.pressing { transform: scale(.9); transition: transform .7s; }
@@ -635,6 +649,17 @@
   </style>
 </head>
 <body>
+  <div id="rail-screen" hidden aria-label="철도전기신호기능사">
+    <header>
+      <h1 title="메인 화면으로" id="rail-home">철도전기신호기능사 시뮬레이터</h1>
+      <button type="button" data-rail="rail-parts">① 제어판 부품</button>
+      <button type="button" data-rail="rail-relays" class="active">③ 내부회로도</button>
+      <button type="button" id="rail-back">메인 화면</button>
+    </header>
+    <section id="rail-relays"></section>
+    <section id="rail-parts" hidden></section>
+  </div>
+
   <div id="main-menu" role="dialog" aria-label="종목 선택">
     <div class="mm-stage">
       <picture>
@@ -662,7 +687,7 @@
       </div>
     </div>
     <button type="button" class="mm-credit" id="kkuk-press" title="꾹~ 눌러보세요"><span class="by">Made by</span><span class="who">꾹</span><i class="kkuk-gauge"></i></button>
-    <div class="mm-msg" id="mmMsg">철도전기신호기능사는 준비 중입니다.</div>
+    <div class="mm-msg" id="mmMsg"></div>
   </div>
   <div id="ev-shock-overlay"><img id="ev-shock-img" src="" alt="전원 투입"></div>
   <header>
@@ -2502,6 +2527,112 @@ function elSeqModelFromSvg(dNum) {
   return { nets: [...byNet.values()], symbols: boxes, swaps, groups, pos, conflicts };
 }
 let evSeqModelCache = {};
+/* ================= 철도전기신호기능사 (전기·승강기와 코드를 나눠 둔다) ================= */
+const RAIL_NUM = (x, y, n, sign = "") => `<circle cx="${x}" cy="${y}" r="10" fill="#fff" stroke="#000" stroke-width="1.4"/><text x="${x}" y="${y + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#000">${n}</text>` +
+  (sign ? `<text x="${x}" y="${y + 22}" text-anchor="middle" font-size="10" font-weight="700" fill="#000">(${sign})</text>` : "");
+const RAIL_LINE = d => `<path d="${d}" fill="none" stroke="#000" stroke-width="1.8"/>`;
+const RAIL_DOT = (x, y) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
+const RAIL_BAR = (x, y, w = 26) => `<rect x="${x - w / 2}" y="${y - 4}" width="${w}" height="8" fill="#000"/>`;
+function railFrame(title, w, body) {
+  return `<svg viewBox="0 0 ${w} 270" role="img" aria-label="${title}">
+    <rect x="6" y="4" width="${w - 12}" height="22" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="${w / 2}" y="19" text-anchor="middle" font-size="11.5" font-weight="700" fill="#000">${title}</text>
+    <rect x="8" y="36" width="${w - 16}" height="226" fill="#fff" stroke="#000" stroke-width="1.5"/>${body}</svg>`;
+}
+// c접점 릴레이: 위 b접점, 가운데 a접점, 아래 공통. 맨 아래는 코일(LED 표시 포함).
+function railRelaySvg(title, w, poles, nc, no, com, minus, plus) {
+  const step = (w - 24) / poles;
+  let s = "";
+  for (let i = 0; i < poles; i++) {
+    const x = 12 + step * i + step / 2 - 8;
+    s += RAIL_NUM(x, 52, nc[i]) + RAIL_NUM(x, 108, no[i]) + RAIL_NUM(x, 164, com[i]);
+    s += RAIL_LINE(`M${x + 10} 52 H${x + 24} V76 H${x + 14}`) + RAIL_LINE(`M${x} 98 V84 H${x + 8}`) +
+      `<path d="M${x + 14} 84 l-7 -4 v8 z" fill="#000"/>` + RAIL_DOT(x + 16, 130) +
+      RAIL_LINE(`M${x + 16} 130 L${x + 22} 78`) + RAIL_LINE(`M${x + 16} 132 V164 H${x + 10}`);
+  }
+  const l = 26, r = w - 26, mid = w / 2;
+  s += RAIL_LINE(`M${l} 222 V196 H${mid - 34} l4 -5 6 10 6 -10 6 10 4 -5 H${r} V222`) + RAIL_LINE(`M${l} 224 H${r}`);
+  s += `<path d="M${mid + 18} 196 l14 -8 v16 z" fill="#000"/>` + RAIL_LINE(`M${mid + 18} 187 v18`) + RAIL_LINE(`M${mid + 14} 188 l-8 -8 M${mid + 22} 184 l-8 -8`);
+  s += `<rect x="${mid - 6}" y="212" width="12" height="24" fill="#000"/>`;
+  s += RAIL_NUM(l, 232, minus, "-") + RAIL_NUM(r, 232, plus, "+");
+  return railFrame(title, w, s);
+}
+// 8P 타이머릴레이(STR): 핀 배치와 한시접점, 전원 2(-)·7(+)
+function railTimerSvg() {
+  const pins = { 4: [72, 60], 5: [128, 60], 3: [54, 96], 6: [146, 96], 2: [54, 140], 7: [146, 140], 1: [76, 176], 8: [124, 176] };
+  let s = `<rect x="38" y="44" width="124" height="150" rx="14" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="10 4"/>`;
+  s += `<circle cx="100" cy="116" r="8" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
+  [[-1, 4, 3, 1], [1, 5, 6, 8]].forEach(([d, b, a, com]) => {
+    const X = v => 100 + d * v, bar = X(80), dot = X(62);
+    s += RAIL_LINE(`M${pins[b][0] + d * 10} 60 H${bar} V100`) + RAIL_LINE(`M${pins[a][0] + d * 10} 96 H${dot} V106`);
+    s += RAIL_LINE(`M${pins[com][0] + d * 10} 176 H${bar} V140 M${dot} 140 V158 H${bar}`) + RAIL_LINE(`M${bar} 104 V136`);
+    s += `<path d="M${bar} 112 l${d * 10} 8 l${-d * 10} 8 z" fill="#000"/>` + RAIL_DOT(bar, 102) + RAIL_DOT(bar, 138) + RAIL_DOT(dot, 108) + RAIL_DOT(dot, 138) + RAIL_DOT(bar, 158);
+  });
+  s += RAIL_LINE("M54 150 V232 H72 M146 150 V232 H128") + `<rect x="72" y="220" width="56" height="24" fill="#fff" stroke="#000" stroke-width="1.5"/>
+    <text x="100" y="236" text-anchor="middle" font-size="11" font-weight="700">SOURCE</text>
+    <text x="62" y="248" font-size="12" font-weight="700">-</text><text x="132" y="248" font-size="12" font-weight="700">+</text>`;
+  Object.entries(pins).forEach(([n, [x, y]]) => { s += RAIL_NUM(x, y, n); });
+  return railFrame("8P 타이머릴레이(STR용)", 200, s);
+}
+// 릴레이 소켓 단자 배치: 위 b·a접점, 아래 공통·전원 (시험 자료의 DRS-09-14P, DRS-04-8P)
+function railSocketMapSvg(title, w, cols, rows, coil) {
+  const gap = 34, x0 = w / 2 - gap * (cols - 1) / 2, X = i => x0 + gap * i;
+  const [ncUp, ncDown, comDown] = rows;
+  let s = "";
+  for (let i = 0; i < cols; i++) {
+    s += RAIL_BAR(X(i), 108) + RAIL_BAR(X(i), 124) + RAIL_BAR(X(i), 144);
+    s += RAIL_LINE(`M${X(i)} 93 V104`) + RAIL_NUM(X(i), 83, ncDown[i]) + RAIL_NUM(X(i), 48, ncUp[i]);
+    const side = i < cols / 2 ? -1 : 1;
+    s += RAIL_LINE(`M${X(i)} 58 V64 H${X(i) + side * 16} V116 H${X(i)} V120`);
+    const outer = i === 0 || i === cols - 1;
+    s += outer ? RAIL_LINE(`M${X(i)} 148 V154 H${X(i) + side * 16} V224 H${X(i)} V232`) : RAIL_LINE(`M${X(i)} 148 V232`);
+    s += RAIL_NUM(X(i), 242, comDown[i]);
+  }
+  [0, cols - 1].forEach((i, k) => {
+    s += `<rect x="${X(i) - 4}" y="160" width="8" height="30" fill="#000"/>` + RAIL_LINE(`M${X(i)} 190 V196`) + RAIL_NUM(X(i), 206, coil[k]);
+  });
+  return railFrame(title, w, s);
+}
+function railTimerSocketSvg() {
+  let s = "";
+  [[6, 5, 4, 3], [7, 8, 1, 2]].forEach((row, r) => row.forEach((n, i) => {
+    const x = 40 + i * 40, y = r ? 232 : 66;
+    s += `<rect x="${x - 17}" y="${y - 17}" width="34" height="34" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#000" stroke-width="1.5"/>` +
+      RAIL_LINE(`M${x - 7} ${y - 7} l14 14 M${x + 7} ${y - 7} l-14 14`) + `<text x="${x}" y="${r ? y - 24 : y + 34}" text-anchor="middle" font-size="15" font-weight="800">${n}</text>`;
+  }));
+  s += `<circle cx="100" cy="149" r="44" fill="#fff" stroke="#000" stroke-width="1.8"/><circle cx="100" cy="149" r="17" fill="none" stroke="#000" stroke-width="1.8"/><rect x="96" y="163" width="8" height="9" fill="#fff" stroke="#000" stroke-width="1.5"/>`;
+  for (let i = 0; i < 8; i++) { const a = (22.5 + 45 * i) * Math.PI / 180; s += `<circle cx="${(100 + 31 * Math.cos(a)).toFixed(1)}" cy="${(149 + 31 * Math.sin(a)).toFixed(1)}" r="5" fill="none" stroke="#000" stroke-width="1.5"/>`; }
+  return railFrame("8P 타이머릴레이 소켓(PS-08)", 200, s);
+}
+function buildRailScreen() {
+  const relays = document.getElementById("rail-relays"), parts = document.getElementById("rail-parts");
+  if (relays.childElementCount) return;
+  const cell = svg => `<div>${svg}</div>`;
+  relays.innerHTML = `<div class="rail-row">
+      ${cell(railRelaySvg("8P 릴레이(RL용)", 172, 2, [1, 2], [3, 4], [5, 6], 7, 8))}
+      ${cell(railRelaySvg("14P 릴레이(SR1·SR2·SPR1·SPR2용)", 270, 4, [1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], 13, 14))}
+      ${cell(railTimerSvg())}
+    </div><div class="rail-row">
+      ${cell(railSocketMapSvg("8P 릴레이 소켓(DRS-04-8P)", 172, 2, [[4, 3], [2, 1], [6, 5]], [8, 7]))}
+      ${cell(railSocketMapSvg("14P 릴레이 소켓(DRS-09-14P)", 200, 4, [[8, 7, 6, 5], [4, 3, 2, 1], [12, 11, 10, 9]], [14, 13]))}
+      ${cell(railTimerSocketSvg())}
+    </div>`;
+  const fig = (file, name, height) => `<figure><img src="assets/${file}" alt="${name}" style="height:${height}px">${name}</figure>`;
+  const row = list => `<div class="rail-row">${list.join("")}</div>`;
+  parts.innerHTML = `<p class="rail-note">제어판 배치 도면을 받으면 이 부품으로 제어판을 구성합니다.</p>` +
+    row([fig("socket_rail_14p.svg", "14P 릴레이 소켓", 300), fig("socket_rail_8p.svg", "8P 릴레이 소켓", 300), fig("socket_rail_8p_round.svg", "8P 타이머릴레이 소켓", 300), fig("rail/box2.jpg", "2구 컨트롤 박스", 300), fig("rail/box3.jpg", "3구 컨트롤 박스", 300)]) +
+    row([fig("rail/tb10.jpg", "10P 단자대", 150)]) +
+    row([["pb0_front", "PB0 정면"], ["pb0_rear", "PB0 후면"], ["pb1_front", "PB1 정면"], ["pb1_rear", "PB1 후면"], ["ss_front", "셀렉터 정면"], ["ss_rear", "셀렉터 후면"]].map(([f, n]) => fig(`rail/${f}.jpg`, n, 150))) +
+    row([["lamp_red", "램프(적)"], ["lamp_green", "램프(녹)"], ["lamp_yellow", "램프(황)"], ["lamp_white", "램프(백)"], ["lamp_rear", "램프 후면"]].map(([f, n]) => fig(`rail/${f}.jpg`, n, 150)));
+}
+function openRailScreen() {
+  buildRailScreen();
+  document.getElementById("rail-screen").hidden = false;
+}
+document.querySelectorAll("#rail-screen [data-rail]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("#rail-screen [data-rail]").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll("#rail-screen section").forEach(x => { x.hidden = x.id !== b.dataset.rail; });
+}));
 /* ── "Made by 꾹"을 꾹(0.7초) 누르면 3D 캐릭터 꾹이가 응원한다 ── */
 function setupKkukCheer(btn) {
   if (!btn) return;
@@ -16616,13 +16747,9 @@ dSel.addEventListener("change", applyPanelTight);
 (function () {
   const menu = document.getElementById("main-menu");
   setupKkukCheer(document.getElementById("kkuk-press"));
-  const msg = document.getElementById("mmMsg");
-  let msgTimer;
   function enter(exam) {
     if (exam === "railway") {
-      msg.classList.add("show");
-      clearTimeout(msgTimer);
-      msgTimer = setTimeout(() => msg.classList.remove("show"), 1800);
+      openRailScreen();
       return;
     }
     const sel = document.getElementById("examTypeSelect");
@@ -16635,6 +16762,9 @@ dSel.addEventListener("change", applyPanelTight);
   const title = document.getElementById("appTitle");
   title.title = "메인 화면으로";
   title.addEventListener("click", () => menu.classList.remove("hidden"));
+  const closeRail = () => { document.getElementById("rail-screen").hidden = true; }; // 메인 화면은 뒤에 그대로 있다.
+  document.getElementById("rail-home").addEventListener("click", closeRail);
+  document.getElementById("rail-back").addEventListener("click", closeRail);
 })();
 </script>
 </body>
