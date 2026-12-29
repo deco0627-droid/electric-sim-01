@@ -10092,7 +10092,7 @@ function ns_applyControlVisualsEV10(prefix, s) {
   set("c-pb0", "open", s.pb0);
   live(s.tCoil, "t-feed", "t-ret");
   set("coil-t", "on", s.tCoil);
-  set("c-t-delay-fr", "closed", !s.tOn);
+  set("c-t-delay-fr", "open", s.tOn);
   live(s.frOn, "fr-feed", "fr-ret");
   set("coil-fr", "on", s.frOn);
   set("c-fr-nc", "open", s.frState);
