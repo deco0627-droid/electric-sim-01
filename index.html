@@ -605,26 +605,54 @@
     #rail-sim .rs-gap { width: 18px; }
     #rail-sim .rs-state { text-align: center; min-height: 1.5em; margin: 0 0 8px; font-weight: 800; font-size: 15px; color: #fde68a; }
     #rail-sim svg { display: block; margin: 0 auto; width: min(100%, 1240px, max(960px, calc((100vh - 160px) * 1.03))); height: auto; background: #fff; border-radius: 12px; font-family: inherit; user-select: none; }
-    #rail-sim .w { fill: none; stroke: #94a3b8; stroke-width: 2.5; stroke-linejoin: round; }
-    #rail-sim .w.on1 { stroke: #f97316; stroke-width: 6; }
-    #rail-sim .w.on2 { stroke: #06b6d4; stroke-width: 6; }
-    #rail-sim .bridge { fill: none; stroke: #0f172a; stroke-width: 3; visibility: hidden; }
-    #rail-sim .closed .bridge { visibility: visible; }
-    #rail-sim .closed .bridge.on1 { stroke: #f97316; stroke-width: 6; }
-    #rail-sim .closed .bridge.on2 { stroke: #06b6d4; stroke-width: 6; }
-    #rail-sim .body { fill: #fff; stroke: #0f172a; stroke-width: 2.5; }
-    #rail-sim .coil.on1 .body { fill: #ffedd5; stroke: #f97316; stroke-width: 4; }
-    #rail-sim .coil.on2 .body { fill: #cffafe; stroke: #0891b2; stroke-width: 4; }
-    #rail-sim .lamp.G.on1, #rail-sim .lamp.G.on2 { filter: drop-shadow(0 0 14px #22c55e); }
-    #rail-sim .lamp.R.on1, #rail-sim .lamp.R.on2 { filter: drop-shadow(0 0 14px #ef4444); }
-    #rail-sim .lamp.Y.on1, #rail-sim .lamp.Y.on2 { filter: drop-shadow(0 0 14px #facc15); }
-    #rail-sim .lamp.G.on1 .body, #rail-sim .lamp.G.on2 .body { fill: #4ade80; }
-    #rail-sim .lamp.R.on1 .body, #rail-sim .lamp.R.on2 .body { fill: #f87171; }
-    #rail-sim .lamp.Y.on1 .body, #rail-sim .lamp.Y.on2 .body { fill: #fde047; }
+    :is(#rail-sim, #rail-board .rb-seq) .w { fill: none; stroke: #94a3b8; stroke-width: 2.5; stroke-linejoin: round; }
+    :is(#rail-sim, #rail-board .rb-seq) .w.on1 { stroke: #f97316; stroke-width: 6; }
+    :is(#rail-sim, #rail-board .rb-seq) .w.on2 { stroke: #06b6d4; stroke-width: 6; }
+    :is(#rail-sim, #rail-board .rb-seq) .bridge { fill: none; stroke: #0f172a; stroke-width: 3; visibility: hidden; }
+    :is(#rail-sim, #rail-board .rb-seq) .closed .bridge.on1 { visibility: visible; stroke: #f97316; stroke-width: 6; }
+    :is(#rail-sim, #rail-board .rb-seq) .closed .bridge.on2 { visibility: visible; stroke: #06b6d4; stroke-width: 6; }
+    :is(#rail-sim, #rail-board .rb-seq) .body { fill: #fff; stroke: #0f172a; stroke-width: 2.5; }
+    :is(#rail-sim, #rail-board .rb-seq) .coil.on1 .body { fill: #ffedd5; stroke: #f97316; stroke-width: 4; }
+    :is(#rail-sim, #rail-board .rb-seq) .coil.on2 .body { fill: #cffafe; stroke: #0891b2; stroke-width: 4; }
+    :is(#rail-sim, #rail-board .rb-seq) .lamp.G.on1, :is(#rail-sim, #rail-board .rb-seq) .lamp.G.on2 { filter: drop-shadow(0 0 14px #22c55e); }
+    :is(#rail-sim, #rail-board .rb-seq) .lamp.R.on1, :is(#rail-sim, #rail-board .rb-seq) .lamp.R.on2 { filter: drop-shadow(0 0 14px #ef4444); }
+    :is(#rail-sim, #rail-board .rb-seq) .lamp.Y.on1, :is(#rail-sim, #rail-board .rb-seq) .lamp.Y.on2 { filter: drop-shadow(0 0 14px #facc15); }
+    :is(#rail-sim, #rail-board .rb-seq) .lamp.G.on1 .body, :is(#rail-sim, #rail-board .rb-seq) .lamp.G.on2 .body { fill: #4ade80; }
+    :is(#rail-sim, #rail-board .rb-seq) .lamp.R.on1 .body, :is(#rail-sim, #rail-board .rb-seq) .lamp.R.on2 .body { fill: #f87171; }
+    :is(#rail-sim, #rail-board .rb-seq) .lamp.Y.on1 .body, :is(#rail-sim, #rail-board .rb-seq) .lamp.Y.on2 .body { fill: #fde047; }
     #rail-sim .btn { cursor: pointer; }
     #rail-sim .btn .hit { fill: transparent; }
     #rail-sim .btn:hover .hit { fill: rgba(250,204,21,.3); }
-    #rail-sim .pin { font-size: 14px; font-weight: 800; fill: #64748b; }
+    :is(#rail-sim, #rail-board .rb-seq) .pin { font-size: 14px; font-weight: 800; fill: #64748b; }
+    #rail-board .rb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+    @media (max-width: 1100px) { #rail-board .rb-grid { grid-template-columns: minmax(0, 1fr); } }
+    #rail-board .rb-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-bottom: 8px; }
+    #rail-board .rb-bar button { padding: 7px 12px; border-radius: 7px; border: 2px solid #475569; background: #1e293b; color: #e2e8f0; font-weight: 800; font-size: 14px; cursor: pointer; }
+    #rail-board .rb-bar button.on { background: #16a34a; border-color: #86efac; color: #fff; }
+    #rail-board .rb-bar button.on1 { background: #ea580c; border-color: #fdba74; }
+    #rail-board .rb-bar button.on2 { background: #0891b2; border-color: #67e8f9; }
+    #rail-board .rb-test { display: none; }
+    #rail-board.testing .rb-test { display: inline-block; }
+    #rail-board .rb-msg { min-height: 1.4em; margin: 0 0 6px; text-align: center; font-weight: 800; font-size: 14px; color: #fde68a; }
+    #rail-board svg { display: block; width: 100%; height: auto; max-height: calc(100vh - 170px); min-height: 480px; border-radius: 10px; user-select: none; }
+    #rail-board .rb-pin { cursor: pointer; }
+    #rail-board .rb-pin circle { fill: transparent; stroke: transparent; stroke-width: 4; }
+    #rail-board .rb-pin:hover circle { stroke: #38bdf8; }
+    #rail-board .rb-pin.sel circle { stroke: #ef4444; fill: rgba(239,68,68,.35); }
+    #rail-board .rb-wire { fill: none; stroke: #eab308; stroke-width: 5; stroke-linejoin: round; pointer-events: stroke; cursor: pointer; }
+    #rail-board .rb-wire:hover { stroke: #fff; }
+    #rail-board .rb-wire.wrong { stroke: #ef4444; stroke-dasharray: 12 7; }
+    #rail-board.testing .rb-wire { opacity: .35; pointer-events: none; }
+    #rail-board .rb-glow { fill: rgba(250,204,21,.4); stroke: #facc15; stroke-width: 4; opacity: 0; pointer-events: none; }
+    #rail-board .rb-glow.on { opacity: 1; }
+    #rail-board .rb-lamp.on.G { filter: drop-shadow(0 0 22px #22c55e) brightness(1.5); }
+    #rail-board .rb-lamp.on.R { filter: drop-shadow(0 0 22px #ef4444) brightness(1.6); }
+    #rail-board .rb-lamp.on.Y { filter: drop-shadow(0 0 22px #facc15) brightness(1.4); }
+    #rail-board .rb-seq svg { background: #fff; }
+    #rail-board .rb-seq .w.done { stroke: #2563eb; stroke-width: 7; }
+    #rail-board .rb-seq .bridge, #rail-board .rb-seq [id] { visibility: hidden; }
+    #rail-board .rb-seq .w, #rail-board .rb-seq .body { stroke-width: 2.5; }
+    #rail-board .rb-seq .pin { font-size: 17px; fill: #0f172a; }
     #rail-screen .rail-note { text-align: center; color: #94a3b8; font-size: 13px; margin: 0 0 14px; }
     /* ── "Made by 꾹"을 꾹 누르면 나오는 3D 응원 화면 ── */
     #main-menu .mm-credit { position: relative; background: none; border: 0; padding: 2px 6px 8px; font-family: inherit; cursor: pointer; touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform .2s; }
@@ -682,14 +710,14 @@
   <div id="rail-screen" hidden aria-label="철도전기신호기능사">
     <header>
       <h1 title="메인 화면으로" id="rail-home">철도전기신호기능사 시뮬레이터</h1>
-      <button type="button" data-rail="rail-parts">① 제어판 부품</button>
+      <button type="button" data-rail="rail-board" class="active">① 제어판 배선</button>
       <button type="button" data-rail="rail-relays">③ 내부회로도</button>
-      <button type="button" data-rail="rail-sim" class="active">④ 시퀀스 시뮬레이션</button>
+      <button type="button" data-rail="rail-sim">④ 시퀀스 시뮬레이션</button>
       <button type="button" id="rail-back">메인 화면</button>
     </header>
-    <section id="rail-sim"></section>
+    <section id="rail-board"></section>
+    <section id="rail-sim" hidden></section>
     <section id="rail-relays" hidden></section>
-    <section id="rail-parts" hidden></section>
   </div>
 
   <div id="main-menu" role="dialog" aria-label="종목 선택">
@@ -2651,7 +2679,7 @@ function railTimerSocketSvg() {
   return railFrame("8P 타이머릴레이 소켓(PS-08)", 200, s);
 }
 function buildRailScreen() {
-  const relays = document.getElementById("rail-relays"), parts = document.getElementById("rail-parts");
+  const relays = document.getElementById("rail-relays");
   if (relays.childElementCount) return;
   const cell = svg => `<div>${svg}</div>`;
   const key = (kind, text) => `<span><i style="border-color:${RAIL_KIND[kind][0]};background:${RAIL_KIND[kind][1]}"></i>${text}</span>`;
@@ -2664,19 +2692,12 @@ function buildRailScreen() {
       ${cell(railSocketMapSvg("14P 릴레이 소켓(DRS-09-14P)", 200, 4, [[8, 7, 6, 5], [4, 3, 2, 1], [12, 11, 10, 9]], [14, 13]))}
       ${cell(railTimerSocketSvg())}
     </div>`;
-  const fig = (file, name, height) => `<figure><img src="assets/${file}" alt="${name}" style="height:${height}px">${name}</figure>`;
-  const row = list => `<div class="rail-row">${list.join("")}</div>`;
-  parts.innerHTML = `<p class="rail-note">제어판 배치 도면을 받으면 이 부품으로 제어판을 구성합니다.</p>` +
-    row([fig("socket_rail_14p.svg", "14P 릴레이 소켓", 300), fig("socket_rail_8p.svg", "8P 릴레이 소켓", 300), fig("socket_rail_8p_round.svg", "8P 타이머릴레이 소켓", 300), fig("rail/box2.jpg", "2구 컨트롤 박스", 300), fig("rail/box3.jpg", "3구 컨트롤 박스", 300)]) +
-    row([fig("rail/tb10.jpg", "10P 단자대", 150)]) +
-    row([["pb0_front", "PB0 정면"], ["pb0_rear", "PB0 후면"], ["pb1_front", "PB1 정면"], ["pb1_rear", "PB1 후면"], ["ss_front", "셀렉터 정면"], ["ss_rear", "셀렉터 후면"]].map(([f, n]) => fig(`rail/${f}.jpg`, n, 150))) +
-    row([["lamp_red", "램프(적)"], ["lamp_green", "램프(녹)"], ["lamp_yellow", "램프(황)"], ["lamp_white", "램프(백)"], ["lamp_rear", "램프 후면"]].map(([f, n]) => fig(`rail/${f}.jpg`, n, 150)));
 }
 /* ── 무정전 급전회로 시퀀스도 + 동작 시뮬레이션 ──
    선 위의 ∨ = a접점, 선 아래의 ∧ = b접점. B24-1(1계)과 B24-2(2계)는 서로 다른 전원이다.
    핀 번호: 14P(SR1·SR2·SPR1·SPR2) b 1~4 / a 5~8 / 공통 9~12 / 코일 14(+)·13(-),
    8P(RL) b 1·2 / a 3·4 / 공통 5·6 / 코일 8(+)·7(-), 타이머(STR) 전원 7(+)·2(-) / 한시 a 8-6. */
-const RAIL_STR_DELAY = 3000;
+const RAIL_STR_DELAY = 6000;
 const RAIL_TICK = 250; // 계전기가 붙고 떨어지는 순서가 보이도록 한 단계씩 진행한다.
 const railSim = { p1: false, p2: false, S1: false, C1: false, C2: false, SR1: false, SR2: false, SPR1: false, SPR2: false, STR: false, STRa: false, RL: false, since: 0 };
 // 지금 접점 상태에서 각 부하로 전류가 흐르는 길
@@ -2932,9 +2953,280 @@ function buildRailSim() {
   }, RAIL_TICK);
   paint(performance.now());
 }
+/* ── 무정전 급전회로 제어판(기구 배치도) ──
+   단자대1 = B24-1(1~5)·C24-1(6~10), 단자대2 = B24-2·C24-2. 같은 구역 단자는 점프바로 공통이다.
+   결선망: [단자, 그 단자에서 시퀀스도에 색칠할 선…] — 첫 항목 "@B1"은 전원 모선. */
+const RAIL_NETS = [
+  [["@B1"], ["S1:3", "M105 84 H190", "M190 84 H270"], ["SR1:9", "M105 84 H190", "M190 84 V160 H278"], ["STR:8", "M105 248 H278"], ["SR1:10", "M105 336 H278"], ["SPR1:9", "M105 716 H218"], ["SR1:12", "M105 944 H228"]],
+  [["@C1"], ["SR1:13", "M962 84 H1100"], ["G:X2", "M978 248 H1100"], ["SPR1:13", "M962 336 H1100"], ["STR:2", "M962 410 H1100"], ["SPR1:6", "M1002 716 H1100"], ["SPR1:7", "M992 944 H1100"]],
+  [["@B2"], ["SPR1:12", "M105 510 H278"], ["SR2:10", "M105 608 H278"], ["SPR2:9", "M105 828 H218"], ["SR2:11", "M105 1024 H228"], ["SPR2:12", "M105 1134 H278"]],
+  [["@C2"], ["SR2:13", "M962 510 H1100"], ["SPR2:13", "M962 608 H1100"], ["SPR2:6", "M1002 828 H1100"], ["SPR2:7", "M992 1024 H1100"], ["Y:X2", "M978 1134 H1100"]],
+  [["S1:4", "M330 84 H430"], ["SR1:5", "M322 160 H430 V84"], ["C1:1", "M430 84 H530"]],
+  [["C1:2", "M590 84 H838"], ["SR1:14", "M590 84 H838"]],
+  [["STR:6", "M322 248 H922"], ["G:X1", "M322 248 H922"]],
+  [["SR1:6", "M322 336 H838"], ["SPR1:14", "M322 336 H838"], ["STR:7", "M500 336 V410 H838"]],
+  [["SPR1:4", "M322 510 H530"], ["C2:1", "M322 510 H530"]],
+  [["C2:2", "M590 510 H838"], ["SR2:14", "M590 510 H838"]],
+  [["SR2:6", "M322 608 H838"], ["SPR2:14", "M322 608 H838"]],
+  [["SPR1:5", "M262 716 H368"], ["SR1:7", "M262 716 H368"]],
+  [["SPR2:5", "M262 828 H368"], ["SR1:3", "M262 828 H368"]],
+  [["SR1:11", "M412 716 H480", "M412 828 H480 V716", "M480 716 H538"], ["RL:8", "M480 716 H538"]],
+  [["RL:7", "M662 716 H720"], ["SR2:9", "M720 716 H818", "M720 716 V828 H818"]],
+  [["SR2:1", "M862 716 H958"], ["SPR1:10", "M862 716 H958"]],
+  [["SR2:5", "M862 828 H958"], ["SPR2:10", "M862 828 H958"]],
+  [["SR1:8", "M272 944 H360"], ["SR2:7", "M272 1024 H360 V944"], ["RL:5", "M360 944 H458"]],
+  [["RL:3", "M502 944 H572"], ["R:X1", "M502 944 H572"]],
+  [["R:X2", "M628 944 H698"], ["RL:4", "M628 944 H698"]],
+  [["RL:6", "M742 944 H840"], ["SPR1:11", "M840 944 H948"], ["SPR2:11", "M840 944 V1024 H948"]],
+  [["SPR2:8", "M322 1134 H458"], ["SR2:12", "M322 1134 H458"]],
+  [["SR2:8", "M502 1134 H922"], ["Y:X1", "M502 1134 H922"]]
+];
+// 단자대 단자는 구역 전원 이름으로 바꿔 같은 점으로 본다.
+const railKey = id => { const m = id.match(/^TB([12]):(\d+)[LR]$/); return m ? `@${m[2] <= 5 ? "B" : "C"}${m[1]}` : id; };
+function buildRailBoard() {
+  const root = document.getElementById("rail-board");
+  if (root.childElementCount) return;
+  const DUCT = { 1: 425, 2: 885 };
+  const pins = {};
+  let art = "", hits = "";
+  const R = (x, y, w, h, fill, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
+  const label = (x, y, text, size = 22, color = "#111827") =>
+    `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${color}" paint-order="stroke" stroke="#fff" stroke-width="5">${text}</text>`;
+  const tag = (x, y, text) => R(x - 44, y - 18, 88, 30, "#fef3c7", 'rx="3" stroke="#a8a29e"') + `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="20" font-weight="900" fill="#111827">${text}</text>`;
+  const pin = (id, x, y, duct, exit, r = 15) => {
+    pins[id] = { x, y, duct, exit: [[x, y], ...exit] };
+    hits += `<g class="rb-pin" data-pin="${id}"><circle cx="${x}" cy="${y}" r="${r}"/><title>${id}</title></g>`;
+  };
+  // 배치도: 덕트(가로)와 마스킹테이프(세로)
+  art += R(0, 0, 1440, 1330, "#c8973a");
+  [[655, 30, 365], [960, 312, 83], [1240, 312, 83], [655, 455, 400], [1240, 455, 140], [1240, 720, 135], [285, 915, 50], [500, 915, 50], [700, 915, 110], [960, 915, 40], [1240, 915, 40]]
+    .forEach(([x, y, hh]) => { art += R(x, y, 90, hh, "url(#rb-tape)"); });
+  [1, 2].forEach(k => { art += R(215, DUCT[k] - 30, 1205, 60, "url(#rb-duct)", 'stroke="#475569" stroke-width="2"'); });
+
+  // 14P·8P 소켓: 덕트 쪽 절반은 곧장, 반대쪽 절반은 소켓 옆으로 빠져 덕트로 간다.
+  const SOCKET = {
+    "14P": { file: "socket_rail_14p.svg", w: 246, h: 386, cols: [37, 83, 129, 175], rows: [[32, [4, 3, 2, 1]], [82, [8, 7, 6, 5]], [272, [14, 0, 0, 13]], [328, [12, 11, 10, 9]]] },
+    "8P": { file: "socket_rail_8p.svg", w: 154, h: 386, cols: [37, 83], rows: [[32, [4, 3]], [82, [2, 1]], [272, [8, 7]], [328, [6, 5]]] },
+    "8R": { file: "socket_rail_8p_round.svg", w: 246, h: 356, cols: [37, 83, 129, 175], rows: [[34, [6, 5, 4, 3]], [298, [7, 8, 1, 2]]] }
+  };
+  const socket = (name, type, ox, oy, ducts) => { // ducts: [위쪽 절반, 아래쪽 절반]
+    const t = SOCKET[type], s = 0.85, w = t.w * s, hh = t.h * s;
+    art += `<image href="assets/${t.file}" x="${ox}" y="${oy}" width="${w}" height="${hh}"/>` +
+      R(ox + 6, oy + hh * 0.33, w - 22, hh * 0.3, "none", `class="rb-glow" data-glow="${name}" rx="10"`);
+    t.rows.forEach(([py, nums], r) => nums.forEach((n, i) => {
+      if (!n) return;
+      const x = ox + (t.cols[i] + 12) * s, y = oy + (py + 4) * s;
+      const upper = r < t.rows.length / 2, duct = ducts[upper ? 0 : 1], dy = DUCT[duct];
+      const facing = upper ? dy < y : dy > y;
+      const side = i < nums.length / 2 ? ox - 12 : ox + w + 2;
+      pin(`${name}:${n}`, x, y, duct, facing ? [] : [[x, y + 18], [side, y + 18]]);
+    }));
+    art += tag(ox + w / 2 - 6, oy + hh * 0.5, name);
+  };
+  socket("SR1", "14P", 900, 8, [1, 1]);
+  socket("SPR1", "14P", 1180, 8, [1, 1]);
+  socket("RL", "8P", 505, 490, [1, 2]);
+  socket("STR", "8R", 420, 965, [2, 2]);
+  socket("SR2", "14P", 900, 955, [2, 2]);
+  socket("SPR2", "14P", 1180, 955, [2, 2]);
+
+  // 버튼·램프: 사진의 동그란 앞면만 오려 쓴다. 아래 두 나사가 배선 단자.
+  const face = (name, file, cx, cy, r, lampClass = "") => {
+    const k = r / 87, id = `rb-face-${name}`;
+    art += `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
+      <g class="${lampClass}" data-face="${name}" clip-path="url(#${id})"><image href="assets/rail/${file}.jpg" x="${cx - 105 * k}" y="${cy - 127 * k}" width="${216 * k}" height="${230 * k}" preserveAspectRatio="none"/></g>`;
+  };
+  const screws = (name, nums, cx, y, duct, exit) => nums.forEach((n, i) => {
+    const x = cx + (i ? 26 : -26);
+    art += R(x - 17, y - 17, 34, 34, "#1f2937", 'rx="4"') + `<circle cx="${x}" cy="${y}" r="12" fill="url(#rb-steel)"/><path d="M${x - 7} ${y} h14 M${x} ${y - 7} v14" stroke="#334155" stroke-width="3"/>` +
+      `<text x="${x}" y="${DUCT[duct] > y ? y - 21 : y + 34}" text-anchor="middle" font-size="18" font-weight="900" fill="#111827" paint-order="stroke" stroke="#fff" stroke-width="4">${n}</text>`;
+    pin(`${name}:${n}`, x, y, duct, exit ? exit(x, y) : [], 18);
+  });
+  // 3구 컨트롤 박스(S1·C1·G)
+  art += R(250, 70, 480, 245, "#f5b301", 'rx="18" stroke="#92400e" stroke-width="3"');
+  [["S1", "pb1_front", 335, ["3", "4"]], ["C1", "pb0_front", 490, ["1", "2"]], ["G", "lamp_green", 645, ["X1", "X2"]]].forEach(([n, file, cx, nums]) => {
+    art += label(cx, 58, n);
+    face(n, file, cx, 160, 64, n === "G" ? "rb-lamp G" : "");
+    screws(n, nums, cx, 262, 1);
+  });
+  // 2구가 아닌 1구 박스(C2)
+  art += R(245, 990, 160, 245, "#f5b301", 'rx="18" stroke="#92400e" stroke-width="3"') + label(325, 1265, "C2");
+  face("C2", "pb0_front", 325, 1148, 64);
+  screws("C2", ["1", "2"], 325, 1035, 2);
+  // 램프 R · Y
+  art += `<circle cx="1285" cy="630" r="80" fill="#1f2937"/>` + label(1180, 640, "R", 28);
+  face("R", "lamp_red", 1285, 615, 64, "rb-lamp R");
+  screws("R", ["X1", "X2"], 1285, 715, 2);
+  art += `<circle cx="745" cy="1140" r="80" fill="#1f2937"/>` + label(745, 1265, "Y", 28);
+  face("Y", "lamp_yellow", 745, 1150, 64, "rb-lamp Y");
+  screws("Y", ["X1", "X2"], 745, 1040, 2);
+
+  // 10P 단자대 두 개(세로). 사진을 90도 돌려 1번이 위로 오게 한다.
+  const k = 0.72;
+  [[1, 130, 1], [2, 700, 2]].forEach(([tb, oy, duct]) => {
+    const ox = 30, w = 199 * k, len = 642 * k;
+    art += `<image href="assets/rail/tb10.jpg" width="${len}" height="${w}" preserveAspectRatio="none" transform="translate(${ox + w},${oy}) rotate(90)"/>` +
+      label(ox + w / 2, oy - 14, `10P 단자대${tb}`, 20) + label(ox + w / 2, oy + len + 28, `B24-${tb} · C24-${tb}`, 20, tb === 1 ? "#c2410c" : "#0e7490");
+    for (let i = 1; i <= 10; i++) {
+      const y = oy + (93 + 51.35 * (i - 1)) * k;
+      const xl = ox + w - 156 * k, xr = ox + w - 49 * k;
+      art += `<text x="${ox + w / 2}" y="${y + 6}" text-anchor="middle" font-size="17" font-weight="900" fill="${i <= 5 ? "#c2410c" : "#1d4ed8"}">${i}</text>`;
+      pin(`TB${tb}:${i}L`, xl, y, duct, [[190, y]], 15);
+      pin(`TB${tb}:${i}R`, xr, y, duct, [[190, y]], 15);
+    }
+    [1, 6].forEach(from => { // 점프바: 같은 구역 5칸 공통
+      const y1 = oy + (93 + 51.35 * (from - 1)) * k, y2 = y1 + 51.35 * 4 * k;
+      art += `<path d="M${ox + w / 2 - 20} ${y1} V${y2}" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>` +
+        label(ox + w + 30, (y1 + y2) / 2 + 6, `${from === 1 ? "B" : "C"}24`, 18, from === 1 ? "#c2410c" : "#1d4ed8");
+    });
+  });
+  const defs = `<defs><pattern id="rb-tape" width="30" height="20" patternUnits="userSpaceOnUse"><rect width="30" height="20" fill="#e9d8a6" opacity=".75"/><path d="M0 0 H30 M0 0 V20" stroke="#a98b4f" stroke-width="1.5" fill="none"/></pattern>
+    <pattern id="rb-duct" width="36" height="60" patternUnits="userSpaceOnUse"><rect width="36" height="60" fill="#cbd5e1"/><path d="M0 0 L36 60 M36 0 L0 60" stroke="#64748b" stroke-width="3"/></pattern>
+    <radialGradient id="rb-steel" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></radialGradient></defs>`;
+
+  root.innerHTML = `<div class="rb-grid"><div>
+      <div class="rb-bar">
+        <button type="button" data-act="preset">📥 정답 배선</button><button type="button" data-act="undo">↩ 취소</button><button type="button" data-act="clear">🗑 전체 삭제</button>
+        <button type="button" data-act="test">▶ 동작시험</button>
+        <button type="button" class="rb-test" data-act="power">⚡ 전원</button><button type="button" class="rb-test" data-act="p1">B24-1</button><button type="button" class="rb-test" data-act="p2">B24-2</button>
+        <button type="button" class="rb-test" data-btn="S1">S1</button><button type="button" class="rb-test" data-btn="C1">C1</button><button type="button" class="rb-test" data-btn="C2">C2</button>
+      </div>
+      <p class="rb-msg" aria-live="polite"></p>
+      <svg viewBox="0 0 1440 1330" class="rb-board">${defs}${art}<g class="rb-wires"></g>${hits}</svg>
+    </div><div class="rb-seq">
+      <div class="rb-bar"><b class="rb-count"></b></div>
+      <p class="rb-msg rb-wrong"></p>
+    </div></div>`;
+  const seq = document.querySelector("#rail-sim svg").cloneNode(true);
+  seq.querySelectorAll(".w").forEach(n => n.setAttribute("class", "w"));
+  seq.querySelectorAll(".closed, .on1, .on2").forEach(n => n.classList.remove("closed", "on1", "on2"));
+  seq.querySelectorAll("[data-press]").forEach(n => { n.removeAttribute("data-press"); n.classList.remove("btn"); });
+  seq.querySelectorAll(".hit, #rs-timer").forEach(n => n.remove());
+  root.querySelector(".rb-seq").appendChild(seq);
+
+  const layer = root.querySelector(".rb-wires"), msg = root.querySelector(".rb-msg");
+  let wires = [], selected = null;
+  try { wires = (JSON.parse(localStorage.getItem("rail_wires_v1")) || []).filter(([a, b]) => pins[a] && pins[b]); } catch (e) { wires = []; }
+  const netOf = {};
+  RAIL_NETS.forEach((net, i) => net.forEach(([id]) => { netOf[id] = i; }));
+  const good = ([a, b]) => netOf[railKey(a)] !== undefined && netOf[railKey(a)] === netOf[railKey(b)] || railKey(a) === railKey(b);
+  // 전선 경로: 단자 → 덕트 → (다른 덕트면 가운데 통로) → 덕트 → 단자
+  const route = (a, b, n) => {
+    const A = pins[a], B = pins[b], j = (n % 11 - 5) * 4.5;
+    const ea = A.exit[A.exit.length - 1], eb = B.exit[B.exit.length - 1];
+    const ya = DUCT[A.duct] + j, yb = DUCT[B.duct] + j;
+    const channel = ea[0] < 230 && eb[0] < 230 ? 200 + j : 700 + j;
+    const mid = A.duct === B.duct ? [[ea[0], ya], [eb[0], yb]] : [[ea[0], ya], [channel, ya], [channel, yb], [eb[0], yb]];
+    return "M" + [...A.exit, ...mid, ...[...B.exit].reverse()].map(p => p.map(v => v.toFixed(1)).join(" ")).join(" L");
+  };
+  const redraw = () => {
+    localStorage.setItem("rail_wires_v1", JSON.stringify(wires));
+    layer.innerHTML = wires.map((w, i) => `<path class="rb-wire${good(w) ? "" : " wrong"}" data-wire="${i}" d="${route(w[0], w[1], i)}"><title>${w[0]} ↔ ${w[1]} (눌러서 삭제)</title></path>`).join("");
+    const uf = makeUF();
+    wires.forEach(([a, b]) => uf.union(railKey(a), railKey(b)));
+    seq.querySelectorAll(".w.done").forEach(n => n.classList.remove("done"));
+    let done = 0, total = 0;
+    RAIL_NETS.forEach(net => {
+      const roots = new Set(net.map(([id]) => uf.find(id)));
+      total += net.length - 1;
+      done += net.length - roots.size;
+      net.forEach(([id, ...paths]) => {
+        if (!net.some(([other]) => other !== id && uf.connected(id, other))) return;
+        paths.forEach(d => seq.querySelectorAll(`path.w[d="${d}"]`).forEach(n => n.classList.add("done")));
+      });
+    });
+    const wrong = wires.filter(w => !good(w));
+    root.querySelector(".rb-count").textContent = `연결 ${done} / ${total}` + (done === total && !wrong.length ? " · 결선 완료 ✔" : "");
+    const name = id => id.replace(/^TB(\d):(\d+)[LR]$/, "단자대$1-$2");
+    root.querySelector(".rb-wrong").textContent = wrong.length ? `⚠ 도면과 다른 연결 ${wrong.length}개: ` + wrong.map(([a, b]) => `${name(a)} ↔ ${name(b)}`).join(", ") : "";
+  };
+
+  // 동작시험: 실제로 꽂은 전선과 계전기 접점으로 통전을 계산한다.
+  const st = { on: false, p1: false, p2: false, S1: false, C1: false, C2: false, SR1: false, SR2: false, SPR1: false, SPR2: false, RL: false, STR: false, STRa: false, G: false, R: false, Y: false, since: 0 };
+  const circuit = () => {
+    const uf = makeUF();
+    wires.forEach(([a, b]) => uf.union(railKey(a), railKey(b)));
+    const sw = (closed, a, b) => { if (closed) uf.union(a, b); };
+    sw(st.S1, "S1:3", "S1:4"); sw(!st.C1, "C1:1", "C1:2"); sw(!st.C2, "C2:1", "C2:2");
+    ["SR1", "SR2", "SPR1", "SPR2"].forEach(r => { for (let i = 1; i <= 4; i++) sw(true, `${r}:${i + 8}`, `${r}:${st[r] ? i + 4 : i}`); });
+    sw(true, "RL:5", st.RL ? "RL:3" : "RL:1"); sw(true, "RL:6", st.RL ? "RL:4" : "RL:2");
+    sw(true, "STR:8", st.STRa ? "STR:6" : "STR:5"); sw(true, "STR:1", st.STR ? "STR:3" : "STR:4");
+    return uf;
+  };
+  const testStep = () => {
+    const now = performance.now(), uf = circuit();
+    const short = [1, 2].find(k => st[`p${k}`] && uf.connected(`@B${k}`, `@C${k}`));
+    if (short) { st.p1 = st.p2 = false; msg.textContent = `⚠ B24-${short}와 C24-${short}가 단락되어 전원을 차단했습니다.`; }
+    const fed = (plus, minus) => [1, 2].some(k => st[`p${k}`] && uf.connected(plus, `@B${k}`) && uf.connected(minus, `@C${k}`));
+    const coil = { SR1: fed("SR1:14", "SR1:13"), SR2: fed("SR2:14", "SR2:13"), SPR1: fed("SPR1:14", "SPR1:13"), SPR2: fed("SPR2:14", "SPR2:13"), RL: fed("RL:8", "RL:7"), STR: fed("STR:7", "STR:2") };
+    ["G", "R", "Y"].forEach(n => { st[n] = fed(`${n}:X1`, `${n}:X2`) || fed(`${n}:X2`, `${n}:X1`); });
+    if (coil.STR && !st.STR) st.since = now;
+    Object.assign(st, coil);
+    st.STRa = st.STR && now - st.since >= RAIL_STR_DELAY;
+    if (!short && (st.p1 || st.p2)) msg.textContent = `여자: ${["SR1", "SPR1", "STR", "SR2", "SPR2", "RL"].filter(n => st[n]).join(", ") || "없음"}${st.STR && !st.STRa ? ` · 시소 ${((RAIL_STR_DELAY - (now - st.since)) / 1000).toFixed(1)}초` : ""}`;
+    else if (!short) msg.textContent = "전원을 투입하세요.";
+    paint();
+  };
+  const paint = () => {
+    root.querySelectorAll("[data-glow]").forEach(n => n.classList.toggle("on", st.on && !!st[n.dataset.glow]));
+    root.querySelectorAll(".rb-lamp").forEach(n => n.classList.toggle("on", st.on && !!st[n.dataset.face]));
+    root.querySelector("[data-act=test]").textContent = st.on ? "■ 시험 종료" : "▶ 동작시험";
+    root.querySelector("[data-act=test]").classList.toggle("on", st.on);
+    root.querySelector("[data-act=p1]").className = `rb-test${st.p1 ? " on on1" : ""}`;
+    root.querySelector("[data-act=p2]").className = `rb-test${st.p2 ? " on on2" : ""}`;
+    root.querySelector("[data-act=power]").classList.toggle("on", st.p1 || st.p2);
+    root.querySelectorAll("[data-btn]").forEach(b => b.classList.toggle("on", st[b.dataset.btn]));
+  };
+  const press = name => {
+    st[name] = true;
+    clearTimeout(press[name]);
+    press[name] = setTimeout(() => { st[name] = false; }, 900);
+    testStep();
+  };
+  const select = id => {
+    selected = id;
+    root.querySelectorAll(".rb-pin").forEach(n => n.classList.toggle("sel", n.dataset.pin === id));
+  };
+  const onPin = id => {
+    if (!selected) { select(id); msg.textContent = `${id} 선택 — 연결할 단자를 누르세요.`; return; }
+    if (selected === id) { select(null); msg.textContent = ""; return; }
+    const count = p => wires.filter(w => w.includes(p)).length;
+    if (wires.some(w => w.includes(id) && w.includes(selected))) msg.textContent = "이미 연결되어 있습니다.";
+    else if (count(id) >= 2 || count(selected) >= 2) msg.textContent = "⚠ 한 단자에는 전선을 2가닥까지만 연결할 수 있습니다.";
+    else { wires.push([selected, id]); msg.textContent = `${selected} ↔ ${id} 연결`; }
+    select(null);
+    redraw();
+  };
+  // 정답 배선: 결선망마다 단자를 차례로 잇는다(단자당 2가닥 이내).
+  const answer = () => RAIL_NETS.flatMap(net => {
+    const ids = net.map(([id]) => id.replace(/^@([BC])([12])$/, (m, p, k) => `TB${k}:${p === "B" ? 1 : 6}R`));
+    return ids.slice(1).map((id, i) => [ids[i], id]);
+  });
+  root.addEventListener("click", e => {
+    const t = e.target.closest("[data-pin], [data-wire], [data-act], [data-btn], [data-face]");
+    if (!t) return;
+    const { pin: p, wire, act, btn, face: f } = t.dataset;
+    if (p) { if (!st.on) onPin(p); return; }
+    if (wire !== undefined) { wires.splice(+wire, 1); redraw(); return; }
+    if (btn || (f && st.on && /^(S1|C1|C2)$/.test(f))) return press(btn || f);
+    if (act === "preset") { wires = answer(); msg.textContent = "정답 배선을 불러왔습니다."; }
+    if (act === "undo") wires.pop();
+    if (act === "clear") { if (!wires.length || !confirm("배선을 모두 지울까요?")) return; wires = []; }
+    if (act === "test") { st.on = !st.on; st.p1 = st.p2 = false; select(null); root.classList.toggle("testing", st.on); msg.textContent = st.on ? "전원을 투입하세요." : ""; testStep(); return; }
+    if (act === "power") st.p1 = st.p2 = !(st.p1 || st.p2);
+    if (act === "p1" || act === "p2") st[act] = !st[act];
+    if (act === "power" || act === "p1" || act === "p2") return testStep();
+    if (act) redraw();
+  });
+  setInterval(() => {
+    if (st.on && !root.hidden && !document.getElementById("rail-screen").hidden) testStep();
+  }, RAIL_TICK);
+  redraw();
+}
 function openRailScreen() {
   buildRailSim();
   buildRailScreen();
+  buildRailBoard();
   document.getElementById("rail-screen").hidden = false;
 }
 document.querySelectorAll("#rail-screen [data-rail]").forEach(b => b.addEventListener("click", () => {
