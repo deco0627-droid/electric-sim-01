@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170">
+  <style>
+    @keyframes install { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
+    .worker { animation: install .8s ease-in-out infinite alternate; transform-origin: 218px 147px; }
+    @media (prefers-reduced-motion: reduce) { .worker { animation: none; } }
+  </style>
+  <defs>
+    <linearGradient id="steel" x2="1">
+      <stop stop-color="#aebbc8"/>
+      <stop offset=".25" stop-color="#f8fafc"/>
+      <stop offset=".65" stop-color="#cbd5df"/>
+      <stop offset="1" stop-color="#8593a2"/>
+    </linearGradient>
+    <linearGradient id="door" x2="1">
+      <stop stop-color="#788592"/>
+      <stop offset=".45" stop-color="#d8e0e7"/>
+      <stop offset="1" stop-color="#84919e"/>
+    </linearGradient>
+    <linearGradient id="helmet" x2="0" y2="1">
+      <stop stop-color="#fff078"/>
+      <stop offset=".6" stop-color="#ffc928"/>
+      <stop offset="1" stop-color="#e59416"/>
+    </linearGradient>
+    <linearGradient id="skin" x2="0" y2="1">
+      <stop stop-color="#ffd7b3"/>
+      <stop offset="1" stop-color="#efaa7e"/>
+    </linearGradient>
+    <linearGradient id="uniform" x2="1">
+      <stop stop-color="#397cab"/>
+      <stop offset="1" stop-color="#194e75"/>
+    </linearGradient>
+    <linearGradient id="sign" x2="0" y2="1">
+      <stop stop-color="#fff7cc"/>
+      <stop offset="1" stop-color="#f6bf36"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+  </defs>
+  <ellipse cx="154" cy="155" rx="95" ry="8" fill="#334155" opacity=".16" filter="url(#soft-shadow)"/>
+  <g class="lift">
+    <rect x="37" y="22" width="112" height="128" rx="7" fill="url(#steel)" stroke="#8593a2" stroke-width="3"/>
+    <rect x="51" y="45" width="84" height="105" rx="3" fill="#56616c"/>
+    <path d="M54 48h38v99H54z" fill="url(#door)"/>
+    <path d="M94 48h38v99H94z" fill="url(#door)"/>
+    <path d="M92 50v96" stroke="#59636e" stroke-width="2"/>
+    <rect x="79" y="28" width="29" height="14" rx="3" fill="#222c38"/>
+    <text x="93.5" y="38.5" text-anchor="middle" fill="#ff6b64" font-family="Arial,sans-serif" font-size="9" font-weight="700">1</text>
+    <rect x="137" y="72" width="6" height="19" rx="2" fill="#536273"/>
+  </g>
+  <g class="worker">
+    <path d="M209 115 201 141l11 2 11-25zM228 115l10 26 11-2-5-29z" fill="#26384d"/>
+    <path d="M198 139h18l3 8q0 4-5 4h-21q-2-4 2-8zM235 139h17l6 6q1 5-5 5h-20z" fill="#1f2937"/>
+    <path d="M204 79q17-8 34 1l8 37q-22 9-49 0z" fill="url(#uniform)" stroke="#194665" stroke-width="2"/>
+    <path d="m211 82 10 7 10-7 7 30h-34z" fill="#f4a738"/>
+    <path d="M205 104h34" stroke="#fff1a4" stroke-width="4"/>
+    <path d="m205 86-20-7-11 1" fill="none" stroke="url(#uniform)" stroke-width="11" stroke-linecap="round"/>
+    <path d="m205 86-20-7-11 1" fill="none" stroke="url(#skin)" stroke-width="6" stroke-linecap="round"/>
+    <path d="m237 86 12-7" fill="none" stroke="url(#uniform)" stroke-width="11" stroke-linecap="round"/>
+    <path d="m237 86 12-7" fill="none" stroke="url(#skin)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="174" cy="80" r="5" fill="url(#skin)"/>
+    <circle cx="250" cy="78" r="5" fill="url(#skin)"/>
+    <path d="M214 70v13q8 7 16 0V69" fill="url(#skin)"/>
+    <circle cx="222" cy="55" r="20" fill="url(#skin)" stroke="#d88d69" stroke-width="1.5"/>
+    <path d="M204 51q3-20 21-20 17 1 20 20l-9 2-4-8q-11 7-27 6z" fill="#5b443d"/>
+    <path d="M199 45q3-19 24-19 21 0 25 19h-11q-6-9-15-9-10 0-16 9z" fill="url(#helmet)" stroke="#d18b17" stroke-width="1.5"/>
+    <path d="M196 45h57q-1 7-9 8h-40q-7-1-8-8z" fill="#ffc42b" stroke="#d18b17" stroke-width="1.5"/>
+    <circle cx="215" cy="56" r="2" fill="#293241"/>
+    <circle cx="230" cy="56" r="2" fill="#293241"/>
+    <path d="M217 64q6 5 12 0" fill="none" stroke="#a9514b" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g class="sign">
+    <path d="M174 80 177 112" stroke="#59636e" stroke-width="2"/>
+    <rect x="112" y="62" width="69" height="47" rx="4" fill="#975b21" opacity=".22"/>
+    <rect x="108" y="58" width="69" height="47" rx="4" fill="url(#sign)" stroke="#df941c" stroke-width="2"/>
+    <path d="M113 64h59" stroke="#2d3440" stroke-width="4" stroke-dasharray="8 5"/>
+    <path d="M113 99h59" stroke="#2d3440" stroke-width="4" stroke-dasharray="8 5"/>
+    <text x="142.5" y="84" text-anchor="middle" fill="#263238" font-family="sans-serif" font-size="9" font-weight="900">공사중</text>
+  </g>
+  <path d="M67 157h49" stroke="#c1ccd5" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 170">
+  <style>
+    @keyframes walk { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+    @keyframes step { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+    .worker { animation: walk .55s ease-in-out infinite alternate; transform-origin: 150px 145px; }
+    .step-front { animation: step .55s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+    @media (prefers-reduced-motion: reduce) { .worker, .step-front { animation: none; } }
+  </style>
+  <defs>
+    <linearGradient id="ladder" x2="1">
+      <stop stop-color="#d98628"/>
+      <stop offset=".5" stop-color="#ffd365"/>
+      <stop offset="1" stop-color="#b96a1d"/>
+    </linearGradient>
+    <linearGradient id="helmet" x2="0" y2="1">
+      <stop stop-color="#fff078"/>
+      <stop offset=".6" stop-color="#ffc928"/>
+      <stop offset="1" stop-color="#e59416"/>
+    </linearGradient>
+    <linearGradient id="uniform" x2="1">
+      <stop stop-color="#3b82b7"/>
+      <stop offset=".55" stop-color="#28638f"/>
+      <stop offset="1" stop-color="#18476f"/>
+    </linearGradient>
+    <linearGradient id="skin" x2="0" y2="1">
+      <stop stop-color="#ffd7b3"/>
+      <stop offset="1" stop-color="#efaa7e"/>
+    </linearGradient>
+    <linearGradient id="socket" x2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#c7d2dc"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+  </defs>
+  <ellipse cx="151" cy="155" rx="94" ry="8" fill="#334155" opacity=".16" filter="url(#soft-shadow)"/>
+  <g class="ladder" fill="none" stroke="url(#ladder)" stroke-linecap="round">
+    <path d="M47 27 73 145M66 23 92 141" stroke-width="7"/>
+    <path d="m51 43 20-5m-16 27 21-5m-15 27 21-5m-15 27 21-5" stroke="#f4bd51" stroke-width="4"/>
+    <path d="m53 44 18-4m-13 26 18-4m-13 26 18-4m-13 26 18-4" stroke="#a85d1d" stroke-width="1.5"/>
+  </g>
+  <g class="worker">
+    <g fill="#23364d">
+      <g class="step-front">
+        <path d="m151 117 14 3-2 22-14 1z"/>
+        <path d="m149 139 18 1 5 7q1 4-4 5h-25q-3-3 0-7z"/>
+      </g>
+      <path d="m137 116 13 2-10 23-13-3z"/>
+      <path d="m126 136 17 4-2 7q-1 5-6 5h-20q-2-4 2-7z"/>
+    </g>
+    <path d="M132 80q18-9 38 1l7 38q-20 9-47 0z" fill="url(#uniform)" stroke="#194665" stroke-width="2"/>
+    <path d="m141 83 11 8 11-8 7 31h-36z" fill="#f4a738"/>
+    <path d="M136 104h31" stroke="#fff2a8" stroke-width="4"/>
+    <path d="m135 85-22-8-13 1" fill="none" stroke="url(#uniform)" stroke-width="11" stroke-linecap="round"/>
+    <path d="m135 85-22-8-13 1" fill="none" stroke="url(#skin)" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="99" cy="78" r="5" fill="url(#skin)"/>
+    <path d="m169 86 21 12 12 1" fill="none" stroke="url(#uniform)" stroke-width="12" stroke-linecap="round"/>
+    <path d="m169 86 21 12 12 1" fill="none" stroke="url(#skin)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M143 69v14q8 8 17 0V68" fill="url(#skin)"/>
+    <circle cx="151" cy="55" r="21" fill="url(#skin)" stroke="#d88d69" stroke-width="1.5"/>
+    <path d="M132 52q2-22 22-20 18 2 19 19l-8 3-4-8q-11 8-28 6z" fill="#5b443d"/>
+    <path d="M127 45q3-22 27-22t28 21h-11q-7-10-17-10t-18 11z" fill="url(#helmet)" stroke="#d18b17" stroke-width="1.5"/>
+    <path d="M124 45h61q-2 8-9 8h-44q-7-1-8-8z" fill="#ffc42b" stroke="#d18b17" stroke-width="1.5"/>
+    <circle cx="143" cy="56" r="2.2" fill="#293241"/>
+    <circle cx="160" cy="56" r="2.2" fill="#293241"/>
+    <path d="M146 64q7 6 14 0" fill="none" stroke="#a9514b" stroke-width="2" stroke-linecap="round"/>
+  </g>
+  <g class="tool">
+    <path d="M202 102q15 14 32 1" fill="none" stroke="#3382bd" stroke-width="3" stroke-linecap="round"/>
+    <rect x="229" y="91" width="29" height="25" rx="6" fill="url(#socket)" stroke="#9aa9b8" stroke-width="2"/>
+    <rect x="235" y="96" width="17" height="14" rx="4" fill="#f8fafc"/>
+    <circle cx="241" cy="102" r="1.5" fill="#4b5563"/>
+    <circle cx="247" cy="102" r="1.5" fill="#4b5563"/>
+    <path d="m205 99 8 1-1 9-8-1z" fill="#303943" stroke="#202832" stroke-width="1"/>
+    <path d="m207 99-2-7m7 7 2-7" stroke="#c7d2dc" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M209 108q5 5 10 2" fill="none" stroke="#303943" stroke-width="2"/>
+  </g>
+  <path d="M214 38h18" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+  <path d="m222 31 2 4 4 1-4 2-2 4-2-4-4-2 4-1z" fill="#f6c94c"/>
+</svg>
