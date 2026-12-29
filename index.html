@@ -9868,19 +9868,20 @@ function nsControlCircuitSVGEV09(prefix, coilX) {
     ${nsJunctionDot(O(340), 835)}
 
     <path id="${prefix}-w-mc1chain-top" class="wire ctrl" d="M${O(510)} 400 V440"/>
-    ${nsBlockContactOnDelay(`${prefix}-c-t-delay-mc1`, O(510), 440, 480, "T")}
-    ${nsJunctionDot(O(510), 480)}
-    <path id="${prefix}-w-frcoil-branch" class="wire ctrl" d="M${O(510)} 480 H${O(680)}"/>
-    <path id="${prefix}-w-frcoil-feed" class="wire ctrl" d="M${O(680)} 480 V755"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t-delay-mc1`, O(510), 440, 480, "T", { type: "nc" })}
+    <path id="${prefix}-w-mc1chain-pre" class="wire ctrl" d="M${O(510)} 480 V510"/>
+    ${nsJunctionDot(O(510), 510)}
+    <path id="${prefix}-w-frcoil-branch" class="wire ctrl" d="M${O(510)} 510 H${O(680)}"/>
+    <path id="${prefix}-w-frcoil-feed" class="wire ctrl" d="M${O(680)} 510 V755"/>
     ${nsBlockCoil(`${prefix}-coil-fr`, O(680), 775, "FR")}
     <path id="${prefix}-w-fr-ret" class="wire ctrl" d="M${O(680)} 795 V835"/>
     ${nsJunctionDot(O(680), 835)}
 
-    <path id="${prefix}-w-mc1chain-mid1" class="wire ctrl" d="M${O(510)} 480 V520"/>
-    ${nsBlockContactFR(`${prefix}-c-fr-nc`, O(510), 520, 560, "nc", "FR")}
-    <path id="${prefix}-w-mc1chain-mid2" class="wire ctrl" d="M${O(510)} 560 V600"/>
-    ${nsBlockContact(`${prefix}-c-mc2-nc`, O(510), 600, 640, "nc", "MC2")}
-    <path id="${prefix}-w-mc1-feed" class="wire ctrl" d="M${O(510)} 640 V755"/>
+    <path id="${prefix}-w-mc1chain-mid1" class="wire ctrl" d="M${O(510)} 510 V540"/>
+    ${nsBlockContactFR(`${prefix}-c-fr-nc`, O(510), 540, 580, "nc", "FR")}
+    <path id="${prefix}-w-mc1chain-mid2" class="wire ctrl" d="M${O(510)} 580 V620"/>
+    ${nsBlockContact(`${prefix}-c-mc2-nc`, O(510), 620, 660, "nc", "MC2")}
+    <path id="${prefix}-w-mc1-feed" class="wire ctrl" d="M${O(510)} 660 V755"/>
     ${nsBlockCoil(`${prefix}-coil-mc1`, O(510), 775, "MC1")}
     <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(510)} 795 V835"/>
     ${nsJunctionDot(O(510), 835)}
@@ -9943,15 +9944,16 @@ function ns_applyControlVisualsEV09(prefix, s) {
   ns_setClass(P("-coil-t"), "on", s.tCoil);
 
   ns_setClass(P("-w-mc1chain-top"), "live", s.mergeRaw);
-  ns_setClass(P("-c-t-delay-mc1"), "closed", s.tOn);
+  ns_setClass(P("-c-t-delay-mc1"), "closed", !s.tOn);
+  ns_setClass(P("-w-mc1chain-pre"), "live", s.frOn);
   ns_setClass(P("-w-frcoil-branch"), "live", s.frOn);
   ns_setClass(P("-w-frcoil-feed"), "live", s.frOn);
   ns_setClass(P("-coil-fr"), "on", s.frOn);
   ns_setClass(P("-w-fr-ret"), "live", s.frOn);
 
   ns_setClass(P("-w-mc1chain-mid1"), "live", s.frOn);
-  ns_setClass(P("-c-fr-nc"), "open", s.frState);
-  ns_setClass(P("-w-mc1chain-mid2"), "live", s.frOn && !s.frState);
+  ns_setClass(P("-c-fr-nc"), "open", s.tOn);
+  ns_setClass(P("-w-mc1chain-mid2"), "live", s.frOn);
   ns_setClass(P("-c-mc2-nc"), "open", s.mc2);
   ns_setClass(P("-w-mc1-feed"), "live", s.mc1);
   ns_setClass(P("-w-mc1-ret"), "live", s.mc1);
@@ -10119,10 +10121,11 @@ let ns_state = {
   mc1OnEV08: false, mc2OnEV08: false, runHoldEV08: false,
   tGateEV08: false, tElapsedEV08: 0, tOnEV08: false,
   // EV09(승강기기능사 09번) 전용 상태: EV08과 동일 계열(두 대 독립 전동기, EOCR 공용)이나
-  // 제어회로는 PB1∥T 병렬 조합 아래 공통 버스 + T 한시a접점 2개 + FR(다이아몬드 b접점)이
-  // MC1 체인 안에 끼워진 실제 도면 배선을 그대로 재현한다. 주회로만
-  // nsMainCircuitSVGEV08/ns_applyMainCircuitVisualsEV08을 재사용한다.
-  mc1OnEV09: false, mc2OnEV09: false, runHoldEV09: false, frStateEV09: false,
+  // 제어회로는 PB1∥T 병렬 조합 아래 공통 버스 + MC1 체인 쪽 T 한시b접점(설정시간 전엔
+  // 닫혀 MC1·FR 급전, 경과 후 열림) + FR(다이아몬드 b접점, 같은 조건으로 닫힘) +
+  // MC2 체인 쪽 별도 T 한시a접점(경과 후 닫혀 MC2 급전)으로 된 실제 도면 배선을
+  // 그대로 재현한다. 주회로만 nsMainCircuitSVGEV08/ns_applyMainCircuitVisualsEV08을 재사용한다.
+  mc1OnEV09: false, mc2OnEV09: false, runHoldEV09: false,
   tGateEV09: false, tElapsedEV09: 0, tOnEV09: false
 };
 
@@ -10214,7 +10217,6 @@ function ns_resetAll() {
   ns_state.tGateEV08 = false; ns_state.tElapsedEV08 = 0; ns_state.tOnEV08 = false;
   ns_state.inputs["EV09"] = ns_blankInput();
   ns_state.mc1OnEV09 = false; ns_state.mc2OnEV09 = false; ns_state.runHoldEV09 = false;
-  ns_state.frStateEV09 = false;
   ns_state.tGateEV09 = false; ns_state.tElapsedEV09 = 0; ns_state.tOnEV09 = false;
   ns_updateUI();
 }
@@ -11055,21 +11057,19 @@ function ns_updateUI() {
   ns_state.runHoldEV09 = tCoilEV09;
   ns_state.tGateEV09 = tCoilEV09;
   if (!ns_state.tGateEV09) { ns_state.tElapsedEV09 = 0; ns_state.tOnEV09 = false; }
-  // T의 한시a접점(▷T) 2개가 동시에 닫히는 시점에 FR 코일도 함께 여자되지만, FR 자신의
-  // b접점(◆, MC1 체인 안에 직렬)은 "직전 스캔까지의 FR 여자 상태"를 반영해 한 틱 늦게
-  // 반응한다(릴레이의 실제 동작시간을 모사). 그래서 ▷T가 닫히는 순간엔 FR 접점이 아직
-  // 닫혀 있어 MC1이 먼저 기동하고, 다음 틱에 FR 접점이 열리며 MC1이 빠지고 MC2가 이어받는다.
-  const frGateEV09 = tCoilEV09 && ns_state.tOnEV09;
-  const frStateEV09 = ns_state.frStateEV09;
-  const mc1NextEV09 = frGateEV09 && !frStateEV09 && !ns_state.mc2OnEV09;
-  const mc2NextEV09 = frGateEV09 && !mc1NextEV09;
+  // PB0 우측의 T 한시접점(MC1 체인 쪽)은 b접점이라 설정시간 전엔 닫혀 있고 경과 후 열린다.
+  // FR 코일도 같은 지점에서 분기돼 설정시간 전까지만 여자되고, FR 자신의 접점도 같은
+  // 조건(!tOn)으로 닫혀 있어 MC1을 설정시간 동안 유지한다. 경과 후에는 이 둘이 함께 열리며
+  // MC2 쪽 한시a접점(별도 T 접점)이 닫혀 MC1→MC2로 넘어간다.
+  const frGateEV09 = tCoilEV09 && !ns_state.tOnEV09;
+  const mc1NextEV09 = frGateEV09 && !ns_state.mc2OnEV09;
+  const mc2NextEV09 = tCoilEV09 && ns_state.tOnEV09 && !mc1NextEV09;
   ns_state.mc1OnEV09 = mc1NextEV09;
   ns_state.mc2OnEV09 = mc2NextEV09;
-  ns_state.frStateEV09 = frGateEV09;
   const rlEV09 = mc1NextEV09;
   const glEV09 = mc2NextEV09;
   const ylEV09 = pwrEV09 && !!inEV09.eocr;
-  const sEV09 = { pwr: pwrEV09, ctrl: ctrlEV09, mergeRaw: mergeRawEV09, eocr: inEV09.eocr, pb0: inEV09.pb0, pb1: inEV09.pb1, yl: ylEV09, tCoil: tCoilEV09, tOn: ns_state.tOnEV09, mc1: mc1NextEV09, mc2: mc2NextEV09, rl: rlEV09, gl: glEV09, frOn: frGateEV09, frState: frStateEV09 };
+  const sEV09 = { pwr: pwrEV09, ctrl: ctrlEV09, mergeRaw: mergeRawEV09, eocr: inEV09.eocr, pb0: inEV09.pb0, pb1: inEV09.pb1, yl: ylEV09, tCoil: tCoilEV09, tOn: ns_state.tOnEV09, mc1: mc1NextEV09, mc2: mc2NextEV09, rl: rlEV09, gl: glEV09, frOn: frGateEV09 };
 
   const s = { pwr, ctrl, isAuto, isMan, frCoil, ylOn, bzOn, flsCoilOn, xCoil, manHold, mc1Coil, mc2Coil, f2Id, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
   const s7 = { pwr, ctrl, isAuto: isAuto7, isMan: isMan7, eocrTrip7, ylOn: ylOn7, bzOn: bzOn7, flsCoilOn: flsCoilOn7, xAuto7, xCoil: xCoil7, manualHold7, frCoil: frCoil7, mc1Coil: mc1Coil7, mc2Coil: mc2Coil7, f2Id: `ns7-w-f2`, pb0: in1.pb0, pb1: in1.pb1, eocr: in1.eocr, fls: in1.fls };
@@ -11533,7 +11533,7 @@ function ns_updateUI() {
     document.getElementById("ns-fr-prog").textContent = `(0.0s / ${frSet.toFixed(1)}s)`;
   } else if (dNum === "EV09") {
     ns_setText("ns-st-eocr", inEV09.eocr ? "트립" : "정상", inEV09.eocr);
-    ns_setText("ns-st-fr", frGateEV09 ? "ON(M2 전환)" : "OFF", frGateEV09);
+    ns_setText("ns-st-fr", frGateEV09 ? "ON(M1 유지)" : "OFF", frGateEV09);
     ns_setText("ns-st-t", ns_state.tOnEV09 ? "ON(경과·M2 전환)" : (ns_state.tGateEV09 ? `계시중(${ns_state.tElapsedEV09.toFixed(1)}s)` : "OFF"), ns_state.tGateEV09);
     ns_setText("ns-st-mc1", mc1NextEV09 ? "ON(M1 운전)" : "OFF", mc1NextEV09);
     ns_setText("ns-st-mc2", mc2NextEV09 ? "ON(M2 운전)" : "OFF", mc2NextEV09);
