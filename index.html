@@ -9867,20 +9867,20 @@ function nsControlCircuitSVGEV09(prefix, coilX) {
     <path id="${prefix}-w-t-ret" class="wire ctrl" d="M${O(340)} 795 V835"/>
     ${nsJunctionDot(O(340), 835)}
 
-    <path id="${prefix}-w-mc1chain-top" class="wire ctrl" d="M${O(510)} 535 V565"/>
-    ${nsBlockContactOnDelay(`${prefix}-c-t-delay-mc1`, O(510), 565, 605, "T")}
-    ${nsJunctionDot(O(510), 605)}
-    <path id="${prefix}-w-frcoil-branch" class="wire ctrl" d="M${O(510)} 605 H${O(680)}"/>
-    <path id="${prefix}-w-frcoil-feed" class="wire ctrl" d="M${O(680)} 605 V755"/>
+    <path id="${prefix}-w-mc1chain-top" class="wire ctrl" d="M${O(510)} 535 V560"/>
+    ${nsBlockContactOnDelay(`${prefix}-c-t-delay-mc1`, O(510), 560, 600, "T")}
+    ${nsJunctionDot(O(510), 600)}
+    <path id="${prefix}-w-frcoil-branch" class="wire ctrl" d="M${O(510)} 600 H${O(680)}"/>
+    <path id="${prefix}-w-frcoil-feed" class="wire ctrl" d="M${O(680)} 600 V755"/>
     ${nsBlockCoil(`${prefix}-coil-fr`, O(680), 775, "FR")}
     <path id="${prefix}-w-fr-ret" class="wire ctrl" d="M${O(680)} 795 V835"/>
     ${nsJunctionDot(O(680), 835)}
 
-    <path id="${prefix}-w-mc1chain-mid1" class="wire ctrl" d="M${O(510)} 605 V615"/>
-    ${nsBlockContactFR(`${prefix}-c-fr-nc`, O(510), 615, 655, "nc", "FR")}
-    <path id="${prefix}-w-mc1chain-mid2" class="wire ctrl" d="M${O(510)} 655 V665"/>
-    ${nsBlockContact(`${prefix}-c-mc2-nc`, O(510), 665, 705, "nc", "MC2")}
-    <path id="${prefix}-w-mc1-feed" class="wire ctrl" d="M${O(510)} 705 V755"/>
+    <path id="${prefix}-w-mc1chain-mid1" class="wire ctrl" d="M${O(510)} 600 V625"/>
+    ${nsBlockContactFR(`${prefix}-c-fr-nc`, O(510), 625, 665, "nc", "FR")}
+    <path id="${prefix}-w-mc1chain-mid2" class="wire ctrl" d="M${O(510)} 665 V690"/>
+    ${nsBlockContact(`${prefix}-c-mc2-nc`, O(510), 690, 730, "nc", "MC2")}
+    <path id="${prefix}-w-mc1-feed" class="wire ctrl" d="M${O(510)} 730 V755"/>
     ${nsBlockCoil(`${prefix}-coil-mc1`, O(510), 775, "MC1")}
     <path id="${prefix}-w-mc1-ret" class="wire ctrl" d="M${O(510)} 795 V835"/>
     ${nsJunctionDot(O(510), 835)}
