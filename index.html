@@ -691,6 +691,24 @@
     #main-menu .mm-visits img { position: absolute; top: 0; height: 16px; margin-left: 14.6%; transform: translateX(-50%); }
     #main-menu .mm-total { display: flex; flex: none; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; font-weight: 800; color: #475569; }
     #main-menu .mm-total img { height: 16px; }
+    #visit-admin-btn { flex: none; margin-top: 0; width: 118px; height: 71px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+    #visit-admin-btn svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    #visit-admin-btn .bz-zap path { fill: none; stroke: #f59e0b; stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 3px #fde047); animation: bz-zap .7s steps(2, jump-none) infinite; }
+    #visit-admin-btn .bz-zap path:nth-child(even) { animation-delay: -.35s; }
+    #visit-admin-btn .bz-body { animation: bz-bob 1.6s ease-in-out infinite; }
+    #visit-admin-btn:hover svg, #visit-admin-btn:active svg { filter: drop-shadow(0 0 8px #67e8f9); }
+    @keyframes bz-zap { 0% { opacity: 1; } 100% { opacity: .15; } }
+    @keyframes bz-bob { 50% { transform: translateY(-4px); } }
+    @media (prefers-reduced-motion: reduce) { #visit-admin-btn * { animation: none !important; } }
+    #visit-admin { position: fixed; inset: 0; z-index: 10001; display: flex; padding: 16px; overflow: auto; background: rgba(2,6,23,.7); }
+    #visit-admin form { margin: auto; display: flex; flex-direction: column; gap: 10px; width: min(320px, 100%); padding: 22px; border-radius: 16px; background: #fff; color: #0f172a; text-align: center; }
+    #visit-admin h2 { margin: 0; font-size: 20px; }
+    #visit-admin input { padding: 12px; border: 2px solid #cbd5e1; border-radius: 10px; font-size: 18px; text-align: center; }
+    #visit-admin p { margin: 0; min-height: 1em; font-size: 13px; font-weight: 700; color: #dc2626; }
+    #visit-admin button { padding: 11px; border: 0; border-radius: 10px; background: #2563eb; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+    #visit-admin .va-close { background: #64748b; }
+    #visit-admin dl { display: grid; grid-template-columns: 1fr auto; gap: 10px; margin: 0; text-align: left; font-weight: 800; }
+    #visit-admin dd { margin: 0; min-width: 90px; text-align: right; } #visit-admin dd img { height: 20px; }
     #main-menu .mm-mascots { position: relative; width: var(--mm-content-width); height: clamp(96px, min(19vh, 15vw), 176px); }
     #main-menu .mm-mascot { position: absolute; top: 0; width: 29.2%; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
     #main-menu .mm-mascot img { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
@@ -1051,6 +1069,17 @@
     </div>
     <button type="button" class="mm-credit" id="kkuk-press" title="꾹~ 눌러보세요"><span class="by">Made by</span><span class="who">꾹</span><i class="kkuk-gauge"></i></button>
     <div class="mm-total">총 방문 · 오늘 <img id="visit-menu-today" alt="오늘 총 방문자"> 누적 <img id="visit-menu-total" alt="누적 총 방문자"></div>
+    <button type="button" id="visit-admin-btn" aria-label="관리" title="관리"><svg viewBox="0 0 150 90" aria-hidden="true">
+<g class="bz-zap"><path d="M0 0 L14 -9 L12 -2 L27 -10 L24 -3 L40 -9" transform="translate(98,46)"/><path d="M0 0 L14 -9 L12 -2 L27 -10 L24 -3 L40 -9" transform="translate(96,58) rotate(24)"/><path d="M0 0 L14 -9 L12 -2 L27 -10 L24 -3 L40 -9" transform="translate(52,46) scale(-1,1)"/><path d="M0 0 L14 -9 L12 -2 L27 -10 L24 -3 L40 -9" transform="translate(54,58) scale(-1,1) rotate(24)"/></g>
+<g class="bz-body">
+<path d="M75 4 C57 4 46 17 46 33 C46 44 53 50 59 58 L91 58 C97 50 104 44 104 33 C104 17 93 4 75 4 Z" fill="#a5f3fc" stroke="#0e7490" stroke-width="3"/>
+<path d="M55 24 C58 15 65 11 72 11" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<circle cx="65" cy="34" r="5" fill="#0f172a"/><circle cx="85" cy="34" r="5" fill="#0f172a"/><circle cx="67" cy="32" r="1.8" fill="#fff"/><circle cx="87" cy="32" r="1.8" fill="#fff"/>
+<path d="M67 44 Q75 53 83 44 Z" fill="#be185d" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+<rect x="60" y="58" width="30" height="18" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="2.5"/><path d="M60 64 H90 M60 70 H90" stroke="#475569" stroke-width="2.5"/>
+<path d="M50 40 Q40 48 50 49 M100 40 Q110 48 100 49" fill="none" stroke="#0e7490" stroke-width="4" stroke-linecap="round"/>
+<path d="M67 76 v8 h-7 M83 76 v8 h7" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g></svg></button>
     <div class="mm-msg" id="mmMsg"></div>
   </div>
   <div id="ev-shock-overlay"><img id="ev-shock-img" src="" alt="전원 투입"></div>

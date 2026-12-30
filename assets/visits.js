@@ -61,5 +61,38 @@
     img("examTypeSelect")?.addEventListener("change", e => pick(e.target.value));
     window.addEventListener("pageshow", () => Object.keys(EXAMS).forEach(refresh));
   }
-  if (mine) img("visit-badge-total")?.parentElement.insertAdjacentHTML("afterend", '<span style="font-size:11px;opacity:.7;">내 기기 · 집계 제외</span>');
+
+  // 방문자 수는 화면에 보이지 않게 두고(세는 것은 그대로), 메인 화면의 톱니바퀴에서 비밀번호를 넣어야 보여준다.
+  const hide = el => { if (el) el.style.display = "none"; };
+  ["visit-badge-exam", "visit-badge-today", "visit-badge-total"].forEach(id => hide(img(id)?.parentElement));
+  hide(img("visit-rail-exam")?.closest("div"));
+  hide(document.querySelector("#main-menu .mm-visits"));
+  hide(document.querySelector("#main-menu .mm-total"));
+
+  // 비밀번호 확인용 값(SHA-256). 화면을 가리는 수준의 잠금이며 강한 보안은 아니다.
+  const PASS = "4334efbdc5e026d5b30d838a0792f0aa2feb9876e633da9473c295d37083dc57";
+  const sha = async text => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, "0")).join("");
+  function openAdmin() {
+    if (img("visit-admin")) return;
+    const box = document.createElement("div");
+    box.id = "visit-admin";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    box.innerHTML = `<form><h2>⚙ 관리</h2><input type="password" placeholder="비밀번호" autocomplete="off" aria-label="비밀번호">
+      <p role="alert"></p><button type="submit">확인</button><button type="button" class="va-close">닫기</button></form>`;
+    const form = box.querySelector("form"), input = box.querySelector("input");
+    box.querySelector(".va-close").addEventListener("click", () => box.remove());
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (await sha(input.value) !== PASS) { form.querySelector("p").textContent = "비밀번호가 맞지 않습니다."; input.select(); return; }
+      const rows = [["오늘 총 방문", day], ["누적 총 방문", "total"], ...Object.entries(EXAMS).map(([k, name]) => [name, `exam-${k}`])];
+      form.innerHTML = `<h2>📊 방문자 수</h2><dl>${rows.map(([name]) => `<dt>${name}</dt><dd><img alt="${name} 방문자 수"></dd>`).join("")}</dl>
+        ${mine ? "<p>이 기기는 방문 집계에서 제외됩니다.</p>" : ""}<button type="button" class="va-close">닫기</button>`;
+      form.querySelectorAll("img").forEach((el, i) => show(el, url(rows[i][1], false) + `&t=${Date.now()}`));
+      form.querySelector(".va-close").addEventListener("click", () => box.remove());
+    });
+    document.body.appendChild(box);
+    input.focus();
+  }
+  img("visit-admin-btn")?.addEventListener("click", openAdmin);
 })();
