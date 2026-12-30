@@ -958,6 +958,42 @@
     }
     #appTitle { cursor: pointer; }
     #pt-wl.on-wl .pt-dot { background: #fff; box-shadow: 0 0 10px 4px #e2e8f0; }
+    /* 핸드폰(폴드 접은 화면·가로로 눕힌 폰 포함): 작업 시간·내부회로도·파일 버튼을 숨기고 제어판을 맨 위에 둔다. */
+    @media (max-width: 600px), (max-height: 500px) and (max-width: 960px) {
+      body > header { padding: 5px 8px; gap: 5px; }
+      body > header .title { display: none; }
+      body > header .header-left { order: -3; flex: 1 1 0; min-width: 0; }
+      body > header select#drawingSelect { min-width: 0; max-width: 100%; font-size: 13px; padding: 5px 6px; }
+      body > header > #sim-tools { order: -2; flex-wrap: nowrap; }
+      body > header .to-menu { order: -1; margin-left: 0; }
+      body > header :is(.sheet-btn, .to-menu) { padding: 6px 8px; font-size: 12px; white-space: nowrap; }
+      body > header .sheet-tabs { order: 0; flex-basis: 100%; flex-wrap: nowrap; gap: 4px; margin: 0; }
+      body > header .sheet-tabs .sheet-btn { flex: 1; padding: 6px 2px; }
+      body > header > #wire-tools, body > header > #saddle-tools { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+      body > header > .controls button { flex-shrink: 0; white-space: nowrap; }
+      #saveJsonBtn, #loadJsonBtn { display: none !important; }
+      .panel-timer, #side-relay-grid { display: none !important; }
+      body #sheet-panel { padding: 6px 4px 12px; }
+      body .panel-layout { flex-direction: column; justify-content: flex-start; align-items: center; gap: 8px; padding-bottom: 8px; }
+      body .panel-layout .board-stage { order: 1; width: 100%; flex: 0 0 auto !important; }
+      body .panel-layout .side-relay-col { order: 2; }
+      body .panel-layout .side-seq-col { order: 3; width: 100%; flex: 0 0 auto !important; }
+      body > footer { flex-wrap: wrap; justify-content: center; gap: 2px 8px; padding: 4px 8px; font-size: 10px; }
+      body > footer #statusText { flex: 1 0 100%; text-align: center; }
+      body > footer > span:last-child { flex-wrap: wrap !important; justify-content: center; flex: 1 0 100%; min-width: 0; gap: 3px 8px !important; }
+      #rail-screen > header { gap: 5px; padding: 6px 8px; }
+      #rail-screen > header h1 { font-size: 14px; flex-basis: 100%; margin: 0; }
+      #rail-screen > header :is(button, select) { font-size: 12px; padding: 5px 8px; }
+      #rail-screen section { padding: 8px 4px; }
+      #rail-board .rb-bar { gap: 4px; margin-bottom: 4px; }
+      #rail-board .rb-bar button { font-size: 13px; padding: 6px 9px; }
+      #rail-board .rb-head { position: static; }
+    }
+    @media (max-height: 500px) and (max-width: 960px) {
+      body > footer { display: none; }
+      body > header { padding: 3px 8px; gap: 3px; }
+      body > header :is(.sheet-btn, .to-menu), body > header .sheet-tabs .sheet-btn, body > header > .controls button { padding-top: 3px; padding-bottom: 3px; }
+    }
 </style>
 </head>
 <body>
@@ -4180,7 +4216,9 @@ function buildRailBoard() {
   railTimers.push(setInterval(() => {
     if (st.on && !root.hidden && !document.getElementById("rail-screen").hidden) testStep();
   }, RAIL_TICK));
-  root.classList.add("fit");
+  // 핸드폰에서는 한 화면 맞춤이 너무 작아지므로 화면 폭에 가득 채워 시작한다.
+  if (matchMedia("(max-width: 600px), (max-height: 500px) and (max-width: 960px)").matches) root.querySelector('[data-act="fit"]').textContent = "🔍 전체 보기";
+  else root.classList.add("fit");
   redraw();
 }
 // 기구 배치도: 제어판 배선 화면과 같은 좌표로 그린 도면
