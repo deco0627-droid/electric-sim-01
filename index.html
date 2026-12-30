@@ -11886,9 +11886,9 @@ function ns_applyControlVisualsEV07(prefix, s) {
   ns_setClass(P("-w-rl-ret"), "live", s.rl);
   ns_setClass(P("-lamp-rl"), "on", s.rl);
 
-  ns_setClass(P("-w-fr1-top"), "live", s.mc1);
+  ns_setClass(P("-w-fr1-top"), "live", s.rl);
   ns_setClass(P("-c-fr1-no"), "closed", ns_state.frStateEV07);
-  ns_setClass(P("-w-fr1-mid"), "live", s.mc1 && ns_state.frStateEV07);
+  ns_setClass(P("-w-fr1-mid"), "live", s.frOn);
   ns_setClass(P("-w-merge2-tie"), "live", s.frOn);
 
   ns_setClass(P("-w-fr-top"), "live", s.ctrl);
@@ -12645,9 +12645,8 @@ let ns_state = {
   frGateEV06: false, frStateEV06: false, frElapsedEV06: 0, frTotalElapsedEV06: 0,
   // EV07(승강기기능사 07번) 전용 상태: 주회로는 EV06과 동일(스타-델타). 제어회로는 EOCR(nc)
   // 단독이 모선을 게이트하고, PB1∥T순시a접점 합류(runHoldEV07=자기유지)가 PB0(nc)를 거쳐
-  // T코일을 급전한다. MC1·MC2는 T의 한시b/a접점으로 갈리며(PB0가 꺼지면 자기유지가 풀려
-  // 함께 꺼짐), FR은 MC1·MC2 a접점 합류로 상시 급전되고 그 합류점을 FR 자신의 a접점으로
-  // 한번 더 거른 GL만 점멸한다(frStateEV07 토글).
+  // T코일을 급전한다. MC1·MC2는 T의 한시b/a접점으로 갈린다. FR은 MC2 a접점으로 급전되고,
+  // FR b접점이 GL을, FR a접점이 RL을 번갈아 점멸시킨다. MC1 운전 중에는 RL만 점등한다.
   mc1OnEV07: false, mc2OnEV07: false, runHoldEV07: false,
   tGateEV07: false, tElapsedEV07: 0, tOnEV07: false,
   frGateEV07: false, frStateEV07: false, frElapsedEV07: 0, frTotalElapsedEV07: 0,
@@ -13544,9 +13543,8 @@ function ns_updateUI() {
   // 모선을 게이트하고(PB0는 모선에 없음), PB1∥T순시a접점 합류(자기유지)가 PB0(nc)를 거쳐
   // T코일을 급전한다. T한시b/a접점+MC1·MC2 상호 인터록은 EV06과 동일 구조이나, 이 갈림은
   // PB0와 무관하게 합류모선에서 바로 시작한다(대신 PB0가 T코일을 끄면 자기유지 자체가
-  // 풀려 결국 MC1·MC2도 함께 꺼진다 — 안전 정지 보장). RL=MC1 a접점 직결 상시표시,
-  // FR=MC1·MC2 a접점 합류 직결 상시표시, GL=그 합류점을 FR 자신의 a접점으로 한번 더 거른
-  // 점멸 표시등(frStateEV07 토글).
+  // 풀려 결국 MC1·MC2도 함께 꺼진다 — 안전 정지 보장). RL=MC1 a접점 또는 FR a접점,
+  // FR 코일=MC2 a접점, GL=FR b접점(도면 결선 그대로, frStateEV07 토글).
   const inEV07 = ns_bucket("EV07");
   const pwrEV07 = !!inEV07.mccb;
   const ctrlEV07 = pwrEV07 && !inEV07.eocr;
@@ -13559,12 +13557,12 @@ function ns_updateUI() {
   const mc2NextEV07 = tCoilEV07 && ns_state.tOnEV07 && !mc1NextEV07;
   ns_state.mc1OnEV07 = mc1NextEV07;
   ns_state.mc2OnEV07 = mc2NextEV07;
-  const rlEV07 = mc1NextEV07;
   const ylEV07 = pwrEV07 && !!inEV07.eocr;
-  const frCoilEV07 = mc1NextEV07 || mc2NextEV07;
+  const frCoilEV07 = mc2NextEV07;
   ns_state.frGateEV07 = frCoilEV07;
   if (!ns_state.frGateEV07) { ns_state.frStateEV07 = false; ns_state.frElapsedEV07 = 0; ns_state.frTotalElapsedEV07 = 0; }
-  const glEV07 = frCoilEV07 && !ns_state.frStateEV07;
+  const glEV07 = frCoilEV07 && !ns_state.frStateEV07;                    // FR b접점
+  const rlEV07 = mc1NextEV07 || (frCoilEV07 && ns_state.frStateEV07);     // MC1 a접점, 또는 FR a접점
   const sEV07 = { pwr: pwrEV07, ctrl: ctrlEV07, eocr: inEV07.eocr, pb0: inEV07.pb0, pb1: inEV07.pb1, yl: ylEV07, tCoil: tCoilEV07, tOn: ns_state.tOnEV07, mc1: mc1NextEV07, mc2: mc2NextEV07, rl: rlEV07, gl: glEV07, frOn: frCoilEV07 };
 
   // EV08(승강기기능사 08번) 전용: 주회로는 전기기능사 주회로(두 대 독립 전동기, EOCR 공유)에
@@ -16192,7 +16190,7 @@ setInterval(() => {
     ns_state.frTotalElapsedEV06 = 0;
     dirty = true;
   }
-  // EV07(승강기기능사 07번) 전용: T 한시 타이머(스타→델타 전환) + FR 점멸(MC1·MC2 운전 표시).
+  // EV07(승강기기능사 07번) 전용: T 한시 타이머(스타→델타 전환) + FR 점멸(MC2 운전 중 RL·GL 교대 표시).
   if (ns_state.tGateEV07 && !ns_state.tOnEV07) {
     ns_state.tElapsedEV07 = Math.min(tSet, (ns_state.tElapsedEV07 || 0) + 0.1);
     dirty = true;
@@ -18057,13 +18055,11 @@ const EV_GUIDE_RUN = {
   EV04: [["MC1 GL"], ["MC2 RL", "T1·T2"]],
   EV05: [[""], ["MC1 RL", "T1"], ["MC2 GL", "T2"]],
   EV06: [["MC1 RL"], ["MC2 GL", "T"]],
-  EV07: [["MC1 RL *GL"], ["MC2 *GL", "T"]],
+  EV07: [["MC1 RL"], ["MC2 *RL *GL", "T"]],
   EV08: [["MC1 RL"], ["*MC2 *GL", "T"]],
   EV09: [["*MC1 *RL"], ["MC2 GL", "T"]],
   EV10: [["*MC1 *RL *MC2 *GL"], ["MC1 MC2 RL GL", "T"]]
 };
-// ① 동작시험(실제 배선)이 ④ 시뮬레이션과 다르게 움직이는 도면은 배선 동작을 따로 적는다.
-const EV_GUIDE_PANEL = { EV07: [["MC1 RL"], ["MC2 *RL *GL", "T"]] };
 const EV_GUIDE_TRIP = { EV01: [["YL"], ["", "T2"]], EV06: [["*YL"]] };
 const EV_OUTPUTS = ["MC1", "MC2", "RL", "GL", "YL"];
 const EV_LAMP_COLOR = { MC1: "#fbbf24", MC2: "#fbbf24", RL: "#ff1f1f", GL: "#00e04b", YL: "#ffd500" };
@@ -18075,8 +18071,8 @@ function evGuideText(spec) {
   return [[list(true, false), "여자"], [list(true, true), "여자·소자를 반복"], [list(false, false), "점등"], [list(false, true), "점멸"]]
     .filter(([names]) => names).map(([names, verb]) => names + " " + verb).join(", ") + "한다.";
 }
-function evGuideSteps(d, powerName, panel) {
-  const run = (panel && EV_GUIDE_PANEL[d]) || EV_GUIDE_RUN[d], trip = EV_GUIDE_TRIP[d] || [["YL"]];
+function evGuideSteps(d, powerName) {
+  const run = EV_GUIDE_RUN[d], trip = EV_GUIDE_TRIP[d] || [["YL"]];
   const wait = (spec, timer) => ({ spec, text: timer + " 설정시간이 지나면 " + evGuideText(spec) });
   return [
     { act: "power", spec: "", title: "초기화", text: "초기화: " + powerName + (powerName === "전원" ? "을" : "를") + " 투입한다. 표시램프는 모두 꺼져 있다." },
@@ -18092,7 +18088,7 @@ function evGuideSteps(d, powerName, panel) {
 
 // api: { d, key, powered(), tripped(), pb(k), lit(name), blinkWindow(), press(act, down), ids{act: 버튼 id}, powerName }
 function evGuide(host, api) {
-  const steps = evGuideSteps(api.d, api.powerName, api.panel);
+  const steps = evGuideSteps(api.d, api.powerName);
   host.innerHTML = `<div class="rg-head"><b>📋 동작 안내 (${api.d.replace("EV", "")}번)</b><button type="button" class="rg-reset">↺ 처음부터</button></div>
     <div class="rg-now" aria-live="polite"></div>
     <ol class="rg-list">${steps.map((s, i) => `<li><i>${i || "★"}</i><span>${s.text}</span></li>`).join("")}</ol>`;
@@ -18202,7 +18198,7 @@ function evGuideTick() {
   }
   if (panelOn && document.getElementById("sheet-panel").classList.contains("active")) {
     evGuideMount("panel", column, d, () => ({
-      d, powerName: "전원", panel: true,
+      d, powerName: "전원",
       powered: () => evPowerOn, tripped: () => ptStateEv.eocrTrip, pb: k => ptStateEv[k],
       lit: n => ptStateEv[n.toLowerCase()],
       blinkWindow: () => EV_FR_HALF * 2100,
