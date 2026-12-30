@@ -874,7 +874,8 @@
       #main-menu { justify-content: flex-start; }
     }
     #appTitle { cursor: pointer; }
-  </style>
+    #pt-wl.on-wl .pt-dot { background: #fff; box-shadow: 0 0 10px 4px #e2e8f0; }
+</style>
 </head>
 <body>
 <script src="assets/intro.js"></script>
@@ -1204,6 +1205,7 @@
           <div id="ext-bar-top" class="ext-bar" title="상단 단자대(TB5) 연결 외부 기구">
             <button id="pt-pb0" class="pt-btn pb0">PB0 정지</button>
             <button id="pt-pb1" class="pt-btn pb1">PB1 기동</button>
+            <button id="pt-pb2" class="pt-btn pb1" style="display:none">PB2 기동</button>
             <button id="pt-ss" class="pt-btn active">SS: 수동(M)</button>
             <div class="ext-bar-sep"></div>
             <button id="pt-mccb" class="pt-btn">MCCB: OFF</button>
@@ -1211,6 +1213,7 @@
             <div class="ext-bar-sep"></div>
             <span id="pt-rl" class="pt-ind"><span class="pt-dot"></span>RL</span>
             <span id="pt-gl" class="pt-ind"><span class="pt-dot"></span>GL</span>
+            <span id="pt-wl" class="pt-ind" style="display:none"><span class="pt-dot"></span>WL</span>
             <span id="pt-coils" style="font-size:10px; color:#94a3b8; margin-left:4px;"></span>
           </div>
           <svg id="board" viewBox="0 0 960 900" width="840" height="787">
@@ -1288,6 +1291,8 @@
             <span id="pt-m2" class="pt-ind"><span class="pt-dot"></span><span class="pt-spin">⚙</span> M2(U2·V2·W2)</span>
             <div class="ext-bar-sep"></div>
             <button id="pt-fls" class="pt-btn fls">FLS 수위: OFF</button>
+            <button id="pt-ls1" class="pt-btn fls" style="display:none">LS1 OFF</button>
+            <button id="pt-ls2" class="pt-btn fls" style="display:none">LS2 OFF</button>
             <div class="ext-bar-sep"></div>
             <span id="pt-m1" class="pt-ind"><span class="pt-dot"></span><span class="pt-spin">⚙</span> M1(U1·V1·W1)</span>
             <span id="pt-t-info" style="font-size:10.5px; color:#facc15; font-variant-numeric:tabular-nums; margin-left:4px;"></span>
@@ -16689,161 +16694,30 @@ updateNotReadyOverlay();
    정답 자동 채점
    ============================================================ */
 
-/* 도면 01번 정답 배선 (주회로 + 제어회로, 단자당 최대 2가닥 준수) */
-const PRESET_01_WIRES = [
-  // 주회로 L1 (갈색)
-  ["TB5_R:1B", "MCCB:1T", "L1"],
-  ["MCCB:1B", "EOCR:1", "L1"],
-  ["EOCR:1", "F:1T", "L1"],
-  ["EOCR:7", "MC1:1", "L1"],
-  ["MC1:1", "MC2:1", "L1"],
-  ["MC1:7", "TB6_R:6T", "L1"],
-  ["MC2:7", "TB6_L:6T", "L1"],
-  // 주회로 L2 (흑색)
-  ["TB5_R:2B", "MCCB:2T", "L2"],
-  ["MCCB:2B", "EOCR:2", "L2"],
-  ["EOCR:8", "MC1:2", "L2"],
-  ["MC1:2", "MC2:2", "L2"],
-  ["MC1:8", "TB6_R:7T", "L2"],
-  ["MC2:8", "TB6_L:7T", "L2"],
-  // 주회로 L3 (회색)
-  ["TB5_R:3B", "MCCB:3T", "L3"],
-  ["MCCB:3B", "EOCR:3", "L3"],
-  ["EOCR:3", "F:2T", "L3"],
-  ["EOCR:9", "MC1:3", "L3"],
-  ["MC1:3", "MC2:3", "L3"],
-  ["MC1:9", "TB6_R:8T", "L3"],
-  ["MC2:9", "TB6_L:8T", "L3"],
-  // 접지 PE (녹황색)
-  ["TB5_R:4B", "TB6_L:9T", "PE"],
-  ["TB6_L:9T", "TB6_R:9T", "PE"],
-  // 제어회로 FUSE 1차->전원 공통(L1측)
-  ["F:1B", "EOCR:6", "CTRL"],
-  ["EOCR:6", "EOCR:10", "CTRL"],
-  // EOCR 트립(5) -> FR 전원(2) 및 FR 공통(8)
-  ["EOCR:5", "FR:2", "CTRL"],
-  ["FR:2", "FR:8", "CTRL"],
-  ["FR:5", "TB6_L:1T", "CTRL"],   // FR(b) -> YL
-  ["FR:6", "TB6_L:3T", "CTRL"],   // FR(a) -> BZ
-  // EOCR 정상(4) -> SS 공통, X(1), MC1(4), MC2(4)
-  ["EOCR:4", "TB5_L:6B", "CTRL"],
-  ["TB5_L:6B", "X:1", "CTRL"],
-  ["X:1", "MC1:4", "CTRL"],
-  ["MC1:4", "MC2:4", "CTRL"],
-  // 자동(SS-A) -> FLS -> X 코일
-  ["TB5_L:7B", "FLS:5", "CTRL"],
-  ["FLS:5", "FLS:4", "CTRL"],
-  ["FLS:3", "X:2", "CTRL"],
-  // FLS 전극봉 E1, E2, E3
-  ["FLS:7", "TB6_R:1T", "CTRL"],
-  ["FLS:8", "TB6_R:2T", "CTRL"],
-  ["FLS:1", "TB6_R:3T", "CTRL"],
-  // 수동(SS-M) -> PB0 -> PB1 / 자기유지(T순시a) -> MC1, T
-  ["TB5_L:8B", "TB5_L:1B", "CTRL"],
-  ["TB5_L:2B", "TB5_L:3B", "CTRL"],
-  ["TB5_L:3B", "T:1", "CTRL"],
-  ["TB5_L:4B", "T:3", "CTRL"],
-  ["T:3", "X:8", "CTRL"],
-  ["X:8", "T:8", "CTRL"],
-  ["X:5", "T:2", "CTRL"],
-  ["X:3", "MC1:6", "CTRL"],
-  ["TB5_L:4B", "MC1:6", "CTRL"],
-  ["T:6", "MC2:6", "CTRL"],
-  // 램프 RL, GL
-  ["MC1:10", "TB5_R:6B", "CTRL"],
-  ["MC2:10", "TB5_R:8B", "CTRL"],
-  // 제어회로 공통 귀환선 (F:2B -> 모든 코일/램프 공통)
-  ["F:2B", "EOCR:12", "CTRL"],
-  ["EOCR:12", "FR:7", "CTRL"],
-  ["FR:7", "TB6_L:2T", "CTRL"],
-  ["TB6_L:2T", "TB6_L:4T", "CTRL"],
-  ["TB6_L:4T", "FLS:6", "CTRL"],
-  ["FLS:6", "T:7", "CTRL"],
-  ["T:7", "X:7", "CTRL"],
-  ["X:7", "MC1:12", "CTRL"],
-  ["MC1:12", "MC2:12", "CTRL"],
-  ["MC2:12", "TB5_R:9B", "CTRL"],
-  ["TB5_R:9B", "TB5_R:7B", "CTRL"]
-];
+/* 전기기능사 정답 배선은 화면의 시퀀스 회로도(번호 수정 포함)에서 그때그때 만든다. */
+function elecAnswerWires() {
+  const nets = evSeqNets();
+  const layout = getPanelLayout(dSel.value);
+  // 단자대는 제어판 안쪽 나사(상단은 B, 하단은 T)에 연결한다.
+  const screw = p => /^TB5_[LR]:\d+$/.test(p) ? p + "B" : /^TB6_[LR]:\d+$/.test(p) ? p + "T" : p;
+  const phase = p => {
+    let m;
+    if ((m = p.match(/^TB([56])_([LR]):(\d+)/))) {
+      const t = layout["tb" + m[1] + m[2].toLowerCase()][m[3] - 1];
+      return t === "PE" ? "PE" : /^L[123]$/.test(t) ? t : /^[UVW]\d$/.test(t) ? "L" + ("UVW".indexOf(t[0]) + 1) : null;
+    }
+    if ((m = p.match(/^MCCB:([123])/))) return "L" + m[1];
+    if ((m = p.match(/^(?:EOCR|MC\d):([123789])$/))) return "L" + ((m[1] - 1) % 6 + 1);
+    return null;
+  };
+  return evSeqPresetWires({ nets }).map(([a, b]) => {
+    const x = phase(a), y = phase(b);
+    const main = /^F:\dB$/.test(a + "") || /^F:\dB$/.test(b + "") ? null : (x && (y || /^F:\dT$/.test(b))) ? x : (y && /^F:\dT$/.test(a)) ? y : null;
+    return [screw(a), screw(b), main || "CTRL"];
+  });
+}
 
-/* 도면 02번 정답 배선 (시퀀스 회로도 기준, 단자당 최대 2가닥 준수) */
-const PRESET_02_WIRES = [
-  // 주회로 L1 (갈색)
-  ["TB5_R:1B", "MCCB:1T", "L1"],
-  ["MCCB:1B", "EOCR:1", "L1"],
-  ["EOCR:1", "F:1T", "L1"],
-  ["EOCR:7", "MC1:1", "L1"],
-  ["MC1:1", "MC2:1", "L1"],
-  ["MC1:7", "TB6_R:6T", "L1"],
-  ["MC2:7", "TB6_L:6T", "L1"],
-  // 주회로 L2 (흑색)
-  ["TB5_R:2B", "MCCB:2T", "L2"],
-  ["MCCB:2B", "EOCR:2", "L2"],
-  ["EOCR:8", "MC1:2", "L2"],
-  ["MC1:2", "MC2:2", "L2"],
-  ["MC1:8", "TB6_R:7T", "L2"],
-  ["MC2:8", "TB6_L:7T", "L2"],
-  // 주회로 L3 (회색)
-  ["TB5_R:3B", "MCCB:3T", "L3"],
-  ["MCCB:3B", "EOCR:3", "L3"],
-  ["EOCR:3", "F:2T", "L3"],
-  ["EOCR:9", "MC1:3", "L3"],
-  ["MC1:3", "MC2:3", "L3"],
-  ["MC1:9", "TB6_R:8T", "L3"],
-  ["MC2:9", "TB6_L:8T", "L3"],
-  // 접지 PE (녹황색)
-  ["TB5_R:4B", "TB6_L:9T", "PE"],
-  ["TB6_L:9T", "TB6_R:9T", "PE"],
-  // 제어회로 FUSE 1차 -> EOCR 공통(6, 10)
-  ["F:1B", "EOCR:6", "CTRL"],
-  ["EOCR:6", "EOCR:10", "CTRL"],
-  // EOCR 트립(5) -> YL, BZ
-  ["EOCR:5", "TB5_L:1B", "CTRL"],
-  ["TB5_L:1B", "TB5_L:3B", "CTRL"],
-  // EOCR 정상(4) -> SS 공통, X(1), MC1(4), MC2(4)
-  ["EOCR:4", "TB5_R:6B", "CTRL"],
-  ["TB5_R:6B", "X:1", "CTRL"],
-  ["X:1", "MC1:4", "CTRL"],
-  ["MC1:4", "MC2:4", "CTRL"],
-  // 자동(SS-A) -> FLS(5,4) -> FLS(3) -> X(2), T(2)
-  ["TB5_R:7B", "FLS:5", "CTRL"],
-  ["FLS:5", "FLS:4", "CTRL"],
-  ["FLS:3", "X:2", "CTRL"],
-  ["X:2", "T:2", "CTRL"],
-  // FLS 전극봉 E1, E2, E3
-  ["FLS:7", "TB6_R:1T", "CTRL"],
-  ["FLS:8", "TB6_R:2T", "CTRL"],
-  ["FLS:1", "TB6_R:3T", "CTRL"],
-  // 수동(SS-M) -> PB0 -> PB1 / X 자기유지 -> X(2), T(2)
-  ["TB5_R:8B", "TB6_L:1T", "CTRL"],
-  ["TB6_L:2T", "TB6_L:3T", "CTRL"],
-  ["TB6_L:3T", "X:8", "CTRL"],
-  ["T:2", "X:6", "CTRL"],
-  ["X:6", "TB6_L:4T", "CTRL"],
-  // X(a) -> T(한시 a: 8-6) -> FR(2), FR(b:5)->MC1(6), FR(a:6)->MC2(6)
-  ["X:3", "T:8", "CTRL"],
-  ["T:6", "FR:2", "CTRL"],
-  ["FR:2", "FR:8", "CTRL"],
-  ["FR:5", "MC1:6", "CTRL"],
-  ["FR:6", "MC2:6", "CTRL"],
-  // 램프 RL, GL
-  ["MC1:10", "TB5_L:6B", "CTRL"],
-  ["MC2:10", "TB5_L:8B", "CTRL"],
-  // 제어회로 공통 귀환선 (F:2B -> 모든 코일/램프 공통)
-  ["F:2B", "EOCR:12", "CTRL"],
-  ["EOCR:12", "TB5_L:2B", "CTRL"],
-  ["TB5_L:2B", "TB5_L:4B", "CTRL"],
-  ["TB5_L:4B", "FLS:6", "CTRL"],
-  ["FLS:6", "X:7", "CTRL"],
-  ["X:7", "T:7", "CTRL"],
-  ["T:7", "FR:7", "CTRL"],
-  ["FR:7", "MC1:12", "CTRL"],
-  ["MC1:12", "MC2:12", "CTRL"],
-  ["MC2:12", "TB5_L:7B", "CTRL"],
-  ["TB5_L:7B", "TB5_L:9B", "CTRL"]
-];
-
-/* 승강기기능사 EV01번 정답 배선 (주회로 + 제어회로, 단자당 최대 2가닥 준수)
+/* 도면 EV01 정답 배선
    — ④시뮬레이션 탭의 EV01 추상 회로(PB1 기동→MC1 저속→T1 3초→MC2 고속,
    EOCR 트립→T2→YL, MC1/MC2 보조접점→RL/GL)와 동일한 전기적 논리를
    실제 12핀/8핀 기구 단자 배선으로 옮긴 것이다. */
@@ -16901,18 +16775,8 @@ const PRESET_EV01_WIRES = [
 ];
 
 const ANSWER_KEYS = {
-  "01": PRESET_01_WIRES.map(([a, b]) => [a, b]),
-  "02": PRESET_02_WIRES.map(([a, b]) => [a, b]),
   "EV01": PRESET_EV01_WIRES.map(([a, b]) => [a, b])
 };
-if (DRAWINGS["01"]) {
-  DRAWINGS["01"].presetWires = PRESET_01_WIRES;
-  DRAWINGS["01"].answerKey = ANSWER_KEYS["01"];
-}
-if (DRAWINGS["02"]) {
-  DRAWINGS["02"].presetWires = PRESET_02_WIRES;
-  DRAWINGS["02"].answerKey = ANSWER_KEYS["02"];
-}
 if (DRAWINGS["EV01"]) {
   DRAWINGS["EV01"].presetWires = PRESET_EV01_WIRES;
   DRAWINGS["EV01"].answerKey = ANSWER_KEYS["EV01"];
@@ -16921,7 +16785,13 @@ if (DRAWINGS["EV01"]) {
 function loadPresetForCurrent() {
   const d = currentDrawing();
   const generated = d.startsWith("EV") && d !== "EV01";
-  const cfg = generated ? { ready: true, presetWires: evSeqPresetWires(evSeqModel()) } : DRAWINGS[d];
+  // 8핀 기구 하나로 배선할 수 없는 접점이 있는 도면은 정답을 만들지 않는다.
+  if (!d.startsWith("EV") && evSeqModel().conflicts.length) {
+    alert(`도면 ${d}번은 시퀀스도의 ${evSeqModel().conflicts.join(", ")}에 단자 번호를 정할 수 없어 정답 배선을 만들 수 없습니다.\n원본 도면 확인이 필요합니다.`);
+    return;
+  }
+  const cfg = generated ? { ready: true, presetWires: evSeqPresetWires(evSeqModel()) }
+    : !d.startsWith("EV") ? { ready: true, presetWires: elecAnswerWires() } : DRAWINGS[d];
   const label = d.startsWith("EV") ? `승강기 ${d.slice(2)}번` : `도면 ${d}번`;
   if (!cfg || !cfg.ready || !cfg.presetWires || cfg.presetWires.length === 0) {
     alert(`${label}의 정답 회로 데이터가 아직 등록되지 않았습니다.`);
@@ -16966,7 +16836,8 @@ function gradeCurrent() {
     return;
   }
 
-  const key = (cfg && cfg.answerKey && cfg.answerKey.length) ? cfg.answerKey : ANSWER_KEYS[d];
+  const key = d === "01" || d === "02" ? elecAnswerWires().map(([a, b]) => [a, b])
+    : (cfg && cfg.answerKey && cfg.answerKey.length) ? cfg.answerKey : ANSWER_KEYS[d];
   if (!key || key.length === 0) {
     title.textContent = "정답 데이터 없음";
     body.innerHTML = `01번 도면의 공식 정답 연결 목록이 아직 입력되지 않았습니다.<br><br>
@@ -17162,6 +17033,8 @@ const ptState = {
   pb0: false, pb1: false,
   x: false, fr: false, frPhase: false, frElapsed: 0,
   t: false, tDone: false, tElapsed: 0,
+  x1: false, x2: false, t1: false, t1Done: false, t1Elapsed: 0, t2: false, t2Done: false, t2Elapsed: 0,
+  pb2: false, ls1: false, ls2: false, wl: false,
   flsCoil: false, mc1: false, mc2: false,
   rl: false, gl: false, yl: false, bz: false, m1: false, m2: false
 };
@@ -17180,6 +17053,12 @@ function makeUF() {
   return { find, union, connected };
 }
 
+const PT_RELAYS = ["X", "X1", "X2"], PT_TIMERS = ["T", "T1", "T2"];
+// 시퀀스도에 그 스위치가 b접점으로 그려져 있는지
+function ptIsNc(dev) {
+  const svg = document.getElementById(dSel.value === "01" ? "ns-circuit" : `ns-circuit-${dSel.value}`);
+  return !!svg?.querySelector(`.nc-bar[id*="c-${dev.toLowerCase()}"]`);
+}
 function ptBuildGraph() {
   const uf = makeUF();
   // 1. 사용자가 실제 연결한 전선들
@@ -17205,8 +17084,10 @@ function ptBuildGraph() {
   const sw = (label, n) => stripPinsOf(dSel.value, label, n).map(p => p + "T");
   const join = (x, y) => { if (x && y) uf.union(x, y); };
   const pb0 = sw("PB0", 2), pb1 = sw("PB1", 2), ss = sw("SS", 3);
-  if (!ptState.pb0) join(pb0[0], pb0[1]); // PB0 NC
-  if (ptState.pb1) join(pb1[0], pb1[1]);  // PB1 NO
+  // 누름(감지) 상태와 접점 종류(a/b)에 따라 통전
+  [["pb0", pb0], ["pb1", pb1], ["pb2", sw("PB2", 2)], ["ls1", sw("LS1", 2)], ["ls2", sw("LS2", 2)]].forEach(([k, p]) => {
+    if (ptState[k] !== (k === "pb0" || ptIsNc(k))) join(p[0], p[1]);
+  });
   if (ptState.ssMode === "auto") join(ss[0], ss[1]);   // SS-A
   if (ptState.ssMode === "manual") join(ss[0], ss[2]); // SS-M
 
@@ -17218,17 +17099,23 @@ function ptBuildGraph() {
   if (!ptState.eocrTrip) uf.union("EOCR:4", "EOCR:10");
   else uf.union("EOCR:5", "EOCR:10");
 
-  // 7. 릴레이 X (8핀: 2-7 코일, 1공통(3a/4b), 8공통(6a/5b))
-  if (ptState.x) { uf.union("X:1", "X:3"); uf.union("X:8", "X:6"); }
-  else { uf.union("X:1", "X:4"); uf.union("X:8", "X:5"); }
+  // 7. 릴레이 X·X1·X2 (8핀: 2-7 코일, 1공통(3a/4b), 8공통(6a/5b))
+  PT_RELAYS.forEach(n => {
+    const on = ptState[n.toLowerCase()];
+    uf.union(`${n}:1`, `${n}:${on ? 3 : 4}`);
+    uf.union(`${n}:8`, `${n}:${on ? 6 : 5}`);
+  });
 
   // 8. FR (8핀 플리커: frPhase가 true면 전환)
   if (ptState.fr && ptState.frPhase) { uf.union("FR:1", "FR:3"); uf.union("FR:8", "FR:6"); }
   else { uf.union("FR:1", "FR:4"); uf.union("FR:8", "FR:5"); }
 
-  // 9. 타이머 T (8핀: 순시 1-3a/4b, 한시 8-6a/5b)
-  if (ptState.t) uf.union("T:1", "T:3"); else uf.union("T:1", "T:4");
-  if (ptState.t && ptState.tDone) uf.union("T:8", "T:6"); else uf.union("T:8", "T:5");
+  // 9. 타이머 T·T1·T2 (8핀: 순시 1-3a/4b, 한시 8-6a/5b)
+  PT_TIMERS.forEach(n => {
+    const k = n.toLowerCase();
+    uf.union(`${n}:1`, `${n}:${ptState[k] ? 3 : 4}`);
+    uf.union(`${n}:8`, `${n}:${ptState[k] && ptState[k + "Done"] ? 6 : 5}`);
+  });
 
   // 10. FLS (8핀: 코일 5-6, 접점 4-3 NO / 4-2 NC)
   if (ptState.flsCoil && ptState.flsWater) uf.union("FLS:4", "FLS:3");
@@ -17270,20 +17157,15 @@ function ptIsMotorOn(uf, pU, pV, pW) {
 }
 
 function ptEvaluate() {
-  for (let iter = 0; iter < 4; iter++) {
+  const coils = [["x", "X:2", "X:7"], ["x1", "X1:2", "X1:7"], ["x2", "X2:2", "X2:7"], ["fr", "FR:2", "FR:7"],
+    ["t", "T:2", "T:7"], ["t1", "T1:2", "T1:7"], ["t2", "T2:2", "T2:7"], ["flsCoil", "FLS:5", "FLS:6"],
+    ["mc1", "MC1:6", "MC1:12"], ["mc2", "MC2:6", "MC2:12"]];
+  for (let iter = 0; iter < 10; iter++) {
     const uf = ptBuildGraph();
-    const nxX = ptIsEnergized220(uf, "X:2", "X:7");
-    const nxFr = ptIsEnergized220(uf, "FR:2", "FR:7");
-    const nxT = ptIsEnergized220(uf, "T:2", "T:7");
-    const nxFls = ptIsEnergized220(uf, "FLS:5", "FLS:6");
-    const nxMc1 = ptIsEnergized220(uf, "MC1:6", "MC1:12");
-    const nxMc2 = ptIsEnergized220(uf, "MC2:6", "MC2:12");
-
-    const changed = (nxX !== ptState.x) || (nxFr !== ptState.fr) || (nxT !== ptState.t) ||
-                    (nxFls !== ptState.flsCoil) || (nxMc1 !== ptState.mc1) || (nxMc2 !== ptState.mc2);
-    ptState.x = nxX; ptState.fr = nxFr; ptState.t = nxT;
-    ptState.flsCoil = nxFls; ptState.mc1 = nxMc1; ptState.mc2 = nxMc2;
-    if (!ptState.t) { ptState.tElapsed = 0; ptState.tDone = false; }
+    const next = coils.map(([k, a, b]) => [k, ptIsEnergized220(uf, a, b)]);
+    const changed = next.some(([k, v]) => ptState[k] !== v);
+    next.forEach(([k, v]) => { ptState[k] = v; });
+    PT_TIMERS.forEach(n => { const k = n.toLowerCase(); if (!ptState[k]) { ptState[k + "Elapsed"] = 0; ptState[k + "Done"] = false; } });
     if (!ptState.fr) { ptState.frElapsed = 0; ptState.frPhase = false; }
     if (!changed) break;
   }
@@ -17294,6 +17176,7 @@ function ptEvaluate() {
   ptState.gl = lamp("GL");
   ptState.yl = lamp("YL");
   ptState.bz = lamp("BZ");
+  ptState.wl = lamp("WL");
   ptState.m2 = motor("U2");
   ptState.m1 = motor("U1");
   ptUpdateUI();
@@ -17354,13 +17237,25 @@ function ptUpdateUI() {
 
   const onList = [];
   if (ptState.x) onList.push("X");
+  if (ptState.x1) onList.push("X1");
+  if (ptState.x2) onList.push("X2");
+  if (ptState.t1) onList.push("T1");
+  if (ptState.t2) onList.push("T2");
   if (ptState.fr) onList.push("FR");
   if (ptState.t) onList.push("T");
   if (ptState.flsCoil) onList.push("FLS");
   if (ptState.mc1) onList.push("MC1");
   if (ptState.mc2) onList.push("MC2");
   document.getElementById("pt-coils").textContent = onList.length ? `여자: ${onList.join("·")}` : "여자: 없음";
-  document.getElementById("pt-t-info").textContent = ptState.t ? `T ${ptState.tElapsed.toFixed(1)}s` : "";
+  document.getElementById("pt-t-info").textContent = PT_TIMERS.filter(n => ptState[n.toLowerCase()])
+    .map(n => `${n} ${ptState[n.toLowerCase() + "Elapsed"].toFixed(1)}s`).join(" · ");
+  // 도면에 있는 기구만 보여준다.
+  const has = label => stripPinsOf(dSel.value, label, 1).length > 0;
+  [["pt-ss", "SS"], ["pt-fls", "E1"], ["pt-bz", "BZ"], ["pt-pb2", "PB2"], ["pt-ls1", "LS1"], ["pt-ls2", "LS2"], ["pt-wl", "WL"]]
+    .forEach(([id, label]) => { document.getElementById(id).style.display = has(label) ? "" : "none"; });
+  ["pb2", "ls1", "ls2"].forEach(k => document.getElementById(`pt-${k}`).classList.toggle("active", ptState[k]));
+  ["ls1", "ls2"].forEach(k => { document.getElementById(`pt-${k}`).textContent = `${k.toUpperCase()} ${ptState[k] ? "감지(ON)" : "OFF"}`; });
+  document.getElementById("pt-wl").classList.toggle("on-wl", ptState.wl);
 
   // ===== 제어판(①) 실체 기구 액션 시각화 반영 =====
   const isAct = ptState.active;
@@ -17382,14 +17277,16 @@ function ptUpdateUI() {
   setDevAnim("EOCR", ptState.eocrTrip, { ledCls: "on-red", armCls: "trip", blink: true, onText: "트립!", offText: "정상", textColor: "#fca5a5" });
   setDevAnim("MC1", ptState.mc1, { ledCls: "on-amber", onText: "여자", offText: "소자" });
   setDevAnim("MC2", ptState.mc2, { ledCls: "on-amber", onText: "여자", offText: "소자" });
-  setDevAnim("X", ptState.x, { ledCls: "on-amber", onText: "여자", offText: "소자" });
-  setDevAnim("FR", ptState.fr && ptState.frPhase, { ledCls: "on-amber", onText: "점멸", offText: ptState.fr ? "대기" : "소자" });
-  setDevAnim("T", ptState.t, {
-    ledCls: ptState.tDone ? "on-green" : "timing",
-    armCls: ptState.tDone ? "closed" : "open",
-    onText: ptState.tDone ? "완료" : `${ptState.tElapsed.toFixed(1)}s`,
-    offText: "소자",
-    textColor: ptState.tDone ? "#86efac" : "#fdba74"
+  ["X", "X1", "X2"].forEach(n => setDevAnim(n, ptState[n.toLowerCase()], { ledCls: "on-amber", onText: "여자", offText: "소자" }));
+  PT_TIMERS.forEach(n => {
+    const k = n.toLowerCase(), done = ptState[k + "Done"];
+    setDevAnim(n, ptState[k], {
+      ledCls: done ? "on-green" : "timing",
+      armCls: done ? "closed" : "open",
+      onText: done ? "완료" : `${ptState[k + "Elapsed"].toFixed(1)}s`,
+      offText: "소자",
+      textColor: done ? "#86efac" : "#fdba74"
+    });
   });
   setDevAnim("FLS", ptState.flsCoil, { ledCls: "on-blue", onText: "감지", offText: "대기", textColor: "#7dd3fc" });
   if (typeof syncExtPreviewAnims === "function") syncExtPreviewAnims();
@@ -17437,7 +17334,8 @@ document.getElementById("pt-ss").addEventListener("click", () => {
 });
 document.getElementById("pt-fls").addEventListener("click", () => { ptState.flsWater = !ptState.flsWater; ptEvaluate(); });
 
-["pb0", "pb1"].forEach(k => {
+["ls1", "ls2"].forEach(k => document.getElementById(`pt-${k}`).addEventListener("click", () => { ptState[k] = !ptState[k]; ptEvaluate(); }));
+["pb0", "pb1", "pb2"].forEach(k => {
   const b = document.getElementById(`pt-${k}`);
   const set = (v) => { ptState[k] = v; ptEvaluate(); };
   b.addEventListener("pointerdown", () => set(true));
@@ -17451,11 +17349,13 @@ setInterval(() => {
   let dirty = false;
   const tSet = parseFloat(document.getElementById("ns-tSetInput")?.value) || 3;
   const frSet = parseFloat(document.getElementById("ns-frSetInput")?.value) || 1;
-  if (ptState.t && !ptState.tDone) {
-    ptState.tElapsed = Math.min(tSet, ptState.tElapsed + 0.1);
-    if (ptState.tElapsed >= tSet) ptState.tDone = true;
+  PT_TIMERS.forEach(n => {
+    const k = n.toLowerCase();
+    if (!ptState[k] || ptState[k + "Done"]) return;
+    ptState[k + "Elapsed"] = Math.min(tSet, ptState[k + "Elapsed"] + 0.1);
+    if (ptState[k + "Elapsed"] >= tSet - 1e-9) ptState[k + "Done"] = true;
     dirty = true;
-  }
+  });
   if (ptState.fr) {
     ptState.frElapsed += 0.1;
     if (ptState.frElapsed >= frSet / 2) {
