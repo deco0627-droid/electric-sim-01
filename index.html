@@ -856,10 +856,17 @@
     #rail-sim .btn .hit { fill: transparent; }
     #rail-sim .btn:hover .hit { fill: rgba(250,204,21,.3); }
     :is(#rail-sim, #rail-board .rb-seq) .pin { font-size: 14px; font-weight: 800; fill: #64748b; }
+    #rail-resume { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(2,6,23,.78); }
+    #rail-resume .rr-card { display: flex; flex-direction: column; gap: 14px; width: min(460px, 100%); padding: 26px; border-radius: 18px; background: #fff; color: #0f172a; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+    #rail-resume h2 { margin: 0; font-size: 24px; }
+    #rail-resume p { margin: 0; font-size: 18px; font-weight: 800; color: #475569; }
+    #rail-resume button { padding: 16px; border: 0; border-radius: 12px; font-size: 22px; font-weight: 900; color: #fff; background: #2563eb; cursor: pointer; }
+    #rail-resume button[data-rr="new"] { background: #ea580c; }
+    #rail-resume small { font-size: 14px; color: #64748b; }
     #rail-board .rb-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
     @media (orientation: portrait) { #rail-board .rb-grid { grid-template-columns: minmax(0, 1fr); } }
     #rail-board .rb-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin-bottom: 8px; }
-    #rail-board .rb-bar button { padding: 7px 12px; border-radius: 7px; border: 2px solid #475569; background: #1e293b; color: #e2e8f0; font-weight: 800; font-size: 14px; cursor: pointer; }
+    #rail-board .rb-bar button { padding: 9px 14px; border-radius: 8px; border: 2px solid #475569; background: #1e293b; color: #e2e8f0; font-weight: 800; font-size: 17px; cursor: pointer; }
     #rail-board .rb-bar button.on { background: #16a34a; border-color: #86efac; color: #fff; }
     #rail-board .rb-bar button.on1 { background: #ea580c; border-color: #fdba74; }
     #rail-board .rb-bar button.on2 { background: #0891b2; border-color: #67e8f9; }
@@ -2967,9 +2974,9 @@ function railTimerSocketSvg() {
 const RAIL_DELAY = 6000;
 const RAIL_TICK = 250; // 계전기가 붙고 떨어지는 순서가 보이도록 한 단계씩 진행한다.
 const RAIL_SOCKET = {
-  "14P": { file: "socket_rail_14p.svg?v=2", w: 246, h: 386, coil: [14, 13], cols: [37, 83, 129, 175], rows: [[32, [8, 7, 6, 5]], [82, [4, 3, 2, 1]], [272, [14, 0, 0, 13]], [328, [12, 11, 10, 9]]] },
-  "8P": { file: "socket_rail_8p.svg", w: 154, h: 386, coil: [8, 7], cols: [37, 83], rows: [[32, [4, 3]], [82, [2, 1]], [272, [8, 7]], [328, [6, 5]]] },
-  "8R": { file: "socket_rail_8p_round.svg", w: 246, h: 356, coil: [7, 2], cols: [37, 83, 129, 175], rows: [[34, [6, 5, 4, 3]], [298, [7, 8, 1, 2]]] }
+  "14P": { file: "socket_rail_14p.svg?v=3", w: 246, h: 386, coil: [14, 13], cols: [37, 83, 129, 175], rows: [[32, [8, 7, 6, 5]], [82, [4, 3, 2, 1]], [272, [14, 0, 0, 13]], [328, [12, 11, 10, 9]]] },
+  "8P": { file: "socket_rail_8p.svg?v=2", w: 154, h: 386, coil: [8, 7], cols: [37, 83], rows: [[32, [4, 3]], [82, [2, 1]], [272, [8, 7]], [328, [6, 5]]] },
+  "8R": { file: "socket_rail_8p_round.svg?v=2", w: 246, h: 356, coil: [7, 2], cols: [37, 83, 129, 175], rows: [[34, [6, 5, 4, 3]], [298, [7, 8, 1, 2]]] }
 };
 
 /* ── 과제 1: 무정전 급전회로 ── */
@@ -3906,7 +3913,7 @@ function buildRailBoard() {
   const R = (x, y, w, h, fill, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
   const label = (x, y, text, size = 22, color = "#111827") =>
     `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" fill="${color}" paint-order="stroke" stroke="#fff" stroke-width="5">${text}</text>`;
-  const tag = (x, y, text) => R(x - 44, y - 18, 88, 30, "#fef3c7", 'rx="3" stroke="#a8a29e"') + `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="20" font-weight="900" fill="#111827">${text}</text>`;
+  const tag = (x, y, text) => R(x - 54, y - 24, 108, 42, "#fef3c7", 'rx="4" stroke="#a8a29e"') + `<text x="${x}" y="${y + 8}" text-anchor="middle" font-size="30" font-weight="900" fill="#111827">${text}</text>`;
   const pin = (id, x, y, duct, exit, r = 15) => {
     pins[id] = { x, y, duct, exit: [[x, y], ...exit] };
     hits += `<g class="rb-pin" data-pin="${id}"><circle cx="${x}" cy="${y}" r="${r}"/><title>${id}</title></g>`;
@@ -3936,7 +3943,7 @@ function buildRailBoard() {
       const text = n ? railPinText(type, n) : "";
       if (!n || text === String(n)) return;
       const x = ox + t.cols[i] * s, y = oy + (py === 32 ? 58 : py === 82 ? 108 : 306) * s;
-      hits += R(x - 17, y - 13, 34, 17, "#fef08a", 'rx="3" pointer-events="none"') + `<text pointer-events="none" x="${x}" y="${y + 1}" text-anchor="middle" font-size="15" font-weight="900" fill="#111827">${text}</text>`;
+      hits += R(x - 19, y - 16, 38, 24, "#fef08a", 'rx="3" pointer-events="none"') + `<text pointer-events="none" x="${x}" y="${y + 4}" text-anchor="middle" font-size="21" font-weight="900" fill="#111827">${text}</text>`;
     }));
     art += tag(ox + w / 2 - 6, oy + hh * 0.5, name);
   });
@@ -3958,7 +3965,7 @@ function buildRailBoard() {
     let order = 0;
     items.forEach(([name, file, cx, cy, r, sy, duct, lx, ly]) => {
       const k = r / 87, id = `rb-face-${name}`, lampColor = task.lamps[name];
-      art += label(lx, ly, name, 24) + `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
+      art += label(lx, ly, name, 40) + `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath>
         <g class="${lampColor ? `rb-lamp ${lampColor}` : ""}" data-face="${name}" clip-path="url(#${id})"><image href="assets/rail/${file}.jpg" x="${cx - 105 * k}" y="${cy - 127 * k}" width="${216 * k}" height="${230 * k}" preserveAspectRatio="none"/></g>`;
       if (lampColor) art += `<radialGradient id="rb-lens-${name}" cx=".42" cy=".38" r=".65"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${RAIL_GLOW[lampColor][1]}"/><stop offset="1" stop-color="${RAIL_GLOW[lampColor][0]}"/></radialGradient>
         <g class="rb-glow ${lampColor}" data-glow="${name}"><circle class="lens" cx="${cx}" cy="${cy}" r="${r * .8}" fill="url(#rb-lens-${name})"/></g>`;
@@ -3966,7 +3973,7 @@ function buildRailBoard() {
       (button ? (button[1] === "a" ? ["3", "4"] : ["1", "2"]) : ["X1", "X2"]).forEach((n, i) => {
         const x = cx + (i ? 26 : -26), off = order++ * 4;
         art += R(x - 17, sy - 17, 34, 34, "#1f2937", 'rx="4"') + `<circle cx="${x}" cy="${sy}" r="12" fill="url(#rb-steel)"/><path d="M${x - 7} ${sy} h14 M${x} ${sy - 7} v14" stroke="#334155" stroke-width="3"/>` +
-          `<text x="${x}" y="${board.ducts[duct].y > sy ? sy - 21 : sy + 34}" text-anchor="middle" font-size="18" font-weight="900" fill="#111827" paint-order="stroke" stroke="#fff" stroke-width="4">${n}</text>`;
+          `<text x="${x}" y="${board.ducts[duct].y > sy ? sy - 23 : sy + 42}" text-anchor="middle" font-size="30" font-weight="900" fill="#111827" paint-order="stroke" stroke="#fff" stroke-width="4">${n}</text>`;
         // side가 있으면 상자 밖으로 나와 [x, y] 통로를 거쳐 덕트로 간다.
         pin(`${name}:${n}`, x, sy, duct, side ? [[x, side[1] + off], [side[0] + off, side[1] + off]] : [], 18);
       });
@@ -3982,7 +3989,7 @@ function buildRailBoard() {
     for (let i = 1; i <= 10; i++) {
       const y = oy + (93 + 51.35 * (i - 1)) * k;
       const xl = ox + w - 156 * k, xr = ox + w - 49 * k;
-      art += `<text x="${ox + w / 2}" y="${y + 6}" text-anchor="middle" font-size="17" font-weight="900" fill="${i <= 5 ? "#c2410c" : "#1d4ed8"}">${i}</text>`;
+      art += `<text x="${ox + w / 2}" y="${y + 8}" text-anchor="middle" font-size="24" font-weight="900" fill="${i <= 5 ? "#c2410c" : "#1d4ed8"}">${i}</text>`;
       pin(`TB${tb}:${i}L`, xl, y, duct, [[exitX, y]], 15);
       pin(`TB${tb}:${i}R`, xr, y, duct, [[exitX, y]], 15);
     }
@@ -4240,6 +4247,31 @@ function buildRailTask() {
 function openRailScreen() {
   buildRailTask();
   document.getElementById("rail-screen").hidden = false;
+  railAskResume();
+}
+// 태블릿을 돌려 쓰므로, 저장된 작업이 있으면 이어서 할지 새로 시작할지 묻는다.
+function railAskResume() {
+  const has = key => { const v = localStorage.getItem(key); return !!v && v !== "[]" && v !== "{}"; };
+  const keys = RAIL_TASKS.flatMap(t => [t.store, railPinStore(t)]);
+  const saved = RAIL_TASKS.filter(t => has(t.store) || has(railPinStore(t))).map(t => t.name);
+  if (!saved.length || document.getElementById("rail-resume")) return;
+  const box = document.createElement("div");
+  box.id = "rail-resume";
+  box.setAttribute("role", "dialog");
+  box.setAttribute("aria-modal", "true");
+  box.innerHTML = `<div class="rr-card"><h2>이전에 하던 배선이 있습니다</h2><p>${saved.join("<br>")}</p>
+    <button type="button" data-rr="keep">▶ 이어서 하기</button><button type="button" data-rr="new">🆕 새로 시작</button>
+    <small>새로 시작하면 저장된 배선과 수정한 단자 번호가 모두 지워집니다.</small></div>`;
+  box.addEventListener("click", e => {
+    const act = e.target.closest("[data-rr]")?.dataset.rr;
+    if (!act) return;
+    if (act === "new") {
+      [...keys, "rail_pin_style"].forEach(k => localStorage.removeItem(k));
+      railRebuild();
+    }
+    box.remove();
+  });
+  document.getElementById("rail-screen").appendChild(box);
 }
 // 과제를 바꾸면 타이머를 멈추고 화면을 비운 뒤 새로 그린다.
 const railSelect = document.getElementById("rail-task");
