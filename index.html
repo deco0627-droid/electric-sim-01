@@ -7704,6 +7704,7 @@ function cedSeedFor6(prefix, coilX) {
     attach(`${prefix}-w-t-hold-bot`, `M${O(498)} 339 V358 H${O(430)}`, [{ si: 0, pi: 0, uid: THOLD, pin: "bottom" }]),
     attach(`${prefix}-w-pb1-bot`, `M${O(430)} 339 V358`, [{ si: 0, pi: 0, uid: PB1, pin: "bottom" }]),
     { uid: `${prefix}-w-merge-bus`, d: `M${O(430)} 358 H${O(570)}` },
+    { uid: `${prefix}-w-x-feedback`, d: `M${O(570)} 358 H${O(610)} V220 H${O(650)}` },
     attach(`${prefix}-w-x-label-top`, `M${O(430)} 358 V376`, [{ si: 0, pi: 1, uid: XL, pin: "top" }]),
     attach(`${prefix}-w-x-label-bot`, `M${O(430)} 424 V435`, [{ si: 0, pi: 0, uid: XL, pin: "bottom" }, { si: 0, pi: 1, uid: TC, pin: "top" }]),
     attach(`${prefix}-w-t-ret`, `M${O(430)} 475 V515`, [{ si: 0, pi: 0, uid: TC, pin: "bottom" }]),
@@ -10737,6 +10738,8 @@ function nsControlCircuitSVG6(prefix, coilX) {
 
     <path id="${prefix}-w-merge-bus" class="wire ctrl" d="M${O(430)} 358 H${O(570)}"/>
     ${nsJunctionDot(O(430), 358)}
+    <path id="${prefix}-w-x-feedback" class="wire ctrl" d="M${O(570)} 358 H${O(610)} V220 H${O(650)}"/>
+    ${nsJunctionDot(O(570), 358)}
     <path id="${prefix}-w-x-label-top" class="wire ctrl" d="M${O(430)} 358 V376"/>
     ${nsBlockContact(`${prefix}-c-x-label`, O(430), 380, 420, "nc", "X")}
     <path id="${prefix}-w-x-label-bot" class="wire ctrl" d="M${O(430)} 424 V435"/>
@@ -13321,7 +13324,8 @@ function ns_updateUI() {
     ns_state.tElapsed6 = 0;
     ns_state.tOn6 = false;
   }
-  const xCoil6 = xAuto6 || manualHold6;
+  const xCoil6 = xAuto6; // X는 자동(FLS)으로만 여자된다.
+  const gate6 = manualHold6 || xCoil6; // PB1 자기유지와 X a접점이 같은 선에서 FR·MC를 급전한다.
   const frCoil6 = ns_state.tOn6;
   ns_state.frGate6 = frCoil6;
   if (!frCoil6) {
@@ -13329,8 +13333,8 @@ function ns_updateUI() {
     ns_state.frState6 = false;
     ns_state.frTotalElapsed6 = 0;
   }
-  const mc1Coil6 = xCoil6 && !ns_state.frState6;
-  const mc2Coil6 = xCoil6 && (ns_state.frState6 || !ns_state.tOn6);
+  const mc1Coil6 = gate6 && !ns_state.frState6;
+  const mc2Coil6 = gate6 && (ns_state.frState6 || !ns_state.tOn6);
 
   // 07번 도면 전용: EOCR 보조접점이 YL/BZ를 직접 점등하고, FLS/PB1 자기유지 병합 게이트가
   // FR코일과 X코일을 동시에 병렬 급전한다(FR은 X와 함께 켜짐). FR은 플리커 릴레이라서 켜져
@@ -13998,7 +14002,7 @@ function ns_updateUI() {
   const s3 = { pwr: pwr3, ctrl: ctrl3, isAuto: isAuto3v, isMan: isMan3v, eocrTrip3, ylOn: ylOn3, bzOn: bzOn3, flsCoilOn: flsCoilOn3, xAuto3, xCoil: xCoil3, manualHold3, frCoil: frCoil3, mc1Coil: mc1Coil3, mc2Coil: mc2Coil3, f2Id, pb0: in3.pb0, pb1: in3.pb1, eocr: in3.eocr, fls: in3.fls };
   const s4 = { pwr: pwr4, ctrl: ctrl4, isAuto: isAuto4v, isMan: isMan4v, eocrTrip4, ylOn: ylOn4, bzOn: bzOn4, flsCoilOn: flsCoilOn4, xAuto4, xCoil: xCoil4, manualHold4, frCoil: frCoil4, mc1Coil: mc1Coil4, mc2Coil: mc2Coil4, f2Id, pb0: in4.pb0, pb1: in4.pb1, eocr: in4.eocr, fls: in4.fls };
   const s5 = { pwr: pwr5, ctrl: ctrl5, isAuto: isAuto5v, isMan: isMan5v, eocrTrip5, ylOn: ylOn5, bzOn: bzOn5, flsCoilOn: flsCoilOn5, xAuto5, xCoil: xCoil5, manualHold5, frCoil: frCoil5, mc1Coil: mc1Coil5, mc2Coil: mc2Coil5, f2Id, pb0: in5.pb0, pb1: in5.pb1, eocr: in5.eocr, fls: in5.fls };
-  const s6 = { pwr: pwr6, ctrl: ctrl6, isAuto: isAuto6v, isMan: isMan6v, eocrTrip6, eocrBoxOn6, ylOn: ylOn6, bzOn: bzOn6, flsCoilOn: flsCoilOn6, xAuto6, xCoil: xCoil6, manualHold6, frCoil: frCoil6, mc1Coil: mc1Coil6, mc2Coil: mc2Coil6, f2Id, pb0: in6.pb0, pb1: in6.pb1, eocr: in6.eocr, fls: in6.fls };
+  const s6 = { pwr: pwr6, ctrl: ctrl6, isAuto: isAuto6v, isMan: isMan6v, eocrTrip6, eocrBoxOn6, ylOn: ylOn6, bzOn: bzOn6, flsCoilOn: flsCoilOn6, xAuto6, xCoil: xCoil6, gate: gate6, manualHold6, frCoil: frCoil6, mc1Coil: mc1Coil6, mc2Coil: mc2Coil6, f2Id, pb0: in6.pb0, pb1: in6.pb1, eocr: in6.eocr, fls: in6.fls };
 
   if (dNum === "02") {
     ns_applyMainCircuitVisuals(prefix, s2);
@@ -14925,29 +14929,29 @@ function ns_applyControlVisuals6(prefix, s) {
   ns_setClass(P("-w-t-hold-top"), "live", s.ctrl && s.isMan && !s.pb0);
   ns_setClass(P("-w-t-hold-bot"), "live", s.manualHold6);
   ns_setClass(P("-w-pb1-bot"), "live", s.manualHold6);
-  ns_setClass(P("-w-merge-bus"), "live", s.manualHold6);
-  ns_setClass(P("-w-x-label-top"), "live", s.manualHold6);
-  ns_setClass(P("-w-x-label-bot"), "live", s.manualHold6);
+  ns_setClass(P("-w-merge-bus"), "live", s.gate);
+  ns_setClass(P("-w-x-label-top"), "live", s.gate);
+  ns_setClass(P("-w-x-label-bot"), "live", s.manualHold6 && !s.xCoil);
   ns_setClass(P("-w-t-ret"), "live", ns_state.tCoil6);
 
-  ns_setClass(P("-w-t-fr-top"), "live", s.manualHold6);
+  ns_setClass(P("-w-t-fr-top"), "live", s.gate);
   ns_setClass(P("-w-fr-coil-line"), "live", s.frCoil);
   ns_setClass(P("-w-fr-ret"), "live", s.frCoil);
 
   ns_setClass(P("-w-x-no-top"), "live", s.ctrl);
-  ns_setClass(P("-w-gate-bus"), "live", s.xCoil);
-  ns_setClass(P("-w-fr-nc-top"), "live", s.xCoil);
+  ns_setClass(P("-w-gate-bus"), "live", s.gate);
+  ns_setClass(P("-w-fr-nc-top"), "live", s.gate);
   ns_setClass(P("-w-mc1-top"), "live", s.mc1Coil);
   ns_setClass(P("-w-mc1-ret"), "live", s.mc1Coil);
   ns_setClass(P("-w-rl-top"), "live", s.mc1Coil);
   ns_setClass(P("-w-rl-ret"), "live", s.mc1Coil);
 
-  ns_setClass(P("-w-fr-no-top"), "live", s.xCoil);
+  ns_setClass(P("-w-fr-no-top"), "live", s.gate);
   ns_setClass(P("-w-mc2-top"), "live", s.mc2Coil);
   ns_setClass(P("-w-mc2-ret"), "live", s.mc2Coil);
   ns_setClass(P("-w-gl-top"), "live", s.mc2Coil);
   ns_setClass(P("-w-gl-ret"), "live", s.mc2Coil);
-  ns_setClass(P("-w-t-on2-top"), "live", s.xCoil);
+  ns_setClass(P("-w-t-on2-top"), "live", s.gate);
   ns_setClass(P("-w-t-on2-bot"), "live", s.mc2Coil);
   ns_setClass(P("-w-ret-bus"), "live", s.pwr);
 
@@ -14959,7 +14963,8 @@ function ns_applyControlVisuals6(prefix, s) {
   ns_setClass(P("-c-pb0"), "open", s.pb0);
   ns_setClass(P("-c-pb1"), "closed", s.pb1);
   ns_setClass(P("-c-t-hold"), "closed", ns_state.tCoil6);
-  ns_setClass(P("-c-x-label"), "closed", true);
+  ns_setClass(P("-c-x-label"), "open", s.xCoil);
+  ns_setClass(P("-w-x-feedback"), "live", s.gate);
   ns_setClass(P("-c-t-fr"), "closed", ns_state.tOn6);
   ns_setClass(P("-c-x-no"), "closed", s.xCoil);
   ns_setClass(P("-c-fr-nc"), "open", ns_state.frState6);
