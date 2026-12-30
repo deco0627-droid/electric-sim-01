@@ -17390,38 +17390,18 @@ setInterval(() => {
   const d = new Date();
   const todayKey = `deco0627droid-electric-sim-01-day-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const totalKey = "deco0627droid-electric-sim-01-total";
-  todayImg.src = `https://visitor-badge.laobi.icu/badge?page_id=${todayKey}`;
-  totalImg.src = `https://visitor-badge.laobi.icu/badge?page_id=${totalKey}`;
-})();
-
-/* ---------- 제작자 표시 보호 (임의 수정/삭제 시 자동 복구) ---------- */
-(function lockCreatorCredit() {
-  const _c = [47564,46304,51060,58,32,48176,50880,45000,45208,47924];
-  const _txt = () => _c.map(n => String.fromCharCode(n)).join("");
-  const _ensure = () => {
-    const t = _txt();
-    let badge = document.getElementById("__creator_lock_badge");
-    if (!badge) {
-      badge = document.createElement("div");
-      badge.id = "__creator_lock_badge";
-      badge.setAttribute("data-locked", "1");
-      badge.style.cssText = "position:fixed;right:10px;bottom:28px;font-size:11px;color:#64748b;font-weight:700;z-index:15;pointer-events:none;user-select:none;";
-      document.body.appendChild(badge);
-    }
-    if (badge.textContent !== t) badge.textContent = t;
-    if (badge.style.display === "none" || badge.style.visibility === "hidden" || badge.style.opacity === "0") {
-      badge.style.display = "block";
-      badge.style.visibility = "visible";
-      badge.style.opacity = "1";
-    }
-    // 과거 버전에서 남아있을 수 있는 중복 표시(푸터 삽입분)는 정리한다.
-    const stale = document.getElementById("__footer_credit_lock");
-    if (stale) stale.remove();
-  };
-  _ensure();
-  const obs = new MutationObserver(_ensure);
-  obs.observe(document.documentElement, { childList: true, subtree: true, attributes: true, characterData: true });
-  setInterval(_ensure, 1500);
+  // 내 기기 제외: 주소 끝에 ?me=1 을 붙여 한 번 접속하면 그 브라우저는 숫자만 읽고 올리지 않는다. (?me=0 해제)
+  let mine = false;
+  try {
+    const me = new URLSearchParams(location.search).get("me");
+    if (me === "1") localStorage.setItem("visit_owner", "1");
+    if (me === "0") localStorage.removeItem("visit_owner");
+    mine = localStorage.getItem("visit_owner") === "1";
+  } catch (e) {}
+  const q = mine ? "&query_only=true" : "";
+  todayImg.src = `https://visitor-badge.laobi.icu/badge?page_id=${todayKey}${q}`;
+  totalImg.src = `https://visitor-badge.laobi.icu/badge?page_id=${totalKey}${q}`;
+  if (mine) totalImg.parentElement.insertAdjacentHTML("afterend", '<span style="font-size:11px;opacity:.7;">내 기기 · 집계 제외</span>');
 })();
 
 /* ========================================================================
