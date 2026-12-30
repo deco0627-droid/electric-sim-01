@@ -15,7 +15,13 @@
   const mark = key => { try { sessionStorage.setItem(key, "1"); } catch (e) {} };
   const url = (id, count) => `https://visitor-badge.laobi.icu/badge?page_id=${BASE}${id}${count && !mine ? "" : "&query_only=true"}`;
   const img = id => document.getElementById(id);
-  const show = (el, src) => { if (el) el.src = src; };
+  // 외부 카운터 서비스는 요청이 몰리면 가끔 실패한다. 읽기 전용 요청만 다시 시도한다(카운트 요청은 두 번 셀 수 있어 제외).
+  const show = (el, src, tries = 0) => {
+    if (!el) return;
+    el.onerror = src.includes("query_only") && tries < 3
+      ? () => setTimeout(() => show(el, `${src}&r=${tries + 1}`, tries + 1), 1200 * (tries + 1)) : null;
+    el.src = src;
+  };
 
   // 총합: 메인 화면을 열 때마다 1회. 전자기능사는 메인을 거치지 않고 바로 들어온 경우에만 올린다.
   const countTotal = !electronics || !seen("visit_total");
@@ -38,7 +44,12 @@
     current = exam;
     const count = !seen(`visit_exam_${exam}`);
     mark(`visit_exam_${exam}`);
-    const label = img("visit-exam-name"), badge = img("visit-badge-exam");
+    const rail = exam === "railway"; // 철도 화면은 따로 떠 있어 자체 배지를 쓴다.
+    if (rail) {
+      show(img("visit-rail-today"), url(day, false) + `&t=${Date.now()}`);
+      show(img("visit-rail-total"), url("total", false) + `&t=${Date.now()}`);
+    }
+    const label = rail ? null : img("visit-exam-name"), badge = img(rail ? "visit-rail-exam" : "visit-badge-exam");
     if (label) label.textContent = EXAMS[exam];
     if (badge) { badge.onload = () => refresh(exam); show(badge, url(`exam-${exam}`, count)); }
   }
