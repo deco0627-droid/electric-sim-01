@@ -617,6 +617,12 @@
     :is(#rail-sim, #rail-board .rb-seq) .bridge { fill: none; stroke: #0f172a; stroke-width: 3; visibility: hidden; }
     :is(#rail-sim, #rail-board .rb-seq) .closed .bridge.on1 { visibility: visible; stroke: #f97316; stroke-width: 6; }
     :is(#rail-sim, #rail-board .rb-seq) .closed .bridge.on2 { visibility: visible; stroke: #06b6d4; stroke-width: 6; }
+    :is(#rail-sim, #rail-board .rb-seq) .ct-bar { fill: none; stroke: #0f172a; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s, stroke .2s; }
+    :is(#rail-sim, #rail-board .rb-seq) .ct.act .ct-bar { transform: translate(var(--dx), var(--dy)); }
+    :is(#rail-sim, #rail-board .rb-seq) .ct.a.act .ct-bar { stroke: #ef4444; }
+    :is(#rail-sim, #rail-board .rb-seq) .ct.b.act .ct-bar { stroke: #94a3b8; }
+    :is(#rail-sim, #rail-board .rb-seq) .ct.on1 .body { stroke: #f97316; stroke-width: 4; }
+    :is(#rail-sim, #rail-board .rb-seq) .ct.on2 .body { stroke: #0891b2; stroke-width: 4; }
     :is(#rail-sim, #rail-board .rb-seq) .body { fill: #fff; stroke: #0f172a; stroke-width: 2.5; }
     :is(#rail-sim, #rail-board .rb-seq) .coil.on1 .body { fill: #ffedd5; stroke: #f97316; stroke-width: 4; }
     :is(#rail-sim, #rail-board .rb-seq) .coil.on2 .body { fill: #cffafe; stroke: #0891b2; stroke-width: 4; }
@@ -3060,88 +3066,94 @@ const RAIL_TASK_EXTEND = {
     : s.T2 ? "1계 정전 — T2 6초 뒤 2계에서 연장 급전합니다."
     : s.T1 ? "2계 정전 — T1 6초 뒤 1계에서 연장 급전합니다."
     : "정전 상태 — S1 또는 S3을 누르세요.",
-  seq: { width: 1630, height: 720, timers: { T1: [668, 492], T2: [1026, 492] } },
-  draw({ W, c, P, contact, button, vcontact, vbutton, rcoil, tcoil, lamp, terminal, dot }) {
+  seq: { width: 1760, height: 700, timers: { T1: [722, 488], T2: [1032, 488] } },
+  draw({ W, c, P, bar, barButton, rcoil, tcoil, lamp, terminal, label, dot }) {
     const k = name => () => P()[name] || 0;                  // 값이 곧 전원 번호인 길
     const A = k("A"), B = k("B"), ext = k("ext");
     const n1 = c("n1", 1), n2 = c("n2", 2);
     const on = (flag, supply) => () => P()[flag] ? supply() : 0;
-    terminal(40, 110, "B", 1); terminal(1590, 110, "B", 2); terminal(40, 660, "C", 1); terminal(1590, 660, "C", 2);
-    // 1계: S2 — S1/R1PR → R1, R1 → R1PR
-    const r1 = c("R1", 1), r1pr = c("R1PR", 1);
-    W("M72 110 H85", n1); W("M145 110 H285", n1); W("M285 110 H385", n1); W("M385 110 H443", () => P().dirA);
-    W("M285 110 V200", r1); W("M285 200 H185 V258", c("pr1", 1)); W("M285 200 V250", c("s1", 1));
-    W("M185 302 V360 H285", c("pr1", 1)); W("M285 310 V360", c("s1", 1)); W("M285 360 V508", r1); W("M285 576 V660", r1);
-    W("M385 110 V258", r1pr); W("M385 302 V508", r1pr); W("M385 576 V660", r1pr);
-    button(115, 110, "S2", "b", n1);
-    vcontact(185, 280, "R1PR", "a", [5, 3], c("pr1", 1)); vbutton(285, 280, "S1", "a", [3, 4], c("s1", 1));
-    vcontact(385, 280, "R1", "a", [11, 7], r1pr);
-    rcoil(285, 542, "R1", 14, 13, r1); rcoil(385, 542, "R1PR", 8, 7, r1pr);
-    // 왼쪽 구간(1계 구간)
-    W("M487 110 H545", A); W("M545 110 H625", A); W("M625 110 H685", A); W("M685 110 H733", A);
-    W("M545 110 V514", A); W("M545 570 V660", A);
-    W("M625 110 V258", on("T1", A)); W("M625 302 V506", on("T1", A)); W("M625 578 V660", on("T1", A));
-    contact(465, 110, "R1", "a", [5, 9], () => P().dirA);
-    lamp(545, 542, "L1", A);
-    vcontact(625, 280, "R2PR", "b", [6, 2], on("T1", A)); tcoil(625, 542, "T1", on("T1", A));
-    // 두 구간을 잇는 윗선
+    const dirA = () => P().dirA, dirB = () => P().dirB;
+    const r1 = c("R1", 1), r1pr = c("R1PR", 1), r2 = c("R2", 2), r2pr = c("R2PR", 2);
     const viaT2 = on("viaT2", ext), viaT1 = on("viaT1", ext);
-    W("M777 110 H833", viaT2); W("M877 110 H925", viaT2);
-    W("M685 110 V210 H733", viaT1); W("M777 210 H833", viaT1); W("M877 210 H925 V110", viaT1);
-    contact(755, 110, "R1", "b", [9, 1], viaT2); contact(855, 110, "T2", "a", [6, 8], viaT2);
-    contact(755, 210, "T1", "a", [8, 6], viaT1); contact(855, 210, "R2", "b", [1, 9], viaT1);
-    // 오른쪽 구간(2계 구간)
-    W("M925 110 H985", B); W("M985 110 H1065", B); W("M1065 110 H1123", B);
-    W("M985 110 V258", on("T2", B)); W("M985 302 V506", on("T2", B)); W("M985 578 V660", on("T2", B));
-    W("M1065 110 V514", B); W("M1065 570 V660", B);
-    contact(1145, 110, "R2", "a", [9, 5], () => P().dirB);
-    vcontact(985, 280, "R1PR", "b", [6, 2], on("T2", B)); tcoil(985, 542, "T2", on("T2", B));
-    lamp(1065, 542, "L2", B);
-    // 2계: S4 — S3/R2PR → R2, R2 → R2PR
-    const r2 = c("R2", 2), r2pr = c("R2PR", 2);
-    W("M1167 110 H1225", () => P().dirB); W("M1225 110 H1325", n2); W("M1325 110 H1480", n2); W("M1540 110 H1565", n2);
-    W("M1225 110 V258", r2pr); W("M1225 302 V508", r2pr); W("M1225 576 V660", r2pr);
-    W("M1325 110 V200", r2); W("M1325 200 H1455 V258", c("pr2", 2)); W("M1325 200 V250", c("s3", 2));
-    W("M1455 302 V360 H1325", c("pr2", 2)); W("M1325 310 V360", c("s3", 2)); W("M1325 360 V508", r2); W("M1325 576 V660", r2);
-    vcontact(1225, 280, "R2", "a", [11, 7], r2pr); vbutton(1325, 280, "S3", "a", [3, 4], c("s3", 2));
-    vcontact(1455, 280, "R2PR", "a", [5, 3], c("pr2", 2));
-    button(1510, 110, "S4", "b", n2);
-    rcoil(1225, 542, "R2PR", 8, 7, r2pr); rcoil(1325, 542, "R2", 14, 13, r2);
-    // 아랫선(귀선)
+    terminal(62, 65, "B", 1); terminal(1700, 65, "B", 2); terminal(62, 643, "C", 1); terminal(1700, 643, "C", 2);
+    // ── 윗선
+    W("M100 65 H168", n1, "t-b1"); W("M212 65 H285", n1, "t-s2"); W("M285 65 H382", n1, "t-c1"); W("M382 65 H456", dirA, "t-r1in");
+    W("M500 65 H574", A, "t-a1"); W("M574 65 H669", A, "t-a2"); W("M669 65 H743", A, "t-a3"); W("M743 65 H793", A, "t-a4");
+    W("M837 65 H890", viaT2, "t-r1b"); W("M934 65 H984", viaT2, "t-t2"); W("M984 65 H1078", B, "t-b1a"); W("M1078 65 H1152", B, "t-b2a");
+    W("M1152 65 H1226", B, "t-b3a"); W("M1270 65 H1345", dirB, "t-r2out"); W("M1345 65 H1465", n2, "t-c2"); W("M1465 65 H1564", n2, "t-s4"); W("M1608 65 H1660", n2, "t-b2in");
+    // 윗선의 아래 갈래 (T1 a — R2 b)
+    W("M743 65 V161 H793", viaT1, "m-t1"); W("M837 161 H890", viaT1, "m-mid"); W("M934 161 H984 V65", viaT1, "m-r2b");
+    bar(190, 65, "h", "b", "S2", [1, 2], "above", { button: "S2", flow: n1 });
+    bar(478, 65, "h", "a", "R1", [5, 9], "above", { flow: dirA });
+    bar(815, 65, "h", "b", "R1", [9, 1], "above", { flow: viaT2 });
+    bar(912, 65, "h", "a", "T2", [6, 8], "above", { flow: viaT2, timed: true });
+    bar(815, 161, "h", "a", "T1", [8, 6], "below", { flow: viaT1, timed: true });
+    bar(912, 161, "h", "b", "R2", [1, 9], "below", { flow: viaT1 });
+    bar(1248, 65, "h", "a", "R2", [9, 5], "above", { flow: dirB });
+    bar(1586, 65, "h", "b", "S4", [1, 2], "above", { button: "S4", flow: n2 });
+    // ── 1계: (R1PR ∥ S1) → R1, R1 → R1PR
+    W("M285 65 V161", r1, "s1-in"); W("M285 161 H212 V214", c("pr1", 1), "pr1-top"); W("M285 161 V214", c("s1", 1), "s1-top");
+    W("M212 254 V306 H285", c("pr1", 1), "pr1-bot"); W("M285 254 V306", c("s1", 1), "s1-bot"); W("M285 306 V498", r1, "r1-coil"); W("M285 558 V643", r1, "r1-ret");
+    W("M382 65 V214", r1pr, "r1a-top"); W("M382 254 V498", r1pr, "r1pr-coil"); W("M382 558 V643", r1pr, "r1pr-ret");
+    bar(212, 234, "v", "a", "R1PR", [5, 3], "left", { flow: c("pr1", 1) });
+    barButton(285, 234, "S1", [3, 4], "right", c("s1", 1));
+    bar(382, 234, "v", "a", "R1", [11, 7], "right", { flow: r1pr });
+    rcoil(285, 528, "R1", 14, 13, r1, [236, 578]); rcoil(382, 528, "R1PR", 8, 7, r1pr, [434, 578]);
+    // ── 1계 구간: L1, R2PR b → T1
+    W("M574 65 V498", A, "l1-top"); W("M574 558 V643", A, "l1-ret");
+    W("M669 65 V214", on("T1", A), "t1-top"); W("M669 254 V493", on("T1", A), "t1-mid"); W("M669 563 V643", on("T1", A), "t1-ret");
+    bar(669, 234, "v", "b", "R2PR", [6, 2], "right", { flow: on("T1", A) });
+    lamp(574, 528, "L1", A, [520, 535]); tcoil(669, 528, "T1", on("T1", A), [722, 535]);
+    // ── 2계 구간: R1PR b → T2, L2
+    W("M1078 65 V214", on("T2", B), "t2-top"); W("M1078 254 V493", on("T2", B), "t2-mid"); W("M1078 563 V643", on("T2", B), "t2-ret");
+    W("M1152 65 V498", B, "l2-top"); W("M1152 558 V643", B, "l2-ret");
+    bar(1078, 234, "v", "b", "R1PR", [6, 2], "left", { flow: on("T2", B) });
+    tcoil(1078, 528, "T2", on("T2", B), [1026, 535]); lamp(1152, 528, "L2", B, [1206, 535]);
+    // ── 2계: R2 → R2PR, (S3 ∥ R2PR) → R2
+    W("M1345 65 V214", r2pr, "r2a-top"); W("M1345 254 V498", r2pr, "r2pr-coil"); W("M1345 558 V643", r2pr, "r2pr-ret");
+    W("M1465 65 V161", r2, "s3-in"); W("M1465 161 H1537 V214", c("pr2", 2), "pr2-top"); W("M1465 161 V214", c("s3", 2), "s3-top");
+    W("M1537 254 V306 H1465", c("pr2", 2), "pr2-bot"); W("M1465 254 V306", c("s3", 2), "s3-bot"); W("M1465 306 V498", r2, "r2-coil"); W("M1465 558 V643", r2, "r2-ret");
+    bar(1345, 234, "v", "a", "R2", [11, 7], "left", { flow: r2pr });
+    barButton(1465, 234, "S3", [3, 4], "left", c("s3", 2));
+    bar(1537, 234, "v", "a", "R2PR", [5, 3], "right", { flow: c("pr2", 2) });
+    rcoil(1345, 528, "R2PR", 8, 7, r2pr, [1296, 582]); rcoil(1465, 528, "R2", 14, 13, r2, [1520, 582]);
+    // ── 아랫선(귀선)
     const c1 = () => P().R1 || P().R1PR ? 1 : P().dirA, c2 = () => P().R2 || P().R2PR ? 2 : P().dirB;
-    W("M75 660 H285", c1); W("M285 660 H385", () => P().R1PR ? 1 : P().dirA); W("M385 660 H443", () => P().dirA);
-    W("M487 660 H545", A); W("M545 660 H625", on("T1", A)); W("M625 660 H685", ext); W("M685 660 H733", viaT1);
-    W("M777 660 H833", viaT1); W("M877 660 H925", viaT1);
-    W("M685 660 V560 H733", viaT2); W("M777 560 H833", viaT2); W("M877 560 H925 V660", viaT2);
-    W("M925 660 H985", ext); W("M985 660 H1065", B); W("M1065 660 H1123", B);
-    W("M1167 660 H1225", () => P().dirB); W("M1225 660 H1325", () => P().R2PR ? 2 : P().dirB); W("M1325 660 H1565", c2);
-    contact(465, 660, "R1", "a", [6, 10], () => P().dirA); contact(1145, 660, "R2", "a", [10, 6], () => P().dirB);
-    contact(755, 560, "R1", "b", [10, 2], viaT2); contact(855, 560, "T2", "a", [3, 1], viaT2);
-    contact(755, 660, "T1", "a", [1, 3], viaT1); contact(855, 660, "R2", "b", [2, 10], viaT1);
-    [[285, 110], [385, 110], [285, 200], [285, 360], [545, 110], [625, 110], [685, 110], [925, 110], [985, 110], [1065, 110], [1225, 110], [1325, 110], [1325, 200], [1325, 360],
-      [285, 660], [385, 660], [545, 660], [625, 660], [685, 660], [925, 660], [985, 660], [1065, 660], [1225, 660], [1325, 660]].forEach(([x, y]) => dot(x, y));
+    W("M100 643 H285", c1, "b-c1"); W("M285 643 H382", () => P().R1PR ? 1 : P().dirA, "b-c1b"); W("M382 643 H456", dirA, "b-r1in");
+    W("M500 643 H574", A, "b-a1"); W("M574 643 H669", on("T1", A), "b-a2"); W("M669 643 H743", ext, "b-a3"); W("M743 643 H793", viaT1, "b-a4");
+    W("M837 643 H890", viaT1, "b-mid"); W("M934 643 H984", viaT1, "b-r2b"); W("M984 643 H1078", ext, "b-b1"); W("M1078 643 H1152", B, "b-b2"); W("M1152 643 H1226", B, "b-b3");
+    W("M1270 643 H1345", dirB, "b-r2out"); W("M1345 643 H1465", () => P().R2PR ? 2 : P().dirB, "b-c2b"); W("M1465 643 H1660", c2, "b-c2");
+    W("M743 643 V546 H793", viaT2, "u-r1b"); W("M837 546 H890", viaT2, "u-mid"); W("M934 546 H984 V643", viaT2, "u-t2");
+    bar(478, 643, "h", "a", "R1", [6, 10], "below", { flow: dirA });
+    bar(815, 546, "h", "b", "R1", [10, 2], "above", { flow: viaT2 });
+    bar(912, 546, "h", "a", "T2", [3, 1], "above", { flow: viaT2, timed: true });
+    bar(815, 643, "h", "a", "T1", [1, 3], "below", { flow: viaT1, timed: true });
+    bar(912, 643, "h", "b", "R2", [2, 10], "below", { flow: viaT1 });
+    bar(1248, 643, "h", "a", "R2", [10, 6], "below", { flow: dirB });
+    [[285, 65], [382, 65], [285, 161], [285, 306], [574, 65], [669, 65], [743, 65], [984, 65], [1078, 65], [1152, 65], [1345, 65], [1465, 65], [1465, 161], [1465, 306],
+      [285, 643], [382, 643], [574, 643], [669, 643], [743, 643], [984, 643], [1078, 643], [1152, 643], [1345, 643], [1465, 643]].forEach(([x, y]) => dot(x, y));
   },
   nets: [
-    [["@B1"], ["S2:1", "M72 110 H85"]],
-    [["@B2"], ["S4:2", "M1540 110 H1565"]],
-    [["@C1"], ["R1:13", "M75 660 H285", "M285 576 V660"], ["R1PR:7", "M285 660 H385", "M385 576 V660"], ["R1:6", "M385 660 H443"]],
-    [["@C2"], ["R2:6", "M1167 660 H1225"], ["R2PR:7", "M1225 660 H1325", "M1225 576 V660"], ["R2:13", "M1325 660 H1565", "M1325 576 V660"]],
-    [["S2:2", "M145 110 H285"], ["S1:3", "M285 110 V200", "M285 200 V250"], ["R1PR:5", "M285 200 H185 V258"], ["R1:11", "M285 110 H385", "M385 110 V258"], ["R1:5", "M385 110 H443"]],
-    [["S1:4", "M285 310 V360"], ["R1PR:3", "M185 302 V360 H285"], ["R1:14", "M285 360 V508"]],
-    [["R1:7", "M385 302 V508"], ["R1PR:8", "M385 302 V508"]],
-    [["R1:9", "M487 110 H545", "M685 110 H733"], ["L1:X1", "M545 110 V514"], ["R2PR:6", "M545 110 H625", "M625 110 V258"], ["T1:8", "M625 110 H685", "M685 110 V210 H733"]],
-    [["R2PR:2", "M625 302 V506"], ["T1:7", "M625 302 V506"]],
-    [["R1:1", "M777 110 H833"], ["T2:6", "M777 110 H833"]],
-    [["T1:6", "M777 210 H833"], ["R2:1", "M777 210 H833"]],
-    [["T2:8", "M877 110 H925", "M925 110 H985"], ["R2:9", "M877 210 H925 V110", "M1065 110 H1123"], ["L2:X1", "M1065 110 V514"], ["R1PR:6", "M985 110 H1065", "M985 110 V258"]],
-    [["R1PR:2", "M985 302 V506"], ["T2:7", "M985 302 V506"]],
-    [["R2:5", "M1167 110 H1225"], ["R2:11", "M1225 110 H1325", "M1225 110 V258"], ["S3:3", "M1325 110 V200", "M1325 200 V250"], ["R2PR:5", "M1325 200 H1455 V258"], ["S4:1", "M1325 110 H1480"]],
-    [["S3:4", "M1325 310 V360"], ["R2PR:3", "M1455 302 V360 H1325"], ["R2:14", "M1325 360 V508"]],
-    [["R2:7", "M1225 302 V508"], ["R2PR:8", "M1225 302 V508"]],
-    [["R1:10", "M487 660 H545", "M685 660 V560 H733"], ["L1:X2", "M545 570 V660"], ["T1:2", "M545 660 H625", "M625 578 V660"], ["T1:1", "M625 660 H685", "M685 660 H733"]],
-    [["R1:2", "M777 560 H833"], ["T2:3", "M777 560 H833"]],
-    [["T1:3", "M777 660 H833"], ["R2:2", "M777 660 H833"]],
-    [["T2:1", "M877 560 H925 V660"], ["R2:10", "M877 660 H925", "M1065 660 H1123"], ["L2:X2", "M1065 570 V660"], ["T2:2", "M925 660 H985", "M985 660 H1065", "M985 578 V660"]]
+    [["@B1"], ["S2:1", "t-b1"]],
+    [["@B2"], ["S4:2", "t-b2in"]],
+    [["@C1"], ["R1:13", "b-c1", "r1-ret"], ["R1PR:7", "b-c1b", "r1pr-ret"], ["R1:6", "b-r1in"]],
+    [["@C2"], ["R2:6", "b-r2out"], ["R2PR:7", "b-c2b", "r2pr-ret"], ["R2:13", "b-c2", "r2-ret"]],
+    [["S2:2", "t-s2"], ["S1:3", "s1-in", "s1-top"], ["R1PR:5", "pr1-top"], ["R1:11", "t-c1", "r1a-top"], ["R1:5", "t-r1in"]],
+    [["S1:4", "s1-bot"], ["R1PR:3", "pr1-bot"], ["R1:14", "r1-coil"]],
+    [["R1:7", "r1pr-coil"], ["R1PR:8", "r1pr-coil"]],
+    [["R1:9", "t-a1", "t-a4"], ["L1:X1", "l1-top"], ["R2PR:6", "t-a2", "t1-top"], ["T1:8", "t-a3", "m-t1"]],
+    [["R2PR:2", "t1-mid"], ["T1:7", "t1-mid"]],
+    [["R1:1", "t-r1b"], ["T2:6", "t-r1b"]],
+    [["T1:6", "m-mid"], ["R2:1", "m-mid"]],
+    [["T2:8", "t-t2", "t-b1a"], ["R2:9", "m-r2b", "t-b3a"], ["L2:X1", "l2-top"], ["R1PR:6", "t-b2a", "t2-top"]],
+    [["R1PR:2", "t2-mid"], ["T2:7", "t2-mid"]],
+    [["R2:5", "t-r2out"], ["R2:11", "t-c2", "r2a-top"], ["S3:3", "s3-in", "s3-top"], ["R2PR:5", "pr2-top"], ["S4:1", "t-s4"]],
+    [["S3:4", "s3-bot"], ["R2PR:3", "pr2-bot"], ["R2:14", "r2-coil"]],
+    [["R2:7", "r2pr-coil"], ["R2PR:8", "r2pr-coil"]],
+    [["R1:10", "b-a1", "u-r1b", "b-a4"], ["L1:X2", "l1-ret"], ["T1:2", "b-a2", "t1-ret"], ["T1:1", "b-a3", "b-a4"]],
+    [["R1:2", "u-mid"], ["T2:3", "u-mid"]],
+    [["T1:3", "b-mid"], ["R2:2", "b-mid"]],
+    [["T2:1", "u-t2", "b-r2b"], ["R2:10", "b-r2b", "b-b3"], ["L2:X2", "l2-ret"], ["T2:2", "b-b1", "b-b2", "t2-ret"]]
   ],
   board: {
     ducts: { 1: { x: 205, y: 640, w: 1360 } },
@@ -3201,7 +3213,7 @@ function buildRailSim() {
   const wires = [], parts = [];
   let svg = "";
   // 선: cond()가 1이면 1계, 2이면 2계 전류가 흐른다.
-  const W = (d, cond) => { svg += `<path class="w" data-w="${wires.length}" d="${d}"/>`; wires.push(cond); };
+  const W = (d, cond, id) => { svg += `<path class="w" data-w="${wires.length}"${id ? ` data-id="${id}"` : ""} d="${d}"/>`; wires.push(cond); };
   const T = (x, y, text, size = 19, color = "#0f172a", anchor = "middle") =>
     { svg += `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="900" fill="${color}">${text}</text>`; };
   const pin = (x, y, n) => { svg += `<text class="pin" x="${x}" y="${y}" text-anchor="middle">${n}</text>`; };
@@ -3240,50 +3252,61 @@ function buildRailSim() {
     pin(x + 75, y + 20, minus);
     parts.push({ flow });
   };
-  // 세로선의 접점: a접점은 선 왼쪽 >, b접점은 선 오른쪽 < (가로 접점을 90° 돌린 모양)
-  const vcontact = (x, y, relay, type, pins, flow) => {
-    const color = type === "a" ? "#2563eb" : "#dc2626", a = type === "a", side = a ? -1 : 1;
-    svg += `<g data-p="${parts.length}">
-      <path class="bridge" d="M${x} ${y - 20} V${y + 20}"/>
-      <path d="M${x + side * 20} ${y - 14} L${x + side * 6} ${y} L${x + side * 20} ${y + 14}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="${x}" cy="${y - 22}" r="5" class="body"/><circle cx="${x}" cy="${y + 22}" r="5" class="body"/></g>`;
-    T(x + side * 26, y + 1, relay, 18, "#0f172a", a ? "end" : "start");
-    svg += `<circle cx="${x + side * 36}" cy="${y + 17}" r="10" fill="${color}"/>`;
-    T(x + side * 36, y + 22, type, 14, "#fff");
-    pin(x - side * 14, y - 20, pins[0]);
-    pin(x - side * 14, y + 30, pins[1]);
-    const state = () => sim[task.timers.includes(relay) ? relay + "a" : relay];
-    parts.push({ closed: () => a ? state() : !state(), flow });
-  };
-  const vbutton = (x, y, name, type, pins, flow) => {
-    svg += `<g class="btn" data-p="${parts.length}" data-press="${name}"><rect class="hit" x="${x - 44}" y="${y - 36}" width="66" height="72" rx="8"/>
-      <path class="bridge" d="M${x} ${y - 26} V${y + 26}"/>
-      <path d="M${x - 16} ${y - 28} V${y + 28} M${x - 16} ${y} H${x - 32}" fill="none" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="${x}" cy="${y - 30}" r="7" class="body"/><circle cx="${x}" cy="${y + 30}" r="7" class="body"/></g>`;
-    T(x + 14, y + 6, name, 19, "#2563eb", "start");
-    pin(x + 18, y - 24, pins[0]);
-    pin(x + 18, y + 36, pins[1]);
-    parts.push({ closed: () => sim[name], flow });
-  };
   // 둥근 계전기 코일과 네모난 타이머
-  const rcoil = (x, y, name, plus, minus, flow) => {
-    svg += `<g class="coil" data-p="${parts.length}"><circle class="body" cx="${x}" cy="${y}" r="34"/></g>`;
-    T(x, y + 6, name, 18);
-    pin(x - 18, y - 38, plus);
-    pin(x - 18, y + 50, minus);
+  const rcoil = (x, y, name, plus, minus, flow, at) => {
+    svg += `<g class="coil" data-p="${parts.length}"><circle class="body" cx="${x}" cy="${y}" r="30"/></g>`;
+    label(at[0], at[1], name);
+    pin(x - 16, y - 36, plus);
+    pin(x - 16, y + 48, minus);
     parts.push({ flow });
   };
-  const tcoil = (x, y, name, flow) => {
-    svg += `<g class="coil" data-p="${parts.length}"><rect class="body" x="${x - 28}" y="${y - 36}" width="56" height="72" rx="6"/></g>`;
-    T(x, y + 7, name, 21);
+  const tcoil = (x, y, name, flow, at) => {
+    svg += `<g class="coil" data-p="${parts.length}"><rect class="body" x="${x - 25}" y="${y - 35}" width="50" height="70" rx="3"/></g>`;
+    label(at[0], at[1], name);
     pin(x - 16, y - 40, 7);
-    pin(x - 16, y + 52, 2);
+    pin(x - 16, y + 50, 2);
     parts.push({ flow });
+  };
+  const label = (x, y, text, anchor = "middle", color = "#0f172a") => T(x, y, text, 21, color, anchor);
+  // dir "h"는 가로선, "v"는 세로선. 막대는 가로선이면 a가 위·b가 아래, 세로선이면 a가 오른쪽·b가 왼쪽.
+  const bar = (x, y, dir, type, name, pins, side, { flow, button, timed } = {}) => {
+    const a = type === "a", h = dir === "h", off = h ? (a ? -13 : 4) : (a ? 11 : -4);
+    const shift = a ? (h ? [0, 9] : [-7, 0]) : (h ? [0, 9] : [-9, 0]); // 동작하면 a는 닿고 b는 떨어진다.
+    const line = h ? `M${x - 25} ${y + off} H${x + 25}` : `M${x + off} ${y - 25} V${y + 25}`;
+    let mark = "";
+    if (timed) mark = h ? `M${x - 8} ${y + off - 3} L${x} ${y + off - 14} L${x + 8} ${y + off - 3}` : "";
+    if (button) mark = `M${x} ${y + off} V${y + off + (a ? -12 : 10)}`;
+    svg += `<g class="${button ? "btn " : ""}ct ${type}" data-p="${parts.length}"${button ? ` data-press="${button}"` : ""} style="--dx:${shift[0]}px;--dy:${shift[1]}px">
+      ${button ? `<rect class="hit" x="${x - 34}" y="${y - 40}" width="68" height="66" rx="8"/>` : ""}
+      <g class="ct-bar"><path d="${line}${mark}"/></g>
+      <circle cx="${h ? x - 21 : x}" cy="${h ? y : y - 20}" r="5" class="body"/><circle cx="${h ? x + 21 : x}" cy="${h ? y : y + 20}" r="5" class="body"/></g>`;
+    const state = () => button ? sim[button] : sim[task.timers.includes(name) ? name + "a" : name];
+    parts.push({ closed: () => a ? !!state() : !state(), active: () => !!state(), flow });
+    if (h) {
+      label(x, side === "above" ? y - (timed ? 36 : 24) : y + 36, name);
+      pin(x - 30, y + 19, pins[0]);
+      pin(x + 30, y + 19, pins[1]);
+    } else {
+      label(side === "left" ? x - 22 : x + 24, y + 7, name, side === "left" ? "end" : "start");
+      pin(side === "left" ? x + 26 : x - 14, y - 22, pins[0]);
+      pin(side === "left" ? x + 26 : x - 14, y + 32, pins[1]);
+    }
+  };
+  // 세로선의 누름버튼 a접점: 막대 오른쪽에 손잡이
+  const barButton = (x, y, name, pins, side, flow) => {
+    svg += `<g class="btn ct a" data-p="${parts.length}" data-press="${name}" style="--dx:-7px;--dy:0px">
+      <rect class="hit" x="${x - 30}" y="${y - 34}" width="66" height="68" rx="8"/>
+      <g class="ct-bar"><path d="M${x + 11} ${y - 25} V${y + 25} M${x + 11} ${y} H${x + 27}"/></g>
+      <circle cx="${x}" cy="${y - 20}" r="5" class="body"/><circle cx="${x}" cy="${y + 20}" r="5" class="body"/></g>`;
+    label(side === "left" ? x - 22 : x + 34, y + 7, name, side === "left" ? "end" : "start", "#2563eb");
+    pin(x - 14, y - 22, pins[0]);
+    pin(x - 14, y + 32, pins[1]);
+    parts.push({ closed: () => sim[name], active: () => sim[name], flow });
   };
   const terminal = (x, y, letter, k) => T(x, y + 7, railSupply(letter, k), 20, supplyColor(k));
-  const lamp = (x, y, name, flow) => {
-    svg += `<g class="lamp ${task.lamps[name]}" data-p="${parts.length}"><circle class="body" cx="${x}" cy="${y}" r="28"/></g>`;
-    T(x, y + 8, name, 22);
+  const lamp = (x, y, name, flow, at) => {
+    svg += `<g class="lamp ${task.lamps[name]}" data-p="${parts.length}"><circle class="body" cx="${x}" cy="${y}" r="28"/>${at ? `<path d="M${x - 20} ${y - 20} l40 40 M${x + 20} ${y - 20} l-40 40" stroke="#0f172a" stroke-width="2.5"/>` : ""}</g>`;
+    if (at) label(at[0], at[1], name); else T(x, y + 8, name, 22);
     parts.push({ flow });
   };
   const supplyColor = k => k === 1 ? "#c2410c" : "#0e7490";
@@ -3295,7 +3318,7 @@ function buildRailSim() {
   const title = (y, text) => T(108, y, text, 14, "#64748b", "start");
   const P = () => task.paths(sim);
   const c = (name, k) => () => P()[name] ? k : 0;
-  task.draw({ W, c, P, contact, button, vcontact, vbutton, coil, rcoil, tcoil, lamp, terminal, source, sink, title, dot });
+  task.draw({ W, c, P, contact, button, bar, barButton, coil, rcoil, tcoil, lamp, terminal, label, source, sink, title, dot });
   Object.entries(task.seq.timers).forEach(([n, [x, y]]) => { svg += `<text class="rs-timer" data-timer="${n}" x="${x}" y="${y}" text-anchor="middle" font-size="15" font-weight="900" fill="#d97706"></text>`; });
 
   const powerText = `⚡ 전원 투입${dual ? " (1계+2계)" : ""}`;
@@ -3315,7 +3338,11 @@ function buildRailSim() {
     wires.forEach((cond, i) => { wireEls[i].setAttribute("class", `w ${cls(cond())}`); });
     parts.forEach((part, i) => {
       const g = partEls[i], k = part.flow ? part.flow() : 0;
-      if (part.closed) {
+      if (part.active) {
+        g.classList.toggle("act", !!part.active());
+        g.classList.remove("on1", "on2");
+        if (k && part.closed()) g.classList.add(cls(k));
+      } else if (part.closed) {
         g.classList.toggle("closed", !!part.closed());
         g.querySelector(".bridge").setAttribute("class", `bridge ${cls(k)}`);
       } else { g.classList.remove("on1", "on2"); if (k) g.classList.add(cls(k)); }
@@ -3514,7 +3541,7 @@ function buildRailBoard() {
       done += net.length - roots.size;
       net.forEach(([id, ...paths]) => {
         if (!net.some(([other]) => other !== id && uf.connected(id, other))) return;
-        paths.forEach(d => seq.querySelectorAll(`path.w[d="${d}"]`).forEach(n => n.classList.add("done")));
+        paths.forEach(d => seq.querySelectorAll(d[0] === "M" ? `path.w[d="${d}"]` : `path.w[data-id="${d}"]`).forEach(n => n.classList.add("done")));
       });
     });
     const wrong = wires.filter(w => !good(w));
