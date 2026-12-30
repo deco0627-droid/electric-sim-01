@@ -118,7 +118,7 @@
     <h3>만능기판 작업할 때</h3>
     <ul>
       <li>회로도에 안 보이는 IC 전원 핀도 반드시 연결합니다.</li>
-      <li>사선 배선 금지. 방향을 바꿀 때는 구멍 위에서 꺾고 그 구멍을 납땜합니다.</li>
+      <li>사선 배선은 감점. 방향을 바꿀 때는 구멍 위에서 꺾고 그 구멍을 납땜합니다.</li>
       <li>접속될 수 있는 부분은 0.5mm 이상 띄웁니다. 점퍼선은 되도록 만들지 않습니다.</li>
       <li>저항 색띠 방향은 통일하고, 부품은 기판 전체에 균형 있게 배치합니다.</li>
       <li>전원을 넣을 수 있게 VCC와 GND 선을 기판 밖으로 뺍니다.</li>
@@ -218,13 +218,23 @@ function fits(id, st, parts = state.parts) {
 function cells(path) {
   const out = [path[0].slice()];
   for (let i = 1; i < path.length; i++) {
-    let [c, r] = path[i - 1]; const [tc, tr] = path[i];
-    while (c !== tc || r !== tr) { c += Math.sign(tc - c); r += Math.sign(tr - r); out.push([c, r]); }
+    const [c, r] = path[i - 1], dc = path[i][0] - c, dr = path[i][1] - r;
+    let n = Math.abs(dc), m = Math.abs(dr); while (m) [n, m] = [m, n % m];
+    for (let k = 1; k <= n; k++) out.push([c + dc / n * k, r + dr / n * k]);
   }
   return out;
 }
 const edges = path => { const cs = cells(path); return cs.slice(1).map((b, i) => [hk(...cs[i]), hk(...b)].sort().join("|")); };
 const wireCells = (wires = state.wires) => new Set(wires.flatMap(w => cells(w).map(x => hk(...x))));
+
+/* 대각선 구간(감점) */
+const slants = path => path.slice(1).map((b, i) => [path[i], b]).filter(([a, b]) => a[0] !== b[0] && a[1] !== b[1]);
+const slantCount = () => state.wires.reduce((s, w) => s + slants(w).length, 0);
+/* 누른 구멍에서 선분까지의 거리(칸) */
+function segDist([x, y], [ax, ay], [bx, by]) {
+  const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(x - ax - t * dx, y - ay - t * dy);
+}
 
 /* ───── 연결 판정 ───── */
 function groups() {
@@ -369,6 +379,9 @@ function render() {
   const wires = () => state.wires.map((w, i) => {
     const colors = wireColors(res);
     return wireSVG(w, "#0f172a", 6) + wireSVG(w, colors[i], 3.5) + [w[0], w[w.length - 1]].map(([c, r]) => `<circle cx="${X(c)}" cy="${Y(r)}" r="5" fill="${colors[i]}" stroke="#0f172a"/>`).join("") + w.slice(1, -1).map(([c, r]) => `<circle cx="${X(c)}" cy="${Y(r)}" r="3.5" fill="#e2e8f0"/>`).join("");
+  }).join("") + state.wires.flatMap(slants).map(([a, b]) => {
+    const line = `x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}"`, mx = (X(a[0]) + X(b[0])) / 2, my = (Y(a[1]) + Y(b[1])) / 2;
+    return `<line ${line} stroke="#e879f9" stroke-width="4" stroke-dasharray="7 5"/><rect x="${mx - 18}" y="${my - 9}" width="36" height="18" rx="5" fill="#a21caf" stroke="#fff"/><text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">감점</text>`;
   }).join("");
   const parts = ghost => Object.keys(state.parts).map(id => partSVG(id, pinsOf(id), X, Y, ghost)).join("");
   out += solder ? parts(true) + wires() : parts(false) + `<g opacity="${mode === "place" ? .45 : .95}">${wires()}</g>`;
@@ -391,8 +404,9 @@ function wireColors(res) {
 }
 function renderSide(res) {
   const ok = res.res.filter(r => !r.missing.length && !r.wrong.length).length;
-  $("#mini").textContent = res.done ? "🎉 완성" : `연결 ${ok} / ${NETS.length}`;
-  $("#prog").textContent = res.done ? "🎉 배선 완성! ② 동작 확인으로" : `연결 ${ok} / ${NETS.length}`;
+  const bad = slantCount(), minus = bad ? ` · ⚠ 대각선 ${bad}곳 감점` : "";
+  $("#mini").textContent = (res.done ? "🎉 완성" : `연결 ${ok} / ${NETS.length}`) + minus;
+  $("#prog").textContent = (res.done ? "🎉 배선 완성! ② 동작 확인으로" : `연결 ${ok} / ${NETS.length}`) + minus;
   $("#nets").innerHTML = res.res.map(r => {
     const good = !r.missing.length && !r.wrong.length;
     let note = "";
@@ -467,7 +481,7 @@ $("#board").addEventListener("click", e => {
 });
 function eraseAt(h) {
   const k = hk(...h);
-  for (let i = state.wires.length - 1; i >= 0; i--) if (cells(state.wires[i]).some(x => hk(...x) === k)) { snapshot(); state.wires.splice(i, 1); save(); return say("전선을 지웠습니다."); }
+  for (let i = state.wires.length - 1; i >= 0; i--) if (state.wires[i].slice(1).some((b, j) => segDist(h, state.wires[i][j], b) < .45)) { snapshot(); state.wires.splice(i, 1); save(); return say("전선을 지웠습니다."); }
   const id = partAt(h);
   if (id) { snapshot(); removeWiresOf(id); delete state.parts[id]; save(); say(PARTS[id].label + " 빼냈습니다."); }
 }
@@ -479,14 +493,16 @@ function wireAt(h) {
   }
   const last = draft[draft.length - 1];
   if (k === hk(...last)) { if (draft.length > 1) draft.pop(); else draft = null; return say("한 칸 되돌렸습니다."); }
-  if (h[0] !== last[0] && h[1] !== last[1]) return say("사선 배선은 안 됩니다. 가로·세로로만 이어 주세요.", true);
   const seg = cells([last, h]).slice(1);
   if (seg.slice(0, -1).some(x => pins.has(hk(...x)))) return say("다른 핀을 지나갈 수 없습니다. 돌아가세요.", true);
   const used = new Set(state.wires.flatMap(edges).concat(draft.length > 1 ? edges(draft) : []));
   if (edges([last, h]).some(x => used.has(x))) return say("전선을 겹쳐 놓을 수 없습니다.", true);
+  const slant = h[0] !== last[0] && h[1] !== last[1];
+  if (slant && !confirm("⚠ 대각선(사선) 배선은 감점입니다.\n그래도 진행할까요?")) return say("취소했습니다. 가로·세로로 이어 주세요.");
   draft.push(h);
-  if (isEnd) { snapshot(); state.wires.push(draft); draft = null; save(); say("연결했습니다."); }
-  else say("꺾은 점입니다. 다음 구멍을 누르세요.");
+  const warn = slant ? " ⚠ 대각선 배선 — 감점" : "";
+  if (isEnd) { snapshot(); state.wires.push(draft); draft = null; save(); say("연결했습니다." + warn, slant); }
+  else say("꺾은 점입니다. 다음 구멍을 누르세요." + warn, slant);
 }
 document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
   mode = b.dataset.mode; draft = null;
