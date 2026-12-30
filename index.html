@@ -677,6 +677,7 @@
       #rail-sim .rs-body > aside, #rail-sim:not(.fit) .rs-body > aside { position: static; width: auto; height: 42vh; }
       #rail-sim .rs-body > svg { flex: 1 1 auto; }
     }
+    #rail-screen :is([data-press], [data-btn], [data-face]) { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
     #rail-sim .btn { cursor: pointer; }
     #rail-sim .btn .hit { fill: transparent; }
     #rail-sim .btn:hover .hit { fill: rgba(250,204,21,.3); }
@@ -2769,7 +2770,7 @@ const RAIL_SOCKET = {
 
 /* ── 과제 1: 무정전 급전회로 ── */
 const RAIL_TASK_FEED = {
-  guide: [["C1,C2","R Y"],["","R Y"],["S1","R G"],["C1","R Y"],["C2","R Y"]],
+  guide: [["C1,C2","R Y"],["","R Y"],["S1","R G"],["C1","R Y"],["C2","R Y",""]],
   name: "1. 무정전 급전회로",
   store: "rail_wires_v1",
   supplies: [1, 2],
@@ -3254,6 +3255,7 @@ const railInitialState = () => {
   return s;
 };
 // 동작 안내: 동작사항을 순서대로 보여 주고, 다음에 누를 스위치와 확인할 램프를 알려 준다.
+const RAIL_HOLD = 1200;     // "누르고 있으면" 동작은 이 시간 이상 눌러야 인정한다.
 const RAIL_TOGETHER = 1500; // 동시에 눌러야 하는 스위치는 이 시간 안에 모두 눌러야 한다.
 const railCombos = task => [...new Set(task.guide.flatMap(([p]) => p.split(",")).filter(g => g.includes("+")))].sort();
 function railGuide(task, host, api) {
@@ -3263,8 +3265,8 @@ function railGuide(task, host, api) {
     <div class="rg-now" aria-live="polite"></div>
     <ol class="rg-list">${rows.map((t, i) => `<li><i>${i || "★"}</i><span>${t}</span></li>`).join("")}</ol>`;
   const now = host.querySelector(".rg-now"), list = host.querySelector(".rg-list"), items = [...list.children];
-  let at, group, got, since, matched, warn, html, shown;
-  const reset = () => { at = 0; group = 0; got = new Set(); since = matched = 0; warn = ""; };
+  let at, group, got, since, matched, warn, html, shown, holdFrom, held;
+  const reset = () => { at = 0; group = 0; got = new Set(); since = matched = holdFrom = 0; held = false; warn = ""; };
   const groups = () => (task.guide[at]?.[0] || "").split(",").filter(Boolean);
   const names = () => (groups()[group] || "").split("+").filter(Boolean);
   const lampText = on => Object.keys(task.lamps).map(n =>
@@ -3275,14 +3277,22 @@ function railGuide(task, host, api) {
     const done = at >= rows.length, next = powered && !done ? names() : [];
     api.root.querySelectorAll(".rg-next").forEach(n => n.classList.remove("rg-next"));
     if (next.length) [...new Set([...next, next.join("+")])].forEach(n => api.root.querySelectorAll(`[${api.attr}="${n}"]`).forEach(el => el.classList.add("rg-next")));
-    if (got.size && t - since > RAIL_TOGETHER) { got.clear(); warn = `${next.join("와 ")}를 동시에 눌러야 합니다.`; }
+    // 먼저 누른 스위치를 계속 누르고 있으면 시간이 지나도 함께 누른 것으로 친다.
+    if (got.size && t - since > RAIL_TOGETHER && ![...got].some(api.held)) { got.clear(); warn = `${next.join("와 ")}를 동시에 눌러야 합니다.`; }
     const expect = done ? [] : task.guide[at][1].split(" ").filter(Boolean);
     const lit = Object.keys(task.lamps).filter(api.lamp);
+    const equals = list => list.length === lit.length && list.every(n => lit.includes(n));
+    // "누르고 있으면" 단계: 누른 채로 램프 상태를 확인한 뒤 손을 떼야 한다.
+    const holding = !done && task.guide[at][2] !== undefined;
+    const down = holding && groups()[0].split("+").every(api.held);
+    holdFrom = down ? holdFrom || t : 0;
+    if (down && t - holdFrom >= RAIL_HOLD && equals(task.guide[at][2].split(" ").filter(Boolean))) held = true;
+    const anyDown = task.buttons.some(([n]) => api.held(n));
+    if (holding && !held && group && !anyDown) { group = 0; warn = `${groups()[0]}을(를) 1초 넘게 누르고 있으면서 램프를 확인하세요.`; }
     // 누를 것을 다 누르고 손을 뗀 뒤 램프가 동작사항과 같으면 다음 단계로
-    const same = !done && powered && group >= groups().length && !task.buttons.some(([n]) => api.held(n)) &&
-      expect.length === lit.length && expect.every(n => lit.includes(n));
+    const same = !done && powered && group >= groups().length && !anyDown && (!holding || held) && equals(expect);
     matched = same ? matched || t : 0;
-    if (matched && t - matched >= 450) { at++; group = 0; got.clear(); matched = 0; warn = ""; return update(); }
+    if (matched && t - matched >= 450) { at++; group = 0; got.clear(); matched = 0; held = false; warn = ""; return update(); }
 
     let body;
     if (!powered) body = `<strong>전원을 투입하세요.</strong>`;
@@ -3290,10 +3300,11 @@ function railGuide(task, host, api) {
     else {
       const timer = api.timer();
       const act = next.length
-        ? `<strong>${next.join(" + ")} ${next.length > 1 ? "동시에 " : ""}누르기</strong><button type="button" class="rg-press" ${api.attr}="${next.join("+")}">👆 ${next.join(" + ")}</button>`
+        ? `<strong>${next.join(" + ")} ${next.length > 1 ? "동시에 " : ""}${holding ? "누르고 있기" : "누르기"}</strong><button type="button" class="rg-press" ${api.attr}="${next.join("+")}">👆 ${next.join(" + ")}</button>`
+        : down ? `<strong>✋ ${held ? "확인했습니다. 이제 손을 떼세요." : "계속 누르고 계세요…"}</strong><div class="rg-lamps"><span>누르는 동안</span>${lampText(task.guide[at][2].split(" ").filter(Boolean))}</div>`
         : timer ? `<strong>⏳ ${timer.name} 설정시간 기다리기 — ${timer.left.toFixed(1)}초</strong>`
         : `<strong>👀 램프 상태를 확인하세요.</strong>`;
-      body = `<small>${at ? `${at}번 동작` : "초기화"}</small>${act}<div class="rg-lamps"><span>정상 결과</span>${lampText(expect)}</div>`;
+      body = `<small>${at ? `${at}번 동작` : "초기화"}</small>${act}<div class="rg-lamps"><span>${holding ? "손을 떼면" : "정상 결과"}</span>${lampText(expect)}</div>`;
     }
     if (warn) body += `<p class="rg-warn">⚠ ${warn}</p>`;
     if (body !== html) now.innerHTML = html = body;
@@ -3316,6 +3327,41 @@ function railGuide(task, host, api) {
   host.querySelector(".rg-reset").addEventListener("click", () => { reset(); shown = -1; update(); });
   reset();
   return { press, update };
+}
+
+// 누름 버튼: 누르고 있는 동안 유지되고 손을 떼면 복귀한다. 손가락마다 따로 잡히므로 두 개를 같이 누를 수 있다.
+const RAIL_TAP = 900; // 짧게 톡 눌러도 계전기가 동작하도록 최소한 이만큼은 눌린 상태로 둔다.
+function railHold(root, namesOf, { down, up }) {
+  const since = {}, count = {}, timers = {};
+  const start = names => names.forEach(n => {
+    clearTimeout(timers[n]);
+    count[n] = (count[n] || 0) + 1;
+    since[n] = performance.now();
+    down(n);
+  });
+  const end = names => names.forEach(n => {
+    if (--count[n] > 0) return;
+    timers[n] = setTimeout(() => up(n), Math.max(0, RAIL_TAP - (performance.now() - since[n])));
+  });
+  root.addEventListener("pointerdown", e => {
+    const names = e.button ? [] : namesOf(e.target);
+    if (!names.length) return;
+    e.preventDefault();
+    try { root.setPointerCapture(e.pointerId); } catch (err) { /* 그리던 버튼이 다시 그려져도 손 뗌을 놓치지 않게 */ }
+    start(names);
+    const release = ev => {
+      if (ev.type !== "blur" && ev.pointerId !== e.pointerId) return;
+      ["pointerup", "pointercancel", "blur"].forEach(t => removeEventListener(t, release, true));
+      end(names);
+    };
+    ["pointerup", "pointercancel", "blur"].forEach(t => addEventListener(t, release, true));
+  });
+  // 키보드(Enter·Space)로 누르면 한 번 톡 누른 것으로 한다.
+  root.addEventListener("click", e => {
+    const names = e.detail ? [] : namesOf(e.target);
+    if (names.length) { start(names); end(names); }
+  });
+  root.addEventListener("contextmenu", e => { if (namesOf(e.target).length) e.preventDefault(); });
 }
 
 function buildRailSim() {
@@ -3485,19 +3531,13 @@ function buildRailSim() {
     railSocketNames().forEach(n => { sim[n] = !!p[n]; });
     task.timers.forEach(n => { sim[n + "a"] = sim[n] && now - sim[n + "since"] >= RAIL_DELAY; });
   };
-  const press = spec => { // 누름 버튼: 잠깐 눌렀다가 저절로 복귀한다. "S2+S4"는 동시에 누른다.
-    spec.split("+").forEach(name => {
-      guide.press(name);
-      sim[name] = true;
-      clearTimeout(press[name]);
-      press[name] = setTimeout(() => { sim[name] = false; paint(performance.now()); }, 900);
-    });
-    paint(performance.now());
-  };
+  railHold(root, target => target.closest("[data-press]")?.dataset.press.split("+") || [], {
+    down: n => { guide.press(n); sim[n] = true; paint(performance.now()); },
+    up: n => { sim[n] = false; paint(performance.now()); }
+  });
   root.addEventListener("click", e => {
-    const b = e.target.closest("[data-act], [data-press]");
+    const b = e.target.closest("[data-act]");
     if (!b) return;
-    if (b.dataset.press) return press(b.dataset.press);
     if (b.dataset.act === "fit") {
       b.textContent = root.classList.toggle("fit") ? "🔎 크게 보기" : "🔍 전체 보기";
       document.getElementById("rail-screen").scrollTop = 0;
@@ -3742,15 +3782,16 @@ function buildRailBoard() {
     root.querySelectorAll("[data-btn]").forEach(b => b.classList.toggle("on", b.dataset.btn.split("+").every(n => st[n])));
     guide.update();
   };
-  const press = spec => {
-    spec.split("+").forEach(name => {
-      guide.press(name);
-      st[name] = true;
-      clearTimeout(press[name]);
-      press[name] = setTimeout(() => { st[name] = false; }, 900);
-    });
-    testStep();
-  };
+  // 버튼, 안내의 노란 버튼, 컨트롤 박스의 버튼 사진 모두 같은 방식으로 누른다.
+  railHold(root, target => {
+    const t = target.closest("[data-btn], [data-face]");
+    if (!t) return [];
+    if (t.dataset.btn) return t.dataset.btn.split("+");
+    return st.on && task.buttons.some(b => b[0] === t.dataset.face) ? [t.dataset.face] : [];
+  }, {
+    down: n => { guide.press(n); st[n] = true; testStep(); },
+    up: n => { st[n] = false; testStep(); }
+  });
   const select = id => {
     selected = id;
     root.querySelectorAll(".rb-pin").forEach(n => n.classList.toggle("sel", n.dataset.pin === id));
@@ -3771,13 +3812,11 @@ function buildRailBoard() {
     return ids.slice(1).map((id, i) => [ids[i], id]);
   });
   root.addEventListener("click", e => {
-    const t = e.target.closest("[data-pin], [data-wire], [data-act], [data-btn], [data-face]");
+    const t = e.target.closest("[data-pin], [data-wire], [data-act]");
     if (!t) return;
-    const { pin: p, wire, act, btn, face: f } = t.dataset;
+    const { pin: p, wire, act } = t.dataset;
     if (p) { if (!st.on) onPin(p); return; }
     if (wire !== undefined) { wires.splice(+wire, 1); redraw(); return; }
-    if (btn) return press(btn);
-    if (f && st.on && task.buttons.some(b => b[0] === f)) return press(f);
     if (act === "fit") { // 판 전체를 한 화면에 맞추거나 다시 크게 본다.
       t.textContent = root.classList.toggle("fit") ? "🔎 크게 보기" : "🔍 전체 보기";
       document.getElementById("rail-screen").scrollTop = 0;
