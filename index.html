@@ -44,6 +44,20 @@
     #gradeBtn { background: #166534; border-color: #4ade80; font-weight: 700; }
     #gradeBtn:hover { background: #15803d; }
 
+    /* 상단 메뉴: 철도와 같은 순서(제목·도면 선택·화면 버튼·메인 화면), 종목별 도구는 아랫줄 */
+    body > header { justify-content: flex-start; gap: 6px 10px; padding: 7px 14px; }
+    body > header .header-left { gap: 14px; }
+    body > header .title { font-size: 17px; font-weight: 800; }
+    body > header select#drawingSelect { font-size: 14px; padding: 7px 10px; border: 2px solid #facc15; border-radius: 6px; min-width: 190px; }
+    body > header .sheet-tabs { flex-wrap: wrap; gap: 10px; margin-left: 14px; }
+    body > header :is(.sheet-btn, .to-menu) { padding: 7px 14px; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #e2e8f0; font-size: 13px; font-weight: 700; }
+    body > header .sheet-btn.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    body > header .to-menu { order: 2; margin-left: auto; }
+    body > header > .controls { order: 3; flex-basis: 100%; }
+    body > header > #sim-tools { order: 1; flex-basis: auto; }   /* 채점 버튼은 윗줄에 */
+    body > header > .controls button { padding: 5px 10px; font-size: 12px; }
+    @media (max-width: 900px) { body > header .title { font-size: 14px; } body > header .sheet-tabs { margin-left: 0; gap: 6px; } }
+
     main { flex: 1; position: relative; overflow: hidden; }
     #ev-shock-overlay {
       display: none; position: fixed; inset: 0; z-index: 9999;
@@ -910,7 +924,6 @@
   <header>
     <div class="header-left">
       <div class="title" id="appTitle">전기기능사 시뮬레이터</div>
-      <button type="button" class="to-menu" id="toMenu">🏠 메인 화면</button>
       <select id="examTypeSelect" title="종목 선택">
         <option value="elec">전기기능사</option>
         <option value="elevator">승강기기능사</option>
@@ -924,6 +937,7 @@
       <button class="sheet-btn" data-sheet="sheet-relay">③ 내부회로도</button>
       <button class="sheet-btn" data-sheet="sheet-sim">④ 시뮬레이션</button>
     </div>
+    <button type="button" class="to-menu" id="toMenu">메인 화면</button>
     <div class="controls" id="wire-tools">
       <button class="wire-btn active" data-mode="AUTO">자동</button>
       <button class="wire-btn" data-mode="L1">L1 갈</button>
