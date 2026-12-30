@@ -95,6 +95,23 @@
   body.full .work { flex: 1; min-height: 0; flex-direction: column; align-items: stretch; }
   body.full .boardwrap { flex: 1; min-height: 0; max-height: none; }
   body.full aside { display: none; }
+  /* 핸드폰: 메뉴와 버튼 줄을 한 줄씩 옆으로 밀어 쓰게 해서 기판 자리를 넓힌다. */
+  @media (max-width: 600px), (max-height: 500px) and (max-width: 960px) {
+    header { position: static; flex-wrap: nowrap; overflow-x: auto; gap: 4px; padding: 5px 6px; }
+    header h1 { display: none; }
+    header select, header button, header a.btn { flex: none; font-size: 12px; padding: 6px 8px; white-space: nowrap; }
+    header #task { order: -3; } header a.btn.home { order: -2; margin-left: 0 !important; }
+    section { padding: 6px; }
+    #tab-board > .bar { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; gap: 4px; margin-bottom: 5px; }
+    #tab-board > .bar > * { flex: none; }
+    .bar button { font-size: 13px; padding: 7px 9px; white-space: nowrap; }
+    .gap { width: 4px; }
+    summary { font-size: 13px; padding: 4px 0; } details { margin-bottom: 4px; }
+    #note { padding: 0 8px; }
+    #schbox .sch { min-width: 760px; } #schbox { overflow-x: auto; }
+    #msg { font-size: 13px; min-height: 18px; margin-bottom: 4px; }
+    .doc { padding: 12px 14px; font-size: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -475,7 +492,8 @@ function loadState() {
 loadState();
 let mode = "place", pick = null, draft = null, solder = false, selNet = null;
 const coarse = matchMedia("(pointer: coarse)").matches;
-let pitch = 0;   // 구멍 간격(화면 px), 0 = 기판 전체를 화면에 맞춤
+// 구멍 간격(화면 px), 0 = 기판 전체를 화면에 맞춤. 핸드폰은 전체를 맞추면 구멍이 너무 작아 키워서 시작한다.
+let pitch = matchMedia("(max-width: 600px), (max-height: 500px) and (max-width: 960px)").matches ? 16 : 0;
 const history = [];
 const save = () => { try { localStorage.setItem(storeKey(), JSON.stringify(state)); } catch (e) {} };
 const snapshot = () => { history.push(JSON.stringify(state)); if (history.length > 100) history.shift(); };
@@ -1687,5 +1705,10 @@ render();
  <span><span>총 누적 </span><img id="visit-badge-total" alt="누적 방문자" style="height:14px;vertical-align:middle;"></span>
 </div>
 <script src="assets/visits.js"></script>
+<script src="assets/phone-help.js"></script>
+<script>
+// 핸드폰에서는 기판이 먼저 보이도록 안내와 회로도를 접어 둔다.
+if (matchMedia("(max-width: 600px), (max-height: 500px) and (max-width: 960px)").matches) document.querySelectorAll("#note, #schbox").forEach(d => d.open = false);
+</script>
 </body>
 </html>
