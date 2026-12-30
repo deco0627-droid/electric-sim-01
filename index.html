@@ -642,6 +642,41 @@
     :is(#rail-sim, #rail-board .rb-seq) .lamp.G, #rail-board .rb-glow.G { --lamp: #00e04b; }
     :is(#rail-sim, #rail-board .rb-seq) .lamp.R, #rail-board .rb-glow.R { --lamp: #ff1f1f; }
     :is(#rail-sim, #rail-board .rb-seq) .lamp.Y, #rail-board .rb-glow.Y { --lamp: #ffd500; }
+    #rail-sim .rs-body { display: flex; gap: 10px; align-items: stretch; }
+    #rail-sim.fit .rs-body { flex: 1; min-height: 0; }
+    #rail-sim .rs-body > svg { flex: 1 1 0; min-width: 0; }
+    #rail-sim .rs-body > aside { flex: none; width: clamp(250px, 25vw, 340px); }
+    #rail-sim:not(.fit) .rs-body > aside { position: sticky; top: 56px; align-self: flex-start; height: calc(100vh - 70px); }
+    #rail-board .rb-seq > aside { display: none; }
+    #rail-board.testing .rb-seq > aside { display: flex; height: calc(100vh - 76px); }
+    #rail-board.testing .rb-seq > :not(aside) { display: none; }
+    #rail-screen .rg { display: flex; flex-direction: column; min-height: 0; box-sizing: border-box; background: #111c33; border: 2px solid #334155; border-radius: 12px; padding: 10px; color: #e2e8f0; text-align: left; }
+    #rail-screen .rg-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 16px; }
+    #rail-screen .rg-reset { padding: 4px 10px; border-radius: 7px; border: 1px solid #475569; background: #1e293b; color: #e2e8f0; font-weight: 800; font-size: 12px; cursor: pointer; }
+    #rail-screen .rg-now { flex: none; display: flex; flex-direction: column; gap: 7px; padding: 10px; border: 2px solid #facc15; border-radius: 10px; background: #1e293b; }
+    #rail-screen .rg-now small { color: #fde68a; font-weight: 800; }
+    #rail-screen .rg-now strong { font-size: 18px; line-height: 1.35; color: #fff; }
+    #rail-screen .rg-press { padding: 10px; border-radius: 9px; border: 2px solid #fef08a; background: #facc15; color: #111827; font-weight: 900; font-size: 18px; cursor: pointer; }
+    #rail-screen .rg-lamps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+    #rail-screen .rg-lamps em { font-style: normal; padding: 3px 9px; border-radius: 99px; border: 2px solid #475569; color: #94a3b8; }
+    #rail-screen .rg-lamps em.lit { background: var(--c); border-color: #fff; color: #0f172a; box-shadow: 0 0 9px var(--c); }
+    #rail-screen .rg-warn { margin: 0; color: #fca5a5; font-weight: 800; font-size: 13px; }
+    #rail-screen .rg-list { flex: 1 1 0; min-height: 90px; overflow-y: auto; margin: 9px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    #rail-screen .rg-list li { flex: none; display: flex; gap: 7px; padding: 6px 7px; border-radius: 8px; font-size: 13px; line-height: 1.45; color: #cbd5e1; }
+    #rail-screen .rg-list li i { flex: none; width: 21px; height: 21px; border-radius: 50%; background: #334155; color: #fff; font-style: normal; font-weight: 900; font-size: 12px; text-align: center; line-height: 21px; }
+    #rail-screen .rg-list li.done { color: #64748b; }
+    #rail-screen .rg-list li.done i { background: #16a34a; font-size: 0; }
+    #rail-screen .rg-list li.done i::after { content: "✔"; font-size: 12px; }
+    #rail-screen .rg-list li.cur { background: #3b3410; color: #fff; font-weight: 700; }
+    #rail-screen .rg-list li.cur i { background: #facc15; color: #111827; }
+    #rail-screen button.rg-next { outline: 4px solid #facc15; outline-offset: 1px; animation: rg-blink .9s ease-in-out infinite; }
+    #rail-sim g.rg-next .hit { fill: rgba(250,204,21,.55); animation: rg-blink .9s ease-in-out infinite; }
+    @keyframes rg-blink { 50% { outline-color: transparent; opacity: .65; } }
+    @media (orientation: portrait) {
+      #rail-sim .rs-body, #rail-sim.fit .rs-body { flex-direction: column; }
+      #rail-sim .rs-body > aside, #rail-sim:not(.fit) .rs-body > aside { position: static; width: auto; height: 42vh; }
+      #rail-sim .rs-body > svg { flex: 1 1 auto; }
+    }
     #rail-sim .btn { cursor: pointer; }
     #rail-sim .btn .hit { fill: transparent; }
     #rail-sim .btn:hover .hit { fill: rgba(250,204,21,.3); }
@@ -2734,6 +2769,7 @@ const RAIL_SOCKET = {
 
 /* ── 과제 1: 무정전 급전회로 ── */
 const RAIL_TASK_FEED = {
+  guide: [["C1,C2","R Y"],["","R Y"],["S1","R G"],["C1","R Y"],["C2","R Y"]],
   name: "1. 무정전 급전회로",
   store: "rail_wires_v1",
   supplies: [1, 2],
@@ -2876,6 +2912,7 @@ const RAIL_TASK_FEED = {
 /* ── 과제 2: 전기선로전환기 전환표시회로 ──
    NPR은 2행 a접점과 3행 b접점이, RPR은 4행 b·a접점이 공통 단자를 함께 써서 14P의 4접점에 들어간다. */
 const RAIL_TASK_POINT = {
+  guide: [["NLP,RLP",""],["NP,CPB","Y"],["","G"],["NLP",""],["RP,CPB","Y"],["","R"],["RLP",""]],
   name: "2. 전기선로전환기 전환표시회로",
   store: "rail_wires_point_v1",
   supplies: [1],
@@ -3025,6 +3062,7 @@ const RAIL_TASK_POINT = {
    좌우 구간을 각자의 전원(R1·R2)으로 급전하다가 한쪽이 끊기면 타이머(T2·T1) 6초 뒤 반대쪽에서 연장 급전한다.
    R1·R2는 윗선·아랫선의 a접점과 b접점이 공통 단자를 함께 써서 14P의 4접점에 들어간다. */
 const RAIL_TASK_EXTEND = {
+  guide: [["S2+S4",""],["S1+S3","L1 L2"],["S2","L2"],["","L1 L2"],["S1","L1 L2"],["S4","L1"],["","L1 L2"],["S3","L1 L2"],["S2+S4",""],["S1","L1"],["","L1 L2"],["S2+S4,S3","L2"],["","L1 L2"]],
   name: "3. 전차선 연장급전회로",
   store: "rail_wires_extend_v1",
   supplies: [1, 2],
@@ -3215,6 +3253,71 @@ const railInitialState = () => {
   [...railTask.buttons.map(x => x[0]), ...railSocketNames()].forEach(n => { s[n] = false; });
   return s;
 };
+// 동작 안내: 동작사항을 순서대로 보여 주고, 다음에 누를 스위치와 확인할 램프를 알려 준다.
+const RAIL_TOGETHER = 1500; // 동시에 눌러야 하는 스위치는 이 시간 안에 모두 눌러야 한다.
+const railCombos = task => [...new Set(task.guide.flatMap(([p]) => p.split(",")).filter(g => g.includes("+")))].sort();
+function railGuide(task, host, api) {
+  const rows = [`${task.ops.title || "초기화"}: ${task.ops.init}`, ...task.ops.steps];
+  host.classList.add("rg");
+  host.innerHTML = `<div class="rg-head"><b>📋 동작 안내</b><button type="button" class="rg-reset">↺ 처음부터</button></div>
+    <div class="rg-now" aria-live="polite"></div>
+    <ol class="rg-list">${rows.map((t, i) => `<li><i>${i || "★"}</i><span>${t}</span></li>`).join("")}</ol>`;
+  const now = host.querySelector(".rg-now"), list = host.querySelector(".rg-list"), items = [...list.children];
+  let at, group, got, since, matched, warn, html, shown;
+  const reset = () => { at = 0; group = 0; got = new Set(); since = matched = 0; warn = ""; };
+  const groups = () => (task.guide[at]?.[0] || "").split(",").filter(Boolean);
+  const names = () => (groups()[group] || "").split("+").filter(Boolean);
+  const lampText = on => Object.keys(task.lamps).map(n =>
+    `<em class="${on.includes(n) ? "lit" : ""}" style="--c:${RAIL_GLOW[task.lamps[n]][0]}">${n} ${on.includes(n) ? "점등" : "소등"}</em>`).join("");
+  const update = () => {
+    const powered = api.powered(), t = performance.now();
+    if (!powered && (at || group || got.size)) reset();
+    const done = at >= rows.length, next = powered && !done ? names() : [];
+    api.root.querySelectorAll(".rg-next").forEach(n => n.classList.remove("rg-next"));
+    if (next.length) [...new Set([...next, next.join("+")])].forEach(n => api.root.querySelectorAll(`[${api.attr}="${n}"]`).forEach(el => el.classList.add("rg-next")));
+    if (got.size && t - since > RAIL_TOGETHER) { got.clear(); warn = `${next.join("와 ")}를 동시에 눌러야 합니다.`; }
+    const expect = done ? [] : task.guide[at][1].split(" ").filter(Boolean);
+    const lit = Object.keys(task.lamps).filter(api.lamp);
+    // 누를 것을 다 누르고 손을 뗀 뒤 램프가 동작사항과 같으면 다음 단계로
+    const same = !done && powered && group >= groups().length && !task.buttons.some(([n]) => api.held(n)) &&
+      expect.length === lit.length && expect.every(n => lit.includes(n));
+    matched = same ? matched || t : 0;
+    if (matched && t - matched >= 450) { at++; group = 0; got.clear(); matched = 0; warn = ""; return update(); }
+
+    let body;
+    if (!powered) body = `<strong>전원을 투입하세요.</strong>`;
+    else if (done) body = `<strong>🎉 모든 동작을 확인했습니다!</strong>`;
+    else {
+      const timer = api.timer();
+      const act = next.length
+        ? `<strong>${next.join(" + ")} ${next.length > 1 ? "동시에 " : ""}누르기</strong><button type="button" class="rg-press" ${api.attr}="${next.join("+")}">👆 ${next.join(" + ")}</button>`
+        : timer ? `<strong>⏳ ${timer.name} 설정시간 기다리기 — ${timer.left.toFixed(1)}초</strong>`
+        : `<strong>👀 램프 상태를 확인하세요.</strong>`;
+      body = `<small>${at ? `${at}번 동작` : "초기화"}</small>${act}<div class="rg-lamps"><span>정상 결과</span>${lampText(expect)}</div>`;
+    }
+    if (warn) body += `<p class="rg-warn">⚠ ${warn}</p>`;
+    if (body !== html) now.innerHTML = html = body;
+    if (shown !== at) {
+      shown = at;
+      items.forEach((li, i) => { li.className = i < at ? "done" : i === at ? "cur" : ""; });
+      const cur = items[Math.min(at, items.length - 1)];
+      list.scrollTop = cur.offsetTop - items[0].offsetTop - 40;
+    }
+  };
+  const press = name => {
+    if (!api.powered() || at >= rows.length) return;
+    const next = names();
+    if (!next.includes(name)) { warn = next.length ? `지금은 ${next.join(" + ")}을(를) 누를 차례입니다.` : "지금은 누르지 말고 결과를 확인하세요."; return; }
+    if (!got.size) since = performance.now();
+    got.add(name);
+    warn = "";
+    if (next.every(n => got.has(n))) { group++; got.clear(); }
+  };
+  host.querySelector(".rg-reset").addEventListener("click", () => { reset(); shown = -1; update(); });
+  reset();
+  return { press, update };
+}
+
 function buildRailSim() {
   const root = document.getElementById("rail-sim");
   if (root.childElementCount) return;
@@ -3314,7 +3417,7 @@ function buildRailSim() {
   };
   const terminal = (x, y, letter, k) => T(x, y + 7, railSupply(letter, k), 20, supplyColor(k));
   const lamp = (x, y, name, flow, at) => {
-    svg += `<g class="lamp ${task.lamps[name]}" data-p="${parts.length}"><circle class="halo" cx="${x}" cy="${y}" r="46"/><path class="rays" style="transform-origin:${x}px ${y}px" d="${railRays(x, y, 36, 52)}"/><circle class="body" cx="${x}" cy="${y}" r="28"/>${at ? `<path d="M${x - 20} ${y - 20} l40 40 M${x + 20} ${y - 20} l-40 40" stroke="#0f172a" stroke-width="2.5"/>` : ""}</g>`;
+    svg += `<g class="lamp ${task.lamps[name]}" data-lamp="${name}" data-p="${parts.length}"><circle class="halo" cx="${x}" cy="${y}" r="46"/><path class="rays" style="transform-origin:${x}px ${y}px" d="${railRays(x, y, 36, 52)}"/><circle class="body" cx="${x}" cy="${y}" r="28"/>${at ? `<path d="M${x - 20} ${y - 20} l40 40 M${x + 20} ${y - 20} l-40 40" stroke="#0f172a" stroke-width="2.5"/>` : ""}</g>`;
     if (at) label(at[0], at[1], name); else T(x, y + 8, name, 22);
     parts.push({ flow });
   };
@@ -3335,14 +3438,21 @@ function buildRailSim() {
       <button type="button" data-act="power">${powerText}</button>
       ${dual ? `<button type="button" data-act="p1">B24-1</button><button type="button" data-act="p2">B24-2</button>` : ""}
       <span class="rs-gap"></span>
-      <button type="button" data-act="fit">🔎 크게 보기</button>${task.buttons.map(([n, , text]) => `<button type="button" data-press="${n}">${text}</button>`).join("")}
+      <button type="button" data-act="fit">🔎 크게 보기</button>${task.buttons.map(([n, , text]) => `<button type="button" data-press="${n}">${text}</button>`).join("")}${railCombos(task).map(g => `<button type="button" data-press="${g}">${g} 동시</button>`).join("")}
     </div>
     <p class="rs-state" aria-live="polite"></p>
-    <svg viewBox="0 0 ${task.seq.width} ${task.seq.height}">${svg}</svg>`;
+    <div class="rs-body"><svg viewBox="0 0 ${task.seq.width} ${task.seq.height}">${svg}</svg><aside></aside></div>`;
   root.classList.add("fit");
   const wireEls = [...root.querySelectorAll("[data-w]")], partEls = [...root.querySelectorAll("[data-p]")];
   const state = root.querySelector(".rs-state"), timerTexts = [...root.querySelectorAll(".rs-timer")];
   const cls = k => k ? `on${k}` : "";
+  const guide = railGuide(task, root.querySelector("aside"), {
+    root, attr: "data-press",
+    powered: () => sim.p1 || sim.p2,
+    held: n => sim[n],
+    lamp: n => !!root.querySelector(`[data-lamp="${n}"]:is(.on1, .on2)`),
+    timer: () => task.timers.filter(n => sim[n] && !sim[n + "a"]).map(name => ({ name, left: Math.max(0, RAIL_DELAY - (performance.now() - sim[name + "since"])) / 1000 }))[0]
+  });
   const paint = now => {
     wires.forEach((cond, i) => { wireEls[i].setAttribute("class", `w ${cls(cond())}`); });
     parts.forEach((part, i) => {
@@ -3365,8 +3475,9 @@ function buildRailSim() {
       root.querySelector("[data-act=p2]").className = sim.p2 ? "on2" : "";
     }
     root.querySelector("[data-act=power]").textContent = sim.p1 || sim.p2 ? "⏻ 전원 차단" : powerText;
-    root.querySelectorAll(".rs-bar [data-press]").forEach(b => b.classList.toggle("pressed", sim[b.dataset.press]));
+    root.querySelectorAll(".rs-bar [data-press]").forEach(b => b.classList.toggle("pressed", b.dataset.press.split("+").every(n => sim[n])));
     state.textContent = task.status(sim, P());
+    guide.update();
   };
   const step = now => {
     const p = P();
@@ -3374,10 +3485,13 @@ function buildRailSim() {
     railSocketNames().forEach(n => { sim[n] = !!p[n]; });
     task.timers.forEach(n => { sim[n + "a"] = sim[n] && now - sim[n + "since"] >= RAIL_DELAY; });
   };
-  const press = name => { // 누름 버튼: 잠깐 눌렀다가 저절로 복귀한다.
-    sim[name] = true;
-    clearTimeout(press[name]);
-    press[name] = setTimeout(() => { sim[name] = false; paint(performance.now()); }, 900);
+  const press = spec => { // 누름 버튼: 잠깐 눌렀다가 저절로 복귀한다. "S2+S4"는 동시에 누른다.
+    spec.split("+").forEach(name => {
+      guide.press(name);
+      sim[name] = true;
+      clearTimeout(press[name]);
+      press[name] = setTimeout(() => { sim[name] = false; paint(performance.now()); }, 900);
+    });
     paint(performance.now());
   };
   root.addEventListener("click", e => {
@@ -3520,13 +3634,14 @@ function buildRailBoard() {
         <button type="button" data-act="preset">📥 정답 배선</button><button type="button" data-act="undo">↩ 취소</button><button type="button" data-act="clear">🗑 전체 삭제</button>
         <button type="button" data-act="test">▶ 동작시험</button><button type="button" data-act="fit">🔎 크게 보기</button>
         <button type="button" class="rb-test" data-act="power">⚡ 전원</button>${dual ? `<button type="button" class="rb-test" data-act="p1">B24-1</button><button type="button" class="rb-test" data-act="p2">B24-2</button>` : ""}
-        ${task.buttons.map(([n]) => `<button type="button" class="rb-test" data-btn="${n}">${n}</button>`).join("")}
+        ${task.buttons.map(([n]) => `<button type="button" class="rb-test" data-btn="${n}">${n}</button>`).join("")}${railCombos(task).map(g => `<button type="button" class="rb-test" data-btn="${g}">${g} 동시</button>`).join("")}
       </div>
       <p class="rb-msg" aria-live="polite"></p></div>
       <svg viewBox="0 0 ${PLATE_W} ${PLATE_H}" class="rb-board" aria-label="제어판 속판 가로 650 × 세로 500mm">${defs}${art}<g class="rb-wires"></g>${hits}</svg>
     </div><div class="rb-seq">
       <div class="rb-bar"><b class="rb-count"></b></div>
       <p class="rb-msg rb-wrong"></p>
+      <aside></aside>
     </div></div>`;
   const seq = document.querySelector("#rail-sim svg").cloneNode(true);
   seq.querySelectorAll(".w").forEach(n => n.setAttribute("class", "w"));
@@ -3606,6 +3721,13 @@ function buildRailBoard() {
     else if (!short) msg.textContent = "전원을 투입하세요.";
     paint();
   };
+  const guide = railGuide(task, root.querySelector("aside"), {
+    root, attr: "data-btn",
+    powered: () => st.on && (st.p1 || st.p2),
+    held: n => st[n],
+    lamp: n => !!st[n],
+    timer: () => task.timers.filter(n => st[n] && !st[n + "a"]).map(name => ({ name, left: Math.max(0, RAIL_DELAY - (performance.now() - st[name + "since"])) / 1000 }))[0]
+  });
   const paint = () => {
     root.querySelectorAll("[data-glow]").forEach(n => n.classList.toggle("on", st.on && !!st[n.dataset.glow]));
     root.querySelectorAll(".rb-lamp").forEach(n => n.classList.toggle("on", st.on && !!st[n.dataset.face]));
@@ -3617,12 +3739,16 @@ function buildRailBoard() {
       root.querySelector("[data-act=p2]").className = `rb-test${st.p2 ? " on on2" : ""}`;
     }
     root.querySelector("[data-act=power]").classList.toggle("on", st.p1 || st.p2);
-    root.querySelectorAll("[data-btn]").forEach(b => b.classList.toggle("on", st[b.dataset.btn]));
+    root.querySelectorAll("[data-btn]").forEach(b => b.classList.toggle("on", b.dataset.btn.split("+").every(n => st[n])));
+    guide.update();
   };
-  const press = name => {
-    st[name] = true;
-    clearTimeout(press[name]);
-    press[name] = setTimeout(() => { st[name] = false; }, 900);
+  const press = spec => {
+    spec.split("+").forEach(name => {
+      guide.press(name);
+      st[name] = true;
+      clearTimeout(press[name]);
+      press[name] = setTimeout(() => { st[name] = false; }, 900);
+    });
     testStep();
   };
   const select = id => {
