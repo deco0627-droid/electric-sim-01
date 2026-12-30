@@ -1,4 +1,4 @@
-/* 동작시험·시퀀스 시뮬레이션에서 BZ가 동작하는 동안 부저음을 낸다(Web Audio, 음원 파일 없음). */
+/* 동작시험·시퀀스 시뮬레이션에서 BZ가 동작하는 동안(승강기는 EOCR 트립 동안) 부저음을 낸다(Web Audio, 음원 파일 없음). */
 (function () {
   const AC = window.AudioContext || window.webkitAudioContext;
   const btn = document.getElementById("buzzer-toggle");
@@ -31,6 +31,13 @@
     if (document.hidden) return false;
     const menu = document.getElementById("main-menu"), rail = document.getElementById("rail-screen");
     if ((menu && !menu.classList.contains("hidden")) || (rail && !rail.hidden)) return false;
+    // 승강기 도면에는 BZ가 없으므로, 전원이 들어온 상태에서 EOCR이 트립되면 경보음을 낸다.
+    if (document.body.classList.contains("exam-elevator")) {
+      if (typeof ptStateEv !== "undefined" && ptStateEv.active && evPowerOn && ptStateEv.eocrTrip) return true;
+      if (!document.querySelector("#sheet-sim.active")) return false;
+      const input = ns_curInput();
+      return !!(input.mccb && input.eocr);
+    }
     if (typeof ptState !== "undefined" && ptState.active && ptState.bz) return true;
     return [...document.querySelectorAll('#sheet-sim.active [id$="-coil-bz"].on')].some(el => el.getClientRects().length > 0);
   };
