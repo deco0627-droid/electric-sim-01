@@ -192,6 +192,16 @@
     .ev-cap.pressable:hover { filter: brightness(1.08); }
     .ev-cap.pressed { filter: brightness(0.6); }
     .ev-cap.lit { filter: brightness(1.7) drop-shadow(0 0 9px rgba(255,255,255,0.85)); }
+    [id^="ev-lamp-cap-"].lit { animation: ev-cap-glow 1.1s ease-in-out infinite; }
+    [id^="ev-lamp-cap-"].lit > circle:first-child { stroke: var(--lamp); stroke-width: 22; stroke-dasharray: 8 12.944; paint-order: stroke fill; animation: ev-cap-rays .7s linear infinite; }
+    [id^="ev-lamp-cap-"].lit > circle:nth-child(2) { fill: var(--lamp); }
+    @keyframes ev-cap-rays { to { stroke-dashoffset: -20.944; } }
+    @keyframes ev-cap-glow { 0%, 100% { filter: brightness(1.5) saturate(1.5) drop-shadow(0 0 7px var(--lamp)); } 50% { filter: brightness(1.9) saturate(1.7) drop-shadow(0 0 16px var(--lamp)) drop-shadow(0 0 30px var(--lamp)); } }
+    /* 승강기 누름 효과 */
+    .ev-cap.pressable { transition: transform .08s, filter .08s; }
+    .ev-cap.pressable.down { transform-box: fill-box; transform-origin: center; transform: translateY(4px) scale(.76); filter: brightness(.5) saturate(1.3); }
+    body.exam-elevator :is(#ev-pt-power, #ev-pt-eocr, #ev-pt-pb0, #ev-pt-pb1, #ns-btnMccb, #ns-btnEocr, #ns-btnPb0, #ns-btnPb1, .ev-guide .rg-press) { box-shadow: 0 5px 0 #020617, 0 7px 10px rgba(0,0,0,.4); transition: transform .08s, box-shadow .08s, filter .08s; }
+    body.exam-elevator :is(#ev-pt-power, #ev-pt-eocr, #ev-pt-pb0, #ev-pt-pb1, #ns-btnMccb, #ns-btnEocr, #ns-btnPb0, #ns-btnPb1, .ev-guide .rg-press):is(:active, .ev-down) { transform: translateY(5px) scale(.96); box-shadow: inset 0 3px 8px rgba(0,0,0,.55), 0 0 14px #facc15; filter: brightness(.9); }
     @keyframes ev-power-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.22; } }
     .ev-live-wire, .ev-live-ring { animation: ev-power-blink 0.8s ease-in-out infinite; }
     .ev-not-ready { display: none; align-items: center; justify-content: center; width: 100%; height: 100%; color: #94a3b8; font-size: 15px; font-weight: 700; text-align: center; padding: 40px; }
@@ -321,24 +331,24 @@
     #sheet-sim .lamp-gl.on { fill:#22c55e; stroke:#166534; }
     #sheet-sim .lamp-yl.on { fill:#facc15; stroke:#a16207; }
     #sheet-sim .lamp-wl.on { fill:#fffbeb; stroke:#f59e0b; filter:drop-shadow(0 0 6px rgba(245,158,11,0.85)); }
-    /* 전기기능사 ④ 켜진 램프: 진한 색 + 도는 빛살 + 숨쉬듯 번지는 빛. paint-order로 빛살은 원 바깥쪽만 보인다. */
-    #sheet-sim svg:not([id*="EV"]) :is(.lamp-rl, .lamp-gl, .lamp-yl, .lamp-wl).on { fill: var(--lamp); stroke: var(--lamp); stroke-width: 22; stroke-dasharray: 4 6.472; paint-order: stroke fill;
+    /* 전기·승강기 ④ 켜진 램프: 진한 색 + 도는 빛살 + 숨쉬듯 번지는 빛. paint-order로 빛살은 원 바깥쪽만 보인다. */
+    #sheet-sim svg :is(.lamp-rl, .lamp-gl, .lamp-yl, .lamp-wl).on { fill: var(--lamp); stroke: var(--lamp); stroke-width: 22; stroke-dasharray: 4 6.472; paint-order: stroke fill;
       animation: el-rays .5s linear infinite, el-glow 1.1s ease-in-out infinite; }
-    #sheet-sim svg:not([id*="EV"]) .lamp-rl { --lamp: #ff1f1f; }
-    #sheet-sim svg:not([id*="EV"]) .lamp-gl { --lamp: #00e04b; }
-    #sheet-sim svg:not([id*="EV"]) .lamp-yl { --lamp: #ffd500; }
-    #sheet-sim svg:not([id*="EV"]) .lamp-wl { --lamp: #fff3b0; }
-    #sheet-sim svg:not([id*="EV"]) :is(.lamp-rl, .lamp-gl, .lamp-yl, .lamp-wl).on + text { fill: #fff; font-weight: 900; paint-order: stroke; stroke: #0f172a; stroke-width: 3.5px; }
+    #sheet-sim svg .lamp-rl { --lamp: #ff1f1f; }
+    #sheet-sim svg .lamp-gl { --lamp: #00e04b; }
+    #sheet-sim svg .lamp-yl { --lamp: #ffd500; }
+    #sheet-sim svg .lamp-wl { --lamp: #fff3b0; }
+    #sheet-sim svg :is(.lamp-rl, .lamp-gl, .lamp-yl, .lamp-wl).on + text { fill: #fff; font-weight: 900; paint-order: stroke; stroke: #0f172a; stroke-width: 3.5px; }
     @keyframes el-rays { to { stroke-dashoffset: -10.472; } }
     @keyframes el-glow { 0%, 100% { filter: drop-shadow(0 0 4px var(--lamp)); } 50% { filter: drop-shadow(0 0 10px var(--lamp)) drop-shadow(0 0 20px var(--lamp)); } }
     /* 전기기능사 ① 동작시험의 램프 표시 */
-    :is(#pt-rl, #pt-gl, #pt-yl) { font-size: 14px; font-weight: 900; padding: 3px 9px; }
-    :is(#pt-rl, #pt-gl, #pt-yl) .pt-dot { width: 16px; height: 16px; }
-    #pt-rl { --lamp: #ff1f1f; }
-    #pt-gl { --lamp: #00e04b; }
-    #pt-yl { --lamp: #ffd500; }
-    #pt-rl.on-rl, #pt-gl.on-gl, #pt-yl.on-yl { background: var(--lamp); border-color: #fff; color: #0f172a; animation: el-pill 1.1s ease-in-out infinite; }
-    #pt-rl.on-rl .pt-dot, #pt-gl.on-gl .pt-dot, #pt-yl.on-yl .pt-dot { background: radial-gradient(circle at 38% 34%, #fff 0 30%, var(--lamp) 75%); box-shadow: 0 0 0 3px #fff, 0 0 14px 6px var(--lamp); }
+    :is(#pt-rl, #pt-gl, #pt-yl, #ev-pt-rl, #ev-pt-gl, #ev-pt-yl) { font-size: 14px; font-weight: 900; padding: 3px 9px; }
+    :is(#pt-rl, #pt-gl, #pt-yl, #ev-pt-rl, #ev-pt-gl, #ev-pt-yl) .pt-dot { width: 16px; height: 16px; }
+    #pt-rl, #ev-pt-rl, #ev-lamp-cap-RL { --lamp: #ff1f1f; }
+    #pt-gl, #ev-pt-gl, #ev-lamp-cap-GL { --lamp: #00e04b; }
+    #pt-yl, #ev-pt-yl, #ev-lamp-cap-YL { --lamp: #ffd500; }
+    #pt-rl.on-rl, #pt-gl.on-gl, #pt-yl.on-yl, #ev-pt-rl.on-rl, #ev-pt-gl.on-gl, #ev-pt-yl.on-yl { background: var(--lamp); border-color: #fff; color: #0f172a; animation: el-pill 1.1s ease-in-out infinite; }
+    #pt-rl.on-rl .pt-dot, #ev-pt-rl.on-rl .pt-dot, #pt-gl.on-gl .pt-dot, #ev-pt-gl.on-gl .pt-dot, #pt-yl.on-yl .pt-dot, #ev-pt-yl.on-yl .pt-dot { background: radial-gradient(circle at 38% 34%, #fff 0 30%, var(--lamp) 75%); box-shadow: 0 0 0 3px #fff, 0 0 14px 6px var(--lamp); }
     @keyframes el-pill { 0%, 100% { box-shadow: 0 0 6px 2px var(--lamp); } 50% { box-shadow: 0 0 20px 9px var(--lamp); } }
     #sheet-sim .bz-box.on { fill:#fde047; stroke:#ca8a04; }
 
@@ -17644,7 +17654,7 @@ function drawEvPBBoxFront(g, order = ["PB1", "PB0"]) {
   order.forEach((name, i) => {
     const meta = EV_PB_META[name];
     const cx = 64 + i * 101;
-    drawEvCap(g, cx, 55, meta.grad, 32, true, name === "PB1" ? "pb1" : "pb0", meta.photo(), meta.offset);
+    drawEvCap(g, cx, 55, meta.grad, 32, true, name === "PB1" ? "pb1" : "pb0", meta.photo(), meta.offset).id = `ev-btn-cap-${name}`;
     el("text", { x: cx, y: 117, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: "#334155" }, g).textContent = `${name} (${meta.label})`;
   });
 }
@@ -18351,6 +18361,13 @@ function evGuideMount(where, parent, d, make) {
 function evGuideTick() {
   const elevator = examType === "elevator", d = dSel.value, known = elevator && !!EV_GUIDE_RUN[d];
   const wrap = document.querySelector("#sheet-sim .ns-wrap"), column = document.querySelector(".side-seq-col");
+  document.body.classList.toggle("exam-elevator", elevator);
+  ["pb0", "pb1"].forEach(k => {
+    const inSim = elevator && !!ns_curInput()?.[k], onPanel = elevator && ptStateEv.active && ptStateEv[k];
+    document.getElementById(k === "pb0" ? "ns-btnPb0" : "ns-btnPb1")?.classList.toggle("ev-down", inSim);
+    document.getElementById(`ev-pt-${k}`)?.classList.toggle("ev-down", !!onPanel);
+    document.getElementById(`ev-btn-cap-${k.toUpperCase()}`)?.classList.toggle("down", !!onPanel);
+  });
   wrap.classList.toggle("ev-guided", known);
   const panelOn = known && ptStateEv.active;
   column.classList.toggle("ev-guided", panelOn);
@@ -18386,6 +18403,10 @@ function evGuideTick() {
   }
 }
 setInterval(evGuideTick, 50);
+// 누르는 순간 태블릿이 짧게 떨린다(지원하는 기기만).
+document.addEventListener("pointerdown", e => {
+  if (examType === "elevator" && e.target.closest("#ev-pt-bar button, #sheet-sim .toolbar button, .ev-cap.pressable, .ev-guide .rg-press")) navigator.vibrate?.(30);
+});
 
 // 메인 화면: 종목을 누르면 해당 종목 화면으로 바로 들어간다.
 (function () {
