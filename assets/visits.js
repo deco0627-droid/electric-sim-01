@@ -31,8 +31,11 @@
 
   // 과목별: 한 번 접속(탭)에서 과목당 1회만 올린다.
   const refresh = exam => show(img(`visit-menu-${exam}`), url(`exam-${exam}`, false) + `&t=${Date.now()}`);
+  let current = null;
   function enter(exam) {
-    if (!EXAMS[exam]) return;
+    // 메인에서 고르면 클릭과 선택상자 change가 연달아 온다. 두 번째가 배지 주소를 덮어쓰면 카운트 요청이 취소된다.
+    if (!EXAMS[exam] || exam === current) return;
+    current = exam;
     const count = !seen(`visit_exam_${exam}`);
     mark(`visit_exam_${exam}`);
     const label = img("visit-exam-name"), badge = img("visit-badge-exam");
