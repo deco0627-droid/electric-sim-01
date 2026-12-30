@@ -574,7 +574,14 @@
     /* 동작시험 화면 배치: 외부 기구가 좌우에 붙으므로 제어판 칸을 넓힌다. */
     body.pt-mode #side-relay-grid { display: none; }
     body.pt-mode svg#board { width: 100% !important; height: auto !important; }
-    @media (min-width: 901px) {
+    @media (orientation: portrait) {
+      body.pt-mode .panel-layout { flex-direction: column; justify-content: flex-start; align-items: center; }
+      body.pt-mode .panel-layout .board-stage { order: 1; flex: 0 0 auto !important; width: 100%; }
+      body.pt-mode .panel-layout .side-seq-col { order: 2; flex: 0 0 auto !important; width: 100%; }
+      body.pt-mode .panel-layout .side-relay-col { order: 3; }
+      body.pt-mode svg#board { max-height: none !important; }
+    }
+    @media (min-width: 901px) and (orientation: landscape) {
       body.pt-mode .panel-layout .board-stage { flex: 1 1 70% !important; min-width: 0; }
       body.pt-mode .panel-layout .side-seq-col { flex: 1 1 30% !important; min-width: 0; width: auto; }
       body.pt-mode .panel-layout .side-seq-box { width: 100%; max-width: 100%; }
@@ -5080,12 +5087,12 @@ function drawTerminalStrip(parent, name, ox, oy, labels, roles, ductY) {
 }
 // 동작시험 중 소켓에 꽂히는 계전기(카탈로그 사진 앞면). led: 사진 속 램프 위치 비율
 const DEV_PLUGS = {
-  EOCR: { img: "eocr", pw: [.31, .28], op: [.42, .28] },
-  MC: { img: "mc", pw: [.5, .52] },
-  FLS: { img: "fls", pw: [.25, .34], op: [.25, .44] },
-  T: { img: "timer", pw: [.23, .31], op: [.79, .32] },
-  X: { img: "relay", pw: [.19, .32], op: [.59, .33] },
-  FR: { img: "flicker", pw: [.2, .38], op: [.81, .38] }
+  EOCR: { img: "eocr", pw: [.3125, .305], op: [.6875, .305] },
+  MC: { img: "mc", pw: [.5, .55] },
+  FLS: { img: "fls", pw: [.25, .365], op: [.75, .365] },
+  T: { img: "timer", pw: [.175, .36], op: [.825, .36] },
+  X: { img: "relay", pw: [.219, .355], op: [.781, .355] },
+  FR: { img: "flicker", pw: [.175, .425], op: [.825, .425] }
 };
 function drawDevPlug(g, name, x, y, w, h) {
   const kind = DEV_PLUGS[name] || DEV_PLUGS[name.replace(/\d+$/, "")];
@@ -5099,7 +5106,7 @@ function drawDevPlug(g, name, x, y, w, h) {
   el("rect", { class: "dev-plug-glow", x, y, width: w, height: h, rx: 6 }, body);
   const face = el("g", { class: "dev-plug-img" }, body);
   el("rect", { x: x - 1, y: y - 1, width: w + 2, height: h + 2, rx: 5, fill: "#d4d4d8", stroke: "#27272a" }, face);
-  el("image", { href: `assets/relays/${kind.img}.jpg`, x, y, width: w, height: h, preserveAspectRatio: "none" }, face);
+  el("image", { href: `assets/relays/${kind.img}.svg`, x, y, width: w, height: h, preserveAspectRatio: "none" }, face);
   [["pw", "#4ade80"], ["op", "#f87171"]].forEach(([k, c]) => {
     if (kind[k]) el("circle", { class: `dev-plug-led ${k}`, cx: x + w * kind[k][0], cy: y + h * kind[k][1], r: kind.img === "mc" ? 7 : 4.2, fill: c, style: `filter:drop-shadow(0 0 4px ${c})` }, face);
   });
@@ -18311,6 +18318,31 @@ function ptDrawRigDevice(item, it, cx, cy) {
     el("circle", { class: "rig-only-live", cx, cy: cy + 14, r: 8, fill: "#f59e0b", style: "filter:drop-shadow(0 0 6px #f59e0b)" }, item);
   }
 }
+const ptPortrait = () => window.matchMedia("(orientation: portrait)").matches;
+// 기구를 위·아래 줄에 놓는다. 화면 폭에 다 안 들어가면 줄을 늘리고, 반환값은 늘어난 위·아래 높이.
+function ptPlaceUpDown(items, vx, vy, vw, vh) {
+  const half = { motor: 76, tank: 144 }, label = { motor: 90, tank: 158 };
+  return [true, false].map(top => {
+    const rows = [];
+    items.filter(i => i.top === top).sort((a, b) => a.want - b.want).forEach(i => {
+      i.w = i.type === "motor" || i.type === "tank" ? 214 : 124;
+      let row = rows.find(r => r.reduce((a, x) => a + x.w, 0) + i.w <= vw);
+      if (!row) rows.push(row = []);
+      row.push(i);
+    });
+    let used = 0;
+    rows.forEach(row => {
+      const up = Math.max(...row.map(i => half[i.type] || 44)), down = Math.max(...row.map(i => label[i.type] || 66));
+      let edge = vx;
+      row.forEach(i => { i.cx = Math.max(i.want, edge + i.w / 2); edge = i.cx + i.w / 2; });
+      edge = vx + vw;
+      [...row].reverse().forEach(i => { i.cx = Math.min(i.cx, edge - i.w / 2); edge = i.cx - i.w / 2; });
+      row.forEach(i => { i.cy = top ? vy - 16 - used - down : vy + vh + 16 + used + up; i.half = half[i.type] || 44; i.label = label[i.type] || 66; });
+      used += up + down + 16;
+    });
+    return used ? used + 16 : 0;
+  });
+}
 function ptBuildRig(isEv, key) {
   const svg = document.getElementById("board");
   const [vx, vy, vw, vh] = svg.getAttribute("viewBox").split(/\s+/).map(Number);
@@ -18324,10 +18356,13 @@ function ptBuildRig(isEv, key) {
     const m = document.getElementById("pins-layer").transform.baseVal.consolidate()?.matrix;
     it.ends = it.pins.map(p => pinMap[p + (it.top ? "T" : "B")] || pinMap[p + "T"])
       .map(p => m ? { x: m.a * p.x + m.e, y: m.d * p.y + m.f } : p);
-    it.left = it.ends.reduce((a, p) => a + p.x, 0) / it.ends.length < midX;
+    it.want = it.ends.reduce((a, p) => a + p.x, 0) / it.ends.length;
+    it.left = it.want < midX;
     [it.w, it.h] = RIG_SIZE[it.type] || [128, 136];
     return it;
   });
+  const portrait = ptPortrait();
+  const [upH, downH] = portrait ? ptPlaceUpDown(items, vx, vy, vw, vh) : [0, 0];
   // 좌우 칸에 위 단자대 기구는 위에서부터, 아래 단자대 기구는 아래에서부터 쌓는다(작은 기구는 2개씩).
   let need = vh;
   const columns = [true, false].map(left => [true, false].map(top => {
@@ -18340,7 +18375,7 @@ function ptBuildRig(isEv, key) {
     return rows;
   }));
   columns.forEach(c => { need = Math.max(need, c.flat().reduce((a, r) => a + r[0].h, 0) + 10); });
-  columns.forEach((c, side) => c.forEach((rows, half) => {
+  if (!portrait) columns.forEach((c, side) => c.forEach((rows, half) => {
     const x0 = side === 0 ? vx - SIDE : vx + vw;
     let y = half === 0 ? vy : vy + need;
     (half === 0 ? rows : [...rows].reverse()).forEach(row => {
@@ -18361,16 +18396,21 @@ function ptBuildRig(isEv, key) {
     const colors = it.type === "motor" ? ["#8b4513", "#111827", "#94a3b8"] : it.type === "tank" ? ["#0ea5e9", "#38bdf8", "#7dd3fc"]
       : it.type === "ss" ? ["#334155", "#2563eb", "#16a34a"]
       : [RIG_COLOR[it.name] || (it.name === "PB0" ? "#ef4444" : it.type === "ls" ? "#f59e0b" : "#22c55e"), "#334155"];
+    const lip = it.top ? vy : vy + vh, away = it.top ? -1 : 1;
     it.ends.forEach((p, i) => {
       const off = (i - (n - 1) / 2) * 7;
-      const d = `M ${tx} ${it.cy + off * 2} C ${tx + dir * 60} ${it.cy + off * 2}, ${edge - dir * 50} ${gy + off / 2}, ${edge} ${gy + off / 2} ` +
-        `C ${edge + dir * 90} ${gy + off / 2}, ${p.x} ${p.y + (it.top ? -46 : 46)}, ${p.x} ${p.y}`;
+      const sx = it.cx + off * 1.6, sy = it.top ? it.cy + it.label : it.cy - it.half;
+      const d = portrait
+        ? `M ${sx} ${sy} C ${sx} ${(sy + lip) / 2}, ${it.cx + off} ${lip + away * 24}, ${it.cx + off} ${lip} C ${it.cx + off} ${lip - away * 42}, ${p.x} ${p.y + away * 46}, ${p.x} ${p.y}`
+        : `M ${tx} ${it.cy + off * 2} C ${tx + dir * 60} ${it.cy + off * 2}, ${edge - dir * 50} ${gy + off / 2}, ${edge} ${gy + off / 2} ` +
+          `C ${edge + dir * 90} ${gy + off / 2}, ${p.x} ${p.y + (it.top ? -46 : 46)}, ${p.x} ${p.y}`;
       el("path", { class: "rig-wire", d, stroke: "#0f172a", style: "stroke-width:5.5" }, item);
       el("path", { class: "rig-wire", d, stroke: colors[i], style: "stroke-width:3.4" }, item);
       el("path", { class: "rig-flow", d }, item);
       el("circle", { cx: p.x, cy: p.y, r: 4, fill: colors[i], stroke: "#0f172a" }, item);
     });
-    el("rect", { x: edge - 6, y: gy - 9, width: 12, height: 18, rx: 3, fill: "#94a3b8", stroke: "#0f172a", "stroke-width": 1.3 }, item);
+    el("rect", portrait ? { x: it.cx - 18, y: lip - 7, width: 36, height: 14, rx: 3, fill: "#94a3b8", stroke: "#0f172a", "stroke-width": 1.3 }
+      : { x: edge - 6, y: gy - 9, width: 12, height: 18, rx: 3, fill: "#94a3b8", stroke: "#0f172a", "stroke-width": 1.3 }, item);
     const dev = el("g", {}, item);
     ptDrawRigDevice(dev, it, it.cx, it.cy);
     const ty = it.cy + (it.type === "motor" ? 72 : it.type === "tank" ? 140 : 46);
@@ -18379,9 +18419,10 @@ function ptBuildRig(isEv, key) {
     if (["pb", "ss", "ls", "tank"].includes(it.type)) ptRigPress(dev, it);
   });
   const l = items.some(i => i.left) ? SIDE : 0, r = items.some(i => !i.left) ? SIDE : 0;
-  const set = `${vx - l} ${vy} ${vw + l + r} ${need}`;
+  const [bx, by, bw, bh] = portrait ? [vx, vy - upH, vw, vh + upH + downH] : [vx - l, vy, vw + l + r, need];
+  const set = `${bx} ${by} ${bw} ${bh}`;
   svg.setAttribute("viewBox", set);
-  svg.style.aspectRatio = `${vw + l + r} / ${need}`;
+  svg.style.aspectRatio = `${bw} / ${bh}`;
   return { key, g, items, set, base: `${vx} ${vy} ${vw} ${vh}` };
 }
 function ptRemoveRig() {
@@ -18395,7 +18436,7 @@ function ptRemoveRig() {
 function ptSyncRig() {
   const isEv = examType === "elevator";
   if (examType === "rail" || !(isEv ? ptStateEv.active : ptState.active)) return ptRemoveRig();
-  const key = `${examType}:${dSel.value}`;
+  const key = `${examType}:${dSel.value}:${ptPortrait()}`;
   if (ptRig && (ptRig.key !== key || !ptRig.g.isConnected)) ptRemoveRig();
   if (!ptRig) ptRig = ptBuildRig(isEv, key);
   ptRig.items.forEach(it => {
@@ -18403,6 +18444,9 @@ function ptSyncRig() {
     it.knob?.(it.on() ? 45 : -45);
   });
 }
+
+// 태블릿을 돌리면 기구를 다시 배치한다.
+window.matchMedia("(orientation: portrait)").addEventListener?.("change", () => { if (ptRig) ptSyncRig(); });
 
 function ptForceOff() {
   if (!ptState.active) return;
