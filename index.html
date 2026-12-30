@@ -2508,6 +2508,15 @@ function evSeqModelFromSvg(dNum) {
    8핀 X·T·FR 코일 2-7 / 1-3a·1-4b / 8-6a·8-5b (타이머 한시 접점은 8번), FLS 전원 5-6 / a 4-3 / b 4-2 / E1·E2·E3 = 7·8·1.
    단자대 위치는 제어판 단자대 이름표(PB0, SS, RL, U1 …)를 따른다. */
 const isStripId = id => /^TB\d_[LR]:/.test(id);
+// 번호표(getPanelLayout)에서 그 번호가 있는 단자부터 n개를 돌려준다. 없으면 빈 배열.
+function stripPinsOf(dNum, label, n) {
+  const layout = getPanelLayout(dNum);
+  for (const [strip, key] of [["TB5_L", "tb5l"], ["TB5_R", "tb5r"], ["TB6_L", "tb6l"], ["TB6_R", "tb6r"]]) {
+    const i = layout[key].indexOf(label);
+    if (i >= 0) return Array.from({ length: n }, (_, k) => `${strip}:${i + 1 + k}`);
+  }
+  return [];
+}
 function elSeqStrips(dNum) {
   const layout = getPanelLayout(dNum);
   const find = label => {
@@ -2601,14 +2610,14 @@ function elSeqModelFromSvg(dNum) {
     } else if (w === 160 && y < 100) { // TB1 전원
       [65, 105, 145, 185].forEach((px, i) => { addTerm(`TB5_R:${i + 1}`, px, y + 12, "none"); segs.push([px, y + 12, px, y + hh]); });
     } else if (w === 146 && hh === 22) { // TB2(U1…) · TB3(U2…)
-      const second = x > 150, strip = second ? "TB6_L" : "TB6_R";
+      const second = x > 150, pins = stripPinsOf(dNum, second ? "U2" : "U1", 4);
       (second ? [215, 255, 295, 335] : [65, 105, 145, 185]).forEach((px, i) => {
-        addTerm(`${strip}:${i + 6}`, px, y + 11, "motor");
+        addTerm(pins[i], px, y + 11, "motor");
         segs.push([px, y + 7.5, px, y + 11]);
       });
     } else if (w === 44 && hh === 22) { // TB4 수위 전극봉
       [["FLS:7", 467, 10], ["FLS:8", 455, 22], ["FLS:1", 443, 34]].forEach(([id, fy, dx], i) => {
-        addTerm(id, x, fy, "fls"); addTerm(`TB6_R:${i + 1}`, x + dx, y + 11, "none");
+        addTerm(id, x, fy, "fls"); addTerm(stripPinsOf(dNum, "E1", 3)[i], x + dx, y + 11, "none");
       });
     }
   });
@@ -4397,7 +4406,9 @@ function evSeqKey(pin) {
 // 주회로 단자(적색으로 표시)
 function isSeqMainPin(id) {
   if (dSel.value.startsWith("EV")) return isEvMainPin(id);
-  return /^(MCCB:|(EOCR|MC\d):[123789]$|TB5_R:[1-4][TB]?$|TB6_[LR]:[6-9][TB]?$)/.test(id);
+  const tb6 = id.match(/^TB6_([LR]):(\d+)[TB]?$/);
+  if (tb6) return /^([UVW]\d|PE)$/.test(getPanelLayout(dSel.value)[tb6[1] === "L" ? "tb6l" : "tb6r"][tb6[2] - 1]);
+  return /^(MCCB:|(EOCR|MC\d):[123789]$|TB5_R:[1-4][TB]?$)/.test(id);
 }
 function evSeqUpdate() {
   const layer = document.getElementById("ev-seq-links");
@@ -4824,33 +4835,87 @@ const DEFAULT_PANEL_LAYOUTS = {
     tb6l: ["PB0","공통","PB1","공통","","U2","V2","W2","PE",""],
     tb6r: ["E1","E2","E3","","","U1","V1","W1","PE",""]
   },
-  "03": { top: ["MCCB", "EOCR", "F", "X", "FR"], bot: ["T", "FLS", "MC1", "MC2"] },
-  "04": { top: ["MCCB", "EOCR", "FR", "X", "F"], bot: ["FLS", "MC1", "MC2", "T"] },
-  "05": { top: ["EOCR", "F", "MCCB", "FR", "X"], bot: ["MC1", "MC2", "FLS", "T"] },
-  "06": { top: ["EOCR", "MCCB", "F", "X", "FR"], bot: ["FLS", "T", "MC1", "MC2"] },
-  "07": { top: ["MCCB", "F", "EOCR", "FR", "X"], bot: ["FLS", "T", "MC1", "MC2"] },
-  "08": { top: ["F", "MCCB", "EOCR", "X", "FR"], bot: ["MC1", "MC2", "T", "FLS"] },
-  "09": { top: ["MCCB", "EOCR", "F", "FR", "X"], bot: ["T", "MC1", "MC2", "FLS"] },
-  "10": { top: ["MCCB", "EOCR", "F", "X2", "X1"], bot: ["T2", "MC1", "MC2", "T1"] },
-  "11": { top: ["EOCR", "MCCB", "F", "X2", "X1"], bot: ["MC1", "MC2", "T2", "T1"] },
-  "12": { top: ["F", "MCCB", "EOCR", "X1", "X2"], bot: ["T2", "T1", "MC1", "MC2"] },
-  "13": { top: ["EOCR", "MCCB", "F", "X1", "X2"], bot: ["T1", "MC1", "MC2", "T2"] },
-  "14": { top: ["F", "MCCB", "EOCR", "X2", "X1"], bot: ["T2", "T1", "MC1", "MC2"] },
-  "15": { top: ["MCCB", "EOCR", "F", "X2", "X1"], bot: ["T2", "MC1", "MC2", "T1"] },
-  "16": { top: ["MCCB", "EOCR", "X1", "X2", "F"], bot: ["T2", "MC1", "MC2", "T1"] },
-  "17": { top: ["MCCB", "F", "EOCR", "X1", "X2"], bot: ["MC1", "MC2", "T1", "T2"] },
-  "18": { top: ["MCCB", "EOCR", "F", "X1", "X2"], bot: ["T2", "MC1", "MC2", "T1"] }
+  "03": { top: ["MCCB", "EOCR", "F", "X", "FR"], bot: ["T", "FLS", "MC1", "MC2"],
+    tb5l: ["PB0","공통","PB1","공통","","YL","공통","BZ","공통",""],
+    tb5r: ["L1","L2","L3","PE","","RL","공통","GL","공통",""],
+    tb6l: ["SS","A","M","","","U1","V1","W1","PE",""],
+    tb6r: ["U2","V2","W2","PE","","E1","E2","E3","",""] },
+  "04": { top: ["MCCB", "EOCR", "FR", "X", "F"], bot: ["FLS", "MC1", "MC2", "T"],
+    tb5l: ["YL","공통","BZ","공통","","RL","공통","GL","공통",""],
+    tb5r: ["L1","L2","L3","PE","","SS","A","M","",""],
+    tb6l: ["U1","V1","W1","PE","","U2","V2","W2","PE",""],
+    tb6r: ["E1","E2","E3","","","PB0","공통","PB1","공통",""] },
+  "05": { top: ["EOCR", "F", "MCCB", "FR", "X"], bot: ["MC1", "MC2", "FLS", "T"],
+    tb5l: ["RL","공통","GL","공통","","SS","A","M","",""],
+    tb5r: ["L1","L2","L3","PE","","PB0","공통","PB1","공통",""],
+    tb6l: ["U2","V2","W2","PE","","E1","E2","E3","",""],
+    tb6r: ["U1","V1","W1","PE","","YL","공통","BZ","공통",""] },
+  "06": { top: ["EOCR", "MCCB", "F", "X", "FR"], bot: ["FLS", "T", "MC1", "MC2"],
+    tb5l: ["YL","공통","BZ","공통","","RL","공통","GL","공통",""],
+    tb5r: ["L1","L2","L3","PE","","SS","A","M","",""],
+    tb6l: ["PB0","공통","PB1","공통","","U2","V2","W2","PE",""],
+    tb6r: ["E1","E2","E3","","","U1","V1","W1","PE",""] },
+  "07": { top: ["MCCB", "F", "EOCR", "FR", "X"], bot: ["FLS", "T", "MC1", "MC2"],
+    tb5l: ["YL","공통","BZ","공통","","RL","공통","GL","공통",""],
+    tb5r: ["L1","L2","L3","PE","","SS","A","M","",""],
+    tb6l: ["PB0","공통","PB1","공통","","U1","V1","W1","PE",""],
+    tb6r: ["E1","E2","E3","","","U2","V2","W2","PE",""] },
+  "08": { top: ["F", "MCCB", "EOCR", "X", "FR"], bot: ["MC1", "MC2", "T", "FLS"],
+    tb5l: ["PB0","공통","PB1","공통","","SS","A","M","",""],
+    tb5r: ["L1","L2","L3","PE","","RL","공통","GL","공통",""],
+    tb6l: ["U1","V1","W1","PE","","U2","V2","W2","PE",""],
+    tb6r: ["E1","E2","E3","","","YL","공통","BZ","공통",""] },
+  "09": { top: ["MCCB", "EOCR", "F", "FR", "X"], bot: ["T", "MC1", "MC2", "FLS"],
+    tb5l: ["SS","A","M","","","RL","공통","GL","공통",""],
+    tb5r: ["L1","L2","L3","PE","","YL","공통","BZ","공통",""],
+    tb6l: ["U2","V2","W2","PE","","E1","E2","E3","",""],
+    tb6r: ["U1","V1","W1","PE","","PB0","공통","PB1","공통",""] },
+  "10": { top: ["MCCB", "EOCR", "F", "X2", "X1"], bot: ["T2", "MC1", "MC2", "T1"],
+    tb5l: ["PB0","공통","PB1","공통","","WL","공통","YL","공통",""],
+    tb5r: ["L1","L2","L3","PE","","RL","공통","GL","공통",""],
+    tb6l: ["PB2","공통","","","","U2","V2","W2","PE",""],
+    tb6r: ["LS1","공통","LS2","공통","","U1","V1","W1","PE",""] },
+  "11": { top: ["EOCR", "MCCB", "F", "X2", "X1"], bot: ["MC1", "MC2", "T2", "T1"],
+    tb5l: ["PB2","공통","","","","RL","공통","GL","공통",""],
+    tb5r: ["L1","L2","L3","PE","","WL","공통","YL","공통",""],
+    tb6l: ["PB0","공통","PB1","공통","","U1","V1","W1","PE",""],
+    tb6r: ["LS1","공통","LS2","공통","","U2","V2","W2","PE",""] },
+  "12": { top: ["F", "MCCB", "EOCR", "X1", "X2"], bot: ["T2", "T1", "MC1", "MC2"],
+    tb5l: ["RL","공통","GL","공통","","PB2","공통","","",""],
+    tb5r: ["L1","L2","L3","PE","","PB0","공통","PB1","공통",""],
+    tb6l: ["U2","V2","W2","PE","","LS1","공통","LS2","공통",""],
+    tb6r: ["U1","V1","W1","PE","","WL","공통","YL","공통",""] },
+  "13": { top: ["EOCR", "MCCB", "F", "X1", "X2"], bot: ["T1", "MC1", "MC2", "T2"],
+    tb5l: ["WL","공통","YL","공통","","RL","공통","GL","공통",""],
+    tb5r: ["L1","L2","L3","PE","","PB2","공통","","",""],
+    tb6l: ["PB0","공통","PB1","공통","","U1","V1","W1","PE",""],
+    tb6r: ["LS1","공통","LS2","공통","","U2","V2","W2","PE",""] },
+  "14": { top: ["F", "MCCB", "EOCR", "X2", "X1"], bot: ["T2", "T1", "MC1", "MC2"],
+    tb5l: ["PB2","공통","","","","PB0","공통","PB1","공통",""],
+    tb5r: ["L1","L2","L3","PE","","WL","공통","YL","공통",""],
+    tb6l: ["RL","공통","GL","공통","","U2","V2","W2","PE",""],
+    tb6r: ["LS1","공통","LS2","공통","","U1","V1","W1","PE",""] },
+  "15": { top: ["MCCB", "EOCR", "F", "X2", "X1"], bot: ["T2", "MC1", "MC2", "T1"],
+    tb5l: ["RL","공통","GL","공통","","WL","공통","YL","공통",""],
+    tb5r: ["L1","L2","L3","PE","","PB0","공통","PB1","공통",""],
+    tb6l: ["PB2","공통","","","","U2","V2","W2","PE",""],
+    tb6r: ["LS1","공통","LS2","공통","","U1","V1","W1","PE",""] },
+  "16": { top: ["MCCB", "EOCR", "X1", "X2", "F"], bot: ["T2", "MC1", "MC2", "T1"],
+    tb5l: ["RL","공통","GL","공통","","WL","공통","YL","공통",""],
+    tb5r: ["L1","L2","L3","PE","","PB0","공통","PB1","공통",""],
+    tb6l: ["U1","V1","W1","PE","","LS1","공통","LS2","공통",""],
+    tb6r: ["U2","V2","W2","PE","","PB2","공통","","",""] },
+  "17": { top: ["MCCB", "F", "EOCR", "X1", "X2"], bot: ["MC1", "MC2", "T1", "T2"],
+    tb5l: ["PB0","공통","PB1","공통","","WL","공통","YL","공통",""],
+    tb5r: ["L1","L2","L3","PE","","RL","공통","GL","공통",""],
+    tb6l: ["U1","V1","W1","PE","","LS1","공통","LS2","공통",""],
+    tb6r: ["U2","V2","W2","PE","","PB2","공통","","",""] },
+  "18": { top: ["MCCB", "EOCR", "F", "X1", "X2"], bot: ["T2", "MC1", "MC2", "T1"],
+    tb5l: ["PB2","공통","","","","RL","공통","GL","공통",""],
+    tb5r: ["L1","L2","L3","PE","","WL","공통","YL","공통",""],
+    tb6l: ["U2","V2","W2","PE","","LS1","공통","LS2","공통",""],
+    tb6r: ["U1","V1","W1","PE","","PB0","공통","PB1","공통",""] }
 };
-for (let i = 3; i <= 18; i++) {
-  const num = String(i).padStart(2, "0");
-  if (!DEFAULT_PANEL_LAYOUTS[num].tb5l) {
-    DEFAULT_PANEL_LAYOUTS[num].tb5l = DEFAULT_PANEL_LAYOUTS["01"].tb5l;
-    DEFAULT_PANEL_LAYOUTS[num].tb5r = DEFAULT_PANEL_LAYOUTS["01"].tb5r;
-    DEFAULT_PANEL_LAYOUTS[num].tb6l = DEFAULT_PANEL_LAYOUTS["01"].tb6l;
-    DEFAULT_PANEL_LAYOUTS[num].tb6r = DEFAULT_PANEL_LAYOUTS["01"].tb6r;
-  }
-}
-
 // 소켓 배치는 세션(현재 탭)에서만 유지되고, 새로고침/재접속하면 항상
 // DEFAULT_PANEL_LAYOUTS(관리자가 깃허브에 고정해 둔 공식값)로 되돌아간다.
 // 공식값을 바꾸려면 DEFAULT_PANEL_LAYOUTS 자체를 수정해서 배포해야 한다.
@@ -5114,7 +5179,19 @@ function layoutRowItems(names, leftX = 90, rightEdge = 870) {
   });
 }
 
+function syncExtStripLabels(dNum) {
+  if (dNum.startsWith("EV") || typeof extStripRegistry === "undefined") return;
+  const layout = getPanelLayout(dNum);
+  for (const [prefix, key] of [["TB5_L", "tb5l"], ["TB5_R", "tb5r"], ["TB6_L", "tb6l"], ["TB6_R", "tb6r"]]) {
+    (extStripRegistry[prefix] || []).forEach((item, i) => {
+      const text = localStorage.getItem(item.storageKey) ?? layout[key][i];
+      item.textEl.textContent = text;
+      ["T", "B"].forEach(side => { const pin = extPinMap[`${prefix}:${i + 1}${side}`]; if (pin) pin.label = `${prefix}:${text || (i + 1)}`; });
+    });
+  }
+}
 function renderPanelDevices(dNum) {
+  try { syncExtStripLabels(dNum); } catch (e) {} // 처음 그릴 때는 외부배선 화면이 아직 없다.
   const dev = document.getElementById("devices-layer");
   const pinsLayer = document.getElementById("pins-layer");
   const labelsLayer = document.getElementById("labels-layer");
@@ -5125,8 +5202,9 @@ function renderPanelDevices(dNum) {
   Object.keys(stripRegistry).forEach(k => delete stripRegistry[k]);
 
   const layout = getPanelLayout(dNum);
-  drawTerminalStrip(dev, "TB5_L", 150, 56, layout.tb5l, Array(10).fill("CTRL"), 182);
-  drawTerminalStrip(dev, "TB5_R", 490, 56, layout.tb5r, ["L1","L2","L3","PE","CTRL","CTRL","CTRL","CTRL","CTRL","CTRL"], 182);
+  const phaseOf = t => /^(L[123]|PE)$/.test(t) ? t : /^[UVW]\d$/.test(t) ? { U: "L1", V: "L2", W: "L3" }[t[0]] : "CTRL";
+  drawTerminalStrip(dev, "TB5_L", 150, 56, layout.tb5l, layout.tb5l.map(phaseOf), 182);
+  drawTerminalStrip(dev, "TB5_R", 490, 56, layout.tb5r, layout.tb5r.map(phaseOf), 182);
   el("text", { x: 824, y: 101, "text-anchor": "start", "font-size": 20, "font-weight": "800", fill: "#1f2937" }, dev).textContent = "TB5";
 
   // 상단열: 좌(90)~우(870) 끝열 고정 후 중간 간격 자동 균등 분배
@@ -5149,8 +5227,8 @@ function renderPanelDevices(dNum) {
     else draw8PinSocket(dev, it.name, it.x, 502, 456, 708, meta);
   });
 
-  drawTerminalStrip(dev, "TB6_L", 150, 748, layout.tb6l, ["CTRL","CTRL","CTRL","CTRL","CTRL","L1","L2","L3","PE","CTRL"], 708);
-  drawTerminalStrip(dev, "TB6_R", 490, 748, layout.tb6r, ["CTRL","CTRL","CTRL","CTRL","CTRL","L1","L2","L3","PE","CTRL"], 708);
+  drawTerminalStrip(dev, "TB6_L", 150, 748, layout.tb6l, layout.tb6l.map(phaseOf), 708);
+  drawTerminalStrip(dev, "TB6_R", 490, 748, layout.tb6r, layout.tb6r.map(phaseOf), 708);
   el("text", { x: 824, y: 793, "text-anchor": "start", "font-size": 20, "font-weight": "800", fill: "#1f2937" }, dev).textContent = "TB6";
 }
 renderPanelDevices("01");
@@ -6145,11 +6223,13 @@ function buildExtBoard() {
   el("g", { id: "ext-panel-preview", transform: "translate(250, 146) scale(0.625, 0.405)", style: "pointer-events:none;" }, extBg);
 
   // 제어판 상부 단자대 (TB5_L, TB5_R) - 좌우 대칭 중앙 정렬
-  extDrawStrip("TB5_L (상부 좌측)", "TB5_L", 254, 72, ["PB0","공통","PB1","공통","","SS","A","M","",""]);
-  extDrawStrip("TB5_R (상부 우측)", "TB5_R", 556, 72, ["L1","L2","L3","PE","","RL","공통","GL","공통",""]);
+  const layout = getPanelLayout(currentDrawing().startsWith("EV") ? "01" : currentDrawing());
+  extDrawStrip("TB5_L (상부 좌측)", "TB5_L", 254, 72, layout.tb5l);
+  extDrawStrip("TB5_R (상부 우측)", "TB5_R", 556, 72, layout.tb5r);
   // 제어판 하부 단자대 (TB6_L, TB6_R) - 좌우 대칭 중앙 정렬
-  extDrawStrip("TB6_L (하부 좌측)", "TB6_L", 254, 534, ["YL","공통","BZ","공통","","U2","V2","W2","PE",""]);
-  extDrawStrip("TB6_R (하부 우측)", "TB6_R", 556, 534, ["E1","E2","E3","","","U1","V1","W1","PE",""]);
+  extDrawStrip("TB6_L (하부 좌측)", "TB6_L", 254, 534, layout.tb6l);
+  extDrawStrip("TB6_R (하부 우측)", "TB6_R", 556, 534, layout.tb6r);
+  setTimeout(() => syncExtStripLabels(currentDrawing()), 0); // 단자 이름도 번호에 맞춘다.
 
   // 좌측 외부 기구 (배관도 배치 기준: PB1/PB0, SS, YL/BZ)
   extDrawPBRear("PB1 (기동)", "PB1", 34, 48, "#16a34a");
@@ -17121,11 +17201,14 @@ function ptBuildGraph() {
     uf.union("MCCB:3T", "MCCB:3B");
   }
 
-  // 5. 외부 스위치 (TB5_L)
-  if (!ptState.pb0) uf.union("TB5_L:1T", "TB5_L:2T"); // PB0 NC
-  if (ptState.pb1) uf.union("TB5_L:3T", "TB5_L:4T");  // PB1 NO
-  if (ptState.ssMode === "auto") uf.union("TB5_L:6T", "TB5_L:7T");   // SS-A
-  if (ptState.ssMode === "manual") uf.union("TB5_L:6T", "TB5_L:8T"); // SS-M
+  // 5. 외부 스위치 (도면별 번호표 위치)
+  const sw = (label, n) => stripPinsOf(dSel.value, label, n).map(p => p + "T");
+  const join = (x, y) => { if (x && y) uf.union(x, y); };
+  const pb0 = sw("PB0", 2), pb1 = sw("PB1", 2), ss = sw("SS", 3);
+  if (!ptState.pb0) join(pb0[0], pb0[1]); // PB0 NC
+  if (ptState.pb1) join(pb1[0], pb1[1]);  // PB1 NO
+  if (ptState.ssMode === "auto") join(ss[0], ss[1]);   // SS-A
+  if (ptState.ssMode === "manual") join(ss[0], ss[2]); // SS-M
 
   // 6. EOCR 주회로 발열체 통과선(1-7, 2-8, 3-9, 항상 통전) & 내부 공통(10-11) & 접점(4 NC, 5 NO)
   uf.union("EOCR:1", "EOCR:7");
@@ -17205,12 +17288,14 @@ function ptEvaluate() {
     if (!changed) break;
   }
   const uf = ptBuildGraph();
-  ptState.rl = ptIsEnergized220(uf, "TB5_R:6T", "TB5_R:7T");
-  ptState.gl = ptIsEnergized220(uf, "TB5_R:8T", "TB5_R:9T");
-  ptState.yl = ptIsEnergized220(uf, "TB6_L:1T", "TB6_L:2T");
-  ptState.bz = ptIsEnergized220(uf, "TB6_L:3T", "TB6_L:4T");
-  ptState.m2 = ptIsMotorOn(uf, "TB6_L:6T", "TB6_L:7T", "TB6_L:8T");
-  ptState.m1 = ptIsMotorOn(uf, "TB6_R:6T", "TB6_R:7T", "TB6_R:8T");
+  const lamp = label => { const [p, q] = stripPinsOf(dSel.value, label, 2); return !!p && ptIsEnergized220(uf, p + "T", q + "T"); };
+  const motor = label => { const p = stripPinsOf(dSel.value, label, 3); return p.length > 0 && ptIsMotorOn(uf, p[0] + "T", p[1] + "T", p[2] + "T"); };
+  ptState.rl = lamp("RL");
+  ptState.gl = lamp("GL");
+  ptState.yl = lamp("YL");
+  ptState.bz = lamp("BZ");
+  ptState.m2 = motor("U2");
+  ptState.m1 = motor("U1");
   ptUpdateUI();
 }
 
