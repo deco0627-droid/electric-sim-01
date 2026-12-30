@@ -8,7 +8,9 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: #111a2c; color: #e2e8f0; font-family: "Malgun Gothic", system-ui, sans-serif; }
   header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: #020617; border-bottom: 1px solid #334155; }
-  h1 { margin: 0 10px 0 0; font-size: 17px; color: #facc15; }
+  h1 { margin: 0 10px 0 0; font-size: 17px; color: #facc15; } h1 a { color: inherit; text-decoration: none; }
+  a.btn.home { border-color: #facc15; color: #facc15; }
+  .bar .home { display: none; } body.full .bar a.btn.home { display: inline-block; }
   button, select, a.btn { font: inherit; font-weight: 800; font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 2px solid #475569; background: #1e293b; color: #e2e8f0; cursor: pointer; text-decoration: none; touch-action: manipulation; }
   button:active { transform: translateY(2px); }
   button.on { background: #0284c7; border-color: #38bdf8; color: #fff; }
@@ -32,6 +34,10 @@
   .tray button { font-size: 13px; padding: 6px 9px; }
   .tray button.placed { opacity: .4; }
   details { margin-bottom: 10px; } summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
+  #loupe { position: fixed; z-index: 30; width: 220px; pointer-events: none; text-align: center; }
+  #loupe[hidden] { display: none; }
+  #loupe svg { display: block; width: 220px; height: 220px; border-radius: 50%; border: 4px solid #fde047; background: #166534; box-shadow: 0 8px 24px #000a; }
+  #loupe b { display: inline-block; margin-top: 4px; padding: 3px 10px; border-radius: 8px; background: #020617; color: #fde047; }
   .sch { display: block; width: 100%; background: #fff; border-radius: 8px; }
   .sch .w { fill: none; stroke: #111; stroke-width: 1.6; }
   .sch .w.hl { stroke: #f59e0b; stroke-width: 6; }
@@ -43,6 +49,8 @@
   .card svg { display: block; margin: 0 auto 8px; max-width: 100%; }
   .card b { display: block; font-size: 16px; } .card p { margin: 6px 0 0; font-size: 13px; line-height: 1.6; }
   .doc { max-width: 820px; margin: 0 auto; line-height: 1.8; background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 18px 24px; }
+  .pcbsvg { display: block; width: 100%; max-height: 66vh; touch-action: manipulation; user-select: none; }
+  .pcbsvg [data-fp], .pcbsvg [data-t] { cursor: pointer; }
   .sim { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
   .panel { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 14px; text-align: center; font-weight: 800; }
   .led { width: 54px; height: 54px; margin: 6px auto; border-radius: 50%; background: #334155; }
@@ -84,17 +92,20 @@
 </head>
 <body>
 <header>
-  <h1>전자기능사 만능기판 연습</h1>
-  <button data-tab="board" class="on">① 배치·배선</button>
-  <button data-tab="sim">② 동작 확인</button>
-  <button data-tab="parts">③ 부품 알아보기</button>
+  <a class="btn home" href="index.html">🏠 메인 화면</a>
+  <h1><a href="index.html" title="메인 화면으로">전자기능사 만능기판 연습</a></h1>
+  <button data-tab="board" class="on">① 만능기판</button>
+  <button data-tab="pcb">② SMD PCB</button>
+  <button data-tab="link">③ 핀헤더·모터 연결</button>
+  <button data-tab="sim">④ 동작 확인</button>
+  <button data-tab="parts">부품 알아보기</button>
   <button data-tab="ops">📋 동작사항</button>
-  <a class="btn" href="index.html">메인 화면</a>
 </header>
 
 <section id="tab-board">
   <details id="schbox" open><summary>회로도 (선을 누르면 기판의 해당 핀이 표시됩니다)</summary><div id="sch"></div></details>
   <div class="bar">
+    <a class="btn home" href="index.html">🏠 메인</a>
     <button data-mode="place" class="on">부품 배치</button>
     <button data-mode="wire">배선</button>
     <button data-mode="erase">지우기</button>
@@ -115,7 +126,10 @@
     <aside><h3 id="prog"></h3><div id="nets"></div></aside>
   </div>
 </section>
+<section id="tab-pcb" hidden></section>
+<section id="tab-link" hidden></section>
 <section id="tab-sim" hidden></section>
+<div id="loupe" hidden></div>
 <section id="tab-parts" hidden></section>
 <section id="tab-ops" hidden>
   <div class="doc">
@@ -137,7 +151,7 @@
 
 <script>
 "use strict";
-const COLS = 62, ROWS = 28, P = 20, M = 30, STORE = "etron_board";
+const COLS = 62, ROWS = 28, P = 20, M = 30, STORE = "etron_board2";
 const $ = s => document.querySelector(s);
 
 /* ───── 부품 ───── pins: 번호 → [열, 행, 이름] (돌리기 전 기준) */
@@ -158,17 +172,13 @@ const PARTS = {
   R3: { label: "R3 300Ω", kind: "res", bands: ["#f97316","#111","#111","#111","#7c4a1e"], pins: two(4) },
   C1: { label: "C1 10µF", kind: "elec", pins: two(1, "+", "−") },
   C2: { label: "C2 0.1µF", kind: "cer", pins: two(2) },
-  S1: { label: "S1 스위치", kind: "sw", pins: { 1:[0,0,"DOWN"], 2:[1,0,"공통"], 3:[2,0,"UP"] } },
   TP: { label: "TP", kind: "tp", pins: { 1:[0,0,"TP"] } },
-  VCC: { label: "VCC선", kind: "pad", color: "#dc2626", pins: { 1:[0,0,"VCC"] } },
-  GND: { label: "GND선", kind: "pad", color: "#111827", pins: { 1:[0,0,"GND"] } },
-  UD: { label: "R4선", kind: "pad", color: "#2563eb", pins: { 1:[0,0,"PCB R4 (P1-2)"] } },
-  SW: { label: "SW선", kind: "pad", color: "#059669", pins: { 1:[0,0,"PCB S1 연결"] } },
+  P1: { label: "P1 핀헤더", kind: "hdr", pins: { 1:[0,0,"VCC"], 2:[0,1,"R4"], 3:[0,2,"GND"] } },
 };
 const NONPOLAR = ["R1", "R2", "R3", "C2"];
 const NETS = [
-  ["VCC", "VCC 전원", "U1.4 U1.8 R1.a U4.5 U2.16 U3.16 U3.3 U3.4 S1.3 VCC.1"],
-  ["GND", "GND 접지", "U1.1 C1.b C2.b U4.10 U4.6 U4.7 U2.8 U2.5 U2.1 U2.9 U3.8 U3.5 R3.b S1.1 GND.1"],
+  ["VCC", "VCC 전원", "U1.4 U1.8 R1.a U4.5 U2.16 U3.16 U3.3 U3.4 P1.1"],
+  ["GND", "GND 접지", "U1.1 C1.b C2.b U4.10 U4.6 U4.7 U2.8 U2.5 U2.1 U2.9 U3.8 U3.5 R3.b P1.3"],
   ["DISC", "555 방전(7번)", "U1.7 R1.b R2.a"],
   ["THR", "555 충·방전 (2·6번)", "U1.2 U1.6 R2.b C1.a"],
   ["CV", "555 5번", "U1.5 C2.a"],
@@ -184,11 +194,10 @@ const NETS = [
   ["a", "세그먼트 a", "U3.13 DS1.7"], ["b", "세그먼트 b", "U3.12 DS1.6"], ["c", "세그먼트 c", "U3.11 DS1.4"],
   ["d", "세그먼트 d", "U3.10 DS1.2"], ["e", "세그먼트 e", "U3.9 DS1.1"], ["f", "세그먼트 f", "U3.15 DS1.9"], ["g", "세그먼트 g", "U3.14 DS1.10"],
   ["COM", "FND 공통 → R3", "DS1.3 DS1.8 R3.a"],
-  ["UD", "4510 U/D(10번)", "U2.10 UD.1"],
-  ["SW", "S1 공통 → PCB", "S1.2 SW.1"],
+  ["UD", "4510 10번 → P1(R4)", "U2.10 P1.2"],
 ].map(([id, name, pins]) => ({ id, name, pins: pins.split(" ") }));
 
-const SAMPLE = { VCC:[1,2], GND:[1,25], R1:[2,6], R2:[2,9], C1:[3,20], C2:[9,20], U1:[7,12], TP:[13,8], U4:[18,12], U2:[31,12], U3:[45,12], DS1:[56,10], R3:[55,21], S1:[33,23], UD:[28,26], SW:[38,26] };
+const SAMPLE = { P1:[60,2], R1:[2,6], R2:[2,9], C1:[3,20], C2:[9,20], U1:[7,12], TP:[13,8], U4:[18,12], U2:[31,12], U3:[45,12], DS1:[56,10], R3:[55,21] };
 
 /* ───── 상태 ───── */
 let state = { parts: {}, wires: [] };
@@ -284,9 +293,9 @@ function check() {
 }
 function pinText(key) {
   const [id, n] = key.split("."), d = PARTS[id];
-  if (d.kind === "dip" || d.kind === "fnd" || d.kind === "sw") return `${id} ${n}번`;
+  if (d.kind === "dip" || d.kind === "fnd") return `${id} ${n}번`;
   if (d.kind === "elec") return `C1 ${n === "a" ? "(+)" : "(−)"}`;
-  if (d.kind === "pad") return d.label;
+  if (d.kind === "hdr") return `P1 ${["VCC", "R4", "GND"][n - 1]}`;
   return id;
 }
 
@@ -364,13 +373,12 @@ function partSVG(id, pins, x, y, ghost) {
     const minus = pts.find(p => p.n === "b");
     body = `<circle cx="${cx}" cy="${cy}" r="24" fill="#1d4ed8" stroke="#bfdbfe" stroke-width="2"/><circle cx="${cx + (minus.x - cx) * 1.7}" cy="${cy + (minus.y - cy) * 1.7}" r="7" fill="#e2e8f0"/>` + label("C1 10µF", cx, cy - 33, "#fde68a");
   } else if (d.kind === "cer") body = `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#cbd5e1" stroke-width="4"/><ellipse cx="${cx}" cy="${cy}" rx="${vert ? 11 : 17}" ry="${vert ? 17 : 11}" fill="#d97706" stroke="#fef3c7"/>` + label("104", cx, cy, "#111", 10);
-  else if (d.kind === "sw") body = `<rect x="${x0 - 14}" y="${y0 - 14}" width="${x1 - x0 + 28}" height="${y1 - y0 + 28}" rx="4" fill="#9ca3af" stroke="#374151"/><rect x="${cx - 9}" y="${cy - 9}" width="18" height="18" rx="3" fill="#111"/>` + label("S1", cx, y0 - 22, "#fde68a");
   else if (d.kind === "tp") body = `<circle cx="${cx}" cy="${cy}" r="11" fill="#facc15" stroke="#713f12" stroke-width="3"/>` + label("TP", cx, cy - 20, "#fde68a");
-  else body = `<circle cx="${cx}" cy="${cy}" r="11" fill="${d.color}" stroke="#fff" stroke-width="2"/>` + label(d.label, cx, cy + (cy > 300 ? -20 : 20), "#fde68a");
+  else body = `<rect x="${x0 - 9}" y="${y0 - 9}" width="${x1 - x0 + 18}" height="${y1 - y0 + 18}" rx="3" fill="#111" stroke="#9ca3af"/>` + label("P1", cx, y0 - 17, "#fde68a");
   const dots = pts.map(p => {
     let s = `<circle cx="${p.x}" cy="${p.y}" r="5.5" fill="#d4d4d8" stroke="#3f3f46" stroke-width="1.5"/>`;
     if (pin) { s += side ? label(p.n, p.x + (p.x === x0 ? -14 : 14), p.y, "#fff", 9) : label(p.n, p.x, p.y + (p.y === y0 ? -13 : 13), "#fff", 9); }
-    if (d.kind === "sw") s += label(p.n, p.x, p.y + 23, "#fff", 9);
+    if (d.kind === "hdr") s += label(p.name, p.x - (vert ? 24 : 0), p.y - (vert ? 0 : 20), "#fff", 9);
     if (d.kind === "elec") s += label(p.name, p.x, p.y, "#111", 12);
     return s + `<title>${pinText(p.key)} ${p.name}</title>`;
   }).map(s => `<g>${s}</g>`).join("");
@@ -399,7 +407,8 @@ function render() {
   if (draft) out += wireSVG(draft.length > 1 ? draft : [draft[0], draft[0]], "#fde047", 4) + draft.map(([c, r]) => `<circle cx="${X(c)}" cy="${Y(r)}" r="7" fill="none" stroke="#fde047" stroke-width="3"/>`).join("");
   const sel = res.res.find(r => r.net.id === selNet);
   if (sel) pinMap().forEach((pin, k) => { if (sel.pins.includes(pin)) { const [c, r] = k.split(",").map(Number); out += `<circle cx="${X(c)}" cy="${Y(r)}" r="10" fill="#fde04755" stroke="#fde047" stroke-width="3" pointer-events="none"/>`; } });
-  svg.innerHTML = out;
+  svg.innerHTML = `<g id="scene">${out}</g>`;
+  svg.style.touchAction = coarse && mode !== "place" ? "none" : "";
   renderSide(res);
   sizeBoard();
 }
@@ -488,7 +497,43 @@ $("#board").addEventListener("pointermove", e => {
 const endDrag = () => { if (drag && drag.moved) { history.push(drag.before); say(PARTS[drag.id].label + " 옮김"); } setTimeout(() => drag = null, 0); };
 $("#board").addEventListener("pointerup", endDrag);
 $("#board").addEventListener("pointercancel", endDrag);
+/* 터치: 누른 채 밀어서 구멍을 맞추고 떼면 선택. 두 손가락은 이동·확대 */
+let aim = null, touched = 0;
+function aimHole(e) {
+  const h = hole(e);
+  if (!h || draft) return h;
+  const usable = new Set([...pinMap().keys(), ...wireCells()]);
+  if (usable.has(hk(...h))) return h;
+  // 시작점은 가까운 핀에 달라붙는다
+  for (const [dc, dr] of [[1,0],[-1,0],[0,1],[0,-1]]) if (usable.has(hk(h[0] + dc, h[1] + dr))) return [h[0] + dc, h[1] + dr];
+  return h;
+}
+function showLoupe(e) {
+  const box = $("#loupe"), h = aimHole(e);
+  if (!h) return hideLoupe();
+  aim = h;
+  const x = X(h[0]), y = Y(h[1]), pin = pinMap().get(hk(...h)), size = 220;
+  box.hidden = false;
+  box.style.left = Math.max(4, Math.min(innerWidth - size - 4, e.clientX - size / 2)) + "px";
+  box.style.top = (e.clientY - size - 70 > 4 ? e.clientY - size - 70 : e.clientY + 60) + "px";
+  box.innerHTML = `<svg viewBox="${x - 60} ${y - 60} 120 120"><use href="#scene"/><circle cx="${x}" cy="${y}" r="11" fill="none" stroke="#fde047" stroke-width="3"/><path d="M${x - 20} ${y}h9M${x + 11} ${y}h9M${x} ${y - 20}v9M${x} ${y + 11}v9" stroke="#fde047" stroke-width="2"/></svg><b>${pin ? pinText(pin) : `${h[0] + 1}열 ${h[1] + 1}행`}</b>`;
+}
+function hideLoupe() { $("#loupe").hidden = true; aim = null; }
+$("#board").addEventListener("pointerdown", e => {
+  if (e.pointerType === "mouse" || mode === "place" || pinch) return;
+  if (!e.isPrimary) return hideLoupe();
+  $("#board").setPointerCapture(e.pointerId); showLoupe(e);
+});
+$("#board").addEventListener("pointermove", e => { if (aim && e.isPrimary) showLoupe(e); });
+$("#board").addEventListener("pointerup", e => {
+  if (!aim || !e.isPrimary) return;
+  const h = aim; hideLoupe(); touched = Date.now();
+  if (mode === "erase") eraseAt(h); else if (mode === "wire") wireAt(h);
+  render();
+});
+$("#board").addEventListener("pointercancel", hideLoupe);
 $("#board").addEventListener("click", e => {
+  if (mode !== "place" && Date.now() - touched < 800) return;
   const h = hole(e); if (!h) return;
   if (mode === "place") {
     if (drag || partAt(h)) return;
@@ -562,16 +607,20 @@ $("#zoomOut").onclick = () => setPitch(nowPitch() / 1.3);
 $("#zoomFit").onclick = () => { pitch = 0; sizeBoard(); };
 /* 두 손가락 벌리기·오므리기 */
 let pinch = null;
+const middle = t => [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t[1].clientY) / 2];
 const spread = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
 $(".boardwrap").addEventListener("touchstart", e => {
   if (e.touches.length !== 2) return;
-  drag = null; e.preventDefault();
-  pinch = { dist: spread(e.touches), size: nowPitch() };
+  drag = null; e.preventDefault(); hideLoupe();
+  pinch = { dist: spread(e.touches), size: nowPitch(), at: middle(e.touches) };
 }, { passive: false });
 $(".boardwrap").addEventListener("touchmove", e => {
   if (!pinch || e.touches.length !== 2) return;
   e.preventDefault();
+  const at = middle(e.touches), wrap = $(".boardwrap");
   setPitch(pinch.size * spread(e.touches) / pinch.dist);
+  wrap.scrollLeft -= at[0] - pinch.at[0]; wrap.scrollTop -= at[1] - pinch.at[1];
+  pinch.at = at;
 }, { passive: false });
 $(".boardwrap").addEventListener("touchend", e => { if (e.touches.length < 2) pinch = null; });
 addEventListener("resize", () => { if (!$("#tab-board").hidden) sizeBoard(); });
@@ -633,11 +682,7 @@ function schematic() {
   s += W("Q1", ["932,151 1054,151"]) + W("Q2", ["932,166 1054,166"]) + W("Q3", ["932,181 1054,181"]) + W("Q4", ["932,196 1054,196"]);
   "abcdefg".split("").forEach((n, i) => s += W(n, [`1189,${151 + i * 15 - (i > 3 ? 1 : 0)} 1344,${151 + i * 15 - (i > 3 ? 1 : 0)}`]));
   s += W("COM", ["1461,151 1498,151 1498,172", "1461,166 1498,166"], [[1498,166]]);
-  s += W("UD", ["777,254 716,254 716,385"]) + T(708,382,"R4 → PCB","end");
-  // S1 슬라이드 스위치
-  s += W("VCC", ["1010,422 1085,422 1085,404"]) + vcc(1085,404) + W("GND", ["1010,462 1085,462 1085,474"]) + gnd(1085,474) + W("SW", ["950,442 860,442"]);
-  s += '<path class="w" d="M955 442L1004 424"/>' + [[955,442],[1005,422],[1005,462]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#111" stroke-width="1.6"/>`).join("");
-  s += T(980,408,"S1","middle") + T(1020,416,"3  UP") + T(1020,456,"1  DOWN") + T(938,434,"2","middle") + T(852,447,"PCB ←","end");
+  s += W("UD", ["777,254 716,254 716,385"]) + T(708,382,"P1-2 (R4) → PCB","end");
   s += B(185,93,136,133) + B(520,137,136,147) + B(777,137,155,191) + B(1054,137,135,162) + B(1344,137,117,133);
   s += [[92,79],[92,172],[1498,172]].map(([x, y]) => res(x, y)).join("");
   s += `<path class="w" d="M92 207v7M1498 207v19M76 265h32M78 275q14 -8 28 0M267 266h32M267 273h32M92 263v2M92 273v0"/>`;
@@ -655,7 +700,7 @@ function schematic() {
     [756,151,4],[756,166,12],[756,181,13],[756,196,3],[756,225,15],[756,254,10],[756,283,5],[756,298,1],[756,313,9],[843,120,16],[843,347,8],[950,151,6],[950,166,11],[950,181,14],[950,196,2],[950,283,7],
     [1035,151,7],[1035,166,1],[1035,181,2],[1035,196,6],[1035,240,3],[1035,254,4],[1035,283,5],[1120,120,16],[1120,318,8]].map(a => num(...a)).join("");
   s += [13,12,11,10,9,15,14].map((n, i) => num(1215, 151 + i * 15 - (i > 3 ? 1 : 0), n)).join("");
-  return `<svg class="sch" viewBox="40 0 1550 495" role="img" aria-label="만능기판 부분 회로도">${s}</svg>`;
+  return `<svg class="sch" viewBox="40 0 1550 395" role="img" aria-label="만능기판 부분 회로도">${s}</svg>`;
 }
 
 /* ───── 동작 확인 ───── */
@@ -663,8 +708,17 @@ const PERIOD = 0.693 * (27e3 + 2 * 27e3) * 10e-6, DUTY = 2 / 3;   // NE555 비�
 let power = false, up = true, count = 0, timer = null, tick = false;
 const SEG = ["abcdef","bc","abged","abgcd","fgbc","afgcd","afgedc","abc","abcdefg","abcfgd"];
 function simView() {
-  const done = check().done;
-  if (!done) { stop(); $("#tab-sim").innerHTML = `<div class="doc" style="text-align:center"><h2>배선을 먼저 완성해 주세요</h2><p>① 배치·배선에서 연결 목록이 모두 ✔ 가 되면 전원을 넣을 수 있습니다.</p></div>`; return; }
+  const need = [["만능기판 배선", check().done], ["SMD PCB 부품", pcbState().done], ["핀헤더·모터 연결", linkState().ok]];
+  if (need.some(n => !n[1])) {
+    stop();
+    $("#tab-sim").innerHTML = `<div class="doc" style="text-align:center"><h2>전원을 넣기 전에</h2>${need.map(([t, ok]) => `<p>${ok ? "✅" : "⬜"} ${t}</p>`).join("")}<p><button id="allDone">연습용: 모두 완성해서 보기</button></p></div>`;
+    $("#allDone").onclick = () => {
+      if (!confirm("지금까지의 작업 대신 정답으로 채울까요?")) return;
+      snapshot(); samplePlace(); state.wires = autoWires() || []; save(); render();
+      pcbAnswer(); linkAnswer(); simView();
+    };
+    return;
+  }
   const seg = (n, x, y, w, h) => `<rect data-seg="${n}" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#3f1111"/>`;
   const T = PERIOD * 1000, hi = T * DUTY, px = 400 / 1000;   // 100ms/div, 1칸 40px
   let wave = "M0 260", t = 0;
@@ -672,9 +726,9 @@ function simView() {
   let grid = "";
   for (let i = 0; i <= 10; i++) grid += `<line x1="${i * 40}" y1="0" x2="${i * 40}" y2="320" stroke="#334155" stroke-width="${i === 5 ? 2 : 1}"/>`;
   for (let i = 0; i <= 8; i++) grid += `<line x1="0" y1="${i * 40}" x2="400" y2="${i * 40}" stroke="#334155" stroke-width="${i === 4 ? 2 : 1}"/>`;
-  $("#tab-sim").innerHTML = `<div class="bar"><button id="pw">전원 OFF</button><button id="s1">S1: UP</button></div><div class="sim">
+  $("#tab-sim").innerHTML = `<div class="bar"><button id="pw">전원 OFF</button><button id="s1">S1: UP</button><button id="sound">🔇 소리 켜기</button></div><div class="sim">
     <div class="panel">FND (DS1)<br><svg width="150" height="230" viewBox="0 0 150 230" style="background:#111;border-radius:8px">${seg("a",40,20,70,14)}${seg("f",28,32,14,76)}${seg("b",108,32,14,76)}${seg("g",40,106,70,14)}${seg("e",28,118,14,76)}${seg("c",108,118,14,76)}${seg("d",40,192,70,14)}</svg></div>
-    <div class="panel">PCB 쪽 동작<div class="led r" id="ledR"></div>빨강 LED<div class="led y" id="ledY"></div>노랑 LED<div class="motor" id="motor"></div><div id="mdir">모터 정지</div><p id="spk">스피커 —</p></div>
+    <div class="panel">PCB 쪽 동작<div class="led r" id="ledR"></div>빨강 LED<div class="led y" id="ledY"></div>노랑 LED<div class="motor" id="motor"></div><div id="mdir">모터 정지</div><p id="spk">세라믹 부저 —</p></div>
     <div class="panel">TP 파형 (2V/div · 100ms/div)<br><svg width="400" height="320" viewBox="0 0 400 320" style="max-width:100%;height:auto;background:#020617">${grid}<path id="wave" d="${wave}" fill="none" stroke="#4ade80" stroke-width="3" visibility="hidden"/></svg></div>
     <div class="panel">답안지 2-2 연습<div class="sheet"><label>Volt/Div [V]</label><input data-a="2" inputmode="decimal"><label>Time/Div [ms]</label><input data-a="100" inputmode="decimal"><label>Duty [%]</label><input data-a="66.7" data-t="2" inputmode="decimal"><label>주파수 [Hz]</label><input data-a="1.78" data-t="0.1" inputmode="decimal"></div><p><button id="grade">채점</button></p><small>부품 값으로 계산한 파형입니다.<br>실제 측정값은 부품 오차만큼 다를 수 있습니다.</small></div></div>`;
   $("#pw").onclick = () => {
@@ -684,6 +738,10 @@ function simView() {
     if (power) timer = setInterval(() => { tick = !tick; if (tick) { count = (count + (up ? 1 : 9)) % 10; paint(); } }, PERIOD * 500);
   };
   $("#s1").onclick = () => { up = !up; paint(); };
+  $("#sound").onclick = () => {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume(); muted = !muted; paint();
+  };
   $("#grade").onclick = () => document.querySelectorAll(".sheet input").forEach(i => { const ok = Math.abs(parseFloat(i.value) - i.dataset.a) <= (+i.dataset.t || 0); i.classList.toggle("ok", ok); i.classList.toggle("err", !ok); });
   paint();
 }
@@ -693,12 +751,177 @@ function paint() {
   $("#s1").textContent = "S1: " + (up ? "UP" : "DOWN");
   document.querySelectorAll("[data-seg]").forEach(e => e.setAttribute("fill", power && SEG[count].includes(e.dataset.seg) ? "#ff3b30" : "#3f1111"));
   $("#ledR").classList.toggle("lit", power && up); $("#ledY").classList.toggle("lit", power && !up);
-  $("#motor").className = "motor" + (power ? up ? " cw" : " ccw" : "");
-  $("#mdir").textContent = power ? (up ? "모터 정방향 (CW)" : "모터 역방향 (CCW)") : "모터 정지";
-  $("#spk").textContent = "스피커 " + (power ? (up ? "🔈 낮은 음" : "🔊 높은 음") : "—");
+  const cw = up !== linkState().reversed;
+  $("#motor").className = "motor" + (power ? cw ? " cw" : " ccw" : "");
+  $("#mdir").textContent = power ? `모터 ${cw ? "정방향 (CW)" : "역방향 (CCW)"}${linkState().reversed ? " ⚠ 방향 반대: 모터선을 바꾸세요" : ""}` : "모터 정지";
+  $("#spk").textContent = "세라믹 부저 " + (power ? (up ? "🔈 낮은 음 (약 10Hz)" : "🔊 높은 음 (약 373Hz)") : "—");
+  $("#sound").textContent = muted ? "🔇 소리 켜기" : "🔊 소리 끄기";
+  buzz(power && !muted ? (up ? 10 : 373) : 0);
   $("#wave").setAttribute("visibility", power ? "visible" : "hidden");
 }
-function stop() { power = false; up = true; clearInterval(timer); }
+function stop() { power = false; up = true; clearInterval(timer); buzz(0); }
+let audio = null, muted = true, osc = null;
+function buzz(freq) {
+  if (osc && osc.frequency.value !== freq) { osc.stop(); osc = null; }
+  if (!freq || !audio || osc) return;
+  osc = audio.createOscillator(); const gain = audio.createGain();
+  osc.type = "square"; osc.frequency.value = freq; gain.gain.value = .06;
+  osc.connect(gain).connect(audio.destination); osc.start();
+}
+
+/* ───── SMD PCB ───── 실물(PCB1) 사진의 왼쪽 배치를 따르고, 나머지는 회로도 순서대로 놓은 연습용 배치 */
+const KINDS = {
+  r10:  { name: "10Ω", code: "100" }, r27: { name: "27Ω", code: "270" }, r300: { name: "300Ω", code: "301" },
+  r1k:  { name: "1kΩ", code: "102" }, r10k: { name: "10kΩ", code: "103" }, cap: { name: "1µF 탄탈", polar: true },
+  npn:  { name: "2SC1815" }, pnp: { name: "2SA1015" }, red: { name: "빨강 LED", polar: true }, yel: { name: "노랑 LED", polar: true },
+  ic:   { name: "CD4011", polar: true }, sw: { name: "S1 스위치" }, hdr: { name: "P1 핀헤더" }, buz: { name: "세라믹 부저" },
+};
+const FOOT = [
+  ["P1","hdr",45,140], ["S1","sw",55,350], ["R4","r1k",125,75], ["R9","r300",205,75], ["Q1","npn",280,75], ["R10","r300",360,75], ["Q2","pnp",440,75],
+  ["D1","red",205,160], ["R11","r300",360,160], ["D2","yel",205,240], ["R12","r300",360,240], ["R16","r300",205,330], ["Q5","pnp",280,330], ["R17","r300",360,330], ["Q6","npn",440,330],
+  ["C3","cap",590,50], ["R6","r1k",545,110], ["R7","r1k",640,110], ["C4","cap",590,170], ["U5","ic",610,245],
+  ["C5","cap",590,320], ["R14","r10k",545,375], ["R13","r10k",640,375], ["C6","cap",590,430],
+  ["R8","r10k",745,120], ["R15","r10k",745,350], ["Q3","npn",790,235], ["Q4","npn",865,265], ["R5","r10",865,100], ["R18","r27",865,380], ["SP","buz",945,190],
+].map(([id, kind, x, y]) => ({ id, kind, x, y }));
+const PCBKEY = "etron_pcb";
+let pcb = { fp: {}, links: [] }, hand = null;
+try { const s = JSON.parse(localStorage.getItem(PCBKEY)); if (s && s.fp && s.links) pcb = s; } catch (e) {}
+const savePcb = () => { try { localStorage.setItem(PCBKEY, JSON.stringify(pcb)); } catch (e) {} };
+function pcbState() {
+  const bad = [];
+  let ok = 0;
+  FOOT.forEach(f => {
+    const p = pcb.fp[f.id];
+    if (!p) return;
+    if (p.kind !== f.kind) bad.push(`${f.id}: ${KINDS[p.kind].name} → 값·종류가 다릅니다`);
+    else if (KINDS[f.kind].polar && p.flip) bad.push(`${f.id}: 방향(극성)이 반대입니다`);
+    else ok++;
+  });
+  return { ok, bad, done: ok === FOOT.length };
+}
+function pcbAnswer() { pcb.fp = Object.fromEntries(FOOT.map(f => [f.id, { kind: f.kind, flip: false }])); savePcb(); }
+/* 부품 모양 (중심 0,0) */
+function chip(kind, flip) {
+  const k = KINDS[kind], txt = (t, y = 0, size = 13, fill = "#fff") => `<text y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${size}" font-weight="800" fill="${fill}">${t}</text>`;
+  const ends = (w, h) => `<rect x="${-w / 2}" y="${-h / 2}" width="9" height="${h}" fill="#e5e7eb"/><rect x="${w / 2 - 9}" y="${-h / 2}" width="9" height="${h}" fill="#e5e7eb"/>`;
+  const turn = b => `<g transform="rotate(${flip ? 180 : 0})">${b}</g>`;
+  if (k.code) return `<rect x="-25" y="-11" width="50" height="22" rx="2" fill="#111827"/>${ends(50, 22)}${txt(k.code)}`;
+  if (kind === "cap") return turn(`<rect x="-25" y="-13" width="50" height="26" rx="4" fill="#f59e0b"/>${ends(50, 26)}<rect x="-15" y="-13" width="7" height="26" fill="#7c2d12"/>`) + txt("105", 0, 11, "#111");
+  if (kind === "red" || kind === "yel") return turn(`<rect x="-24" y="-11" width="48" height="22" rx="3" fill="#f8fafc"/>${ends(48, 22)}<rect x="-8" y="-7" width="16" height="14" rx="4" fill="${kind === "red" ? "#ef4444" : "#facc15"}"/><circle cx="11" cy="-6" r="3.5" fill="#15803d"/>`);
+  if (kind === "npn" || kind === "pnp") return `<path d="M-12 12v10M12 12v10M0-12v-10" stroke="#e5e7eb" stroke-width="7"/><rect x="-21" y="-13" width="42" height="26" rx="3" fill="#111827"/>` + txt(kind === "npn" ? "HF" : "BA", 0, 12);
+  if (kind === "ic") return turn(`${[-33,-22,-11,0,11,22,33].map(x => `<path d="M${x}-34v68" stroke="#e5e7eb" stroke-width="5"/>`).join("")}<rect x="-42" y="-24" width="84" height="48" rx="3" fill="#111827"/><circle cx="-33" cy="15" r="4" fill="#e5e7eb"/>`) + txt("4011");
+  if (kind === "sw") return `<rect x="-20" y="-42" width="40" height="84" rx="4" fill="#6b7280"/><rect x="-11" y="-28" width="22" height="30" rx="3" fill="#111"/>`;
+  if (kind === "hdr") return `<rect x="-13" y="-78" width="26" height="156" rx="3" fill="#111"/>` + [-60,-30,0,30,60].map(y => `<rect x="-5" y="${y - 5}" width="10" height="10" fill="#fbbf24"/>`).join("");
+  return `<circle r="34" fill="#111827" stroke="#4b5563" stroke-width="3"/><circle r="9" fill="#374151"/>` + txt("+", -20, 16);
+}
+function footprint(f) {
+  const big = { ic: [96, 80], sw: [52, 96], hdr: [40, 170], buz: [80, 80] }[f.kind] || [68, 44];
+  const [w, h] = big, p = pcb.fp[f.id];
+  const wrong = p && (p.kind !== f.kind || (KINDS[f.kind].polar && p.flip));
+  let silk = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="5" fill="#ffffff08" stroke="${wrong ? "#f87171" : p ? "#4ade80" : "#dcfce7"}" stroke-width="${p ? 3 : 1.5}"/>`;
+  if (!p) silk += f.kind === "hdr" ? [-60,-30,0,30,60].map(y => `<circle cy="${y}" r="8" fill="#d9a441"/>`).join("") : f.kind === "ic" ? [-33,-22,-11,0,11,22,33].map(x => `<path d="M${x}-30v14M${x} 16v14" stroke="#d9a441" stroke-width="6"/>`).join("")
+    : f.kind === "npn" || f.kind === "pnp" ? `<path d="M-12 8v14M12 8v14M0-22v14" stroke="#d9a441" stroke-width="8"/>` : f.kind === "sw" || f.kind === "buz" ? `<circle cy="-22" r="7" fill="#d9a441"/><circle cy="22" r="7" fill="#d9a441"/>` : `<rect x="-26" y="-10" width="14" height="20" fill="#d9a441"/><rect x="12" y="-10" width="14" height="20" fill="#d9a441"/>`;
+  const mark = f.kind === "cap" || f.kind === "red" || f.kind === "yel" ? `<text x="${-w / 2 - 8}" y="5" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">+</text>` : f.kind === "ic" ? `<circle cx="-56" cy="24" r="5" fill="#fff"/>` : "";
+  const label = `<text x="0" y="${f.kind === "hdr" || f.kind === "sw" || f.kind === "buz" ? h / 2 + 14 : -h / 2 - 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${f.id}</text>`;
+  return `<g data-fp="${f.id}" transform="translate(${f.x} ${f.y})">${silk}${p ? chip(p.kind, p.flip) : ""}${mark}${label}</g>`;
+}
+function pcbView() {
+  const s = pcbState(), used = k => Object.values(pcb.fp).filter(p => p.kind === k).length;
+  const tray = Object.keys(KINDS).map(k => { const total = FOOT.filter(f => f.kind === k).length, left = total - used(k); return `<button data-hand="${k}" class="${hand === k ? "on" : ""}" style="${left <= 0 ? "opacity:.4" : ""}">${KINDS[k].name}${KINDS[k].code ? ` (${KINDS[k].code})` : ""} ×${Math.max(0, left)}</button>`; }).join("");
+  const holes = [[18,18],[982,18],[18,462],[982,462]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#0b1220" stroke="#d9a441" stroke-width="4"/>`).join("");
+  const traces = "M45 80H100M150 75H180M230 75H255M305 75H335M385 75H415M45 140H20V462H440V355M480 40V460M510 110H510V170H560M620 170H680V230M620 430H700V300M780 120V180L810 200M830 235H865V240M865 130V220M865 290V350M900 190H865";
+  $("#tab-pcb").innerHTML = `<details id="pcbsch" ${coarse ? "" : "open"}><summary>PCB 회로도</summary>${pcbSchematic()}</details>
+    <div class="bar">${tray}</div>
+    <div class="bar"><button data-hand="off" class="${hand === "off" ? "on" : ""}">빼기</button><button id="pcbAns">정답 배치</button><button id="pcbClear">전부 빼기</button><b>${s.done ? "🎉 PCB 완성" : `맞게 붙인 부품 ${s.ok} / ${FOOT.length}`}</b></div>
+    <div id="msg2" style="text-align:center;font-weight:800;min-height:22px;color:${s.bad.length ? "#fca5a5" : "#fde68a"}">${s.bad[0] || (hand && hand !== "off" ? `${KINDS[hand].name} — 붙일 자리를 누르세요. 붙인 부품을 다시 누르면 방향이 바뀝니다.` : "위에서 부품을 고르고 자리를 누르세요.")}</div>
+    <svg class="pcbsvg" viewBox="0 0 1000 480"><rect width="1000" height="480" rx="14" fill="#15803d"/><path d="${traces}" fill="none" stroke="#4ade80" stroke-width="3" opacity=".45"/>${holes}
+    <text x="950" y="468" text-anchor="end" font-size="14" fill="#dcfce7">PCB1 · 연습용 배치</text>${FOOT.map(footprint).join("")}</svg>`;
+}
+$("#tab-pcb").addEventListener("click", e => {
+  const b = e.target.closest("button"), g = e.target.closest("[data-fp]");
+  if (b?.dataset.hand) hand = b.dataset.hand;
+  else if (b?.id === "pcbAns") { if (!confirm("정답대로 모두 붙일까요?")) return; pcbAnswer(); }
+  else if (b?.id === "pcbClear") { if (!confirm("PCB 부품을 모두 뺄까요?")) return; pcb.fp = {}; }
+  else if (g) {
+    const id = g.dataset.fp, cur = pcb.fp[id];
+    if (hand === "off") delete pcb.fp[id];
+    else if (cur && (!hand || cur.kind === hand)) cur.flip = !cur.flip;
+    else if (hand) {
+      const total = FOOT.filter(f => f.kind === hand).length;
+      if (Object.values(pcb.fp).filter(p => p.kind === hand).length >= total && cur?.kind !== hand) return;
+      // 방향이 있는 부품은 아무 방향으로나 놓이므로 표시를 보고 돌려야 한다
+      pcb.fp[id] = { kind: hand, flip: !!KINDS[hand].polar && Math.random() < .5 };
+    }
+  } else return;
+  const open = $("#pcbsch").open;
+  savePcb(); pcbView(); $("#pcbsch").open = open;
+});
+function pcbSchematic() {
+  const L = d => `<polyline class="w" points="${d}"/>`, T = (x, y, t, a = "start") => `<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
+  const D = list => list.map(([x, y]) => `<circle class="d" cx="${x}" cy="${y}" r="4.5"/>`).join("");
+  const gnd = (x, y) => `<path class="w" d="M${x - 18} ${y}h36M${x - 12} ${y + 6}h24M${x - 6} ${y + 12}h12"/>`, vcc = (x, y) => L(`${x - 10},${y} ${x + 10},${y}`) + T(x, y - 6, "VCC", "middle");
+  const rh = (x, y, n, v) => `<path class="w" d="M${x} ${y}l5-7 10 14 10-14 10 14 10-14 10 14 5-7" /><path d="M${x} ${y}h60" stroke="#fff" stroke-width="0"/>` + T(x + 30, y - 12, n, "middle") + T(x + 30, y + 24, v, "middle");
+  const rv = (x, y, n, v) => `<path class="w" d="M${x} ${y}l7 4-14 8 14 8-14 8 14 8-14 8 7 4"/>` + T(x + 10, y + 18, n) + T(x + 10, y + 38, v);
+  const cap = (x, y, n) => `<path class="w" d="M${x - 4} ${y - 12}v24M${x + 8} ${y - 12}q-9 12 0 24"/>` + T(x, y - 17, n, "middle") + T(x + 10, y + 27, "1µF");
+  const tr = (x, y, dir, n, m, pnp) => { const e = y + 22, c = y - 22; return `<path class="w" d="M${x} ${y - 16}v32M${x} ${y - 8}L${x + 18 * dir} ${c}M${x} ${y + 8}L${x + 18 * dir} ${e}"/>` + `<circle cx="${x + 11 * dir}" cy="${pnp ? y + 14 : y + 17}" r="3"/>` + T(x + 24 * dir, y - 4, n, dir > 0 ? "start" : "end") + T(x + 24 * dir, y + 14, m, dir > 0 ? "start" : "end"); };
+  const nand = (x, y, n) => `<path class="w" d="M${x} ${y - 24}h40a24 24 0 0 1 0 48h-40Z"/><circle class="w" cx="${x + 70}" cy="${y}" r="6"/>` + T(x + 4, y - 30, n) + T(x + 32, y + 5, "4011", "middle");
+  let s = L("32,35 600,35") + rh(600,35,"R4","1k") + L("660,35 680,35 680,8") + T(690,18,"P1-2 (4510 10번)") + L("548,35 548,317 520,317") + L("32,35 32,317 60,317") + L("32,137 60,137");
+  s += rh(60,137,"R9","300") + L("120,137 180,137") + tr(180,137,1,"Q1","C1815") + tr(413,137,-1,"Q2","A1015",true) + rh(470,137,"R10","300") + L("413,137 470,137") + L("530,137 587,137") + L("198,115 198,79 395,79 395,115") + vcc(289,62) + L("289,62 289,79");
+  s += L("198,159 198,295") + L("395,159 395,295") + L("198,181 238,181") + `<path class="w" d="M238 168v26l22-13ZM260 168v26"/>` + T(268,150,"빨강 D1") + L("260,181 318,181") + rh(318,181,"R11","") + L("378,181 395,181");
+  s += L("198,213 272,213") + `<circle class="w" cx="294" cy="213" r="20" fill="none"/>` + T(294,218,"M","middle") + L("314,213 802,213") + L("198,246 583,246 583,370 802,370");
+  s += L("198,272 220,272") + rh(220,272,"R12","300") + L("280,272 335,272") + `<path class="w" d="M357 259v26l-22-13ZM335 259v26"/>` + T(345,305,"노랑 D2","middle") + L("357,272 395,272");
+  s += rh(60,317,"R16","300") + L("120,317 180,317") + tr(180,317,1,"Q5","A1015",true) + tr(413,317,-1,"Q6","C1815") + rh(460,317,"R17","300") + L("413,317 460,317") + L("198,339 198,360 395,360 395,339") + gnd(274,375) + L("274,360 274,375");
+  s += `<path class="w" d="M588 137L622 122"/>` + [[588,137],[624,122],[624,152]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.5" fill="#fff" stroke="#111"/>`).join("") + T(578,112,"S1") + T(640,118,"3 UP") + T(640,150,"1 DOWN") + L("628,122 719,122 719,95") + vcc(719,95) + L("628,152 719,152 719,255") + gnd(719,255);
+  s += D([[32,137],[198,181],[198,213],[198,246],[198,272],[395,181],[395,213],[395,272],[548,35],[548,137],[289,79],[274,360]]);
+  s += nand(802,199,"U5A") + nand(1096,197,"U5B") + nand(802,355,"U5C") + nand(1096,355,"U5D");
+  s += L("802,184 763,184 763,80 962,80") + cap(974,80,"C3") + L("982,80 1260,80 1260,116") + rv(926,111,"R6","1k") + L("926,80 926,111") + L("926,159 926,199") + rv(1021,111,"R7","1k") + L("1021,80 1021,111") + L("1021,159 1021,199");
+  s += L("878,199 966,199") + cap(970,199,"C4") + L("978,199 1057,199 1057,183 1096,183") + L("1057,199 1057,213 1096,213") + L("1172,197 1212,197 1212,80");
+  s += L("802,340 763,340 763,246 962,246") + cap(974,246,"C5") + L("982,246 1212,246 1212,356") + rv(920,279,"R14","10k") + L("920,246 920,279") + L("920,327 920,355") + rv(1013,279,"R13","10k") + L("1013,246 1013,279") + L("1013,327 1013,355");
+  s += L("878,355 966,355") + cap(970,355,"C6") + L("978,355 1057,355 1057,341 1096,341") + L("1057,355 1057,371 1096,371") + L("1172,356 1260,356 1260,330") + rv(1260,116,"R8","10k") + L("1260,164 1260,282") + rv(1260,282,"R15","10k");
+  s += L("1260,211 1300,211") + tr(1300,211,1,"Q3","C1815") + L("1318,189 1318,167 1430,167") + L("1318,233 1318,256 1368,256") + tr(1368,256,1,"Q4","C1815") + L("1386,234 1386,167") + L("1386,278 1386,318") + rv(1386,318,"R18","27") + L("1386,366 1386,385") + gnd(1386,385);
+  s += vcc(1386,60) + L("1386,60 1386,88") + rv(1386,88,"R5","10") + L("1386,136 1386,152 1430,152") + `<path class="w" d="M1430 146h22l18-16v50l-18-16h-22Z"/>` + T(1450,200,"부저","middle");
+  s += D([[926,80],[1021,80],[1212,80],[926,199],[1021,199],[1057,199],[920,246],[1013,246],[920,355],[1013,355],[1057,355],[1212,356],[1260,211],[1386,167]]);
+  return `<svg class="sch" viewBox="0 0 1500 410" role="img" aria-label="PCB 회로도">${s}</svg>`;
+}
+
+/* ───── 핀헤더·모터 연결 ───── */
+const ENDS = {
+  uv: [190,110,"VCC"], ur: [190,160,"4510 10번 (R4)"], ug: [190,210,"GND"], m1: [300,340,"모터 선 ①"], m2: [300,390,"모터 선 ②"],
+  p1: [620,90,"1 VCC"], p2: [620,140,"2 R4"], p3: [620,190,"3 모터"], p4: [620,240,"4 모터"], p5: [620,290,"5 GND"],
+};
+const isPcbEnd = k => k[0] === "p";
+function linkState() {
+  const to = k => pcb.links.find(l => l[0] === k)?.[1];
+  const power = to("uv") === "p1" && to("ur") === "p2" && to("ug") === "p5";
+  const motor = [to("m1"), to("m2")].sort().join() === "p3,p4";
+  return { power, motor, ok: power && motor, reversed: to("m1") === "p4" };
+}
+function linkAnswer() { pcb.links = [["uv","p1"],["ur","p2"],["ug","p5"],["m1","p3"],["m2","p4"]]; savePcb(); }
+let picked = null;
+function linkView() {
+  const s = linkState(), color = { uv: "#ef4444", ur: "#f8fafc", ug: "#111827", m1: "#facc15", m2: "#fb923c" };
+  const wires = pcb.links.map(([a, b]) => { const [x1, y1] = ENDS[a], [x2, y2] = ENDS[b]; return `<path d="M${x1} ${y1}C${x1 + 180} ${y1} ${x2 - 180} ${y2} ${x2} ${y2}" fill="none" stroke="#64748b" stroke-width="10"/><path d="M${x1} ${y1}C${x1 + 180} ${y1} ${x2 - 180} ${y2} ${x2} ${y2}" fill="none" stroke="${color[a]}" stroke-width="7"/>`; }).join("");
+  const ends = Object.entries(ENDS).map(([k, [x, y, t]]) => `<g data-t="${k}"><rect x="${isPcbEnd(k) ? x - 22 : x - 170}" y="${y - 22}" width="192" height="44" fill="transparent"/><circle cx="${x}" cy="${y}" r="15" fill="${picked === k ? "#fde047" : "#d9a441"}" stroke="#111" stroke-width="3"/><text x="${x + (isPcbEnd(k) ? 26 : -26)}" y="${y + 6}" text-anchor="${isPcbEnd(k) ? "start" : "end"}" font-size="18" font-weight="800" fill="#fff">${t}</text></g>`).join("");
+  const wrong = pcb.links.length === 5 && !s.ok;
+  $("#tab-link").innerHTML = `<div class="bar"><button id="linkAns">정답 연결</button><button id="linkClear">선 모두 빼기</button><b style="color:${wrong ? "#fca5a5" : "#fde68a"}">${s.ok ? (s.reversed ? "⚠ 연결됨 — 모터 방향이 반대로 돕니다" : "🎉 연결 완료") : wrong ? "⚠ 잘못 연결된 선이 있습니다" : "왼쪽 단자를 누른 뒤 PCB의 P1 번호를 누르세요. 이은 단자를 다시 누르면 빠집니다."}</b></div>
+    <svg class="pcbsvg" viewBox="0 0 800 440"><rect x="10" y="50" width="200" height="200" rx="12" fill="#c8a165"/><text x="100" y="40" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">만능기판 P1</text>
+    <rect x="596" y="40" width="194" height="290" rx="12" fill="#15803d"/><text x="690" y="30" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">SMD PCB P1</text>
+    <rect x="14" y="310" width="112" height="110" rx="24" fill="#94a3b8"/><circle cx="70" cy="365" r="34" fill="#e2e8f0"/><text x="70" y="373" text-anchor="middle" font-size="26" font-weight="900" fill="#111">M</text>
+    <path d="M126 340H300M126 390H300" stroke="#475569" stroke-width="7"/>${wires}${ends}</svg>`;
+}
+$("#tab-link").addEventListener("click", e => {
+  if (e.target.id === "linkAns") linkAnswer();
+  else if (e.target.id === "linkClear") { pcb.links = []; picked = null; }
+  else {
+    const k = e.target.closest("[data-t]")?.dataset.t;
+    if (!k) return;
+    const i = pcb.links.findIndex(l => l.includes(k));
+    if (picked && isPcbEnd(picked) !== isPcbEnd(k) && i < 0) { pcb.links.push(isPcbEnd(k) ? [picked, k] : [k, picked]); picked = null; }
+    else if (i >= 0) { pcb.links.splice(i, 1); picked = null; }
+    else picked = k;
+  }
+  savePcb(); linkView();
+});
 
 /* ───── 부품 알아보기 ───── */
 function partsView() {
@@ -712,7 +935,7 @@ function partsView() {
     R3: "300Ω 1% — 주·검·검·검·갈. 1개. FND 공통 전류를 제한합니다.",
     C1: "전해 콘덴서 10µF 10V. 극성 있음: 긴 다리가 +, 흰 띠 쪽이 −.",
     C2: "세라믹 콘덴서 0.1µF (표시 104). 극성이 없습니다.",
-    S1: "3핀 슬라이드 스위치. 가운데(2번)가 공통이고, 좌우로 밀어 UP/DOWN을 바꿉니다.",
+    P1: "PCB와 잇는 핀헤더. 위에서부터 VCC, R4(4510 10번 핀), GND입니다.",
     TP: "테스트 포인트. 오실로스코프 프로브를 겁니다.",
   };
   $("#tab-parts").innerHTML = `<div class="cards">` + Object.keys(info).map(id => {
@@ -725,8 +948,10 @@ function partsView() {
 
 document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
   document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
-  ["board", "sim", "parts", "ops"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.tab);
+  ["board", "pcb", "link", "sim", "parts", "ops"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.tab);
   if (b.dataset.tab === "sim") simView(); else stop();
+  if (b.dataset.tab === "pcb") pcbView();
+  if (b.dataset.tab === "link") linkView();
   if (b.dataset.tab === "parts") partsView();
   if (b.dataset.tab === "board") sizeBoard();
 });

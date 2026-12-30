@@ -22,7 +22,8 @@
       background: #1e293b; color: #f8fafc; border: 1px solid #475569;
       padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer;
     }
-    select#examTypeSelect { border-color: #facc15; color: #facc15; }
+    select#examTypeSelect { display: none; }   /* 종목은 메인 화면에서 고른다 (값은 코드에서 계속 사용) */
+    .to-menu { padding: 3px 10px; border-radius: 4px; border: 1px solid #facc15; background: #1e293b; color: #facc15; font-size: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
     .sheet-tabs { display: flex; gap: 4px; }
     .sheet-btn {
       background: #1e293b; color: #cbd5e1; border: 1px solid #475569;
@@ -909,10 +910,10 @@
   <header>
     <div class="header-left">
       <div class="title" id="appTitle">전기기능사 시뮬레이터</div>
+      <button type="button" class="to-menu" id="toMenu">🏠 메인 화면</button>
       <select id="examTypeSelect" title="종목 선택">
         <option value="elec">전기기능사</option>
         <option value="elevator">승강기기능사</option>
-        <option value="electronics">전자기능사</option>
       </select>
       <select id="drawingSelect" title="도면 번호 선택"></select>
       <span id="evDrawingLabel" style="display:none; color:#f8fafc; font-size:11px; font-weight:700; background:#1e293b; border:1px solid #475569; padding:3px 7px; border-radius:4px;">승강기 01번 (제어판 시범)</span>
@@ -18241,11 +18242,7 @@ function applyExamType(type) {
     applyDrawingUI(dSel.value);
   }
 }
-document.getElementById("examTypeSelect").addEventListener("change", (e) => {
-  // 전자기능사는 별도 페이지
-  if (e.target.value === "electronics") { e.target.value = examType; location.href = "electronics.html"; return; }
-  applyExamType(e.target.value);
-});
+document.getElementById("examTypeSelect").addEventListener("change", (e) => applyExamType(e.target.value));
 dSel.addEventListener("change", () => {
   if (examType === "elec") { lastElecDrawing = dSel.value; return; }
   lastEvDrawing = dSel.value;
@@ -18489,6 +18486,7 @@ setupKkMascots();
   const title = document.getElementById("appTitle");
   title.title = "메인 화면으로";
   title.addEventListener("click", () => menu.classList.remove("hidden"));
+  document.getElementById("toMenu").addEventListener("click", () => menu.classList.remove("hidden"));
   const closeRail = () => { document.getElementById("rail-screen").hidden = true; }; // 메인 화면은 뒤에 그대로 있다.
   document.getElementById("rail-home").addEventListener("click", closeRail);
   document.getElementById("rail-back").addEventListener("click", closeRail);
