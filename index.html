@@ -3398,16 +3398,16 @@ const railPinStore = task => task.store + "_pins";
 function railPinOverrides(task) {
   try { return JSON.parse(localStorage.getItem(railPinStore(task))) || {}; } catch (e) { return {}; }
 }
-// 개인 표기: 소켓을 왼쪽부터 세어 공통 1·2·3·4, b접점 1b~4b, a접점 1a~4a (타이머는 소켓 번호 그대로)
+// 개인 표기: 소켓을 왼쪽부터 세어 공통 1·2·3·4, a접점 1-a~4-a, b접점 1-b~4-b (타이머는 소켓 번호 그대로)
 function railPinText(type, n) {
   if (localStorage.getItem("rail_pin_style") !== "mine" || type === "8R") return String(n);
   const poles = RAIL_POLES[type], i = poles.findIndex(p => p.includes(n));
-  return i < 0 ? String(n) : (poles.length - i) + ["", "a", "b"][poles[i].indexOf(n)];
+  return i < 0 ? String(n) : (poles.length - i) + ["", "-a", "-b"][poles[i].indexOf(n)];
 }
-// 입력값을 소켓 번호로: "1a"·"2b"·"C3"은 개인 표기, 숫자는 지금 표기 방식을 따른다.
+// 입력값을 소켓 번호로: "1-a"(1a)·"2-b"·"C3"은 개인 표기, 숫자는 지금 표기 방식을 따른다.
 function railPinParse(type, text) {
   const poles = RAIL_POLES[type], value = text.trim().toLowerCase().replace(/\s|접점/g, "");
-  const named = type !== "8R" && value.match(/^(c)?([1-4])([abc])?$/);
+  const named = type !== "8R" && value.match(/^(c)?([1-4])(?:-?([ab]))?$/);
   if (named && (named[1] || named[3] || localStorage.getItem("rail_pin_style") === "mine"))
     return poles[poles.length - named[2]]?.[{ a: 1, b: 2 }[named[3]] || 0] ?? null;
   return /^\d+$/.test(value) && poles.some(p => p.includes(+value)) ? +value : null;
@@ -3460,7 +3460,7 @@ function railPinEdit(task, k) {
   const c = task.contacts[k], type = railSocketType(task, c.relay), now = railPinOverrides(task)[k] || c.def;
   const mine = localStorage.getItem("rail_pin_style") === "mine" && type !== "8R";
   const n = RAIL_POLES[type].length;
-  const hint = mine ? `공통 1~${n}(왼쪽부터) · b접점 1b~${n}b · a접점 1a~${n}a`
+  const hint = mine ? `공통 1~${n}(왼쪽부터) · a접점 1-a~${n}-a · b접점 1-b~${n}-b`
     : RAIL_POLES[type].map(([com, a, b]) => `공통 ${com}: a ${a} / b ${b}`).join(" · ");
   const wrap = document.createElement("div");
   wrap.id = "ev-seq-edit";
@@ -3748,6 +3748,12 @@ function buildRailBoard() {
       const side = i < nums.length / 2 ? ox - 12 : ox + w + 2;
       pin(`${name}:${n}`, x, y, duct, facing ? [] : [[x, y + 18], [side, y + 18]]);
     }));
+    t.rows.forEach(([py, nums]) => nums.forEach((n, i) => {
+      const text = n ? railPinText(type, n) : "";
+      if (!n || text === String(n)) return;
+      const x = ox + t.cols[i] * s, y = oy + (py === 32 ? 58 : py === 82 ? 108 : 306) * s;
+      hits += R(x - 17, y - 13, 34, 17, "#fef08a", 'rx="3" pointer-events="none"') + `<text pointer-events="none" x="${x}" y="${y + 1}" text-anchor="middle" font-size="15" font-weight="900" fill="#111827">${text}</text>`;
+    }));
     art += tag(ox + w / 2 - 6, oy + hh * 0.5, name);
   });
 
@@ -3820,7 +3826,7 @@ function buildRailBoard() {
       <p class="rb-msg" aria-live="polite"></p></div>
       <svg viewBox="0 0 ${PLATE_W} ${PLATE_H}" class="rb-board" aria-label="제어판 속판 가로 650 × 세로 500mm">${defs}${art}<g class="rb-wires"></g>${hits}</svg>
     </div><div class="rb-seq">
-      <div class="rb-bar"><b class="rb-count"></b><button type="button" data-act="pinstyle">번호 표기: ${localStorage.getItem("rail_pin_style") === "mine" ? "개인(1·1a·1b)" : "소켓(1~14)"}</button></div>
+      <div class="rb-bar"><b class="rb-count"></b><button type="button" data-act="pinstyle">번호 표기: ${localStorage.getItem("rail_pin_style") === "mine" ? "개인(1·1-a·1-b)" : "소켓(1~14)"}</button></div>
       <p class="rb-tip">접점을 누르면 단자 번호를 수정할 수 있습니다.</p>
       <p class="rb-msg rb-wrong"></p>
       <aside></aside>
