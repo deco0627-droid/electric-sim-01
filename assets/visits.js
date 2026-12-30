@@ -1,0 +1,51 @@
+/* 방문자 카운터: 총합(오늘/누적)과 과목별 누적. index.html과 electronics.html이 함께 쓴다.
+   내 기기 제외: 주소 끝에 ?me=1 을 붙여 한 번 접속하면 그 브라우저는 숫자만 읽고 올리지 않는다. (?me=0 해제) */
+(function () {
+  const BASE = "deco0627droid-electric-sim-01-";
+  const EXAMS = { elec: "전기기능사", elevator: "승강기기능사", railway: "철도신호기능사", electronics: "전자기능사" };
+  const electronics = /electronics\.html$/.test(location.pathname);
+  let mine = false;
+  try {
+    const me = new URLSearchParams(location.search).get("me");
+    if (me === "1") localStorage.setItem("visit_owner", "1");
+    if (me === "0") localStorage.removeItem("visit_owner");
+    mine = localStorage.getItem("visit_owner") === "1";
+  } catch (e) {}
+  const seen = key => { try { return !!sessionStorage.getItem(key); } catch (e) { return false; } };
+  const mark = key => { try { sessionStorage.setItem(key, "1"); } catch (e) {} };
+  const url = (id, count) => `https://visitor-badge.laobi.icu/badge?page_id=${BASE}${id}${count && !mine ? "" : "&query_only=true"}`;
+  const img = id => document.getElementById(id);
+  const show = (el, src) => { if (el) el.src = src; };
+
+  // 총합: 메인 화면을 열 때마다 1회. 전자기능사는 메인을 거치지 않고 바로 들어온 경우에만 올린다.
+  const countTotal = !electronics || !seen("visit_total");
+  mark("visit_total");
+  const d = new Date();
+  const day = `day-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  show(img("visit-badge-today"), url(day, countTotal));
+  show(img("visit-badge-total"), url("total", countTotal));
+  [["visit-badge-today", "visit-menu-today", day], ["visit-badge-total", "visit-menu-total", "total"]].forEach(([from, to, id]) => {
+    const src = img(from), sync = () => show(img(to), url(id, false) + `&t=${Date.now()}`);
+    if (src) src.addEventListener("load", sync, { once: true });
+  });
+
+  // 과목별: 한 번 접속(탭)에서 과목당 1회만 올린다.
+  const refresh = exam => show(img(`visit-menu-${exam}`), url(`exam-${exam}`, false) + `&t=${Date.now()}`);
+  function enter(exam) {
+    if (!EXAMS[exam]) return;
+    const count = !seen(`visit_exam_${exam}`);
+    mark(`visit_exam_${exam}`);
+    const label = img("visit-exam-name"), badge = img("visit-badge-exam");
+    if (label) label.textContent = EXAMS[exam];
+    if (badge) { badge.onload = () => refresh(exam); show(badge, url(`exam-${exam}`, count)); }
+  }
+  Object.keys(EXAMS).forEach(refresh);
+  if (electronics) enter("electronics");
+  else {
+    const pick = v => enter(String(v).startsWith("rail") ? "railway" : v);
+    document.addEventListener("click", e => { const b = e.target.closest?.("#main-menu [data-exam]"); if (b) pick(b.dataset.exam); }, true);
+    img("examTypeSelect")?.addEventListener("change", e => pick(e.target.value));
+    window.addEventListener("pageshow", () => Object.keys(EXAMS).forEach(refresh));
+  }
+  if (mine) img("visit-badge-total")?.parentElement.insertAdjacentHTML("afterend", '<span style="font-size:11px;opacity:.7;">내 기기 · 집계 제외</span>');
+})();

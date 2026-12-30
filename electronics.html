@@ -1681,5 +1681,11 @@ if (coarse) $("#schbox").open = false;   // 태블릿은 기판이 바로 보이
 say("부품을 고르고 구멍을 누르거나, 「예시 배치」로 시작하세요.");
 render();
 </script>
+<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;padding:8px;font-size:12px;color:#94a3b8;">
+ <span><span id="visit-exam-name">전자기능사</span> <img id="visit-badge-exam" alt="전자기능사 누적 방문자" style="height:14px;vertical-align:middle;"></span>
+ <span>총 오늘 <img id="visit-badge-today" alt="오늘 방문자" style="height:14px;vertical-align:middle;"></span>
+ <span><span>총 누적 </span><img id="visit-badge-total" alt="누적 방문자" style="height:14px;vertical-align:middle;"></span>
+</div>
+<script src="assets/visits.js"></script>
 </body>
 </html>
