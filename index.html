@@ -611,6 +611,7 @@
     #main-menu .mm-credit .who { font-size: clamp(24px, 2.8vw, 32px); font-weight: 900; letter-spacing: 0.06em; background: linear-gradient(135deg, #2563eb, #7c3aed 55%, #db2777); -webkit-background-clip: text; background-clip: text; color: transparent; }
     #main-menu .mm-msg { position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; font-weight: 700; padding: 9px 18px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
     #main-menu .mm-msg.show { opacity: 1; }
+    #main-menu .mm-etron { flex: none; padding: 9px 22px; border-radius: 999px; background: #1e293b; color: #facc15; font-weight: 900; font-size: 16px; text-decoration: none; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
     /* ── 철도전기신호기능사 전용 화면(전기·승강기 화면과 분리) ── */
     #rail-screen { position: fixed; inset: 0; z-index: 10020; overflow: auto; background: #0f172a; color: #e2e8f0; }
     #rail-screen[hidden] { display: none; }
@@ -883,6 +884,7 @@
         <img src="assets/mascot_railway.svg" alt="깃발로 다가오는 전철을 안내하는 철도 신호 캐릭터" draggable="false">
       </div>
     </div>
+    <a class="mm-etron" href="electronics.html">🔌 전자기능사 만능기판 연습</a>
     <button type="button" class="mm-credit" id="kkuk-press" title="꾹~ 눌러보세요"><span class="by">Made by</span><span class="who">꾹</span><i class="kkuk-gauge"></i></button>
     <div class="mm-msg" id="mmMsg"></div>
   </div>
@@ -893,6 +895,7 @@
       <select id="examTypeSelect" title="종목 선택">
         <option value="elec">전기기능사</option>
         <option value="elevator">승강기기능사</option>
+        <option value="electronics">전자기능사</option>
       </select>
       <select id="drawingSelect" title="도면 번호 선택"></select>
       <span id="evDrawingLabel" style="display:none; color:#f8fafc; font-size:11px; font-weight:700; background:#1e293b; border:1px solid #475569; padding:3px 7px; border-radius:4px;">승강기 01번 (제어판 시범)</span>
@@ -18184,7 +18187,11 @@ function applyExamType(type) {
     applyDrawingUI(dSel.value);
   }
 }
-document.getElementById("examTypeSelect").addEventListener("change", (e) => applyExamType(e.target.value));
+document.getElementById("examTypeSelect").addEventListener("change", (e) => {
+  // 전자기능사는 별도 페이지
+  if (e.target.value === "electronics") { e.target.value = examType; location.href = "electronics.html"; return; }
+  applyExamType(e.target.value);
+});
 dSel.addEventListener("change", () => {
   if (examType === "elec") { lastElecDrawing = dSel.value; return; }
   lastEvDrawing = dSel.value;
