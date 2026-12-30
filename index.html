@@ -1006,8 +1006,8 @@
       <button type="button" class="mm-mascot" data-kk="railway" style="left:67.3%;--blink:-1.7s" aria-label="철도전기신호기능사 캐릭터 (꾹 누르기)" title="꾹~ 눌러보세요"></button>
       <button type="button" class="mm-mascot" data-kk="electronics" style="left:99.4%;--blink:-2.3s" aria-label="전자기능사 캐릭터 (꾹 누르기)" title="꾹~ 눌러보세요"></button>
     </div>
-    <div class="mm-total">총 방문 · 오늘 <img id="visit-menu-today" alt="오늘 총 방문자"> 누적 <img id="visit-menu-total" alt="누적 총 방문자"></div>
     <button type="button" class="mm-credit" id="kkuk-press" title="꾹~ 눌러보세요"><span class="by">Made by</span><span class="who">꾹</span><i class="kkuk-gauge"></i></button>
+    <div class="mm-total">총 방문 · 오늘 <img id="visit-menu-today" alt="오늘 총 방문자"> 누적 <img id="visit-menu-total" alt="누적 총 방문자"></div>
     <div class="mm-msg" id="mmMsg"></div>
   </div>
   <div id="ev-shock-overlay"><img id="ev-shock-img" src="" alt="전원 투입"></div>
@@ -2275,11 +2275,13 @@
       <span style="display:flex; align-items:center; gap:4px;"><span id="visit-exam-name">전기기능사</span><img id="visit-badge-exam" alt="과목 누적 방문자" style="height:14px; vertical-align:middle;"></span>
       <span style="display:flex; align-items:center; gap:4px;">총 오늘<img id="visit-badge-today" alt="오늘 방문자" style="height:14px; vertical-align:middle;"></span>
       <span style="display:flex; align-items:center; gap:4px;">누적<img id="visit-badge-total" alt="누적 방문자" style="height:14px; vertical-align:middle;"></span>
+      <button type="button" id="buzzer-toggle" style="font:inherit;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#e2e8f0;cursor:pointer;"></button>
       <span id="wireCount">전선: 0개</span>
     </span>
   </footer>
 
   <script src="assets/visits.js"></script>
+  <script src="assets/buzzer.js"></script>
   <div id="gradeModal">
     <div class="card">
       <h3 id="gradeTitle">채점 결과</h3>
