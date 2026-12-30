@@ -542,7 +542,10 @@
     .pt-ind.on-m .pt-spin { display: inline-block; animation: ns-spin 0.7s linear infinite; }
     @keyframes pt-blink { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
     body.pt-mode svg#board { max-height: calc(100dvh - 178px); }
-    body.pt-mode .ev-rear-wire { display: none; }
+    /* 동작시험 중 램프·버튼 배선은 박스 뒤로 들어가는 모습으로 보여준다(#under-layer). */
+    body.pt-mode #wires-layer .ev-rear-wire { display: none; }
+    #under-layer { pointer-events: none; }
+    #under-layer .wire.rear-live { stroke: #f59e0b !important; stroke-dasharray: 10 6; animation: rig-flow .5s linear infinite; }
     body.pt-mode #wires-layer .wire { pointer-events: none; }
     #panelTestBtn.active { background: #16a34a; border-color: #4ade80; color: #fff; font-weight: 800; }
     .btn-file { background: #0f766e !important; border-color: #2dd4bf !important; color: #fff !important; font-weight: 700; }
@@ -1348,6 +1351,7 @@
           </defs>
           <rect id="board-bg-fill" x="0" y="0" width="960" height="900" fill="url(#woodGrain)" />
           <rect id="board-bg-border" x="0" y="0" width="960" height="900" fill="none" stroke="#6b4b12" stroke-width="6" />
+          <g id="under-layer"></g>
           <g id="devices-layer"></g>
           <g id="wires-layer"></g>
           <g id="pins-layer"></g>
@@ -5272,6 +5276,7 @@ function isEvMainPin(id) {
 }
 function renderWires() {
   const layer = document.getElementById("wires-layer"); layer.innerHTML = "";
+  document.getElementById("under-layer")?.replaceChildren();
   wires.forEach((w, i) => {
     const isLive = examType === "elevator" && evPowerOn &&
       (EV_POWER_PIN_IDS.includes(w.from) || EV_POWER_PIN_IDS.includes(w.to));
@@ -18015,7 +18020,7 @@ function renderElevatorPanelGeneric(dNum, spec) {
 
 const EV_BOARD_VIEWBOX = "0 0 900 600";
 const ELEC_BOARD_VIEWBOX = "0 0 960 900";
-const EV_SCALED_LAYERS = ["devices-layer", "wires-layer", "pins-layer", "labels-layer", "plug-layer"];
+const EV_SCALED_LAYERS = ["under-layer", "devices-layer", "wires-layer", "pins-layer", "labels-layer", "plug-layer"];
 // 승강기 제어판을 가로 900 x 세로 600 캔버스에 맞춰 넣는다. 실제 좌표는 그대로 두고
 // devices/wires/pins/labels 네 레이어 전체에 동일한 translate+scale을 적용해서, 화면에
 //보이는 그림과 전선 끝점·나사 클릭 영역이 항상 같은 좌표계를 공유하게 한다.
@@ -18054,7 +18059,7 @@ const ptStateEv = {
   t: false, tElapsed: 0, tDone: false,
   fr: false, frElapsed: 0, frOut: false,
   mc1: false, mc2: false,
-  rl: false, gl: false, yl: false, motor: false
+  rl: false, gl: false, yl: false, motor: false, m1: false, m2: false
 };
 const EV_FR_HALF = 1; // 플리커 점멸 간격(초)
 const EV_T1_SET = 3, EV_T2_SET = 3; // 타이머 설정 시간(초), 고정값
@@ -18119,7 +18124,7 @@ function ptIsEnergized220Ev(uf, pA, pB) {
   const phA = ptPhaseOfEv(uf, pA), phB = ptPhaseOfEv(uf, pB);
   return !!(phA && phB && phA !== phB && phA !== "L2" && phB !== "L2");
 }
-function ptIsMotorOnEv(uf) {
+function ptIsMotorOnEv(uf, names = ["UVW", "UVW1", "UVW2"]) {
   // 스타-델타(XYZ 단자대가 있는 도면): 권선 끝 X·Y·Z가 스타로 묶이거나 델타로 전원이 들어와야 돈다.
   if (pinMap["XYZ:1T"]) {
     const end = i => `XYZ:${i}B`;
@@ -18127,7 +18132,7 @@ function ptIsMotorOnEv(uf) {
     const delta = [1, 2, 3].every(i => ptPhaseOfEv(uf, end(i)));
     if (!star && !delta) return false;
   }
-  return ["UVW", "UVW1", "UVW2"].some(name => {
+  return names.some(name => {
     const s = new Set([1, 2, 3].map(i => ptPhaseOfEv(uf, `${name}:${i}B`)));
     return s.has("L1") && s.has("L2") && s.has("L3");
   });
@@ -18159,6 +18164,8 @@ function ptEvaluateEv() {
   ptStateEv.gl = ptIsEnergized220Ev(uf, "GL:1", "GL:2");
   ptStateEv.yl = ptIsEnergized220Ev(uf, "YL:1", "YL:2");
   ptStateEv.motor = ptIsMotorOnEv(uf);
+  ptStateEv.m1 = ptIsMotorOnEv(uf, ["UVW1"]);
+  ptStateEv.m2 = ptIsMotorOnEv(uf, ["UVW2"]);
   ptUpdateUIEv();
 }
 
@@ -18223,8 +18230,11 @@ function ptRigItems(isEv) {
   const list = [];
   const add = (name, type, pins, on) => { if (pins.length && pinMap[pins[0] + "T"]) list.push({ name, type, pins, on }); };
   if (isEv) { // 승강기는 램프박스·버튼박스가 제어판에 있으므로 모터만 붙인다.
-    [["UVW", "M"], ["UVW1", "M1"], ["UVW2", "M2"]].forEach(([strip, name]) =>
-      add(name, "motor", [1, 2, 3].map(i => `${strip}:${i}`), () => name !== "M2" && ptStateEv.motor));
+    const abc = strip => [1, 2, 3].map(i => `${strip}:${i}`);
+    // 스타-델타 도면은 같은 모터의 반대쪽 권선 끝(X·Y·Z)까지 연결한다.
+    add("M", "motor", pinMap["XYZ:1T"] ? [...abc("UVW"), ...abc("XYZ")] : abc("UVW"), () => ptStateEv.motor);
+    add("M1", "motor", abc("UVW1"), () => ptStateEv.m1);
+    add("M2", "motor", abc("UVW2"), () => ptStateEv.m2);
     return list;
   }
   const at = (label, n) => stripPinsOf(dSel.value, label, n);
@@ -18405,9 +18415,9 @@ function ptBuildRig(isEv, key) {
         : `M ${tx} ${it.cy + off * 2} C ${tx + dir * 60} ${it.cy + off * 2}, ${edge - dir * 50} ${gy + off / 2}, ${edge} ${gy + off / 2} ` +
           `C ${edge + dir * 90} ${gy + off / 2}, ${p.x} ${p.y + (it.top ? -46 : 46)}, ${p.x} ${p.y}`;
       el("path", { class: "rig-wire", d, stroke: "#0f172a", style: "stroke-width:5.5" }, item);
-      el("path", { class: "rig-wire", d, stroke: colors[i], style: "stroke-width:3.4" }, item);
+      el("path", { class: "rig-wire", d, stroke: colors[i % colors.length], style: "stroke-width:3.4" }, item);
       el("path", { class: "rig-flow", d }, item);
-      el("circle", { cx: p.x, cy: p.y, r: 4, fill: colors[i], stroke: "#0f172a" }, item);
+      el("circle", { cx: p.x, cy: p.y, r: 4, fill: colors[i % colors.length], stroke: "#0f172a" }, item);
     });
     el("rect", portrait ? { x: it.cx - 18, y: lip - 7, width: 36, height: 14, rx: 3, fill: "#94a3b8", stroke: "#0f172a", "stroke-width": 1.3 }
       : { x: edge - 6, y: gy - 9, width: 12, height: 18, rx: 3, fill: "#94a3b8", stroke: "#0f172a", "stroke-width": 1.3 }, item);
@@ -18433,8 +18443,37 @@ function ptRemoveRig() {
   ptRig.g.remove();
   ptRig = null;
 }
+// 승강기: 앞면 램프박스·버튼박스 뒤로 배선을 넣고, 통전 중인 선은 흐르게 한다.
+function ptSyncRearWires(on) {
+  const under = document.getElementById("under-layer");
+  if (!on) { if (under.childElementCount) renderWires(); return; }
+  const layer = document.getElementById("wires-layer");
+  // 뒷면 단자는 앞면 박스보다 넓게 퍼져 있어, 선이 옆으로 삐져나오지 않게 박스 폭 안으로 모은다.
+  // 앞면으로 뒤집으면 뒷면 단자는 pinMap에서 빠지므로 좌표는 선의 경로에서 읽는다.
+  const boxes = [[/^PB[01]:/, "ev-btn-cap-PB1", 229], [/^(RL|GL|YL):/, "ev-lamp-cap-RL", 350]].map(([re, cap, width]) => {
+    const at = document.getElementById(cap)?.parentNode.parentNode.getAttribute("transform") || "";
+    const left = parseFloat(at.slice(at.indexOf("(") + 1));
+    return { re, min: left + 14, max: left + width - 14 };
+  });
+  const inside = (d, id, atStart) => {
+    const box = boxes.find(b => b.re.test(id));
+    const end = d.match(atStart ? /^M (\S+) \S+ L (\S+) / : /L (\S+) \S+ L (\S+) \S+$/);
+    if (!box || !end) return d;
+    return [end[1], end[2]].reduce((out, x) => out.replace(new RegExp(`([ML] )${x} `, "g"),
+      `$1${Math.max(box.min, Math.min(box.max, +x))} `), d);
+  };
+  if (!under.childElementCount) [...layer.children].forEach((p, i) => {
+    if (!p.classList.contains("ev-rear-wire")) return;
+    p.setAttribute("d", inside(inside(p.getAttribute("d"), wires[i].from, true), wires[i].to, false));
+    p.dataset.ends = [wires[i].from, wires[i].to].map(id => id.split(":")[0]).join(" ");
+    under.appendChild(p);
+  });
+  const live = { RL: ptStateEv.rl, GL: ptStateEv.gl, YL: ptStateEv.yl, PB0: ptStateEv.pb0, PB1: ptStateEv.pb1 };
+  [...under.children].forEach(p => p.classList.toggle("rear-live", p.dataset.ends.split(" ").some(n => live[n])));
+}
 function ptSyncRig() {
   const isEv = examType === "elevator";
+  ptSyncRearWires(isEv && ptStateEv.active);
   if (examType === "rail" || !(isEv ? ptStateEv.active : ptState.active)) return ptRemoveRig();
   const key = `${examType}:${dSel.value}:${ptPortrait()}`;
   if (ptRig && (ptRig.key !== key || !ptRig.g.isConnected)) ptRemoveRig();
