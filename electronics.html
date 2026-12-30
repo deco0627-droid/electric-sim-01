@@ -20,9 +20,8 @@
   #msg { text-align: center; font-weight: 800; min-height: 24px; margin-bottom: 8px; color: #fde68a; }
   #msg.bad { color: #fca5a5; }
   .work { display: flex; gap: 10px; align-items: flex-start; }
-  .boardwrap { flex: 1; min-width: 0; overflow: auto; background: #0b1220; border-radius: 10px; }
+  .boardwrap { flex: 1; min-width: 0; max-height: 78vh; overflow: auto; background: #0b1220; border-radius: 10px; -webkit-overflow-scrolling: touch; }
   #board { display: block; touch-action: manipulation; user-select: none; }
-  #board.place { touch-action: none; }
   aside { width: 270px; flex: none; max-height: 72vh; overflow: auto; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; }
   aside h3 { margin: 0 0 8px; font-size: 14px; }
   .net { display: block; width: 100%; text-align: left; margin-bottom: 4px; font-size: 13px; padding: 6px 8px; }
@@ -57,7 +56,22 @@
   .sheet { display: grid; grid-template-columns: auto 110px; gap: 6px 10px; align-items: center; margin-top: 8px; }
   .sheet input { font: inherit; padding: 6px; width: 110px; border-radius: 6px; border: 2px solid #475569; background: #1e293b; color: #fff; }
   .sheet input.ok { border-color: #22c55e; } .sheet input.err { border-color: #ef4444; }
-  @media (max-width: 900px) { .work { flex-direction: column; } .boardwrap, aside { width: 100%; } }
+  @media (max-width: 900px), (pointer: coarse) { .work { flex-direction: column; } .boardwrap, aside { width: 100%; } .boardwrap { flex: none; } }
+  @media (pointer: coarse) { .bar button { min-height: 44px; } }
+  /* 크게 작업: 기판이 화면을 채운다 */
+  body.full { overflow: hidden; }
+  body.full header { display: none; }
+  body.full #tab-board { position: fixed; inset: 0; display: flex; flex-direction: column; padding: 6px; background: #111a2c; }
+  body.full .bar { flex: none; margin-bottom: 4px; }
+  body.full .tray { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; }
+  body.full .tray[hidden] { display: none; }
+  body.full .tray button { flex: none; }
+  body.full #schbox { flex: none; max-height: 38vh; overflow: auto; margin: 0; }
+  body.full #schbox .sch { min-width: 1100px; }
+  body.full #msg { flex: none; min-height: 20px; margin-bottom: 4px; }
+  body.full .work { flex: 1; min-height: 0; flex-direction: column; align-items: stretch; }
+  body.full .boardwrap { flex: 1; min-height: 0; max-height: none; }
+  body.full aside { display: none; }
 </style>
 </head>
 <body>
@@ -80,7 +94,7 @@
     <button id="rotate">⟳ 돌리기</button>
     <button id="undo">↩ 취소</button>
     <button id="side">납땜면 보기</button>
-    <button id="zoomOut">－</button><button id="zoomIn">＋</button>
+    <button id="zoomOut">－ 작게</button><button id="zoomIn">＋ 크게</button><button id="zoomFit">전체 보기</button><button id="full">⛶ 크게 작업</button><b id="mini"></b>
     <span class="gap"></span>
     <button id="sample">예시 배치</button>
     <button id="answer">정답 배선</button>
@@ -171,7 +185,8 @@ const SAMPLE = { VCC:[1,2], GND:[1,25], R1:[2,6], R2:[2,9], C1:[3,20], C2:[9,20]
 /* ───── 상태 ───── */
 let state = { parts: {}, wires: [] };
 try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.parts && s.wires) state = s; } catch (e) {}
-let mode = "place", pick = null, draft = null, solder = false, zoom = 1, selNet = null;
+let mode = "place", pick = null, draft = null, solder = false, selNet = null;
+let pitch = matchMedia("(pointer: coarse)").matches ? 40 : 0;   // 구멍 간격(화면 px), 0 = 화면 폭에 맞춤
 const history = [];
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} };
 const snapshot = () => { history.push(JSON.stringify(state)); if (history.length > 100) history.shift(); };
@@ -347,8 +362,7 @@ function render() {
   const res = check();
   const W = M * 2 + (COLS - 1) * P, H = M * 2 + (ROWS - 1) * P, svg = $("#board");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.style.width = zoom * 100 + "%"; svg.style.minWidth = 720 * zoom + "px";
-  svg.classList.toggle("place", mode === "place");
+  svg.style.width = pitch ? pitch * W / P + "px" : "100%";
   let out = `<rect width="${W}" height="${H}" rx="10" fill="${solder ? "#14532d" : "#166534"}"/><defs><pattern id="hole" x="${M - P / 2}" y="${M - P / 2}" width="${P}" height="${P}" patternUnits="userSpaceOnUse"><circle cx="${P / 2}" cy="${P / 2}" r="5" fill="#ca8a04"/><circle cx="${P / 2}" cy="${P / 2}" r="2.2" fill="#052e16"/></pattern></defs><rect x="${M - P / 2}" y="${M - P / 2}" width="${COLS * P}" height="${ROWS * P}" fill="url(#hole)"/>`;
   for (let c = 0; c < COLS; c += c ? 5 : 4) out += `<text x="${X(c)}" y="12" font-size="10" fill="#bbf7d0" text-anchor="middle">${c + 1}</text>`;
   for (let r = 0; r < ROWS; r += r ? 5 : 4) out += `<text x="10" y="${Y(r) + 4}" font-size="10" fill="#bbf7d0" text-anchor="middle">${r + 1}</text>`;
@@ -377,6 +391,7 @@ function wireColors(res) {
 }
 function renderSide(res) {
   const ok = res.res.filter(r => !r.missing.length && !r.wrong.length).length;
+  $("#mini").textContent = res.done ? "🎉 완성" : `연결 ${ok} / ${NETS.length}`;
   $("#prog").textContent = res.done ? "🎉 배선 완성! ② 동작 확인으로" : `연결 ${ok} / ${NETS.length}`;
   $("#nets").innerHTML = res.res.map(r => {
     const good = !r.missing.length && !r.wrong.length;
@@ -492,8 +507,35 @@ $("#undo").onclick = () => {
   render();
 };
 $("#side").onclick = e => { solder = !solder; e.target.classList.toggle("on", solder); e.target.textContent = solder ? "앞면 보기" : "납땜면 보기"; say(solder ? "납땜면(뒤집어 본 모습) — 좌우가 반대입니다." : "앞면(부품면)입니다."); render(); };
-$("#zoomIn").onclick = () => { zoom = Math.min(3, zoom + .25); render(); };
-$("#zoomOut").onclick = () => { zoom = Math.max(1, zoom - .25); render(); };
+/* 확대·축소: 보고 있던 가운데 위치를 유지한다 */
+function setPitch(next) {
+  const wrap = $(".boardwrap"), svg = $("#board"), units = (M * 2 + (COLS - 1) * P) / P;
+  const fit = wrap.clientWidth / units, now = svg.clientWidth / units;
+  const cx = (wrap.scrollLeft + wrap.clientWidth / 2) / now, cy = (wrap.scrollTop + wrap.clientHeight / 2) / now;
+  pitch = next <= fit ? 0 : Math.min(64, next);
+  render();
+  const cur = svg.clientWidth / units;
+  wrap.scrollLeft = cx * cur - wrap.clientWidth / 2; wrap.scrollTop = cy * cur - wrap.clientHeight / 2;
+}
+const nowPitch = () => $("#board").clientWidth / ((M * 2 + (COLS - 1) * P) / P);
+$("#zoomIn").onclick = () => setPitch(nowPitch() * 1.25);
+$("#zoomOut").onclick = () => setPitch(nowPitch() / 1.25);
+$("#zoomFit").onclick = () => setPitch(0);
+function setFull(on) {
+  document.body.classList.toggle("full", on);
+  $("#full").textContent = on ? "✕ 작게 작업" : "⛶ 크게 작업";
+  $("#full").classList.toggle("on", on);
+  $("#schbox").open = !on;
+  if (on && !pitch) pitch = 40;
+  render();
+}
+$("#full").onclick = () => setFull(!document.body.classList.contains("full"));
+/* 배치 모드에서 부품을 잡으면 화면 밀기를 막고, 빈 곳을 밀면 기판이 움직인다 */
+$("#board").addEventListener("touchstart", e => {
+  if (mode !== "place" || e.touches.length !== 1) return;
+  const h = hole(e.touches[0]);
+  if (h && partAt(h)) e.preventDefault();
+}, { passive: false });
 function samplePlace() {
   const parts = {};
   for (const id in SAMPLE) parts[id] = { c: SAMPLE[id][0], r2: SAMPLE[id][1], r: 0 };
