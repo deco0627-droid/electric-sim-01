@@ -557,6 +557,44 @@
     #mccb-lever-arm.on { transform: translateY(-16px); fill: #dc2626; }
     #mccb-state-text { transition: fill 0.18s ease; font-weight: 800; pointer-events: none; }
 
+    /* ===== 동작시험: 소켓에 계전기 장착 + 외부 출력 기구 ===== */
+    .dev-plug { display: none; pointer-events: none; }
+    body.pt-mode .dev-plug { display: inline; }
+    body.pt-mode .socket-tape { display: none; }
+    body.pt-mode .dev-action-badge { visibility: hidden; }
+    .dev-plug-body { transform-box: fill-box; transform-origin: center; animation: plug-in .55s cubic-bezier(.3,1.4,.5,1) both; }
+    @keyframes plug-in { from { transform: translateY(-60px) scale(1.55); opacity: 0; } 70% { opacity: 1; } to { transform: none; opacity: 1; } }
+    .dev-plug-ring { fill: none; stroke: #22c55e; stroke-width: 4; opacity: 0; transform-box: fill-box; transform-origin: center; animation: plug-ring .9s ease-out 2; }
+    @keyframes plug-ring { 0% { opacity: 1; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.35); } }
+    .dev-plug-tag { opacity: 0; animation: plug-tag 2.6s ease .6s both; }
+    @keyframes plug-tag { 12%, 80% { opacity: 1; } 100% { opacity: 0; } }
+    .dev-plug-glow { fill: none; stroke: #facc15; stroke-width: 5; opacity: 0; }
+    .dev-plug.live .dev-plug-glow { opacity: 1; filter: drop-shadow(0 0 7px #facc15); animation: pt-blink .9s ease-in-out infinite; }
+    .dev-plug.live.done .dev-plug-glow { stroke: #22c55e; filter: drop-shadow(0 0 7px #22c55e); }
+    .dev-plug.live.trip .dev-plug-glow { stroke: #ef4444; filter: drop-shadow(0 0 8px #ef4444); animation: pt-blink .35s linear infinite; }
+    .dev-plug-led { opacity: 0; }
+    .dev-plug.live .dev-plug-led.pw, .dev-plug.live.done .dev-plug-led.op, .dev-plug.live.trip .dev-plug-led.op { opacity: 1; }
+    .dev-plug.live.pull .dev-plug-led.op { opacity: 1; }
+    .dev-plug-state { display: none; }
+    .dev-plug.live .dev-plug-state { display: inline; }
+    .dev-plug.live .dev-plug-img { animation: plug-pull .22s ease-out; transform-box: fill-box; transform-origin: center; }
+    @keyframes plug-pull { 40% { transform: scale(1.09); } }
+
+    .rig-wire { fill: none; stroke-width: 4; stroke-linecap: round; }
+    .rig-flow { fill: none; stroke: #fff; stroke-width: 2.2; stroke-dasharray: 7 13; opacity: 0; }
+    .rig-item.live .rig-flow { opacity: .95; animation: rig-flow .5s linear infinite; }
+    @keyframes rig-flow { to { stroke-dashoffset: -20; } }
+    .rig-halo { opacity: 0; transition: opacity .12s; }
+    .rig-item.live .rig-halo { opacity: 1; }
+    .rig-dim { fill: #0b1220; opacity: .45; transition: opacity .12s; }
+    .rig-item.live .rig-dim { opacity: 0; }
+    .rig-fan { display: none; transform-box: fill-box; transform-origin: center; }
+    .rig-item.live .rig-fan { display: inline; animation: ns-spin .45s linear infinite; }
+    .rig-item.live .rig-shake { animation: rig-shake .09s linear infinite; }
+    @keyframes rig-shake { 50% { transform: translate(1.2px, -.8px); } }
+    .rig-wave { opacity: 0; }
+    .rig-item.live .rig-wave { opacity: 1; animation: pt-blink .35s linear infinite; }
+
     .dev-glow-bg {
       opacity: 0;
       transition: opacity 0.2s ease;
@@ -5015,6 +5053,40 @@ function drawTerminalStrip(parent, name, ox, oy, labels, roles, ductY) {
     lg.addEventListener("click", (e) => { e.stopPropagation(); openStripModal(name, i); });
   });
 }
+// 동작시험 중 소켓에 꽂히는 계전기(카탈로그 사진 앞면). led: 사진 속 램프 위치 비율
+const DEV_PLUGS = {
+  EOCR: { img: "eocr", pw: [.29, .27], op: [.41, .27] },
+  MC: { img: "mc", pw: [.49, .5] },
+  FLS: { img: "fls", pw: [.22, .35], op: [.22, .45] },
+  T: { img: "timer", pw: [.23, .28], op: [.78, .3] },
+  X: { img: "relay", pw: [.18, .27], op: [.57, .29] },
+  FR: { img: "flicker", pw: [.19, .31], op: [.76, .34] }
+};
+function drawDevPlug(g, name, x, y, w, h) {
+  const kind = DEV_PLUGS[name] || DEV_PLUGS[name.replace(/\d+$/, "")];
+  if (!kind) return;
+  const delay = name === "EOCR" ? .1 : .8 + ["MC1", "MC2", "X", "X1", "X2", "FR", "T", "T1", "T2", "FLS"].indexOf(name) * .1;
+  const p = el("g", { id: `dev-plug-${name}`, class: "dev-plug" }, g);
+  const body = el("g", { class: "dev-plug-body", style: `animation-delay:${delay}s` }, p);
+  el("rect", { class: "dev-plug-glow", x, y, width: w, height: h, rx: 6 }, body);
+  const face = el("g", { class: "dev-plug-img" }, body);
+  el("rect", { x: x - 1, y: y - 1, width: w + 2, height: h + 2, rx: 5, fill: "#d4d4d8", stroke: "#27272a" }, face);
+  el("image", { href: `assets/relays/${kind.img}.jpg`, x, y, width: w, height: h, preserveAspectRatio: "none" }, face);
+  [["pw", "#4ade80"], ["op", "#f87171"]].forEach(([k, c]) => {
+    if (kind[k]) el("circle", { class: `dev-plug-led ${k}`, cx: x + w * kind[k][0], cy: y + h * kind[k][1], r: kind.img === "mc" ? 7 : 4.2, fill: c, style: `filter:drop-shadow(0 0 4px ${c})` }, face);
+  });
+  el("rect", { x: x + 6, y: y + h - 17, width: w - 12, height: 16, rx: 2, fill: "#fef3c7", stroke: "#a8a29e" }, body);
+  el("text", { x: x + w / 2, y: y + h - 5, "text-anchor": "middle", "font-size": 12, "font-weight": 900, fill: "#111827" }, body).textContent = name;
+  const st = el("g", { class: "dev-plug-state" }, body);
+  el("rect", { x: x + w / 2 - 24, y: y - 9, width: 48, height: 16, rx: 8, fill: "#0f172a" }, st);
+  el("text", { id: `dev-plug-st-${name}`, x: x + w / 2, y: y + 3, "text-anchor": "middle", "font-size": 10.5, "font-weight": 800, fill: "#fde047" }, st);
+  if (name === "EOCR") {
+    el("rect", { class: "dev-plug-ring", x, y, width: w, height: h, rx: 8, style: "animation-delay:.55s" }, p);
+    const tag = el("g", { class: "dev-plug-tag" }, p);
+    el("rect", { x: x + w / 2 - 50, y: y + h / 2 - 12, width: 100, height: 24, rx: 12, fill: "#166534", stroke: "#4ade80" }, tag);
+    el("text", { x: x + w / 2, y: y + h / 2 + 4, "text-anchor": "middle", "font-size": 12, "font-weight": 900, fill: "#fff" }, tag).textContent = "✔ EOCR 장착";
+  }
+}
 function draw12PinSocket(parent, name, ox, oy, ductTop, ductBot, meta = null) {
   const w = 158, h = 176, g = el("g", { transform: `translate(${ox},${oy})`, filter: "url(#drop)" }, parent);
   el("rect", { x: 0, y: 0, width: w, height: h, fill: "url(#bakelite)", rx: 5, stroke: "#3f3f46" }, g);
@@ -5042,7 +5114,9 @@ function draw12PinSocket(parent, name, ox, oy, ductTop, ductBot, meta = null) {
     drawScrew(g, `${name}:${i+7}`, px(i), h - 17, { ox, oy, ductY: ductBot });
     el("text", { x: px(i), y: h - 32, "text-anchor": "middle", "font-size": 10, fill: "#a1a1aa", "font-weight": "700" }, g).textContent = i + 7;
   }
+  drawDevPlug(g, name, (w - 74) / 2, 40, 74, 95);
   drawTapeLabel(name, ox + w/2, oy + 96, 76, 30, meta);
+  document.getElementById("labels-layer").lastElementChild.classList.add("socket-tape");
 }
 function draw8PinSocket(parent, name, ox, oy, ductTop, ductBot, meta = null) {
   const w = 118, h = 156, g = el("g", { transform: `translate(${ox},${oy})`, filter: "url(#drop)" }, parent);
@@ -5068,7 +5142,9 @@ function draw8PinSocket(parent, name, ox, oy, ductTop, ductBot, meta = null) {
     drawScrew(g, `${name}:${botN[i]}`, px(i), h - 16, { ox, oy, ductY: ductBot });
     el("text", { x: px(i), y: h - 31, "text-anchor": "middle", "font-size": 9.5, fill: "#a1a1aa", "font-weight": "700" }, g).textContent = botN[i];
   }
+  drawDevPlug(g, name, (w - 66) / 2, 36, 66, 84);
   drawTapeLabel(name, ox + w/2, oy + 85, 62, 28, meta);
+  document.getElementById("labels-layer").lastElementChild.classList.add("socket-tape");
 }
 function drawFuse(parent, ox, oy, ductTop, ductBot, meta = null) {
   const g = el("g", { transform: `translate(${ox},${oy})`, filter: "url(#drop)" }, parent);
@@ -17195,6 +17271,15 @@ function setDevAnim(name, energized, opts = {}, active = ptState.active) {
   const arm = document.getElementById(`dev-arm-${name}`);
   const st = document.getElementById(`dev-st-${name}`);
   const activeOn = active && energized;
+  const plug = document.getElementById(`dev-plug-${name}`);
+  if (plug) {
+    plug.classList.toggle("live", activeOn);
+    plug.classList.toggle("trip", activeOn && opts.armCls === "trip");
+    plug.classList.toggle("done", activeOn && opts.ledCls === "on-green");
+    plug.classList.toggle("pull", activeOn && !["timing", "on-green"].includes(opts.ledCls));
+    const tx = document.getElementById(`dev-plug-st-${name}`);
+    if (tx) tx.textContent = activeOn ? (opts.onText || "여자") : "";
+  }
   if (glow) {
     glow.classList.toggle("on", activeOn);
     glow.classList.toggle("blink", activeOn && !!opts.blink);
@@ -17292,8 +17377,10 @@ function ptUpdateUI() {
       textColor: done ? "#86efac" : "#fdba74"
     });
   });
+  setDevAnim("FR", ptState.fr, { ledCls: ptState.frPhase ? "on-green" : "on-amber", armCls: ptState.frPhase ? "closed" : "open", onText: "점멸" });
   setDevAnim("FLS", ptState.flsCoil, { ledCls: "on-blue", onText: "감지", offText: "대기", textColor: "#7dd3fc" });
   if (typeof syncExtPreviewAnims === "function") syncExtPreviewAnims();
+  ptSyncRig();
 }
 
 document.getElementById("panelTestBtn").addEventListener("click", () => {
@@ -18089,6 +18176,120 @@ function ptUpdateUIEv() {
     textColor: ptStateEv.tDone ? "#86efac" : "#fdba74"
   }, isAct);
   setDevAnim("FR", ptStateEv.fr, { ledCls: "on-amber", armCls: ptStateEv.frOut ? "closed" : "open", onText: "점멸" }, isAct);
+  ptSyncRig();
+}
+
+/* ---------- 동작시험: 단자대에서 배관으로 나가는 램프·부저·모터 ---------- */
+let ptRig = null; // { key, g, base(원래 viewBox), set(확장 viewBox) }
+function ptRigItems(isEv) {
+  const list = [];
+  if (isEv) { // 승강기 램프는 제어판의 램프박스가 켜지므로 모터만 붙인다.
+    [["UVW", "XYZ", "M"], ["UVW1", null, "M1"], ["UVW2", null, "M2"]].forEach(([strip, extra, name]) => {
+      const pins = [1, 2, 3].map(i => `${strip}:${i}`);
+      if (pinMap[pins[0] + "T"]) list.push({ name, type: "motor", pins, on: () => name !== "M2" && ptStateEv.motor });
+    });
+    return list;
+  }
+  [["RL", "rl"], ["GL", "gl"], ["YL", "yl"], ["WL", "wl"], ["BZ", "bz"]].forEach(([name, k]) => {
+    const pins = stripPinsOf(dSel.value, name, 2);
+    if (pins.length) list.push({ name, type: name === "BZ" ? "bz" : "lamp", pins, on: () => ptState[k] });
+  });
+  [["U1", "m1", "M1"], ["U2", "m2", "M2"]].forEach(([label, k, name]) => {
+    const pins = stripPinsOf(dSel.value, label, 3);
+    if (pins.length) list.push({ name, type: "motor", pins, on: () => ptState[k] });
+  });
+  return list;
+}
+function ptBuildRig(isEv, key) {
+  const svg = document.getElementById("board");
+  const [vx, vy, vw, vh] = svg.getAttribute("viewBox").split(/\s+/).map(Number);
+  const mid = vy + vh / 2;
+  const g = el("g", { id: "pt-out-layer", style: "pointer-events:none;" }, svg);
+  const items = ptRigItems(isEv).map(it => {
+    const first = pinMap[it.pins[0] + "T"];
+    if (!first) return null;
+    it.top = first.y < mid;
+    it.ends = it.pins.map(p => pinMap[p + (it.top ? "T" : "B")] || pinMap[p + "T"]);
+    it.want = it.ends.reduce((a, p) => a + p.x, 0) / it.ends.length;
+    it.w = it.type === "motor" ? 180 : 100;
+    return it;
+  }).filter(Boolean);
+  // 같은 쪽 기구끼리 겹치지 않게 좌우로 벌린다.
+  [true, false].forEach(top => {
+    const row = items.filter(i => i.top === top).sort((a, b) => a.want - b.want);
+    let edge = vx;
+    row.forEach(i => { i.x = Math.max(i.want, edge + i.w / 2); edge = i.x + i.w / 2; });
+    edge = vx + vw;
+    [...row].reverse().forEach(i => { i.x = Math.min(i.x, edge - i.w / 2); edge = i.x - i.w / 2; });
+  });
+  const H = 208;
+  items.forEach(it => {
+    const dir = it.top ? -1 : 1, lip = it.top ? vy : vy + vh, cy = lip + dir * 108, termY = lip + dir * 42;
+    const item = el("g", { class: "rig-item", "data-rig": it.name }, g);
+    it.node = item;
+    const colors = it.type === "motor" ? ["#8b4513", "#111827", "#94a3b8"]
+      : [{ RL: "#ef4444", GL: "#22c55e", YL: "#eab308", WL: "#e2e8f0", BZ: "#f97316" }[it.name], "#334155"];
+    it.ends.forEach((p, i) => {
+      const sx = it.x + (i - (it.ends.length - 1) / 2) * 11;
+      const d = `M ${sx} ${termY} L ${sx} ${lip} C ${sx} ${lip - dir * 45}, ${p.x} ${p.y + dir * 55}, ${p.x} ${p.y}`;
+      el("path", { class: "rig-wire", d, stroke: "#0f172a", style: "stroke-width:6" }, item);
+      el("path", { class: "rig-wire", d, stroke: colors[i] }, item);
+      el("path", { class: "rig-flow", d }, item);
+      el("circle", { cx: p.x, cy: p.y, r: 4, fill: colors[i], stroke: "#0f172a" }, item);
+    });
+    // 배관 커넥터
+    el("rect", { x: it.x - 22, y: lip - 9, width: 44, height: 18, rx: 4, fill: "#94a3b8", stroke: "#0f172a", "stroke-width": 1.5 }, item);
+    el("line", { x1: it.x - 18, y1: lip, x2: it.x + 18, y2: lip, stroke: "#475569", "stroke-width": 1.5 }, item);
+    if (it.type === "motor") {
+      const mx = it.x - 87, my = cy - 70, s = 174 / 260;
+      el("ellipse", { class: "rig-halo", cx: it.x, cy, rx: 92, ry: 68, fill: "rgba(56,189,248,0.3)" }, item);
+      const shake = el("g", { class: "rig-shake" }, item);
+      el("image", { href: "assets/motor.svg", x: mx, y: my, width: 174, height: 140 }, shake);
+      const fan = el("g", { class: "rig-fan" }, shake);
+      const fx = mx + 72 * s, fy = my + 96 * s;
+      el("circle", { cx: fx, cy: fy, r: 24, fill: "rgba(15,23,42,0.55)" }, fan);
+      [0, 90, 180, 270].forEach(a => el("path", { d: `M${fx} ${fy} Q${fx + 8} ${fy - 24} ${fx + 22} ${fy - 9} Z`, fill: "#e2e8f0", transform: `rotate(${a} ${fx} ${fy})` }, fan));
+    } else {
+      el("circle", { class: "rig-halo", cx: it.x, cy, r: 52, fill: colors[0], style: "filter:blur(14px)" }, item);
+      el("rect", { x: it.x - 37, y: cy - 37, width: 74, height: 74, rx: 10, fill: "url(#yellowBox)", stroke: "#8a6400", "stroke-width": 1.5 }, item);
+      const photo = { RL: EV_PHOTO_RL, GL: EV_PHOTO_GL, YL: EV_PHOTO_YL }[it.name];
+      if (photo) {
+        const clip = el("clipPath", { id: `rig-clip-${it.name}` }, item);
+        el("circle", { cx: it.x, cy, r: 27 }, clip);
+        el("image", { href: photo, x: it.x - 27, y: cy - 27, width: 54, height: 54, "clip-path": `url(#rig-clip-${it.name})` }, item);
+      } else if (it.type === "bz") {
+        el("circle", { cx: it.x, cy, r: 27, fill: "#1f2937", stroke: "#000" }, item);
+        [6, 13, 20].forEach(r => el("circle", { cx: it.x, cy, r, fill: "none", stroke: "#94a3b8", "stroke-width": 2 }, item));
+        el("text", { class: "rig-wave", x: it.x + 42, y: cy - 22, "font-size": 22, "text-anchor": "middle" }, item).textContent = "🔊";
+      } else {
+        el("circle", { cx: it.x, cy, r: 27, fill: "#f8fafc", stroke: "#64748b", "stroke-width": 4 }, item);
+        el("ellipse", { cx: it.x - 8, cy: cy - 10, rx: 8, ry: 5, fill: "#fff" }, item);
+      }
+      if (it.type === "lamp") el("circle", { class: "rig-dim", cx: it.x, cy, r: 27 }, item);
+    }
+    const ty = cy + dir * 80 + (it.top ? 0 : 6);
+    el("rect", { x: it.x - 26, y: ty - 14, width: 52, height: 19, rx: 4, fill: "#0f172a", stroke: "#64748b" }, item);
+    el("text", { x: it.x, y: ty, "text-anchor": "middle", "font-size": 13, "font-weight": 900, fill: "#f8fafc" }, item).textContent = it.name;
+  });
+  const up = items.some(i => i.top) ? H : 0, down = items.some(i => !i.top) ? H : 0;
+  const set = `${vx} ${vy - up} ${vw} ${vh + up + down}`;
+  svg.setAttribute("viewBox", set);
+  return { key, g, items, set, base: `${vx} ${vy} ${vw} ${vh}` };
+}
+function ptRemoveRig() {
+  if (!ptRig) return;
+  const svg = document.getElementById("board");
+  if (svg.getAttribute("viewBox") === ptRig.set) svg.setAttribute("viewBox", ptRig.base);
+  ptRig.g.remove();
+  ptRig = null;
+}
+function ptSyncRig() {
+  const isEv = examType === "elevator";
+  if (examType === "rail" || !(isEv ? ptStateEv.active : ptState.active)) return ptRemoveRig();
+  const key = `${examType}:${dSel.value}`;
+  if (ptRig && (ptRig.key !== key || !ptRig.g.isConnected)) ptRemoveRig();
+  if (!ptRig) ptRig = ptBuildRig(isEv, key);
+  ptRig.items.forEach(it => it.node.classList.toggle("live", !!it.on()));
 }
 
 function ptForceOff() {
@@ -18098,6 +18299,7 @@ function ptForceOff() {
   document.getElementById("ext-bar-top")?.classList.remove("open");
   document.getElementById("ext-bar-bot")?.classList.remove("open");
   document.body.classList.remove("pt-mode");
+  ptSyncRig();
 }
 function ptEvForceOff() {
   if (!ptStateEv.active) return;
@@ -18105,6 +18307,7 @@ function ptEvForceOff() {
   document.getElementById("panelTestBtn")?.classList.remove("active");
   document.getElementById("ev-pt-bar")?.classList.remove("open");
   document.body.classList.remove("pt-mode");
+  ptSyncRig();
 }
 
 document.getElementById("ev-pt-power")?.addEventListener("click", () => { toggleEvPower(); });
