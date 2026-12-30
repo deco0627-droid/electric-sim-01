@@ -377,6 +377,44 @@ const TASK5 = {
   SAMPLE_V: { P1:[60,3,0], J1:[60,21,0], R1:[3,3,1], Y1:[3,20,1], C1:[6,23,1], C2:[10,23,1], U1:[6,9,1], U2:[15,9,1], TP:[19,3,0], R2:[23,3,1], R3:[23,10,1], C3:[23,20,1], U5:[26,12,1], C4:[29,22,1], R4:[32,3,1], U6:[34,12,1], R5:[39,2,1], D1:[39,10,1], U7:[43,12,1], S2:[43,21,1], R6:[50,19,1], VR1:[52,12,1] },
 };
 
+const TASK6 = {
+  PARTS: {
+    U1: { ...TASK4.PARTS.U2 },
+    U6: { label: "U6 CD4060", kind: "dip", pins: CD4060 }, U7: { label: "U7 CD4060", kind: "dip", pins: CD4060 },
+    GK: { ...T4.U5, label: "U6 GK152" }, PC: { ...T4.U6, label: "U7 PC-17" },
+    Y1: TASK5.PARTS.Y1, VR1: T4.VR1,
+    R1: r("R1 10K", R10K), R2: r("R2 10K", R10K), R3: r("R3 1M", R1M), R4: r("R4 300Ω", R300), R5: r("R5 300Ω", R300), R6: r("R6 9.1K", R91),
+    C1: { label: "C1 100µF", kind: "elec", pins: two(1, "+", "−") }, C2: { label: "C2 100µF", kind: "elec", pins: two(1, "+", "−") },
+    C3: { label: "C3 30pF", kind: "cer", code: "30", pins: two(2) }, C4: { label: "C4 30pF", kind: "cer", code: "30", pins: two(2) },
+    D1: T4.D1, S2: T4.S2, TP: PARTS.TP, J1: T4.J1, P1: T4.P1,
+  },
+  NETS: [
+    ["VCC", "VCC 전원", "U1.14 U6.16 U7.16 VR1.1 J1.1 P1.1 R4.a R5.a GK.4 PC.4"],
+    ["GND", "GND 접지", "U1.7 U6.8 U6.12 U7.8 C3.b C4.b VR1.3 J1.2 P1.7 GK.2 S2.b R6.b"],
+    ["NA", "U1A 입력 (1·2번)", "U1.1 U1.2 R1.a C1.a"],
+    ["NB", "U1A 출력 (3번)", "U1.3 R1.b C2.a"],
+    ["NC", "U1B 입력 (5·6번)", "U1.5 U1.6 R2.b C2.b"],
+    ["X2", "U1B 출력 → TP · P1 010", "U1.4 R2.a C1.b TP.1 P1.4"],
+    ["PI", "4060 11번 (발진 입력)", "U6.11 R3.a Y1.a C3.a"],
+    ["P10", "4060 10번 → R3", "U6.10 R3.b"],
+    ["P9", "4060 9번 → 수정", "U6.9 Y1.b C4.a"],
+    ["Q10", "U6 Q10 → U7 입력", "U6.15 U7.11"],
+    ["X1", "U7 Q5 → P1 001", "U7.5 P1.3"],
+    ["X0", "VR1 가운데 → P1 000", "VR1.2 P1.2"],
+    ["A5", "R4 → GK152 A", "R4.b GK.1"],
+    ["X3", "GK152 C → P1 011", "GK.3 P1.5"],
+    ["LA", "R5 → D1", "R5.b D1.a"],
+    ["LB", "D1 → PC-17 A", "D1.b PC.1"],
+    ["SW", "PC-17 K → S2", "PC.2 S2.a"],
+    ["X4", "PC-17 E → P1 100", "PC.3 R6.a P1.6"],
+  ].map(([id, name, pins]) => ({ id, name, pins: pins.split(" ") })),
+  SWAPS: ["R1","R2","R3","R4","R5","R6","C1","C2","C3","C4","Y1","S2"].map(id => [id + ".a", id + ".b"]).concat([["VR1.1", "VR1.3"]]),
+  OPTIONAL: { "U7.12": "GND" },   // 회로도에는 비어 있는 U7 RESET
+  SAMPLE: { P1:[60,2], J1:[60,21], R1:[2,5], R2:[10,5], C1:[6,2], C2:[6,20], U1:[4,12], TP:[14,9], R3:[15,6], Y1:[15,20], C3:[12,23], C4:[20,23], U6:[14,12], U7:[25,12], R4:[33,4], GK:[37,12], R5:[41,7], D1:[48,9], PC:[46,12], S2:[43,20], R6:[50,20], VR1:[53,12] },
+  SAMPLE_V: { P1:[60,3,0], J1:[60,21,0], R1:[2,3,1], C1:[3,22,1], U1:[5,11,1], R2:[9,3,1], C2:[9,22,1], TP:[11,16,0], R3:[13,3,1], Y1:[13,20,1], C3:[16,23,1], C4:[20,23,1], U6:[16,9,1], U7:[26,9,1], R4:[32,3,1], GK:[35,12,1], R5:[40,2,1], D1:[40,10,1], PC:[44,12,1], S2:[44,21,1], R6:[50,19,1], VR1:[52,12,1] },
+};
+TASK6.PARTS.U1.label = "U1 CD4011";
+
 /* 학생 안내 (과제별) */
 const NOTE_COMMON = [
   "전원은 <b>VCC 5.2V</b>입니다.",
@@ -412,10 +450,20 @@ NOTES[5] = ["IC 전원 핀: CD4060 <b>16=VCC·8=GND</b>, NE555 8=VCC·1=GND.",
   "P1은 VCC·000·001·010·011·100·GND 순서입니다. PCB의 10핀 중 7·8·9번은 비워 둡니다.",
   "DIP 스위치는 <b>1번이 상위 비트(C), 3번이 하위 비트(A)</b>입니다.",
   "LED1은 ADC 출력 비트가 <b>0일 때 켜집니다</b>. 000에서 <b>하위 4개(DB0~DB3)</b>만 켜지게 VR1을 맞춥니다."];
+NOTES[6] = ["IC 전원 핀: CD4011 <b>14=VCC·7=GND</b>, CD4060 <b>16=VCC·8=GND</b>. CD4011의 8~13번은 쓰지 않습니다.",
+  "회로도에 <b>U6·U7이라는 번호가 두 번씩</b> 나옵니다(CD4060과 센서). 부품 종류를 보고 구분합니다.",
+  "첫 번째 CD4060(U6)의 12번(RESET)은 GND에 연결합니다. 두 번째(U7)의 12번은 회로도에 연결이 없어 비워 두어도 되지만, GND에 묶으면 동작이 안정됩니다. 정답 배선은 GND에 묶습니다.",
+  "R3은 <b>1MΩ</b>(갈·검·검·노·갈)입니다. 10K와 헷갈리지 않게 색띠를 확인합니다.",
+  "C1·C2(100µF)는 회로도에 극성 표시가 없어 이 화면은 두 방향 모두 정답으로 봅니다. 수업에서 정한 방향으로 통일하세요.",
+  "TP는 CD4011 출력입니다.",
+  "GK152와 PC-17T1은 핀 번호(1=A, 2=K)를 부품에서 먼저 확인하고 꽂습니다.",
+  "P1은 VCC·000·001·010·011·100·GND 순서입니다. PCB의 10핀 중 7·8·9번은 비워 둡니다.",
+  "DIP 스위치는 <b>1번이 상위 비트(C), 3번이 하위 비트(A)</b>입니다.",
+  "LED1은 ADC 출력 비트가 <b>0일 때 켜집니다</b>. 000에서 <b>DB1·DB3·DB5·DB7</b>이 번갈아 켜지게 VR1을 맞춥니다."];
 const noteHTML = n => "<ul>" + NOTES[n].concat(NOTE_COMMON).map(t => `<li>${t}</li>`).join("") + "</ul>";
 
 let dataTask = 1;
-function useTask(n) { dataTask = n; ({ PARTS, NETS, SWAPS, OPTIONAL, SAMPLE, SAMPLE_V } = [TASK1, TASK2, TASK3, TASK4, TASK5][n - 1]); }
+function useTask(n) { dataTask = n; ({ PARTS, NETS, SWAPS, OPTIONAL, SAMPLE, SAMPLE_V } = [TASK1, TASK2, TASK3, TASK4, TASK5, TASK6][n - 1]); }
 
 /* ───── 상태 ───── */
 let state = { parts: {}, wires: [] };
@@ -590,7 +638,7 @@ function partSVG(id, pins, x, y, ghost) {
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, vert = y1 - y0 > x1 - x0;
   const side = pts.length > 1 && Math.abs(pts[0].x - pts[1].x) < 1;   // IC를 90° 돌린 상태
   const label = (t, lx = cx, ly = cy, fill = "#fff", size = 11) => `<text x="${lx}" y="${ly}" fill="${fill}" font-size="${size}" font-weight="700" text-anchor="middle" dominant-baseline="central" stroke="${fill === "#111" ? "#fff" : "#000"}" stroke-width="2.5" paint-order="stroke">${t}</text>`;
-  const pin = id.startsWith("U") || id === "DS1";
+  const pin = d.kind === "dip" || d.kind === "fnd";
   const first = pts.find(p => p.n === "1") || pts[0];
   let body = "";
   if (ghost) body = `<rect x="${x0 - 8}" y="${y0 - 8}" width="${x1 - x0 + 16}" height="${y1 - y0 + 16}" rx="5" fill="#ffffff14" stroke="#e2e8f0" stroke-dasharray="5 4"/>` + label(id);
@@ -906,6 +954,7 @@ $("#sch").onclick = e => { const g = e.target.closest("[data-net]"); if (!g) ret
 function schematic(task = dataTask) {
   if (task === 4) return schematic4();
   if (task === 5) return schematic5();
+  if (task === 6) return schematic6();
   const two = task === 2, three = task === 3;
   const W = (net, lines, dots = []) => `<g data-net="${net}">${lines.map(l => `<polyline class="w" points="${l}"/><polyline points="${l}" fill="none" stroke="transparent" stroke-width="10"/>`).join("")}${dots.map(([x, y]) => `<circle class="d" cx="${x}" cy="${y}" r="5"/>`).join("")}</g>`;
   const T = (x, y, s, a = "start") => `<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
@@ -985,6 +1034,7 @@ let vrK = 10;   // 2과제 가변저항(kΩ)
 /* 발진 계산값. 1과제: NE555 비안정. 3과제: NAND 2개 비안정(T ≈ 0.693×(R1+R3)×C). 2과제: 연산증폭기를 이상적이라고 본 이완 발진 */
 function wave() {
   if (dataTask === 1) return { period: 0.693 * (27e3 + 2 * 27e3) * 10e-6, duty: 2 / 3 };
+  if (dataTask === 6) return { period: 0.693 * 20e3 * 100e-6, duty: .5 };
   if (dataTask === 5) return { period: 32 / 32, duty: .5 };   // 32768Hz ÷ 2^10 ÷ 2^5 = 1Hz
   if (dataTask === 4) return { period: 0.693 * (10e3 + 2 * 10e3) * 10e-6, duty: 2 / 3 };
   if (dataTask === 3) return { period: 0.693 * (10e3 + 10e3) * 22e-6, duty: .5 };
@@ -1024,15 +1074,7 @@ function schematic4() {
   s += T(82,78,"R1 10K") + T(82,133,"R2 10K") + T(88,206,"C1 10µF") + T(54,196,"+","middle") + T(248,230,"C2 0.1µF") + T(150,72,"U1") + T(224,149,"NE555","middle");
   s += [[190,94,"VCC"],[230,94,"RST"],[168,105,"DIS"],[168,145,"THR"],[172,170,"TRIG"],[244,130,"OUT"],[190,195,"GND"],[230,195,"CV"]].map(([x, y, t]) => T(x, y, t, "middle")).join("");
   s += [[180,72,8],[222,72,4],[140,96,7],[140,136,6],[140,161,2],[270,121,3],[180,214,1],[222,214,5]].map(a => num(...a)).join("");
-  /* CD4011 발진 */
-  const nand = (x, y) => P(`M${x} ${y - 24}h30a24 24 0 0 1 0 48h-30Z`) + `<circle class="w" style="fill:#fff" cx="${x + 60}" cy="${y}" r="6"/>`;
-  s += W("NA", ["420,70 558,70", "420,70 420,170", "420,150 450,150", "420,170 450,170", "540,70 540,90"], [[420,150],[540,70]]);
-  s += W("NB", ["516,160 558,160", "540,126 540,160"], [[540,160]]);
-  s += W("NC", ["566,160 610,160", "610,150 610,170", "610,150 640,150", "610,170 640,170", "590,126 590,160"], [[590,160],[610,160]]);
-  s += W("X1", ["566,70 730,70 730,160", "706,160 765,160", "590,70 590,90"], [[590,70],[730,160]]);
-  s += rv(540,90) + rv(590,90) + P("M558 56v28M566 56v28M558 146v28M566 146v28") + nand(450,160) + nand(640,160) + tag(765,160,"P1 001");
-  s += T(530,113,"R3 10K","end") + T(602,113,"R4 10K") + T(562,48,"C3 100µF","middle") + T(562,194,"C4 100µF","middle") + T(470,126,"U2A") + T(660,126,"U2B") + T(470,165,"4011") + T(660,165,"4011");
-  s += [[434,146,1],[434,182,2],[524,154,3],[624,146,5],[624,182,6],[716,154,4]].map(a => num(...a)).join("");
+  s += schNand({ out: "X1", tag: "P1 001", r1: "R3 10K", r2: "R4 10K", c1: "C3 100µF", c2: "C4 100µF", u: "U2" });
   /* VR1, J1 */
   s += W("VCC", ["880,45 880,90"]) + vcc(880,45) + W("GND", ["880,126 880,165"]) + gnd(880,165) + rv(880,90);
   s += W("X0", ["836,108 872,108"]) + P("M862 103l10 5-10 5") + tag(774,108,"P1 000") + T(894,104,"VR1") + T(894,120,"10K");
@@ -1075,20 +1117,7 @@ function pcb2Schematic() {
 function schematic5() {
   const { T, W, P, B, gnd, vcc, rv, rh, cap, num, tag } = schKit();
   let s = "";
-  /* CD4060 2개: 왼쪽 핀은 VDD·PI·PO·PO·RST, 오른쪽은 Q 출력 */
-  const Q = [["Q4",7],["Q5",5],["Q6",4],["Q7",6],["Q8",14],["Q9",13],["Q10",15],["Q12",1],["Q13",2],["Q14",3]];
-  const ic = (x, name) => B(x, 70, 70, 190) + T(x + 35, 62, name, "middle") + T(x + 35, 276, "4060", "middle")
-    + [["VDD",16,90],["PI",11,110],["PO",10,150],["PO",9,180],["RST",12,240]].map(([t, n, y]) => T(x + 4, y + 5, t) + num(x - 9, y - 4, n)).join("") + T(x + 40, 244, "VSS") + num(x + 79, 236, 8)
-    + Q.map(([t, n], i) => T(x + 66, 95 + i * 14, t, "end") + num(x + 79, 90 + i * 14, n) + P(`M${x + 70} ${91 + i * 14}h16`)).join("");
-  s += ic(180, "U1") + ic(410, "U2");
-  s += W("VCC", ["150,50 150,90 180,90"]) + vcc(150,50) + W("VCC", ["380,50 380,90 410,90"]) + vcc(380,50);
-  s += W("PI", ["180,110 40,110 40,180 55,180", "110,110 110,150", "40,180 40,200"], [[40,180],[110,110]]);
-  s += W("P10", ["170,150 180,150"]) + W("P9", ["95,180 180,180", "110,180 110,200"], [[110,180]]);
-  s += rh(110,150) + P("M55 180h8M63 170v20M68 172h14v16h-14ZM87 170v20M87 180h8") + cap(40,200) + cap(110,200);
-  s += W("GND", ["40,208 40,240 180,240", "110,208 110,240", "250,240 270,240 270,255"], [[110,240]]) + gnd(110,250) + P("M110 240v10") + gnd(270,255);
-  s += T(140,135,"R1 1M","middle") + T(68,166,"Y1 32.768k","middle") + T(32,224,"C1 30p","start") + T(118,224,"C2 30p");
-  s += W("Q10", ["266,175 320,175 320,110 410,110"]) + W("GND", ["480,240 500,240 500,255"]) + gnd(500,255);
-  s += W("X2", ["496,105 560,105 560,80", "560,105 560,300 590,300"], [[560,105]]) + '<circle cx="560" cy="73" r="7" fill="#facc15" stroke="#111"/>' + T(560,60,"TP","middle") + tag(590,300,"P1 010");
+  s += schDividers({ a: "U1", b: "U2", r: "R1 1M", c1: "C1 30p", c2: "C2 30p", out: "X2", tag: "P1 010", tp: true });
   /* NE555 */
   s += W("VCC", ["650,30 650,55", "650,45 810,45 810,80", "770,45 770,80"], [[650,45],[770,45]]) + vcc(650,30);
   s += W("DIS", ["650,91 650,110", "650,100 730,100"], [[650,100]]);
@@ -1099,10 +1128,55 @@ function schematic5() {
   s += T(662,78,"R2 10K") + T(662,133,"R3 10K") + T(668,206,"C3 10µF") + T(634,196,"+","middle") + T(828,230,"C4 0.1µF") + T(730,72,"U5") + T(804,149,"NE555","middle");
   s += [[770,94,"VCC"],[810,94,"RST"],[748,105,"DIS"],[748,145,"THR"],[752,170,"TRIG"],[824,130,"OUT"],[770,195,"GND"],[810,195,"CV"]].map(([x, y, t]) => T(x, y, t, "middle")).join("");
   s += [[760,72,8],[802,72,4],[720,96,7],[720,136,6],[720,161,2],[850,121,3],[760,214,1],[802,214,5]].map(a => num(...a)).join("");
+  s += schVr() + schSensors();
+  s += T(880,250,"4060 전원: 16번 VCC · 8번 GND") + T(880,272,"P1: VCC·000·001·010·011·100·GND");
+  return `<svg class="sch" viewBox="20 0 1150 475" role="img" aria-label="5과제 만능기판 회로도">${s}</svg>`;
+}
+function schNand(o) {
+  const { T, W, P, B, gnd, vcc, rv, rh, cap, num, tag } = schKit();
+  let s = "";
+  /* CD4011 발진 */
+  const nand = (x, y) => P(`M${x} ${y - 24}h30a24 24 0 0 1 0 48h-30Z`) + `<circle class="w" style="fill:#fff" cx="${x + 60}" cy="${y}" r="6"/>`;
+  s += W("NA", ["420,70 558,70", "420,70 420,170", "420,150 450,150", "420,170 450,170", "540,70 540,90"], [[420,150],[540,70]]);
+  s += W("NB", ["516,160 558,160", "540,126 540,160"], [[540,160]]);
+  s += W("NC", ["566,160 610,160", "610,150 610,170", "610,150 640,150", "610,170 640,170", "590,126 590,160"], [[590,160],[610,160]]);
+  s += W(o.out, ["566,70 730,70 730,160", "706,160 765,160", "590,70 590,90"], [[590,70],[730,160]]);
+  s += rv(540,90) + rv(590,90) + P("M558 56v28M566 56v28M558 146v28M566 146v28") + nand(450,160) + nand(640,160) + tag(765,160,o.tag);
+  s += T(530,113,o.r1,"end") + T(602,113,o.r2) + T(562,48,o.c1,"middle") + T(562,194,o.c2,"middle") + T(470,126,o.u + "A") + T(660,126,o.u + "B") + T(470,165,"4011") + T(660,165,"4011");
+  s += [[434,146,1],[434,182,2],[524,154,3],[624,146,5],[624,182,6],[716,154,4]].map(a => num(...a)).join("");
+  return s;
+}
+function schDividers(o) {
+  const { T, W, P, B, gnd, vcc, rv, rh, cap, num, tag } = schKit();
+  let s = "";
+  /* CD4060 2개: 왼쪽 핀은 VDD·PI·PO·PO·RST, 오른쪽은 Q 출력 */
+  const Q = [["Q4",7],["Q5",5],["Q6",4],["Q7",6],["Q8",14],["Q9",13],["Q10",15],["Q12",1],["Q13",2],["Q14",3]];
+  const ic = (x, name) => B(x, 70, 70, 190) + T(x + 35, 62, name, "middle") + T(x + 35, 276, "4060", "middle")
+    + [["VDD",16,90],["PI",11,110],["PO",10,150],["PO",9,180],["RST",12,240]].map(([t, n, y]) => T(x + 4, y + 5, t) + num(x - 9, y - 4, n)).join("") + T(x + 40, 244, "VSS") + num(x + 79, 236, 8)
+    + Q.map(([t, n], i) => T(x + 66, 95 + i * 14, t, "end") + num(x + 79, 90 + i * 14, n) + P(`M${x + 70} ${91 + i * 14}h16`)).join("");
+  s += ic(180, o.a) + ic(410, o.b);
+  s += W("VCC", ["150,50 150,90 180,90"]) + vcc(150,50) + W("VCC", ["380,50 380,90 410,90"]) + vcc(380,50);
+  s += W("PI", ["180,110 40,110 40,180 55,180", "110,110 110,150", "40,180 40,200"], [[40,180],[110,110]]);
+  s += W("P10", ["170,150 180,150"]) + W("P9", ["95,180 180,180", "110,180 110,200"], [[110,180]]);
+  s += rh(110,150) + P("M55 180h8M63 170v20M68 172h14v16h-14ZM87 170v20M87 180h8") + cap(40,200) + cap(110,200);
+  s += W("GND", ["40,208 40,240 180,240", "110,208 110,240", "250,240 270,240 270,255"], [[110,240]]) + gnd(110,250) + P("M110 240v10") + gnd(270,255);
+  s += T(140,135,o.r,"middle") + T(68,166,"Y1 32.768k","middle") + T(32,224,o.c1,"start") + T(118,224,o.c2);
+  s += W("Q10", ["266,175 320,175 320,110 410,110"]) + W("GND", ["480,240 500,240 500,255"]) + gnd(500,255);
+  s += W(o.out, ["496,105 560,105 560,300 590,300", ...(o.tp ? ["560,105 560,80"] : [])], o.tp ? [[560,105]] : []) + (o.tp ? '<circle cx="560" cy="73" r="7" fill="#facc15" stroke="#111"/>' + T(560,60,"TP","middle") : "") + tag(590,300,o.tag);
+  return s;
+}
+function schVr() {
+  const { T, W, P, B, gnd, vcc, rv, rh, cap, num, tag } = schKit();
+  let s = "";
   /* VR1, J1 */
   s += W("VCC", ["1040,45 1040,90"]) + vcc(1040,45) + W("GND", ["1040,126 1040,165"]) + gnd(1040,165) + rv(1040,90);
   s += W("X0", ["996,108 1032,108"]) + P("M1022 103l10 5-10 5") + tag(934,108,"P1 000") + T(1054,104,"VR1") + T(1054,120,"10K");
   s += W("VCC", ["1100,45 1100,95 1126,95"]) + vcc(1100,45) + W("GND", ["1126,120 1100,120 1100,165"]) + gnd(1100,165) + B(1126,82,30,52) + T(1141,100,"1","middle") + T(1141,125,"2","middle") + T(1140,74,"J1","middle");
+  return s;
+}
+function schSensors() {
+  const { T, W, P, B, gnd, vcc, rv, rh, cap, num, tag } = schKit();
+  let s = "";
   /* GK152 */
   s += W("VCC", ["60,335 60,360 80,360"]) + vcc(60,335) + W("A5", ["140,360 180,360"]) + W("GND", ["180,400 60,400 60,420"]) + gnd(60,420);
   s += W("VCC", ["280,360 320,360 320,335"]) + vcc(320,335) + W("X3", ["280,400 345,400"]);
@@ -1115,8 +1189,16 @@ function schematic5() {
   s += rh(455,360) + P("M540 350v20l22-10ZM562 350v20M550 348l8-10M558 352l8-10") + '<circle class="w" cx="509" cy="400" r="4"/><circle class="w" cx="541" cy="400" r="4"/>' + P("M505 390h40M525 390v-10M517 380h16") + rv(765,410) + B(600,340,100,80);
   s += P("M625 360v12M615 372h20l-10 14ZM615 388h20M625 388v12M600 360h25M600 400h25M670 365v30M670 375l18-15h12M670 385l18 15h12M642 375l18 4M642 387l18 4") + tag(825,400,"P1 100");
   s += T(485,348,"R5 300","middle") + T(551,384,"D1","middle") + T(525,422,"S2","middle") + T(650,334,"U7 PC-17T1","middle") + T(778,432,"R6 9.1K") + [[590,355,1],[590,396,2],[712,355,4],[712,396,3]].map(a => num(...a)).join("") + T(604,356,"A") + T(604,416,"K") + T(688,356,"C") + T(688,416,"E");
-  s += T(880,250,"4060 전원: 16번 VCC · 8번 GND") + T(880,272,"P1: VCC·000·001·010·011·100·GND");
-  return `<svg class="sch" viewBox="20 0 1150 475" role="img" aria-label="5과제 만능기판 회로도">${s}</svg>`;
+  return s;
+}
+function schematic6() {
+  const { T, W, tag } = schKit();
+  let s = `<g transform="translate(-390 0)">${schNand({ out: "X2", tag: "P1 010", r1: "R1 10K", r2: "R2 10K", c1: "C1 100µF", c2: "C2 100µF", u: "U1" })}`;
+  s += W("X2", ["748,160 748,125"], [[748,160]]) + '<circle cx="748" cy="118" r="7" fill="#facc15" stroke="#111"/>' + T(748,104,"TP","middle") + "</g>";
+  s += `<g transform="translate(440 0)">${schDividers({ a: "U6", b: "U7", r: "R3 1M", c1: "C3 30p", c2: "C4 30p", out: "X1", tag: "P1 001", tp: false })}</g>`;
+  s += `<g transform="translate(190 0)">${schVr()}</g>` + schSensors();
+  s += T(1010,385,"전원: 4011 14번 VCC · 7번 GND") + T(1010,407,"4060 16번 VCC · 8번 GND") + T(1010,429,"P1: VCC·000·001·010·011·100·GND");
+  return `<svg class="sch" viewBox="20 0 1350 475" role="img" aria-label="6과제 만능기판 회로도">${s}</svg>`;
 }
 
 /* ───── 4·5과제 핀헤더 연결 (P1 10핀) ───── */
@@ -1147,6 +1229,7 @@ const NE555_W = [0.693 * 30e3 * 10e-6, 2 / 3];
 const DIPTASK = {
   4: { osc: [["CD4011 발진", 0.693 * 20e3 * 100e-6, .5], ["NE555 발진", ...NE555_W]], code: 0x0F, goal: "DB4~DB7만 켜지고 DB0~DB3은 꺼지게", done: "상위 LED 4개만 켜졌습니다", div: 50 },
   5: { osc: [["NE555 발진", ...NE555_W], ["CD4060 1Hz", 1, .5]], code: 0xF0, goal: "DB0~DB3만 켜지고 DB4~DB7은 꺼지게", done: "하위 LED 4개만 켜졌습니다", div: 200 },
+  6: { osc: [["CD4060 1Hz", 1, .5], ["CD4011 발진", 0.693 * 20e3 * 100e-6, .5]], code: 0x55, goal: "DB1·DB3·DB5·DB7만 켜지게", done: "LED 4개가 번갈아 켜졌습니다", div: 200 },
 };
 const dipTask = () => dataTask >= 4;
 const modeName = m => ["000 가변저항(VR1)", "001 " + DIPTASK[dataTask].osc[0][0], "010 " + DIPTASK[dataTask].osc[1][0], "011 GK152 센서", "100 PC-17 (S2)"][m];
@@ -1381,7 +1464,7 @@ function pcbView() {
   const holes = [[47,60],[996,60],[47,493],[996,493]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="18" fill="#0b1220" stroke="#e5e7eb" stroke-width="3"/>`).join("");
   const motor = boardNo === 1 ? [207, 240].map(y => `<text x="72" y="${y + 5}" font-size="13" font-weight="800" fill="#fff">모터</text>`).join("") : "";
   $("#tab-pcb").innerHTML = `<div class="bar"><b>${taskNo}과제 · PCB${boardNo}</b></div>
-    <details id="pcbsch" ${coarse ? "" : "open"}><summary>PCB${boardNo} 회로도${taskNo > 5 ? " (4·5과제 기준)" : ""}</summary>${boardNo === 1 ? pcbSchematic() : pcb2Schematic()}</details>
+    <details id="pcbsch" ${coarse ? "" : "open"}><summary>PCB${boardNo} 회로도</summary>${boardNo === 1 ? pcbSchematic() : pcb2Schematic()}</details>
     <div class="bar">${tray}</div>
     <div class="bar"><button data-hand="off" class="${hand === "off" ? "on" : ""}">빼기</button><button id="pcbAns">정답 배치</button><button id="pcbClear">전부 빼기</button><b>${s.done ? `🎉 PCB${boardNo} 완성` : `맞게 붙인 부품 ${s.ok} / ${s.total}`}</b></div>
     <div id="msg2" style="text-align:center;font-weight:800;min-height:22px;color:${s.bad.length ? "#fca5a5" : "#fde68a"}">${s.bad[0] || (hand && hand !== "off" ? `${KINDS[hand].name} — 붙일 자리를 누르세요. 붙인 부품을 다시 누르면 방향이 바뀝니다.` : "위에서 부품을 고르고 자리를 누르세요.")}</div>
@@ -1539,21 +1622,31 @@ const INFO5 = {
   C3: INFO4.C1, C4: INFO1.C2, D1: INFO4.D1, S2: INFO4.S2, TP: INFO1.TP, J1: INFO4.J1, P1: INFO4.P1,
 };
 
+const INFO6 = {
+  U1: "NAND 게이트 4개 (DIP 14핀). 14번 VDD, 7번 VSS. 두 게이트로 010 신호를 만듭니다.",
+  U6: INFO5.U1, GK: INFO4.U5, PC: INFO4.U6, Y1: INFO5.Y1.replace("U1이", "U6이").replace("U2가", "U7이"), VR1: INFO4.VR1,
+  R1: "10kΩ 1% — 갈·검·검·빨·갈. 2개(R1, R2).",
+  R3: INFO5.R1, R4: INFO4.R5.replace("R5, R6", "R4, R5"), R6: INFO4.R7,
+  C1: "전해 콘덴서 100µF 10V. 2개(C1, C2).",
+  C3: "세라믹 콘덴서 30pF. 2개(C3, C4). 극성이 없습니다.",
+  D1: INFO4.D1, S2: INFO4.S2, TP: INFO1.TP, J1: INFO4.J1, P1: INFO4.P1,
+};
+
 function partsView() {
-  const info = [INFO1, INFO2, INFO3, INFO4, INFO5][dataTask - 1];
+  const info = [INFO1, INFO2, INFO3, INFO4, INFO5, INFO6][dataTask - 1];
   $("#tab-parts").innerHTML = `<div class="cards">` + Object.keys(info).map(id => {
     const st = { c: 0, r2: 0, r: 0 }, pins = pinsOf(id, st), [, , w, h] = box(id, st), q = v => 50 + v * P;
     const vw = w * P + 100, vh = h * P + 100, k = 1.5;
     const table = PARTS[id].kind === "dip" ? `<p style="font-size:12px">${pins.sort((a, b) => a.n - b.n).map(p => `<b style="display:inline">${p.n}</b> ${p.name}`).join(" · ")}</p>` : "";
-    return `<div class="card"><svg width="${vw * k}" height="${vh * k}" viewBox="0 0 ${vw} ${vh}" style="background:#166534;border-radius:8px;height:auto">${partSVG(id, pins, q, q, false)}</svg><b>${(dataTask === 5 && { U1: "U1·U2 CD4060", R2: "R2·R3 10K", R4: "R4·R5 300Ω", C1: "C1·C2 30pF" }[id]) || (dataTask === 4 && { R1: "R1~R4 10K", R5: "R5·R6 300Ω", C3: "C3·C4 100µF" }[id]) || (id === "R1" ? ["R1·R2 27K", "R1·R2·R3·R19 10K", "R1·R3 10K"][dataTask - 1] : id === "C1" && dataTask === 3 ? "C1·C2 22µF" : PARTS[id].label)}</b><p>${info[id]}</p>${table}</div>`;
+    return `<div class="card"><svg width="${vw * k}" height="${vh * k}" viewBox="0 0 ${vw} ${vh}" style="background:#166534;border-radius:8px;height:auto">${partSVG(id, pins, q, q, false)}</svg><b>${(dataTask === 6 && { U6: "U6·U7 CD4060", R1: "R1·R2 10K", R4: "R4·R5 300Ω", C1: "C1·C2 100µF", C3: "C3·C4 30pF" }[id]) || (dataTask === 5 && { U1: "U1·U2 CD4060", R2: "R2·R3 10K", R4: "R4·R5 300Ω", C1: "C1·C2 30pF" }[id]) || (dataTask === 4 && { R1: "R1~R4 10K", R5: "R5·R6 300Ω", C3: "C3·C4 100µF" }[id]) || (id === "R1" ? ["R1·R2 27K", "R1·R2·R3·R19 10K", "R1·R3 10K"][dataTask - 1] : id === "C1" && dataTask === 3 ? "C1·C2 22µF" : PARTS[id].label)}</b><p>${info[id]}</p>${table}</div>`;
   }).join("") + `</div>`;
 }
 
-/* 과제 1~3은 PCB1, 4~6은 PCB2. 만능기판 회로 자료는 1~5과제가 있다 */
+/* 과제 1~3은 PCB1, 4~6은 PCB2. 만능기판 회로 자료는 1~6과제 모두 있다 */
 let taskNo = +localStorage.getItem("etron_task") || 1, tab = "board";
 function showTab(name) {
   tab = name;
-  const waiting = taskNo > 5 && ["board", "link", "sim", "ops"].includes(name);
+  const waiting = taskNo > 6 && ["board", "link", "sim", "ops"].includes(name);
   document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === name));
   ["board", "pcb", "link", "sim", "parts", "ops"].forEach(t => $("#tab-" + t).hidden = waiting || t !== name);
   $("#tab-wait").hidden = !waiting;
@@ -1567,18 +1660,18 @@ function showTab(name) {
 document.querySelectorAll("[data-tab]").forEach(x => x.onclick = () => showTab(x.dataset.tab));
 function setTask(n) {
   taskNo = n; boardNo = n <= 3 ? 1 : 2; hand = null;
-  const next = n <= 5 ? n : 1;
+  const next = n <= 6 ? n : 1;
   if (next !== dataTask) { stop(); useTask(next); loadState(); history.length = 0; draft = pick = selNet = null; $("#sch").innerHTML = schematic(); render(); }
   $("#opsTp").textContent = next === 2 ? "TP에서 약 1Hz 구형파가 나오는지 오실로스코프로 확인합니다. 주파수는 가변저항으로 맞춥니다." : "TP에서 구형파가 나오는지 오실로스코프로 확인합니다.";
-  $("#note").hidden = $("#opsNote").hidden = n > 5;
+  $("#note").hidden = $("#opsNote").hidden = n > 6;
   document.querySelector("[data-tab=link]").textContent = n <= 3 ? "③ 핀헤더·모터 연결" : "③ 핀헤더 연결";
-  $("#ops1").hidden = n === 4 || n === 5; $("#ops4").hidden = n !== 4 && n !== 5;
-  [$("#ops000").textContent, $("#ops001").textContent, $("#ops010").textContent] = n === 5 ? ["하위", "NE555", "CD4060"] : ["상위", "CD4011", "NE555"];
-  if (n <= 5) { $("#note summary").textContent = `📌 ${n}과제 학생 안내 (눌러서 펼치기/접기)`; $("#note div").innerHTML = noteHTML(n); $("#opsNote").innerHTML = `<h3>📌 ${n}과제 학생 안내</h3>` + noteHTML(n); }
+  $("#ops1").hidden = n >= 4; $("#ops4").hidden = n < 4;
+  [$("#ops000").textContent, $("#ops001").textContent, $("#ops010").textContent] = { 5: ["하위", "NE555", "CD4060"], 6: ["교차하는", "CD4060", "CD4011"] }[n] || ["상위", "CD4011", "NE555"];
+  if (n <= 6) { $("#note summary").textContent = `📌 ${n}과제 학생 안내 (눌러서 펼치기/접기)`; $("#note div").innerHTML = noteHTML(n); $("#opsNote").innerHTML = `<h3>📌 ${n}과제 학생 안내</h3>` + noteHTML(n); }
   try { localStorage.setItem("etron_task", n); } catch (e) {}
   $("#task").value = n;
 }
-$("#task").onchange = e => { setTask(+e.target.value); showTab(taskNo <= 5 ? "board" : "pcb"); };
+$("#task").onchange = e => { setTask(+e.target.value); showTab("board"); };
 setTask(taskNo);
 /* 안내는 PC에서는 펼쳐 두고(접으면 기억), 태블릿은 기판이 보이도록 접어 둔다 */
 $("#note").open = !coarse && localStorage.getItem("etron_note") !== "closed";
@@ -1587,7 +1680,6 @@ $("#sch").innerHTML = schematic();
 if (coarse) $("#schbox").open = false;   // 태블릿은 기판이 바로 보이도록 회로도를 접어 둔다
 say("부품을 고르고 구멍을 누르거나, 「예시 배치」로 시작하세요.");
 render();
-if (taskNo > 5) showTab("pcb");
 </script>
 </body>
 </html>
