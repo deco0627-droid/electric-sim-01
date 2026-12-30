@@ -373,18 +373,20 @@ function render() {
   const W = M * 2 + (COLS - 1) * P, H = M * 2 + (ROWS - 1) * P, svg = $("#board");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.style.width = pitch ? pitch * W / P + "px" : "100%";
-  let out = `<rect width="${W}" height="${H}" rx="10" fill="${solder ? "#14532d" : "#166534"}"/><defs><pattern id="hole" x="${M - P / 2}" y="${M - P / 2}" width="${P}" height="${P}" patternUnits="userSpaceOnUse"><circle cx="${P / 2}" cy="${P / 2}" r="5" fill="#ca8a04"/><circle cx="${P / 2}" cy="${P / 2}" r="2.2" fill="#052e16"/></pattern></defs><rect x="${M - P / 2}" y="${M - P / 2}" width="${COLS * P}" height="${ROWS * P}" fill="url(#hole)"/>`;
+  let out = `<rect width="${W}" height="${H}" rx="10" fill="${solder ? "#14532d" : "#166534"}"/><defs><pattern id="hole" x="${M - P / 2}" y="${M - P / 2}" width="${P}" height="${P}" patternUnits="userSpaceOnUse"><circle cx="${P / 2}" cy="${P / 2}" r="5" fill="#8f7a2e"/><circle cx="${P / 2}" cy="${P / 2}" r="2.2" fill="#052e16"/></pattern></defs><rect x="${M - P / 2}" y="${M - P / 2}" width="${COLS * P}" height="${ROWS * P}" fill="url(#hole)"/>`;
   for (let c = 0; c < COLS; c += c ? 5 : 4) out += `<text x="${X(c)}" y="12" font-size="10" fill="#bbf7d0" text-anchor="middle">${c + 1}</text>`;
   for (let r = 0; r < ROWS; r += r ? 5 : 4) out += `<text x="10" y="${Y(r) + 4}" font-size="10" fill="#bbf7d0" text-anchor="middle">${r + 1}</text>`;
   const wires = () => state.wires.map((w, i) => {
     const colors = wireColors(res);
-    return wireSVG(w, "#0f172a", 6) + wireSVG(w, colors[i], 3.5) + [w[0], w[w.length - 1]].map(([c, r]) => `<circle cx="${X(c)}" cy="${Y(r)}" r="5" fill="${colors[i]}" stroke="#0f172a"/>`).join("") + w.slice(1, -1).map(([c, r]) => `<circle cx="${X(c)}" cy="${Y(r)}" r="3.5" fill="#e2e8f0"/>`).join("");
+    return wireSVG(w, "#fff", 7) + wireSVG(w, colors[i], 4.5) + [w[0], w[w.length - 1]].map(([c, r]) => `<circle cx="${X(c)}" cy="${Y(r)}" r="5" fill="${colors[i]}" stroke="#0f172a"/>`).join("") + w.slice(1, -1).map(([c, r]) => `<circle cx="${X(c)}" cy="${Y(r)}" r="3.5" fill="#e2e8f0"/>`).join("");
   }).join("") + state.wires.flatMap(slants).map(([a, b]) => {
     const line = `x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(b[0])}" y2="${Y(b[1])}"`, mx = (X(a[0]) + X(b[0])) / 2, my = (Y(a[1]) + Y(b[1])) / 2;
     return `<line ${line} stroke="#e879f9" stroke-width="4" stroke-dasharray="7 5"/><rect x="${mx - 18}" y="${my - 9}" width="36" height="18" rx="5" fill="#a21caf" stroke="#fff"/><text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">감점</text>`;
   }).join("");
   const parts = ghost => Object.keys(state.parts).map(id => partSVG(id, pinsOf(id), X, Y, ghost)).join("");
-  out += solder ? parts(true) + wires() : parts(false) + `<g opacity="${mode === "place" ? .45 : .95}">${wires()}</g>`;
+  const body = parts(solder);
+  // 핀 번호·부품 이름은 선에 가리지 않게 맨 위에 한 번 더
+  out += body + wires() + `<g pointer-events="none">${(body.match(/<text[^>]*>[^<]*<\/text>/g) || []).join("")}</g>`;
   if (pick && state.parts[pick] && mode === "place") { const [a, b, c, d] = box(pick, state.parts[pick]); out += `<rect x="${Math.min(X(a), X(c)) - 16}" y="${Y(b) - 16}" width="${(c - a) * P + 32}" height="${(d - b) * P + 32}" fill="none" stroke="#fde047" stroke-width="3" rx="6"/>`; }
   if (draft) out += wireSVG(draft.length > 1 ? draft : [draft[0], draft[0]], "#fde047", 4) + draft.map(([c, r]) => `<circle cx="${X(c)}" cy="${Y(r)}" r="7" fill="none" stroke="#fde047" stroke-width="3"/>`).join("");
   const sel = res.res.find(r => r.net.id === selNet);
@@ -393,13 +395,13 @@ function render() {
   renderSide(res);
 }
 function wireColors(res) {
-  const palette = { VCC: "#ef4444", GND: "#60a5fa" }, pins = pinMap(), gs = groups();
+  const pins = pinMap(), gs = groups();
   return state.wires.map(w => {
     const k = [w[0], w[w.length - 1]].map(e => pins.get(hk(...e))).find(Boolean);
     const g = k ? gs.find(x => x.includes(k)) : null;
     const nets = new Set((g || []).map(p => res.netOf.get(p)));
     if (g && nets.size > 1) return "#f472b6";
-    return palette[[...nets][0]] || "#fbbf24";
+    return selNet && nets.has(selNet) ? "#fde047" : "#2491ff";   // 선은 파랑, 고른 연결만 노랑
   });
 }
 function renderSide(res) {
