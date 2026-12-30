@@ -130,7 +130,7 @@
     return s;
   }
 
-  const START = [0, 1.8, 3.6, 5.4, 7.2], TOTAL = 9.1;
+  const START = [0, 1.8, 3.6, 5.4, 7.2], TOTAL = 9.5;
   const scenes = [scene1, sceneEv, scene2, scene3, scene4].map((f, i) => {
     // 장면 안의 지연시간은 장면 시작 기준이므로 시작 시각을 더한다.
     const body = f().replace(/animation-delay:([\d.]+)s/g, (m, d) => `animation-delay:${(+d + START[i]).toFixed(2)}s`);
@@ -141,8 +141,13 @@
   css.textContent = `
   #intro{position:fixed;inset:0;z-index:10100;background:#0f172a;overflow:hidden;cursor:pointer;transition:opacity .45s}
   #intro.bye{opacity:0;pointer-events:none}
+  #intro .it-gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:default;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+  #intro .it-gate svg{width:auto;height:min(34vh,300px)}
+  #intro .it-gate p{margin:0;color:#93c5fd;font-size:15px}
   #intro svg{display:block;width:100%;height:100%;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
-  #intro button{position:absolute;right:16px;top:16px;padding:11px 20px;font-size:15px;font-weight:800;color:#fff;background:rgba(15,23,42,.72);border:2px solid rgba(255,255,255,.7);border-radius:999px;cursor:pointer}
+  #intro .it-skip{position:absolute;right:16px;top:16px;padding:11px 20px;font-size:15px;font-weight:800;color:#fff;background:rgba(15,23,42,.72);border:2px solid rgba(255,255,255,.7);border-radius:999px;cursor:pointer}
+  #intro .it-go{padding:18px 46px;font-size:26px;font-weight:900;color:#0f172a;background:#fde047;border:0;border-radius:999px;cursor:pointer;box-shadow:0 8px 0 #ca8a04}
+  #intro .it-no{margin-top:8px;padding:8px 16px;font-size:14px;font-weight:700;color:#cbd5e1;background:none;border:1px solid #64748b;border-radius:999px;cursor:pointer}
   #intro i{position:absolute;left:0;bottom:0;height:6px;width:100%;background:#38bdf8;transform-origin:0 50%;animation:it-bar ${TOTAL}s linear both}
   #intro .it-scene{animation:it-slide .55s cubic-bezier(.22,.8,.3,1) both}
   #intro .it-scene.first{animation-name:it-fade}
@@ -170,16 +175,50 @@
   @keyframes it-blink{0%,100%{opacity:0}50%{opacity:1}}
   @keyframes it-smoke{0%{transform:translateY(20px);opacity:0}30%{opacity:.8}100%{transform:translateY(-70px);opacity:0}}
   @keyframes it-arm{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}`;
+  // ── 아이 목소리 대사: intro-voice.js에 담긴 음성 파일을 장면에 맞춰 재생 ──
+  const voiceTag = document.createElement("script");
+  voiceTag.src = new URL("intro-voice.js", document.currentScript.src).href;
+  document.head.appendChild(voiceTag);
+  let ac = null;
+  function speak() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC || !window.INTRO_VOICE) return;
+    ac = new AC(); // 버튼을 누른 순간에 만들어야 태블릿에서 소리가 난다.
+    ac.resume();
+    const ctx = ac, t0 = ctx.currentTime;
+    window.INTRO_VOICE.forEach((data, n) => {
+      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0));
+      ctx.decodeAudioData(bytes.buffer, buffer => {
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(ctx.destination);
+        src.start(t0 + START[n] + .15);
+      });
+    });
+  }
+  function hush() {
+    ac?.close().catch(() => {});
+    ac = null;
+  }
+
   const box = document.createElement("div");
   box.id = "intro";
-  box.innerHTML = `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-label="소개 영상">${scenes}</svg><i></i><button type="button">건너뛰기 ▶</button>`;
+  box.innerHTML = `<div class="it-gate"><svg viewBox="-130 -360 260 380" aria-hidden="true">${worker(0, 0, 1, { arm: [86, -268] })}</svg>
+    <button type="button" class="it-go">▶ 시작하기</button><button type="button" class="it-no">바로 선택하기</button><p>소리가 나요 🔊</p></div>`;
   document.head.appendChild(css);
   document.body.appendChild(box);
+
   let done = false;
-  const end = () => { if (done) return; done = true; box.classList.add("bye"); setTimeout(() => { box.remove(); css.remove(); }, 500); };
-  box.addEventListener("click", end);
-  const timer = setTimeout(end, TOTAL * 1000);
+  const end = () => { if (done) return; done = true; hush(); box.classList.add("bye"); setTimeout(() => { box.remove(); css.remove(); }, 500); };
+  function play(sound) {
+    box.innerHTML = `<svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-label="소개 영상">${scenes}</svg><i></i><button type="button" class="it-skip">건너뛰기 ▶</button>`;
+    box.querySelector(".it-skip").addEventListener("click", end);
+    box.addEventListener("click", end);
+    if (sound) speak();
+  }
+  box.querySelector(".it-go").addEventListener("click", e => { e.stopPropagation(); play(true); setTimeout(end, TOTAL * 1000); });
+  box.querySelector(".it-no").addEventListener("click", e => { e.stopPropagation(); end(); });
   // 시험용: ?at=초 로 열면 그 순간에서 멈춘다.
   const at = location.search.match(/[?&]at=([\d.]+)/);
-  if (at) { clearTimeout(timer); document.getAnimations().forEach(a => { a.pause(); a.currentTime = +at[1] * 1000; }); }
+  if (at) { play(false); document.getAnimations().forEach(a => { a.pause(); a.currentTime = +at[1] * 1000; }); }
 })();
