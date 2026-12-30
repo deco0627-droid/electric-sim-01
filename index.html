@@ -321,6 +321,25 @@
     #sheet-sim .lamp-gl.on { fill:#22c55e; stroke:#166534; }
     #sheet-sim .lamp-yl.on { fill:#facc15; stroke:#a16207; }
     #sheet-sim .lamp-wl.on { fill:#fffbeb; stroke:#f59e0b; filter:drop-shadow(0 0 6px rgba(245,158,11,0.85)); }
+    /* 전기기능사 ④ 켜진 램프: 진한 색 + 도는 빛살 + 숨쉬듯 번지는 빛. paint-order로 빛살은 원 바깥쪽만 보인다. */
+    #sheet-sim svg:not([id*="EV"]) :is(.lamp-rl, .lamp-gl, .lamp-yl, .lamp-wl).on { fill: var(--lamp); stroke: var(--lamp); stroke-width: 22; stroke-dasharray: 4 6.472; paint-order: stroke fill;
+      animation: el-rays .5s linear infinite, el-glow 1.1s ease-in-out infinite; }
+    #sheet-sim svg:not([id*="EV"]) .lamp-rl { --lamp: #ff1f1f; }
+    #sheet-sim svg:not([id*="EV"]) .lamp-gl { --lamp: #00e04b; }
+    #sheet-sim svg:not([id*="EV"]) .lamp-yl { --lamp: #ffd500; }
+    #sheet-sim svg:not([id*="EV"]) .lamp-wl { --lamp: #fff3b0; }
+    #sheet-sim svg:not([id*="EV"]) :is(.lamp-rl, .lamp-gl, .lamp-yl, .lamp-wl).on + text { fill: #fff; font-weight: 900; paint-order: stroke; stroke: #0f172a; stroke-width: 3.5px; }
+    @keyframes el-rays { to { stroke-dashoffset: -10.472; } }
+    @keyframes el-glow { 0%, 100% { filter: drop-shadow(0 0 4px var(--lamp)); } 50% { filter: drop-shadow(0 0 10px var(--lamp)) drop-shadow(0 0 20px var(--lamp)); } }
+    /* 전기기능사 ① 동작시험의 램프 표시 */
+    :is(#pt-rl, #pt-gl, #pt-yl) { font-size: 14px; font-weight: 900; padding: 3px 9px; }
+    :is(#pt-rl, #pt-gl, #pt-yl) .pt-dot { width: 16px; height: 16px; }
+    #pt-rl { --lamp: #ff1f1f; }
+    #pt-gl { --lamp: #00e04b; }
+    #pt-yl { --lamp: #ffd500; }
+    #pt-rl.on-rl, #pt-gl.on-gl, #pt-yl.on-yl { background: var(--lamp); border-color: #fff; color: #0f172a; animation: el-pill 1.1s ease-in-out infinite; }
+    #pt-rl.on-rl .pt-dot, #pt-gl.on-gl .pt-dot, #pt-yl.on-yl .pt-dot { background: radial-gradient(circle at 38% 34%, #fff 0 30%, var(--lamp) 75%); box-shadow: 0 0 0 3px #fff, 0 0 14px 6px var(--lamp); }
+    @keyframes el-pill { 0%, 100% { box-shadow: 0 0 6px 2px var(--lamp); } 50% { box-shadow: 0 0 20px 9px var(--lamp); } }
     #sheet-sim .bz-box.on { fill:#fde047; stroke:#ca8a04; }
 
     #sheet-sim .pin-dot { fill:#fff; stroke:#0f172a; stroke-width:2; }
@@ -700,6 +719,15 @@
     #rail-board .rb-seq .rb-bar { align-items: center; }
     #rail-board .rb-tip { margin: 0 0 6px; text-align: center; font-size: 13px; color: #cbd5e1; }
     #ev-seq-edit small { display: block; max-width: 320px; margin: 4px 0; line-height: 1.5; opacity: .8; }
+    /* 누름 효과: 튀어나온 버튼이 눌리면 내려앉고 어두워진다. */
+    #rail-screen :is(.rs-bar [data-press], .rb-bar [data-btn], .rg-press) { box-shadow: 0 5px 0 #020617, 0 7px 10px rgba(0,0,0,.45); transition: transform .08s, box-shadow .08s, filter .08s; }
+    #rail-screen :is(.rs-bar [data-press]:is(:active, .pressed), .rb-bar [data-btn]:is(:active, .on), .rg-press:active) { transform: translateY(5px) scale(.96); box-shadow: inset 0 3px 8px rgba(0,0,0,.55), 0 0 14px #facc15; filter: brightness(.92); }
+    #rail-board .rb-board [data-face] { transform-box: fill-box; transform-origin: center; transition: transform .08s, filter .08s; }
+    #rail-board.testing .rb-board [data-face]:not(.rb-lamp) { cursor: pointer; }
+    #rail-board .rb-board [data-face].down { transform: translateY(6px) scale(.74); filter: brightness(.45) saturate(1.3); }
+    #rail-sim g.btn { transition: transform .08s; }
+    #rail-sim g.btn.down { transform: translateY(5px); }
+    #rail-sim g.btn.down .hit { fill: rgba(250,204,21,.65); }
     #rail-sim .btn { cursor: pointer; }
     #rail-sim .btn .hit { fill: transparent; }
     #rail-sim .btn:hover .hit { fill: rgba(250,204,21,.3); }
@@ -3369,6 +3397,7 @@ function railHold(root, namesOf, { down, up }) {
     const names = e.button ? [] : namesOf(e.target);
     if (!names.length) return;
     e.preventDefault();
+    navigator.vibrate?.(30);
     try { root.setPointerCapture(e.pointerId); } catch (err) { /* 그리던 버튼이 다시 그려져도 손 뗌을 놓치지 않게 */ }
     start(names);
     const release = ev => {
@@ -3662,6 +3691,7 @@ function buildRailSim() {
     }
     root.querySelector("[data-act=power]").textContent = sim.p1 || sim.p2 ? "⏻ 전원 차단" : powerText;
     root.querySelectorAll(".rs-bar [data-press]").forEach(b => b.classList.toggle("pressed", b.dataset.press.split("+").every(n => sim[n])));
+    root.querySelectorAll("g.btn[data-press]").forEach(g => g.classList.toggle("down", !!sim[g.dataset.press]));
     state.textContent = task.status(sim, P());
     guide.update();
   };
@@ -3928,6 +3958,7 @@ function buildRailBoard() {
     }
     root.querySelector("[data-act=power]").classList.toggle("on", st.p1 || st.p2);
     root.querySelectorAll("[data-btn]").forEach(b => b.classList.toggle("on", b.dataset.btn.split("+").every(n => st[n])));
+    task.buttons.forEach(([n]) => root.querySelector(`.rb-board [data-face="${n}"]`)?.classList.toggle("down", !!st[n]));
     guide.update();
   };
   // 버튼, 안내의 노란 버튼, 컨트롤 박스의 버튼 사진 모두 같은 방식으로 누른다.
