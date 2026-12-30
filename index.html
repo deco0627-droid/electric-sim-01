@@ -693,6 +693,13 @@
       #sheet-sim .ns-wrap.ev-guided { grid-template-columns: minmax(0, 1fr); }
       #sheet-sim .ns-wrap.ev-guided > .ev-guide { grid-column: 1; grid-row: auto; height: 46vh; min-height: 360px; }
     }
+    #rail-screen .edit-hit { fill: transparent; }
+    #rail-sim .edit-hit { pointer-events: none; }
+    #rail-board .rb-seq [data-edit] { cursor: pointer; }
+    #rail-board .rb-seq [data-edit]:hover .edit-hit { fill: rgba(250,204,21,.35); }
+    #rail-board .rb-seq .rb-bar { align-items: center; }
+    #rail-board .rb-tip { margin: 0 0 6px; text-align: center; font-size: 13px; color: #cbd5e1; }
+    #ev-seq-edit small { display: block; max-width: 320px; margin: 4px 0; line-height: 1.5; opacity: .8; }
     #rail-sim .btn { cursor: pointer; }
     #rail-sim .btn .hit { fill: transparent; }
     #rail-sim .btn:hover .hit { fill: rgba(250,204,21,.3); }
@@ -2778,7 +2785,7 @@ function railTimerSocketSvg() {
 const RAIL_DELAY = 6000;
 const RAIL_TICK = 250; // 계전기가 붙고 떨어지는 순서가 보이도록 한 단계씩 진행한다.
 const RAIL_SOCKET = {
-  "14P": { file: "socket_rail_14p.svg", w: 246, h: 386, coil: [14, 13], cols: [37, 83, 129, 175], rows: [[32, [4, 3, 2, 1]], [82, [8, 7, 6, 5]], [272, [14, 0, 0, 13]], [328, [12, 11, 10, 9]]] },
+  "14P": { file: "socket_rail_14p.svg?v=2", w: 246, h: 386, coil: [14, 13], cols: [37, 83, 129, 175], rows: [[32, [8, 7, 6, 5]], [82, [4, 3, 2, 1]], [272, [14, 0, 0, 13]], [328, [12, 11, 10, 9]]] },
   "8P": { file: "socket_rail_8p.svg", w: 154, h: 386, coil: [8, 7], cols: [37, 83], rows: [[32, [4, 3]], [82, [2, 1]], [272, [8, 7]], [328, [6, 5]]] },
   "8R": { file: "socket_rail_8p_round.svg", w: 246, h: 356, coil: [7, 2], cols: [37, 83, 129, 175], rows: [[34, [6, 5, 4, 3]], [298, [7, 8, 1, 2]]] }
 };
@@ -3379,6 +3386,113 @@ function railHold(root, namesOf, { down, up }) {
   root.addEventListener("contextmenu", e => { if (namesOf(e.target).length) e.preventDefault(); });
 }
 
+// ── 접점 단자 번호 수정 ──
+// 접점 한 벌(극)의 [공통, a, b] 단자. 14P는 4극, 8P와 타이머는 2극이다.
+const RAIL_POLES = {
+  "14P": [1, 2, 3, 4].map(i => [i + 8, i + 4, i]),
+  "8P": [[5, 3, 1], [6, 4, 2]],
+  "8R": [[8, 6, 5], [1, 3, 4]]
+};
+const railSocketType = (task, relay) => task.board.sockets.find(s => s[0] === relay)[1];
+const railPinStore = task => task.store + "_pins";
+function railPinOverrides(task) {
+  try { return JSON.parse(localStorage.getItem(railPinStore(task))) || {}; } catch (e) { return {}; }
+}
+// 개인 표기: 소켓을 왼쪽부터 세어 공통 1·2·3·4, b접점 1b~4b, a접점 1a~4a (타이머는 소켓 번호 그대로)
+function railPinText(type, n) {
+  if (localStorage.getItem("rail_pin_style") !== "mine" || type === "8R") return String(n);
+  const poles = RAIL_POLES[type], i = poles.findIndex(p => p.includes(n));
+  return i < 0 ? String(n) : (poles.length - i) + ["", "a", "b"][poles[i].indexOf(n)];
+}
+// 입력값을 소켓 번호로: "1a"·"2b"·"C3"은 개인 표기, 숫자는 지금 표기 방식을 따른다.
+function railPinParse(type, text) {
+  const poles = RAIL_POLES[type], value = text.trim().toLowerCase().replace(/\s|접점/g, "");
+  const named = type !== "8R" && value.match(/^(c)?([1-4])([abc])?$/);
+  if (named && (named[1] || named[3] || localStorage.getItem("rail_pin_style") === "mine"))
+    return poles[poles.length - named[2]]?.[{ a: 1, b: 2 }[named[3]] || 0] ?? null;
+  return /^\d+$/.test(value) && poles.some(p => p.includes(+value)) ? +value : null;
+}
+// 바꾼 번호를 반영한 결선망. 공통 단자를 함께 쓰던 접점을 나누면 두 단자를 모두 잇는다.
+function railNets(task, overrides = railPinOverrides(task)) {
+  const netOf = new Map(), paths = new Map();
+  task.nets.forEach((net, i) => net.forEach(([id, ...d]) => { netOf.set(id, i); paths.set(id, d); }));
+  const contactIds = new Set(task.contacts.flatMap(c => c.def.map(n => `${c.relay}:${n}`)));
+  const nets = task.nets.map(net => new Map(net.filter(([id]) => !contactIds.has(id)).map(([id, ...d]) => [id, d])));
+  task.contacts.forEach((c, k) => c.def.forEach((n, side) => {
+    const was = `${c.relay}:${n}`, id = `${c.relay}:${(overrides[k] || c.def)[side]}`, net = nets[netOf.get(was)];
+    if (net) net.set(id, [...new Set([...(net.get(id) || []), ...paths.get(was)])]);
+  }));
+  return nets.map(net => [...net].map(([id, d]) => [id, ...d]));
+}
+// 한 단자가 서로 다른 결선망에 들어가면 안 된다.
+function railNetsValid(nets) {
+  const seen = new Set();
+  return nets.every(net => net.every(([id]) => !seen.has(id) && !!seen.add(id)));
+}
+// k번째 접점을 pins(소켓 번호 [왼·위, 오른·아래])로 바꾼 결과. 쓰던 자리와 겹치면 서로 맞바꾼다.
+function railPinAssign(task, k, pins) {
+  const c = task.contacts[k], poles = RAIL_POLES[railSocketType(task, c.relay)], slot = c.type === "a" ? 1 : 2;
+  const poleOf = list => poles.findIndex(p => list.every(n => n === p[0] || n === p[slot]) && list[0] !== list[1]);
+  const q = poleOf(pins);
+  if (q < 0) return null;
+  const overrides = railPinOverrides(task), current = i => overrides[i] || task.contacts[i].def;
+  const p = poleOf(current(k));
+  // 극을 옮기되 각 단자의 종류(공통·a·b)는 그대로
+  const move = (list, to) => list.map(n => poles[to][poles.find(x => x.includes(n)).indexOf(n)]);
+  const same = task.contacts.map((x, i) => i).filter(i => i !== k && task.contacts[i].relay === c.relay);
+  const onPole = (i, pole) => current(i).every(n => poles[pole].includes(n));
+  const tries = [
+    [],
+    same.filter(i => task.contacts[i].type === c.type && onPole(i, q)).map(i => [i, move(current(i), p)]),
+    same.filter(i => onPole(i, q)).map(i => [i, move(current(i), p)]).concat(same.filter(i => onPole(i, p)).map(i => [i, move(current(i), q)]))
+  ];
+  for (const others of tries) {
+    const next = { ...overrides, [k]: pins };
+    others.forEach(([i, list]) => { next[i] = list; });
+    Object.keys(next).forEach(i => { if (String(next[i]) === String(task.contacts[i].def)) delete next[i]; });
+    if (railNetsValid(railNets(task, next))) return { next, moved: others.map(([i]) => i) };
+  }
+  return null;
+}
+// ① 회로도에서 접점을 누르면 뜨는 수정 창
+function railPinEdit(task, k) {
+  document.getElementById("ev-seq-edit")?.remove();
+  const c = task.contacts[k], type = railSocketType(task, c.relay), now = railPinOverrides(task)[k] || c.def;
+  const mine = localStorage.getItem("rail_pin_style") === "mine" && type !== "8R";
+  const n = RAIL_POLES[type].length;
+  const hint = mine ? `공통 1~${n}(왼쪽부터) · b접점 1b~${n}b · a접점 1a~${n}a`
+    : RAIL_POLES[type].map(([com, a, b]) => `공통 ${com}: a ${a} / b ${b}`).join(" · ");
+  const wrap = document.createElement("div");
+  wrap.id = "ev-seq-edit";
+  wrap.innerHTML = `<form>
+    <b>${c.relay} ${c.type}접점 단자 번호 수정</b>
+    <small>${hint}</small>
+    ${now.map((pin, i) => `<label><span>${c.vertical ? ["위", "아래"][i] : ["왼쪽", "오른쪽"][i]} 단자 (기본 ${railPinText(type, c.def[i])})</span><input value="${railPinText(type, pin)}" autocomplete="off"></label>`).join("")}
+    <p></p>
+    <div><button type="submit">저장</button><button type="button" data-act="reset">전체 기본값</button><button type="button" data-act="close">취소</button></div>
+  </form>`;
+  document.getElementById("rail-screen").appendChild(wrap);
+  const done = () => { wrap.remove(); railRebuild(); };
+  wrap.addEventListener("click", e => {
+    if (e.target === wrap || e.target.dataset.act === "close") wrap.remove();
+    if (e.target.dataset.act === "reset") { localStorage.removeItem(railPinStore(task)); done(); }
+  });
+  wrap.querySelector("form").addEventListener("submit", e => {
+    e.preventDefault();
+    const pins = [...wrap.querySelectorAll("input")].map(input => railPinParse(type, input.value));
+    const result = pins.includes(null) ? null : railPinAssign(task, k, pins);
+    if (!result) {
+      const pair = !pins.includes(null) && RAIL_POLES[type].some(p => pins.every(n => n === p[0] || n === p[c.type === "a" ? 1 : 2]) && pins[0] !== pins[1]);
+      wrap.querySelector("p").textContent = pair ? "공통 단자를 함께 쓰는 접점이 있어 이 방향으로는 바꿀 수 없습니다. 두 칸을 서로 바꿔 적어 보세요."
+        : `같은 접점 한 벌의 공통 단자와 ${c.type}접점 단자를 적어 주세요.`;
+      return;
+    }
+    localStorage.setItem(railPinStore(task), JSON.stringify(result.next));
+    done();
+  });
+  wrap.querySelector("input").select();
+}
+
 function buildRailSim() {
   const root = document.getElementById("rail-sim");
   if (root.childElementCount) return;
@@ -3391,10 +3505,19 @@ function buildRailSim() {
     { svg += `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" font-weight="900" fill="${color}">${text}</text>`; };
   const pin = (x, y, n) => { svg += `<text class="pin" x="${x}" y="${y}" text-anchor="middle">${n}</text>`; };
   const dot = (x, y) => { svg += `<circle cx="${x}" cy="${y}" r="5" fill="#0f172a"/>`; };
+  // 번호를 수정할 수 있는 접점을 차례로 적어 둔다.
+  task.contacts = [];
+  const overrides = railPinOverrides(task);
+  const editable = (relay, type, def, vertical) => {
+    const k = task.contacts.push({ relay, type, def, vertical }) - 1, kind = railSocketType(task, relay);
+    return { k, text: (overrides[k] || def).map(n => railPinText(kind, n)) };
+  };
   // 접점: x 중심, 선 높이 y. type a(위 ∨) / b(아래 ∧), pins = [왼쪽, 오른쪽]
   const contact = (x, y, relay, type, pins, flow) => {
     const color = type === "a" ? "#2563eb" : "#dc2626", up = type === "a";
-    svg += `<g data-p="${parts.length}">
+    const edit = editable(relay, type, pins);
+    svg += `<g data-p="${parts.length}" data-edit="${edit.k}">
+      <rect class="edit-hit" x="${x - 40}" y="${y - 44}" width="80" height="88" rx="8"/>
       <path class="bridge" d="M${x - 20} ${y} H${x + 20}"/>
       <path d="M${x - 14} ${up ? y - 20 : y + 20} L${x} ${up ? y - 6 : y + 6} L${x + 14} ${up ? y - 20 : y + 20}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
       <circle cx="${x - 22}" cy="${y}" r="5" class="body"/><circle cx="${x + 22}" cy="${y}" r="5" class="body"/></g>`;
@@ -3402,8 +3525,8 @@ function buildRailSim() {
     const badge = x + relay.length * 6 + 8 + (relay.includes("W") ? 7 : 0); // W는 글자 폭이 넓다.
     svg += `<g><circle cx="${badge}" cy="${up ? y - 34 : y + 36}" r="10" fill="${color}"/></g>`;
     T(badge, up ? y - 29 : y + 41, type, 14, "#fff");
-    pin(x - 30, up ? y + 20 : y - 9, pins[0]);
-    pin(x + 30, up ? y + 20 : y - 9, pins[1]);
+    pin(x - 30, up ? y + 20 : y - 9, edit.text[0]);
+    pin(x + 30, up ? y + 20 : y - 9, edit.text[1]);
     const state = () => sim[task.timers.includes(relay) ? relay + "a" : relay];
     parts.push({ closed: () => up ? state() : !state(), flow });
   };
@@ -3449,20 +3572,22 @@ function buildRailSim() {
     let mark = "";
     if (timed) mark = h ? `M${x - 8} ${y + off - 3} L${x} ${y + off - 14} L${x + 8} ${y + off - 3}` : "";
     if (button) mark = `M${x} ${y + off} V${y + off + (a ? -12 : 10)}`;
-    svg += `<g class="${button ? "btn " : ""}ct ${type}" data-p="${parts.length}"${button ? ` data-press="${button}"` : ""} style="--dx:${shift[0]}px;--dy:${shift[1]}px">
+    const edit = button ? { text: pins } : editable(name, type, pins, !h);
+    svg += `<g${button ? "" : ` data-edit="${edit.k}"`} class="${button ? "btn " : ""}ct ${type}" data-p="${parts.length}"${button ? ` data-press="${button}"` : ""} style="--dx:${shift[0]}px;--dy:${shift[1]}px">
       ${button ? `<rect class="hit" x="${x - 34}" y="${y - 40}" width="68" height="66" rx="8"/>` : ""}
+      ${button ? "" : `<rect class="edit-hit" x="${x - 34}" y="${y - 34}" width="68" height="68" rx="8"/>`}
       <g class="ct-bar"><path d="${line}${mark}"/></g>
       <circle cx="${h ? x - 21 : x}" cy="${h ? y : y - 20}" r="5" class="body"/><circle cx="${h ? x + 21 : x}" cy="${h ? y : y + 20}" r="5" class="body"/></g>`;
     const state = () => button ? sim[button] : sim[task.timers.includes(name) ? name + "a" : name];
     parts.push({ closed: () => a ? !!state() : !state(), active: () => !!state(), flow });
     if (h) {
       label(x, side === "above" ? y - (timed ? 36 : 24) : y + 36, name);
-      pin(x - 30, y + 19, pins[0]);
-      pin(x + 30, y + 19, pins[1]);
+      pin(x - 30, y + 19, edit.text[0]);
+      pin(x + 30, y + 19, edit.text[1]);
     } else {
       label(side === "left" ? x - 22 : x + 24, y + 7, name, side === "left" ? "end" : "start");
-      pin(side === "left" ? x + 26 : x - 14, y - 22, pins[0]);
-      pin(side === "left" ? x + 26 : x - 14, y + 32, pins[1]);
+      pin(side === "left" ? x + 26 : x - 14, y - 22, edit.text[0]);
+      pin(side === "left" ? x + 26 : x - 14, y + 32, edit.text[1]);
     }
   };
   // 세로선의 누름버튼 a접점: 막대 오른쪽에 손잡이
@@ -3588,6 +3713,7 @@ function railRays(x, y, r1, r2) {
 
 function buildRailBoard() {
   const root = document.getElementById("rail-board");
+  const nets = railNets(railTask);
   if (root.childElementCount) return;
   const task = railTask, board = task.board, dual = task.supplies.length > 1;
   const PLATE_W = RAIL_PLATE.w, PLATE_H = RAIL_PLATE.h;
@@ -3694,7 +3820,8 @@ function buildRailBoard() {
       <p class="rb-msg" aria-live="polite"></p></div>
       <svg viewBox="0 0 ${PLATE_W} ${PLATE_H}" class="rb-board" aria-label="제어판 속판 가로 650 × 세로 500mm">${defs}${art}<g class="rb-wires"></g>${hits}</svg>
     </div><div class="rb-seq">
-      <div class="rb-bar"><b class="rb-count"></b></div>
+      <div class="rb-bar"><b class="rb-count"></b><button type="button" data-act="pinstyle">번호 표기: ${localStorage.getItem("rail_pin_style") === "mine" ? "개인(1·1a·1b)" : "소켓(1~14)"}</button></div>
+      <p class="rb-tip">접점을 누르면 단자 번호를 수정할 수 있습니다.</p>
       <p class="rb-msg rb-wrong"></p>
       <aside></aside>
     </div></div>`;
@@ -3709,7 +3836,7 @@ function buildRailBoard() {
   let wires = [], selected = null;
   try { wires = (JSON.parse(localStorage.getItem(task.store)) || []).filter(([a, b]) => pins[a] && pins[b]); } catch (e) { wires = []; }
   const netOf = {};
-  task.nets.forEach((net, i) => net.forEach(([id]) => { netOf[id] = i; }));
+  nets.forEach((net, i) => net.forEach(([id]) => { netOf[id] = i; }));
   const good = ([a, b]) => netOf[railKey(a)] !== undefined && netOf[railKey(a)] === netOf[railKey(b)] || railKey(a) === railKey(b);
   // 전선 경로: 단자 → 덕트 → (다른 덕트면 세로 통로를 차례로) → 덕트 → 단자
   const route = (a, b, n) => {
@@ -3731,7 +3858,7 @@ function buildRailBoard() {
     wires.forEach(([a, b]) => uf.union(railKey(a), railKey(b)));
     seq.querySelectorAll(".w.done").forEach(n => n.classList.remove("done"));
     let done = 0, total = 0;
-    task.nets.forEach(net => {
+    nets.forEach(net => {
       const roots = new Set(net.map(([id]) => uf.find(id)));
       total += net.length - 1;
       done += net.length - roots.size;
@@ -3822,13 +3949,19 @@ function buildRailBoard() {
     redraw();
   };
   // 정답 배선: 결선망마다 단자를 차례로 잇는다(단자당 2가닥 이내).
-  const answer = () => task.nets.flatMap(net => {
+  const answer = () => nets.flatMap(net => {
     const ids = net.map(([id]) => id.replace(/^@([BC])([12])$/, (m, p, k) => `TB${k}:${p === "B" ? 1 : 6}R`));
     return ids.slice(1).map((id, i) => [ids[i], id]);
   });
   root.addEventListener("click", e => {
+    const contact = e.target.closest(".rb-seq [data-edit]");
+    if (contact) return railPinEdit(task, +contact.dataset.edit);
     const t = e.target.closest("[data-pin], [data-wire], [data-act]");
     if (!t) return;
+    if (t.dataset.act === "pinstyle") {
+      localStorage.setItem("rail_pin_style", localStorage.getItem("rail_pin_style") === "mine" ? "socket" : "mine");
+      return railRebuild();
+    }
     const { pin: p, wire, act } = t.dataset;
     if (p) { if (!st.on) onPin(p); return; }
     if (wire !== undefined) { wires.splice(+wire, 1); redraw(); return; }
@@ -3924,6 +4057,10 @@ railSelect.value = RAIL_TASKS.indexOf(railTask);
 railSelect.addEventListener("change", () => {
   railTask = RAIL_TASKS[+railSelect.value];
   localStorage.setItem("rail_task", railSelect.value);
+  document.getElementById("rail-screen").scrollTop = 0;
+  railRebuild();
+});
+function railRebuild() {
   railTimers.forEach(clearInterval);
   railTimers = [];
   document.querySelectorAll("#rail-screen section").forEach(old => {
@@ -3931,9 +4068,8 @@ railSelect.addEventListener("change", () => {
     fresh.className = "";
     old.replaceWith(fresh);
   });
-  document.getElementById("rail-screen").scrollTop = 0;
   buildRailTask();
-});
+}
 document.querySelectorAll("#rail-screen [data-rail]").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("#rail-screen [data-rail]").forEach(x => x.classList.toggle("active", x === b));
   document.querySelectorAll("#rail-screen section").forEach(x => { x.hidden = x.id !== b.dataset.rail; });
