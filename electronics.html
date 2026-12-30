@@ -21,7 +21,7 @@
   #msg.bad { color: #fca5a5; }
   .work { display: flex; gap: 10px; align-items: flex-start; }
   .boardwrap { flex: 1; min-width: 0; max-height: 78vh; overflow: auto; background: #0b1220; border-radius: 10px; -webkit-overflow-scrolling: touch; }
-  #board { display: block; touch-action: manipulation; user-select: none; }
+  #board { display: block; margin: 0 auto; touch-action: pan-x pan-y; user-select: none; }
   aside { width: 270px; flex: none; max-height: 72vh; overflow: auto; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; }
   aside h3 { margin: 0 0 8px; font-size: 14px; }
   .net { display: block; width: 100%; text-align: left; margin-bottom: 4px; font-size: 13px; padding: 6px 8px; }
@@ -57,7 +57,15 @@
   .sheet input { font: inherit; padding: 6px; width: 110px; border-radius: 6px; border: 2px solid #475569; background: #1e293b; color: #fff; }
   .sheet input.ok { border-color: #22c55e; } .sheet input.err { border-color: #ef4444; }
   @media (max-width: 900px), (pointer: coarse) { .work { flex-direction: column; } .boardwrap, aside { width: 100%; } .boardwrap { flex: none; } }
-  @media (pointer: coarse) { .bar button { min-height: 44px; } }
+  /* 태블릿: 버튼 줄을 낮게 해서 기판이 화면에 더 크게 들어가게 */
+  @media (pointer: coarse) {
+    header { padding: 4px 8px; gap: 5px; } h1 { font-size: 15px; }
+    header button, header a.btn { padding: 5px 9px; font-size: 13px; }
+    #tab-board { padding: 6px; } #schbox { margin-bottom: 2px; } summary { padding: 2px 0; font-size: 13px; }
+    .bar { gap: 4px; margin-bottom: 4px; } .bar button { min-height: 38px; padding: 5px 8px; font-size: 13px; }
+    .gap { width: 6px; } #msg { min-height: 18px; margin-bottom: 4px; font-size: 13px; }
+    .tray { flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; } .tray[hidden] { display: none; } .tray button { flex: none; }
+  }
   /* 크게 작업: 기판이 화면을 채운다 */
   body.full { overflow: hidden; }
   body.full header { display: none; }
@@ -186,7 +194,8 @@ const SAMPLE = { VCC:[1,2], GND:[1,25], R1:[2,6], R2:[2,9], C1:[3,20], C2:[9,20]
 let state = { parts: {}, wires: [] };
 try { const s = JSON.parse(localStorage.getItem(STORE)); if (s && s.parts && s.wires) state = s; } catch (e) {}
 let mode = "place", pick = null, draft = null, solder = false, selNet = null;
-let pitch = matchMedia("(pointer: coarse)").matches ? 40 : 0;   // 구멍 간격(화면 px), 0 = 화면 폭에 맞춤
+const coarse = matchMedia("(pointer: coarse)").matches;
+let pitch = 0;   // 구멍 간격(화면 px), 0 = 기판 전체를 화면에 맞춤
 const history = [];
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} };
 const snapshot = () => { history.push(JSON.stringify(state)); if (history.length > 100) history.shift(); };
@@ -372,7 +381,6 @@ function render() {
   const res = check();
   const W = M * 2 + (COLS - 1) * P, H = M * 2 + (ROWS - 1) * P, svg = $("#board");
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.style.width = pitch ? pitch * W / P + "px" : "100%";
   let out = `<rect width="${W}" height="${H}" rx="10" fill="${solder ? "#14532d" : "#166534"}"/><defs><pattern id="hole" x="${M - P / 2}" y="${M - P / 2}" width="${P}" height="${P}" patternUnits="userSpaceOnUse"><circle cx="${P / 2}" cy="${P / 2}" r="5" fill="#8f7a2e"/><circle cx="${P / 2}" cy="${P / 2}" r="2.2" fill="#052e16"/></pattern></defs><rect x="${M - P / 2}" y="${M - P / 2}" width="${COLS * P}" height="${ROWS * P}" fill="url(#hole)"/>`;
   for (let c = 0; c < COLS; c += c ? 5 : 4) out += `<text x="${X(c)}" y="12" font-size="10" fill="#bbf7d0" text-anchor="middle">${c + 1}</text>`;
   for (let r = 0; r < ROWS; r += r ? 5 : 4) out += `<text x="10" y="${Y(r) + 4}" font-size="10" fill="#bbf7d0" text-anchor="middle">${r + 1}</text>`;
@@ -393,6 +401,20 @@ function render() {
   if (sel) pinMap().forEach((pin, k) => { if (sel.pins.includes(pin)) { const [c, r] = k.split(",").map(Number); out += `<circle cx="${X(c)}" cy="${Y(r)}" r="10" fill="#fde04755" stroke="#fde047" stroke-width="3" pointer-events="none"/>`; } });
   svg.innerHTML = out;
   renderSide(res);
+  sizeBoard();
+}
+/* 화면에 맞는 구멍 간격: 폭과 높이 둘 다 들어가게 */
+const UNIT_W = (M * 2 + (COLS - 1) * P) / P, UNIT_H = (M * 2 + (ROWS - 1) * P) / P;
+function fitPitch() {
+  const wrap = $(".boardwrap"), full = document.body.classList.contains("full");
+  // 보통 화면은 버튼 줄 아래 남은 높이에 맞춘다 (회로도를 펼쳐 남는 곳이 적으면 화면의 2/3)
+  const rest = innerHeight - (wrap.getBoundingClientRect().top + scrollY) - 8;
+  const height = full ? wrap.clientHeight : rest > innerHeight / 2 ? rest : innerHeight * .66;
+  return Math.min(wrap.clientWidth / UNIT_W, height / UNIT_H);
+}
+function sizeBoard() {
+  const size = pitch || fitPitch();
+  if (size > 0) $("#board").style.width = Math.floor(size * UNIT_W) + "px";
 }
 function wireColors(res) {
   const pins = pinMap(), gs = groups();
@@ -525,26 +547,41 @@ $("#undo").onclick = () => {
   render();
 };
 $("#side").onclick = e => { solder = !solder; e.target.classList.toggle("on", solder); e.target.textContent = solder ? "앞면 보기" : "납땜면 보기"; say(solder ? "납땜면(뒤집어 본 모습) — 좌우가 반대입니다." : "앞면(부품면)입니다."); render(); };
-/* 확대·축소: 보고 있던 가운데 위치를 유지한다 */
+/* 확대·축소: 보고 있던 가운데 위치를 유지한다. 화면 맞춤의 절반까지 줄일 수 있다 */
+const nowPitch = () => $("#board").clientWidth / UNIT_W;
 function setPitch(next) {
-  const wrap = $(".boardwrap"), svg = $("#board"), units = (M * 2 + (COLS - 1) * P) / P;
-  const fit = wrap.clientWidth / units, now = svg.clientWidth / units;
+  const wrap = $(".boardwrap"), now = nowPitch(), fit = fitPitch();
   const cx = (wrap.scrollLeft + wrap.clientWidth / 2) / now, cy = (wrap.scrollTop + wrap.clientHeight / 2) / now;
-  pitch = next <= fit ? 0 : Math.min(64, next);
-  render();
-  const cur = svg.clientWidth / units;
-  wrap.scrollLeft = cx * cur - wrap.clientWidth / 2; wrap.scrollTop = cy * cur - wrap.clientHeight / 2;
+  next = Math.max(fit / 2, Math.min(64, next));
+  pitch = Math.abs(next - fit) < .5 ? 0 : next;
+  sizeBoard();   // 다시 그리지 않고 크기만 바꿔야 두 손가락 동작이 끊기지 않는다
+  wrap.scrollLeft = cx * nowPitch() - wrap.clientWidth / 2; wrap.scrollTop = cy * nowPitch() - wrap.clientHeight / 2;
 }
-const nowPitch = () => $("#board").clientWidth / ((M * 2 + (COLS - 1) * P) / P);
-$("#zoomIn").onclick = () => setPitch(nowPitch() * 1.25);
-$("#zoomOut").onclick = () => setPitch(nowPitch() / 1.25);
-$("#zoomFit").onclick = () => setPitch(0);
+$("#zoomIn").onclick = () => setPitch(nowPitch() * 1.3);
+$("#zoomOut").onclick = () => setPitch(nowPitch() / 1.3);
+$("#zoomFit").onclick = () => { pitch = 0; sizeBoard(); };
+/* 두 손가락 벌리기·오므리기 */
+let pinch = null;
+const spread = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+$(".boardwrap").addEventListener("touchstart", e => {
+  if (e.touches.length !== 2) return;
+  drag = null; e.preventDefault();
+  pinch = { dist: spread(e.touches), size: nowPitch() };
+}, { passive: false });
+$(".boardwrap").addEventListener("touchmove", e => {
+  if (!pinch || e.touches.length !== 2) return;
+  e.preventDefault();
+  setPitch(pinch.size * spread(e.touches) / pinch.dist);
+}, { passive: false });
+$(".boardwrap").addEventListener("touchend", e => { if (e.touches.length < 2) pinch = null; });
+addEventListener("resize", () => { if (!$("#tab-board").hidden) sizeBoard(); });
+$("#schbox").addEventListener("toggle", sizeBoard);
 function setFull(on) {
   document.body.classList.toggle("full", on);
   $("#full").textContent = on ? "✕ 작게 작업" : "⛶ 크게 작업";
   $("#full").classList.toggle("on", on);
-  $("#schbox").open = !on;
-  if (on && !pitch) pitch = 40;
+  $("#schbox").open = !on && !coarse;
+  pitch = 0;
   render();
 }
 $("#full").onclick = () => setFull(!document.body.classList.contains("full"));
@@ -691,8 +728,10 @@ document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
   ["board", "sim", "parts", "ops"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.tab);
   if (b.dataset.tab === "sim") simView(); else stop();
   if (b.dataset.tab === "parts") partsView();
+  if (b.dataset.tab === "board") sizeBoard();
 });
 $("#sch").innerHTML = schematic();
+if (coarse) $("#schbox").open = false;   // 태블릿은 기판이 바로 보이도록 회로도를 접어 둔다
 say("부품을 고르고 구멍을 누르거나, 「예시 배치」로 시작하세요.");
 render();
 </script>

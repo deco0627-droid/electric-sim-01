@@ -593,8 +593,7 @@
     #main-menu { --mm-content-width: min(71vw, 940px, max(240px, calc((100vh - 330px) * 16 / 9))); position: fixed; inset: 0; z-index: 10000; overflow-y: auto; background: #ededed; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1.4vh, 14px); padding: 12px; }
     #main-menu.hidden { display: none; }
     #main-menu .mm-stage { position: relative; width: var(--mm-content-width); aspect-ratio: 16 / 9; }
-    #main-menu .mm-stage picture { display: block; width: 100%; height: 100%; }
-    #main-menu .mm-stage img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+    #main-menu .mm-art { position: absolute; top: 11.7%; height: 77.2%; width: 29.2%; object-fit: fill; border-radius: 10%/7%; box-shadow: 0 8px 18px rgba(0,0,0,.18); user-select: none; -webkit-user-drag: none; }
     #main-menu .mm-hit { position: absolute; top: 11.7%; height: 77.2%; width: 29.2%; background: transparent; border: 0; border-radius: 4.5%; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background .15s, box-shadow .15s; }
     #main-menu .mm-hit:hover { background: rgba(255,255,255,0.14); box-shadow: 0 0 0 3px rgba(37,99,235,0.55); }
     #main-menu .mm-hit:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
@@ -883,10 +882,9 @@
 
   <div id="main-menu" role="dialog" aria-label="종목 선택">
     <div class="mm-stage">
-      <picture>
-        <source srcset="assets/main_menu.webp" type="image/webp">
-        <img src="assets/main_menu.gif" alt="전기기능사, 승강기기능사, 철도전기신호기능사" draggable="false">
-      </picture>
+      <img class="mm-art" src="assets/menu_electric.svg" alt="" style="left:3.125%" draggable="false">
+      <img class="mm-art" src="assets/menu_elevator.svg" alt="" style="left:35.15%" draggable="false">
+      <img class="mm-art" src="assets/menu_railway.svg" alt="" style="left:67.3%" draggable="false">
       <button type="button" class="mm-hit" data-exam="elec" style="left:3.125%" aria-label="전기기능사"></button>
       <button type="button" class="mm-hit" data-exam="elevator" style="left:35.15%" aria-label="승강기기능사"></button>
       <button type="button" class="mm-hit" data-exam="railway" style="left:67.3%" aria-label="철도전기신호기능사"></button>

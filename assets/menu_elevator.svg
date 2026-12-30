@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 292 437">
+<defs><clipPath id="clip"><rect width="292" height="437" rx="30"/></clipPath>
+<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#eceef1"/><stop offset="1" stop-color="#d3d8de"/></linearGradient>
+<linearGradient id="metal" x2="1"><stop stop-color="#f4f6f8"/><stop offset=".5" stop-color="#a9b2bb"/><stop offset="1" stop-color="#68727c"/></linearGradient><linearGradient id="car" x2="1"><stop stop-color="#e8d3ad"/><stop offset="1" stop-color="#bf9f6e"/></linearGradient>
+<linearGradient id="warm" x2="0" y2="1"><stop stop-color="#fff6cf"/><stop offset="1" stop-color="#e9b766"/></linearGradient>
+<clipPath id="opening"><rect x="111" y="228" width="70" height="130"/></clipPath><clipPath id="shaft"><rect x="62" y="112" width="168" height="278"/></clipPath></defs>
+<g clip-path="url(#clip)"><rect width="292" height="437" fill="url(#bg)"/><rect x="42" y="26" width="208" height="374" rx="8" fill="#5b6672" opacity=".2" transform="translate(6 8)"/>
+<rect x="42" y="26" width="208" height="374" rx="8" fill="#f3f5f7"/><rect x="62" y="112" width="168" height="278" fill="#59636f"/>
+<path d="M92 112v278M122 112v278M170 112v278M200 112v278" stroke="#7b8592" stroke-width="3"/>
+<g clip-path="url(#shaft)"><g><animateTransform attributeName="transform" type="translate" values="0 24;0 -34;0 -34;0 -34;0 24;0 24" keyTimes="0;.45;.55;.96;.99;1" dur="7s" repeatCount="indefinite"/>
+<path d="M146 40V186" stroke="#2b333d" stroke-width="4"/><rect x="128" y="178" width="36" height="16" rx="6" fill="#48525e"/>
+<rect x="80" y="192" width="132" height="178" rx="6" fill="url(#car)" stroke="#8a6d45" stroke-width="3"/>
+<rect x="124" y="199" width="44" height="20" rx="3" fill="#111"/><text x="146" y="215" font-size="15" font-weight="700" fill="#ff3b30" text-anchor="middle">▲</text>
+<rect x="104" y="222" width="84" height="142" fill="#8d99a6"/><rect x="111" y="228" width="70" height="130" fill="url(#warm)"/><path d="M111 310h70" stroke="#b98a45" stroke-width="5"/><path d="M146 228v130" stroke="#e3bd7d" stroke-width="2"/>
+<g clip-path="url(#opening)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;-33 0;-33 0;0 0;0 0" keyTimes="0;.55;.66;.86;.96;1" dur="7s" repeatCount="indefinite"/><rect x="111" y="228" width="35" height="130" fill="url(#metal)" stroke="#5b6672" stroke-width="2"/></g><g><animateTransform attributeName="transform" type="translate" values="0 0;0 0;33 0;33 0;0 0;0 0" keyTimes="0;.55;.66;.86;.96;1" dur="7s" repeatCount="indefinite"/><rect x="146" y="228" width="35" height="130" fill="url(#metal)" stroke="#5b6672" stroke-width="2"/></g></g>
+<rect x="194" y="282" width="12" height="30" rx="3" fill="#cbd5e1"/><circle cx="200" cy="291" r="3.5" fill="#22c55e"/><circle cx="200" cy="303" r="3.5" fill="#f59e0b"><animate attributeName="opacity" values="1;.2;1" dur=".9s" repeatCount="indefinite"/></circle></g>
+<rect x="98" y="40" width="96" height="52" rx="6" fill="#94a3b8"/><rect x="104" y="45" width="84" height="42" rx="3" fill="#111"/><text x="146" y="80" font-family="Consolas,monospace" font-size="44" font-weight="700" fill="#ff3b30" text-anchor="middle">1<animate attributeName="opacity" values="1;0;0" keyTimes="0;.5;1" calcMode="discrete" dur="7s" repeatCount="indefinite"/></text><text x="146" y="80" font-family="Consolas,monospace" font-size="44" font-weight="700" fill="#ff3b30" text-anchor="middle">2<animate attributeName="opacity" values="0;1;1" keyTimes="0;.5;1" calcMode="discrete" dur="7s" repeatCount="indefinite"/></text>
+</g>
+<rect x="30" y="390" width="232" height="18" rx="5" fill="#8d99a6"/><rect x="30" y="386" width="232" height="10" rx="4" fill="#b7c0ca"/></g></svg>
