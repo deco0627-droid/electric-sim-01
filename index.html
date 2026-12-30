@@ -650,25 +650,25 @@
     #rail-board .rb-seq > aside { display: none; }
     #rail-board.testing .rb-seq > aside { display: flex; height: calc(100vh - 76px); }
     #rail-board.testing .rb-seq > :not(aside) { display: none; }
-    #rail-screen .rg { display: flex; flex-direction: column; min-height: 0; box-sizing: border-box; background: #111c33; border: 2px solid #334155; border-radius: 12px; padding: 10px; color: #e2e8f0; text-align: left; }
-    #rail-screen .rg-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 16px; }
-    #rail-screen .rg-reset { padding: 4px 10px; border-radius: 7px; border: 1px solid #475569; background: #1e293b; color: #e2e8f0; font-weight: 800; font-size: 12px; cursor: pointer; }
-    #rail-screen .rg-now { flex: none; display: flex; flex-direction: column; gap: 7px; padding: 10px; border: 2px solid #facc15; border-radius: 10px; background: #1e293b; }
-    #rail-screen .rg-now small { color: #fde68a; font-weight: 800; }
-    #rail-screen .rg-now strong { font-size: 18px; line-height: 1.35; color: #fff; }
-    #rail-screen .rg-press { padding: 10px; border-radius: 9px; border: 2px solid #fef08a; background: #facc15; color: #111827; font-weight: 900; font-size: 18px; cursor: pointer; }
-    #rail-screen .rg-lamps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
-    #rail-screen .rg-lamps em { font-style: normal; padding: 3px 9px; border-radius: 99px; border: 2px solid #475569; color: #94a3b8; }
-    #rail-screen .rg-lamps em.lit { background: var(--c); border-color: #fff; color: #0f172a; box-shadow: 0 0 9px var(--c); }
-    #rail-screen .rg-warn { margin: 0; color: #fca5a5; font-weight: 800; font-size: 13px; }
-    #rail-screen .rg-list { flex: 1 1 0; min-height: 90px; overflow-y: auto; margin: 9px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
-    #rail-screen .rg-list li { flex: none; display: flex; gap: 7px; padding: 6px 7px; border-radius: 8px; font-size: 13px; line-height: 1.45; color: #cbd5e1; }
-    #rail-screen .rg-list li i { flex: none; width: 21px; height: 21px; border-radius: 50%; background: #334155; color: #fff; font-style: normal; font-weight: 900; font-size: 12px; text-align: center; line-height: 21px; }
-    #rail-screen .rg-list li.done { color: #64748b; }
-    #rail-screen .rg-list li.done i { background: #16a34a; font-size: 0; }
-    #rail-screen .rg-list li.done i::after { content: "✔"; font-size: 12px; }
-    #rail-screen .rg-list li.cur { background: #3b3410; color: #fff; font-weight: 700; }
-    #rail-screen .rg-list li.cur i { background: #facc15; color: #111827; }
+    .rg { display: flex; flex-direction: column; min-height: 0; box-sizing: border-box; background: #111c33; border: 2px solid #334155; border-radius: 12px; padding: 10px; color: #e2e8f0; text-align: left; }
+    .rg-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 16px; }
+    .rg-reset { padding: 4px 10px; border-radius: 7px; border: 1px solid #475569; background: #1e293b; color: #e2e8f0; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .rg-now { flex: none; display: flex; flex-direction: column; gap: 7px; padding: 10px; border: 2px solid #facc15; border-radius: 10px; background: #1e293b; }
+    .rg-now small { color: #fde68a; font-weight: 800; }
+    .rg-now strong { font-size: 18px; line-height: 1.35; color: #fff; }
+    .rg-press { padding: 10px; border-radius: 9px; border: 2px solid #fef08a; background: #facc15; color: #111827; font-weight: 900; font-size: 18px; cursor: pointer; }
+    .rg-lamps { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+    .rg-lamps em { font-style: normal; padding: 3px 9px; border-radius: 99px; border: 2px solid #475569; color: #94a3b8; }
+    .rg-lamps em.lit { background: var(--c); border-color: #fff; color: #0f172a; box-shadow: 0 0 9px var(--c); }
+    .rg-warn { margin: 0; color: #fca5a5; font-weight: 800; font-size: 13px; }
+    .rg-list { flex: 1 1 0; min-height: 90px; overflow-y: auto; margin: 9px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .rg-list li { flex: none; display: flex; gap: 7px; padding: 6px 7px; border-radius: 8px; font-size: 13px; line-height: 1.45; color: #cbd5e1; }
+    .rg-list li i { flex: none; width: 21px; height: 21px; border-radius: 50%; background: #334155; color: #fff; font-style: normal; font-weight: 900; font-size: 12px; text-align: center; line-height: 21px; }
+    .rg-list li.done { color: #64748b; }
+    .rg-list li.done i { background: #16a34a; font-size: 0; }
+    .rg-list li.done i::after { content: "✔"; font-size: 12px; }
+    .rg-list li.cur { background: #3b3410; color: #fff; font-weight: 700; }
+    .rg-list li.cur i { background: #facc15; color: #111827; }
     #rail-screen button.rg-next { outline: 4px solid #facc15; outline-offset: 1px; animation: rg-blink .9s ease-in-out infinite; }
     #rail-sim g.rg-next .hit { fill: rgba(250,204,21,.55); animation: rg-blink .9s ease-in-out infinite; }
     @keyframes rg-blink { 50% { outline-color: transparent; opacity: .65; } }
@@ -678,6 +678,21 @@
       #rail-sim .rs-body > svg { flex: 1 1 auto; }
     }
     #rail-screen :is([data-press], [data-btn], [data-face]) { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    /* 승강기 동작 안내 */
+    #sheet-sim .ns-wrap.ev-guided { display: grid; grid-template-columns: minmax(0, 1fr) clamp(250px, 25vw, 340px); align-items: start; }
+    #sheet-sim .ns-wrap.ev-guided > * { grid-column: 1 / -1; min-width: 0; }
+    #sheet-sim .ns-wrap.ev-guided > .canvas-wrap { grid-column: 1; grid-row: 3; }
+    #sheet-sim .ns-wrap > .ev-guide, .side-seq-col > .ev-guide { display: none; }
+    #sheet-sim .ns-wrap.ev-guided > .ev-guide { display: flex; grid-column: 2; grid-row: 3; align-self: stretch; height: 0; min-height: max(100%, 440px); }
+    .side-seq-col.ev-guided > * { display: none; }
+    .side-seq-col.ev-guided > .ev-guide { display: flex; height: calc(100vh - 230px); min-height: 420px; }
+    .ev-guide .rg-lamps em.blink { animation: rg-blink .9s ease-in-out infinite; }
+    button.ev-next { outline: 4px solid #facc15; outline-offset: 1px; animation: rg-blink .9s ease-in-out infinite; }
+    .ev-guide .rg-press { touch-action: none; -webkit-user-select: none; user-select: none; }
+    @media (orientation: portrait) {
+      #sheet-sim .ns-wrap.ev-guided { grid-template-columns: minmax(0, 1fr); }
+      #sheet-sim .ns-wrap.ev-guided > .ev-guide { grid-column: 1; grid-row: auto; height: 46vh; min-height: 360px; }
+    }
     #rail-sim .btn { cursor: pointer; }
     #rail-sim .btn .hit { fill: transparent; }
     #rail-sim .btn:hover .hit { fill: rgba(250,204,21,.3); }
@@ -18032,6 +18047,176 @@ document.getElementById("examTypeSelect").addEventListener("change", queueSimFit
 queueSimFit();
 document.getElementById("examTypeSelect").addEventListener("change", applyPanelTight);
 dSel.addEventListener("change", applyPanelTight);
+
+/* ── 승강기기능사 동작 안내: ① 동작시험과 ④ 시뮬레이션 옆에서 다음 조작과 정상 결과를 알려 준다. ──
+   순서는 이 앱의 도면별 시뮬레이션 동작을 따른다. "*"는 점멸, 뒤의 글자는 기다리는 타이머. */
+const EV_GUIDE_RUN = {
+  EV01: [["MC1 RL"], ["MC2 GL", "T1"]],
+  EV02: [["MC1 RL"], ["", "T1"], ["MC2 GL", "T2"]],
+  EV03: [["MC1 RL"], ["MC2 GL", "T1"], ["", "T2"]],
+  EV04: [["MC1 GL"], ["MC2 RL", "T1·T2"]],
+  EV05: [[""], ["MC1 RL", "T1"], ["MC2 GL", "T2"]],
+  EV06: [["MC1 RL"], ["MC2 GL", "T"]],
+  EV07: [["MC1 RL *GL"], ["MC2 *GL", "T"]],
+  EV08: [["MC1 RL"], ["*MC2 *GL", "T"]],
+  EV09: [["*MC1 *RL"], ["MC2 GL", "T"]],
+  EV10: [["*MC1 *RL *MC2 *GL"], ["MC1 MC2 RL GL", "T"]]
+};
+// ① 동작시험(실제 배선)이 ④ 시뮬레이션과 다르게 움직이는 도면은 배선 동작을 따로 적는다.
+const EV_GUIDE_PANEL = { EV07: [["MC1 RL"], ["MC2 *RL *GL", "T"]] };
+const EV_GUIDE_TRIP = { EV01: [["YL"], ["", "T2"]], EV06: [["*YL"]] };
+const EV_OUTPUTS = ["MC1", "MC2", "RL", "GL", "YL"];
+const EV_LAMP_COLOR = { MC1: "#fbbf24", MC2: "#fbbf24", RL: "#ff1f1f", GL: "#00e04b", YL: "#ffd500" };
+
+function evGuideText(spec) {
+  const on = spec.split(" ").filter(Boolean);
+  if (!on.length) return "MC1·MC2가 소자되고 표시램프가 모두 소등한다.";
+  const list = (kind, blink) => on.filter(x => x.startsWith("*") === blink && /MC/.test(x) === kind).map(x => x.replace("*", "")).join("·");
+  return [[list(true, false), "여자"], [list(true, true), "여자·소자를 반복"], [list(false, false), "점등"], [list(false, true), "점멸"]]
+    .filter(([names]) => names).map(([names, verb]) => names + " " + verb).join(", ") + "한다.";
+}
+function evGuideSteps(d, powerName, panel) {
+  const run = (panel && EV_GUIDE_PANEL[d]) || EV_GUIDE_RUN[d], trip = EV_GUIDE_TRIP[d] || [["YL"]];
+  const wait = (spec, timer) => ({ spec, text: timer + " 설정시간이 지나면 " + evGuideText(spec) });
+  return [
+    { act: "power", spec: "", title: "초기화", text: "초기화: " + powerName + (powerName === "전원" ? "을" : "를") + " 투입한다. 표시램프는 모두 꺼져 있다." },
+    { act: "pb1", spec: run[0][0], text: "PB1을 누르면 " + evGuideText(run[0][0]) },
+    ...run.slice(1).map(([spec, timer]) => wait(spec, timer)),
+    { act: "pb0", spec: "", text: "PB0를 누르면 " + evGuideText("") },
+    { act: "pb1", spec: run[0][0], text: "PB1을 다시 누르면 " + evGuideText(run[0][0]) },
+    { act: "trip", spec: trip[0][0], text: "운전 중 EOCR이 트립되면 MC가 모두 소자되고 " + evGuideText(trip[0][0]) },
+    ...trip.slice(1).map(([spec, timer]) => wait(spec, timer)),
+    { act: "reset", spec: "", text: "EOCR을 복귀하면 표시램프가 모두 소등한 초기 상태가 된다." }
+  ];
+}
+
+// api: { d, key, powered(), tripped(), pb(k), lit(name), blinkWindow(), press(act, down), ids{act: 버튼 id}, powerName }
+function evGuide(host, api) {
+  const steps = evGuideSteps(api.d, api.powerName, api.panel);
+  host.innerHTML = `<div class="rg-head"><b>📋 동작 안내 (${api.d.replace("EV", "")}번)</b><button type="button" class="rg-reset">↺ 처음부터</button></div>
+    <div class="rg-now" aria-live="polite"></div>
+    <ol class="rg-list">${steps.map((s, i) => `<li><i>${i || "★"}</i><span>${s.text}</span></li>`).join("")}</ol>`;
+  const now = host.querySelector(".rg-now"), list = host.querySelector(".rg-list"), items = [...list.children];
+  let at, pressed, samples, was, warn, html, shown;
+  const reset = () => { at = 0; pressed = false; samples = []; was = {}; warn = ""; };
+  const label = act => ({ power: api.powerName + " 투입", pb1: "PB1 누르기", pb0: "PB0 누르기", trip: "EOCR 트립시키기", reset: "EOCR 복귀시키기" })[act];
+  // 최근 상태 기록이 spec과 같은지: 켜짐은 내내, 점멸은 켜짐·꺼짐이 모두, 나머지는 내내 꺼짐.
+  const matches = (spec, t) => {
+    const want = spec.split(" ").filter(Boolean);
+    const span = want.some(x => x.startsWith("*")) ? api.blinkWindow() : 600;
+    if (!samples.length || t - samples[0].t < span) return false;
+    const recent = samples.filter(s => t - s.t <= span);
+    return EV_OUTPUTS.every(name => {
+      const count = recent.filter(s => s.on.includes(name)).length;
+      return want.includes("*" + name) ? count > 0 && count < recent.length : want.includes(name) ? count === recent.length : count === 0;
+    });
+  };
+  const chips = spec => {
+    const want = spec.split(" ");
+    return EV_OUTPUTS.map(n => {
+      const blink = want.includes("*" + n), lit = blink || want.includes(n);
+      return `<em class="${lit ? "lit" : ""}${blink ? " blink" : ""}" style="--c:${EV_LAMP_COLOR[n]}">${n} ${blink ? "점멸" : lit ? (/MC/.test(n) ? "여자" : "점등") : (/MC/.test(n) ? "소자" : "소등")}</em>`;
+    }).join("");
+  };
+  const advance = to => { at = to; pressed = false; samples = []; warn = ""; };
+  const update = () => {
+    const t = performance.now(), powered = api.powered(), trip = api.tripped();
+    const state = { power: powered, pb0: api.pb("pb0"), pb1: api.pb("pb1"), trip, reset: !trip };
+    if (!powered) { if (at) reset(); }
+    const step = steps[at];
+    // 조작 확인: 누름버튼은 눌렀다가 뗀 것, 나머지는 그 상태가 된 것
+    if (step?.act) {
+      if (!pressed && state[step.act] && !(step.act === "reset" && !powered)) { pressed = true; samples = []; }
+      ["pb0", "pb1"].forEach(k => {
+        if (powered && state[k] && !was[k] && step.act !== k) warn = pressed ? "지금은 누르지 말고 결과를 확인하세요." : "지금은 " + label(step.act) + " 차례입니다.";
+      });
+    }
+    was = state;
+    if (step?.act && !pressed) samples = [];
+    else {
+      samples.push({ t, on: EV_OUTPUTS.filter(api.lit) });
+      samples = samples.filter(s => t - s.t <= 4000);
+    }
+    if (step && powered) {
+      if (matches(step.spec, t)) advance(at + 1);
+      // 타이머를 짧게 설정해 한 단계를 지나쳤으면 뒤 단계로 건너뛴다.
+      else for (let j = at + 1; (!step.act || pressed) && steps[j] && !steps[j].act; j++) if (matches(steps[j].spec, t)) { advance(j + 1); break; }
+    }
+    const cur = steps[at], next = cur?.act && !pressed ? cur.act : "";
+    Object.entries(api.ids).forEach(([act, id]) => document.getElementById(id)?.classList.toggle("ev-next", next === act || (next === "reset" && act === "trip")));
+    let body;
+    if (!cur) body = "<strong>🎉 모든 동작을 확인했습니다!</strong>";
+    else {
+      const title = at ? at + "번 동작" : "초기화";
+      const head = next ? "<strong>" + label(next) + "</strong>" + `<button type="button" class="rg-press" data-ev="${next}">👆 ${label(next)}</button>`
+        : "<strong>⏳ 동작 결과를 확인하는 중…</strong>";
+      body = "<small>" + title + "</small>" + head + '<div class="rg-lamps"><span>정상 결과</span>' + chips(cur.spec) + "</div>";
+    }
+    if (warn) body += '<p class="rg-warn">⚠ ' + warn + "</p>";
+    if (body !== html) now.innerHTML = html = body;
+    if (shown !== at) {
+      shown = at;
+      items.forEach((li, i) => { li.className = i < at ? "done" : i === at ? "cur" : ""; });
+      list.scrollTop = items[Math.min(at, items.length - 1)].offsetTop - items[0].offsetTop - 40;
+    }
+  };
+  reset();
+  host.querySelector(".rg-reset").onclick = () => { reset(); shown = -1; update(); };
+  return { update, press: api.press };
+}
+
+const evGuides = {}; // "sim" | "panel" → { key, host, guide }
+function evGuideMount(where, parent, d, make) {
+  let g = evGuides[where];
+  if (!g) {
+    const host = document.createElement("aside");
+    host.className = "rg ev-guide";
+    parent.appendChild(host);
+    g = evGuides[where] = { host };
+    railHold(host, target => { const b = target.closest("[data-ev]"); return b ? [b.dataset.ev] : []; },
+      { down: act => g.guide.press(act, true), up: act => g.guide.press(act, false) });
+  }
+  if (g.key !== d) { g.key = d; g.guide = evGuide(g.host, make()); }
+  g.guide.update();
+}
+function evGuideTick() {
+  const elevator = examType === "elevator", d = dSel.value, known = elevator && !!EV_GUIDE_RUN[d];
+  const wrap = document.querySelector("#sheet-sim .ns-wrap"), column = document.querySelector(".side-seq-col");
+  wrap.classList.toggle("ev-guided", known);
+  const panelOn = known && ptStateEv.active;
+  column.classList.toggle("ev-guided", panelOn);
+  if (!panelOn && evGuides.panel) evGuides.panel.key = "";
+  if (known && document.getElementById("sheet-sim").classList.contains("active")) {
+    const input = () => ns_curInput();
+    evGuideMount("sim", wrap, d, () => ({
+      d, powerName: "MCCB",
+      powered: () => !!input().mccb, tripped: () => !!input().eocr, pb: k => !!input()[k],
+      lit: n => !!document.getElementById(`ns${d}-${/MC/.test(n) ? "coil" : "lamp"}-${n.toLowerCase()}`)?.classList.contains("on"),
+      blinkWindow: () => Math.max(1200, (parseFloat(document.getElementById("ns-frSetInput").value) || 1) * 1200),
+      ids: { power: "ns-btnMccb", pb0: "ns-btnPb0", pb1: "ns-btnPb1", trip: "ns-btnEocr" },
+      press: (act, down) => {
+        if (act === "pb0" || act === "pb1") ns_press(act, down);
+        else if (down) ns_toggle(act === "power" ? "mccb" : "eocr");
+      }
+    }));
+  }
+  if (panelOn && document.getElementById("sheet-panel").classList.contains("active")) {
+    evGuideMount("panel", column, d, () => ({
+      d, powerName: "전원", panel: true,
+      powered: () => evPowerOn, tripped: () => ptStateEv.eocrTrip, pb: k => ptStateEv[k],
+      lit: n => ptStateEv[n.toLowerCase()],
+      blinkWindow: () => EV_FR_HALF * 2100,
+      ids: { power: "ev-pt-power", pb0: "ev-pt-pb0", pb1: "ev-pt-pb1", trip: "ev-pt-eocr" },
+      press: (act, down) => {
+        if (act === "pb0" || act === "pb1") { ptStateEv[act] = down; ptEvaluateEv(); }
+        else if (!down) return;
+        else if (act === "power") toggleEvPower();
+        else { ptStateEv.eocrTrip = !ptStateEv.eocrTrip; ptEvaluateEv(); }
+      }
+    }));
+  }
+}
+setInterval(evGuideTick, 50);
 
 // 메인 화면: 종목을 누르면 해당 종목 화면으로 바로 들어간다.
 (function () {
