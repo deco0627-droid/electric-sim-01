@@ -115,7 +115,8 @@
     <button id="side">납땜면 보기</button>
     <button id="zoomOut">－ 작게</button><button id="zoomIn">＋ 크게</button><button id="zoomFit">전체 보기</button><button id="full">⛶ 크게 작업</button><b id="mini"></b>
     <span class="gap"></span>
-    <button id="sample">예시 배치</button>
+    <button id="sample">예시 배치(가로)</button>
+    <button id="sampleV">예시 배치(세로)</button>
     <button id="answer">정답 배선</button>
     <button id="reset">전부 지우기</button>
   </div>
@@ -198,6 +199,10 @@ const NETS = [
 ].map(([id, name, pins]) => ({ id, name, pins: pins.split(" ") }));
 
 const SAMPLE = { P1:[60,2], R1:[2,6], R2:[2,9], C1:[3,20], C2:[9,20], U1:[7,12], TP:[13,8], U4:[18,12], U2:[31,12], U3:[45,12], DS1:[56,10], R3:[55,21] };
+
+/* 세로형: IC를 세워서 놓는 유형. [열, 행, 돌림] */
+const SAMPLE_V = { P1:[60,2,0], R1:[4,2,1], R2:[4,12,1], C1:[4,23,1], C2:[12,23,1], TP:[16,24,0], U1:[9,12,1], U4:[19,10,1], U2:[30,10,1], U3:[41,10,1], DS1:[52,11,0], R3:[54,22,1] };
+let layoutType = "h";
 
 /* ───── 상태 ───── */
 let state = { parts: {}, wires: [] };
@@ -640,12 +645,14 @@ $("#board").addEventListener("touchstart", e => {
   const h = hole(e.touches[0]);
   if (h && partAt(h)) e.preventDefault();
 }, { passive: false });
-function samplePlace() {
+function samplePlace(type = layoutType) {
   const parts = {};
-  for (const id in SAMPLE) parts[id] = { c: SAMPLE[id][0], r2: SAMPLE[id][1], r: 0 };
-  state = { parts, wires: [] };
+  for (const [id, [c, r2, r = 0]] of Object.entries(type === "v" ? SAMPLE_V : SAMPLE)) parts[id] = { c, r2, r };
+  state = { parts, wires: [] }; layoutType = type;
 }
-$("#sample").onclick = () => { if (state.wires.length && !confirm("지금 작업을 지우고 예시 배치를 불러올까요?")) return; snapshot(); samplePlace(); draft = null; save(); say("예시 배치를 불러왔습니다. 배선을 눌러 연습하세요."); render(); };
+const loadSample = type => { if (state.wires.length && !confirm("지금 작업을 지우고 예시 배치를 불러올까요?")) return; snapshot(); samplePlace(type); draft = null; save(); say(`${type === "v" ? "세로형" : "가로형"} 예시 배치를 불러왔습니다. 배선을 눌러 연습하세요.`); render(); };
+$("#sample").onclick = () => loadSample("h");
+$("#sampleV").onclick = () => loadSample("v");
 $("#answer").onclick = () => {
   if (!confirm("지금 전선을 지우고 정답 배선을 넣을까요?")) return;
   snapshot(); draft = null;
@@ -769,92 +776,130 @@ function buzz(freq) {
   osc.connect(gain).connect(audio.destination); osc.start();
 }
 
-/* ───── SMD PCB ───── 실물(PCB1) 사진의 왼쪽 배치를 따르고, 나머지는 회로도 순서대로 놓은 연습용 배치 */
+/* ───── SMD PCB ───── 실물(PCB1) 사진의 왼쪽 배치를 따르고, 나머지는 실물 PCB1·PCB2 사진의 배치를 따름 */
 const KINDS = {
   r10:  { name: "10Ω", code: "100" }, r27: { name: "27Ω", code: "270" }, r300: { name: "300Ω", code: "301" },
   r1k:  { name: "1kΩ", code: "102" }, r10k: { name: "10kΩ", code: "103" }, cap: { name: "1µF 탄탈", polar: true },
   npn:  { name: "2SC1815" }, pnp: { name: "2SA1015" }, red: { name: "빨강 LED", polar: true }, yel: { name: "노랑 LED", polar: true },
-  ic:   { name: "CD4011", polar: true }, sw: { name: "S1 스위치" }, hdr: { name: "P1 핀헤더" }, buz: { name: "세라믹 부저" },
+  ic:   { name: "CD4011", polar: true }, sw: { name: "S1 스위치" }, hdr: { name: "P1 핀헤더(5)" }, buz: { name: "세라믹 부저" },
+  // PCB2 (부품 값 자료가 없어 종류로만 구분)
+  res:  { name: "칩 저항" }, cer: { name: "칩 콘덴서" }, ic16: { name: "U3 IC(16핀)", polar: true }, ic20: { name: "U4 IC(20핀)", polar: true },
+  dsw:  { name: "DIP 스위치", polar: true }, rp: { name: "어레이 저항", polar: true }, led8: { name: "LED 어레이", polar: true },
+  hdr10:{ name: "핀헤더(10)" }, sw2: { name: "스위치(2핀)" },
 };
-const FOOT = [
-  ["P1","hdr",45,140], ["S1","sw",55,350], ["R4","r1k",125,75], ["R9","r300",205,75], ["Q1","npn",280,75], ["R10","r300",360,75], ["Q2","pnp",440,75],
-  ["D1","red",205,160], ["R11","r300",360,160], ["D2","yel",205,240], ["R12","r300",360,240], ["R16","r300",205,330], ["Q5","pnp",280,330], ["R17","r300",360,330], ["Q6","npn",440,330],
-  ["C3","cap",590,50], ["R6","r1k",545,110], ["R7","r1k",640,110], ["C4","cap",590,170], ["U5","ic",610,245],
-  ["C5","cap",590,320], ["R14","r10k",545,375], ["R13","r10k",640,375], ["C6","cap",590,430],
-  ["R8","r10k",745,120], ["R15","r10k",745,350], ["Q3","npn",790,235], ["Q4","npn",865,265], ["R5","r10",865,100], ["R18","r27",865,380], ["SP","buz",945,190],
-].map(([id, kind, x, y]) => ({ id, kind, x, y }));
-const PCBKEY = "etron_pcb";
-let pcb = { fp: {}, links: [] }, hand = null;
-try { const s = JSON.parse(localStorage.getItem(PCBKEY)); if (s && s.fp && s.links) pcb = s; } catch (e) {}
+const feet = list => list.map(([id, kind, x, y, v]) => ({ id, kind, x, y, v }));
+const BOARDS = {
+  1: { title: "전자기능사 PCB1", foot: feet([
+    ["P1","hdr",48,208], ["S1","sw",48,372], ["R4","r1k",117,175], ["R9","r300",198,175], ["Q1","npn",278,162], ["R10","r300",357,175], ["Q2","pnp",430,162],
+    ["D1","red",203,233], ["R11","r300",353,233], ["D2","yel",203,291], ["R12","r300",355,291], ["R16","r300",199,348], ["Q5","pnp",278,335], ["R17","r300",356,348], ["Q6","npn",430,335],
+    ["R13","r10k",547,124,1], ["R15","r10k",611,124,1], ["C6","cap",677,98], ["C5","cap",677,158], ["R14","r10k",746,124,1], ["R5","r10",932,126,1],
+    ["U5","ic",611,286], ["Q3","npn",727,276], ["Q4","npn",806,276], ["LS1","buz",932,303],
+    ["R6","r1k",483,438,1], ["C3","cap",547,412], ["C4","cap",547,463], ["R7","r1k",610,438,1], ["R8","r10k",751,438,1], ["R18","r27",817,438,1],
+  ]) },
+  2: { title: "전자기능사 PCB2", foot: feet([
+    ["P1","hdr10",46,280], ["R20","res",228,77], ["R19","res",228,124], ["R18","res",228,168], ["S3","dsw",370,130], ["RP1","rp",810,155],
+    ["U3","ic16",223,274], ["U4","ic20",525,275], ["LED1","led8",825,278],
+    ["C6","cer",197,440,1], ["R9","res",402,442,1], ["C8","cer",453,442,1], ["S1","sw2",516,420], ["C7","cer",582,442,1],
+  ]) },
+};
+const PCBKEY = "etron_pcb2";
+let pcb = { fp: {}, fp2: {}, links: [] }, hand = null, boardNo = 1;
+try { const s = JSON.parse(localStorage.getItem(PCBKEY)); if (s && s.fp && s.links) pcb = { fp2: {}, ...s }; } catch (e) {}
 const savePcb = () => { try { localStorage.setItem(PCBKEY, JSON.stringify(pcb)); } catch (e) {} };
-function pcbState() {
-  const bad = [];
+const placedOn = n => n === 1 ? pcb.fp : pcb.fp2;
+function pcbState(n = 1) {
+  const bad = [], foot = BOARDS[n].foot, put = placedOn(n);
   let ok = 0;
-  FOOT.forEach(f => {
-    const p = pcb.fp[f.id];
+  foot.forEach(f => {
+    const p = put[f.id];
     if (!p) return;
     if (p.kind !== f.kind) bad.push(`${f.id}: ${KINDS[p.kind].name} → 값·종류가 다릅니다`);
     else if (KINDS[f.kind].polar && p.flip) bad.push(`${f.id}: 방향(극성)이 반대입니다`);
     else ok++;
   });
-  return { ok, bad, done: ok === FOOT.length };
+  return { ok, bad, total: foot.length, done: ok === foot.length };
 }
-function pcbAnswer() { pcb.fp = Object.fromEntries(FOOT.map(f => [f.id, { kind: f.kind, flip: false }])); savePcb(); }
+function pcbAnswer(n = 1) { const all = Object.fromEntries(BOARDS[n].foot.map(f => [f.id, { kind: f.kind, flip: false }])); if (n === 1) pcb.fp = all; else pcb.fp2 = all; savePcb(); }
+/* 납땜 자리와 부품 크기 */
+const SIZE = { ic: [124, 92], sw: [44, 100], hdr: [40, 180], hdr10: [40, 340], buz: [150, 150], ic16: [146, 96], ic20: [184, 100], dsw: [112, 134], rp: [300, 40], led8: [276, 138], sw2: [40, 112] };
+const row = (n, gap) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * gap);
+const PINS = { ic: [7, 16, 30], ic16: [8, 16, 32], ic20: [10, 16, 36] };
+function pads(kind) {
+  const dot = (x, y, r = 9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#d9a441" stroke="#0b3d20" stroke-width="3"/>`;
+  if (PINS[kind]) { const [n, gap, y] = PINS[kind]; return row(n, gap).map(x => `<path d="M${x} ${-y - 10}v18M${x} ${y - 8}v18" stroke="#d9a441" stroke-width="8"/>`).join(""); }
+  if (kind === "hdr") return row(5, 32.5).map(y => dot(0, y)).join("");
+  if (kind === "hdr10") return row(10, 32.2).map(y => dot(0, y)).join("");
+  if (kind === "sw") return row(3, 32.5).map(y => dot(0, y)).join("");
+  if (kind === "sw2") return dot(0, -38) + dot(0, 38);
+  if (kind === "buz") return dot(0, -51, 12) + dot(0, 51, 12);
+  if (kind === "dsw") return row(3, 32).map(x => dot(x, -50) + dot(x, 50)).join("");
+  if (kind === "rp") return row(9, 32.5).map(x => dot(x, 0)).join("");
+  if (kind === "led8") return row(8, 32).map(x => dot(x, -50) + dot(x, 50)).join("");
+  if (kind === "npn" || kind === "pnp") return `<path d="M-12 8v14M12 8v14M0-22v14" stroke="#d9a441" stroke-width="8"/>`;
+  return `<rect x="-26" y="-11" width="15" height="22" fill="#d9a441"/><rect x="11" y="-11" width="15" height="22" fill="#d9a441"/>`;
+}
 /* 부품 모양 (중심 0,0) */
 function chip(kind, flip) {
   const k = KINDS[kind], txt = (t, y = 0, size = 13, fill = "#fff") => `<text y="${y}" text-anchor="middle" dominant-baseline="central" font-size="${size}" font-weight="800" fill="${fill}">${t}</text>`;
-  const ends = (w, h) => `<rect x="${-w / 2}" y="${-h / 2}" width="9" height="${h}" fill="#e5e7eb"/><rect x="${w / 2 - 9}" y="${-h / 2}" width="9" height="${h}" fill="#e5e7eb"/>`;
+  const ends = (w, hh) => `<rect x="${-w / 2}" y="${-hh / 2}" width="9" height="${hh}" fill="#e5e7eb"/><rect x="${w / 2 - 9}" y="${-hh / 2}" width="9" height="${hh}" fill="#e5e7eb"/>`;
   const turn = b => `<g transform="rotate(${flip ? 180 : 0})">${b}</g>`;
   if (k.code) return `<rect x="-25" y="-11" width="50" height="22" rx="2" fill="#111827"/>${ends(50, 22)}${txt(k.code)}`;
+  if (kind === "res") return `<rect x="-25" y="-11" width="50" height="22" rx="2" fill="#111827"/>${ends(50, 22)}`;
+  if (kind === "cer") return `<rect x="-25" y="-12" width="50" height="24" rx="3" fill="#b45309"/>${ends(50, 24)}`;
   if (kind === "cap") return turn(`<rect x="-25" y="-13" width="50" height="26" rx="4" fill="#f59e0b"/>${ends(50, 26)}<rect x="-15" y="-13" width="7" height="26" fill="#7c2d12"/>`) + txt("105", 0, 11, "#111");
   if (kind === "red" || kind === "yel") return turn(`<rect x="-24" y="-11" width="48" height="22" rx="3" fill="#f8fafc"/>${ends(48, 22)}<rect x="-8" y="-7" width="16" height="14" rx="4" fill="${kind === "red" ? "#ef4444" : "#facc15"}"/><circle cx="11" cy="-6" r="3.5" fill="#15803d"/>`);
   if (kind === "npn" || kind === "pnp") return `<path d="M-12 12v10M12 12v10M0-12v-10" stroke="#e5e7eb" stroke-width="7"/><rect x="-21" y="-13" width="42" height="26" rx="3" fill="#111827"/>` + txt(kind === "npn" ? "HF" : "BA", 0, 12);
-  if (kind === "ic") return turn(`${[-33,-22,-11,0,11,22,33].map(x => `<path d="M${x}-34v68" stroke="#e5e7eb" stroke-width="5"/>`).join("")}<rect x="-42" y="-24" width="84" height="48" rx="3" fill="#111827"/><circle cx="-33" cy="15" r="4" fill="#e5e7eb"/>`) + txt("4011");
-  if (kind === "sw") return `<rect x="-20" y="-42" width="40" height="84" rx="4" fill="#6b7280"/><rect x="-11" y="-28" width="22" height="30" rx="3" fill="#111"/>`;
-  if (kind === "hdr") return `<rect x="-13" y="-78" width="26" height="156" rx="3" fill="#111"/>` + [-60,-30,0,30,60].map(y => `<rect x="-5" y="${y - 5}" width="10" height="10" fill="#fbbf24"/>`).join("");
-  return `<circle r="34" fill="#111827" stroke="#4b5563" stroke-width="3"/><circle r="9" fill="#374151"/>` + txt("+", -20, 16);
+  if (PINS[kind]) { const [n, gap, y] = PINS[kind], w = n * gap + 6, hh = y * 2 - 10; return turn(`${row(n, gap).map(x => `<path d="M${x} ${-y - 6}v${y * 2 + 12}" stroke="#e5e7eb" stroke-width="6"/>`).join("")}<rect x="${-w / 2}" y="${-hh / 2}" width="${w}" height="${hh}" rx="3" fill="#111827"/><circle cx="${-w / 2 + 11}" cy="${hh / 2 - 10}" r="5" fill="#e5e7eb"/>`) + txt(kind === "ic" ? "4011" : kind === "ic16" ? "U3" : "U4"); }
+  if (kind === "sw") return `<rect x="-19" y="-48" width="38" height="96" rx="4" fill="#6b7280"/><rect x="-11" y="-32" width="22" height="34" rx="3" fill="#111"/>`;
+  if (kind === "sw2") return `<rect x="-17" y="-52" width="34" height="104" rx="4" fill="#6b7280"/><circle r="12" fill="#111"/>`;
+  if (kind === "hdr" || kind === "hdr10") { const n = kind === "hdr" ? 5 : 10; return `<rect x="-14" y="${-n * 16.3}" width="28" height="${n * 32.6}" rx="3" fill="#111"/>` + row(n, 32.3).map(y => `<rect x="-5" y="${y - 5}" width="10" height="10" fill="#fbbf24"/>`).join(""); }
+  if (kind === "buz") return `<circle r="70" fill="#111827" stroke="#4b5563" stroke-width="4"/><circle r="16" fill="#374151"/>` + txt("+", -44, 24);
+  if (kind === "dsw") return turn(`<rect x="-54" y="-64" width="108" height="128" rx="5" fill="#b91c1c"/>${row(3, 32).map((x, i) => `<rect x="${x - 9}" y="-28" width="18" height="56" fill="#111"/><rect x="${x - 7}" y="0" width="14" height="24" fill="#f8fafc"/><text x="${x}" y="46" text-anchor="middle" font-size="13" fill="#fff">${i + 1}</text>`).join("")}<text y="-40" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">ON ↑</text>`);
+  if (kind === "rp") return turn(`<rect x="-145" y="-15" width="290" height="30" rx="4" fill="#111827"/><circle cx="-130" r="6" fill="#fbbf24"/>${row(9, 32.5).slice(1).map(x => `<circle cx="${x}" r="4" fill="#9ca3af"/>`).join("")}`);
+  return turn(`<rect x="-134" y="-66" width="268" height="132" rx="5" fill="#e5e7eb"/>${row(8, 32).map(x => `<rect x="${x - 11}" y="-34" width="22" height="68" rx="3" fill="#ef4444"/>`).join("")}<circle cx="-124" cy="56" r="6" fill="#111"/>`);
 }
 function footprint(f) {
-  const big = { ic: [96, 80], sw: [52, 96], hdr: [40, 170], buz: [80, 80] }[f.kind] || [68, 44];
-  const [w, h] = big, p = pcb.fp[f.id];
+  const [w, hh] = SIZE[f.kind] || [68, 44], p = placedOn(boardNo)[f.id];
   const wrong = p && (p.kind !== f.kind || (KINDS[f.kind].polar && p.flip));
-  let silk = `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="5" fill="#ffffff08" stroke="${wrong ? "#f87171" : p ? "#4ade80" : "#dcfce7"}" stroke-width="${p ? 3 : 1.5}"/>`;
-  if (!p) silk += f.kind === "hdr" ? [-60,-30,0,30,60].map(y => `<circle cy="${y}" r="8" fill="#d9a441"/>`).join("") : f.kind === "ic" ? [-33,-22,-11,0,11,22,33].map(x => `<path d="M${x}-30v14M${x} 16v14" stroke="#d9a441" stroke-width="6"/>`).join("")
-    : f.kind === "npn" || f.kind === "pnp" ? `<path d="M-12 8v14M12 8v14M0-22v14" stroke="#d9a441" stroke-width="8"/>` : f.kind === "sw" || f.kind === "buz" ? `<circle cy="-22" r="7" fill="#d9a441"/><circle cy="22" r="7" fill="#d9a441"/>` : `<rect x="-26" y="-10" width="14" height="20" fill="#d9a441"/><rect x="12" y="-10" width="14" height="20" fill="#d9a441"/>`;
-  const mark = f.kind === "cap" || f.kind === "red" || f.kind === "yel" ? `<text x="${-w / 2 - 8}" y="5" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">+</text>` : f.kind === "ic" ? `<circle cx="-56" cy="24" r="5" fill="#fff"/>` : "";
-  const label = `<text x="0" y="${f.kind === "hdr" || f.kind === "sw" || f.kind === "buz" ? h / 2 + 14 : -h / 2 - 5}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${f.id}</text>`;
-  return `<g data-fp="${f.id}" transform="translate(${f.x} ${f.y})">${silk}${p ? chip(p.kind, p.flip) : ""}${mark}${label}</g>`;
+  const box = `<rect x="${-w / 2}" y="${-hh / 2}" width="${w}" height="${hh}" rx="${f.kind === "buz" ? 75 : 5}" fill="#ffffff08" stroke="${wrong ? "#f87171" : p ? "#4ade80" : "#dcfce7"}" stroke-width="${p ? 3 : 1.5}"/>`;
+  const mark = f.kind === "cap" || f.kind === "red" || f.kind === "yel" ? `<text x="${-w / 2 - 8}" y="5" text-anchor="middle" font-size="18" font-weight="800" fill="#fff">+</text>` : PINS[f.kind] ? `<circle cx="${-w / 2 - 7}" cy="${hh / 2 - 18}" r="5" fill="#fff"/>` : "";
+  const tall = f.v ? w : hh, under = ["hdr", "hdr10", "sw", "sw2", "buz"].includes(f.kind);
+  const left = f.kind === "res" && !f.v;   // 촘촘히 붙은 저항은 실물처럼 왼쪽에 이름
+  const label = `<text x="${left ? -w / 2 - 20 : 0}" y="${left ? 5 : under ? tall / 2 + 15 : -tall / 2 - 4}" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">${f.id}</text>`;
+  return `<g data-fp="${f.id}" transform="translate(${f.x} ${f.y})"><g transform="rotate(${f.v ? 90 : 0})">${box}${p ? chip(p.kind, p.flip) : pads(f.kind)}${mark}</g>${label}</g>`;
 }
 function pcbView() {
-  const s = pcbState(), used = k => Object.values(pcb.fp).filter(p => p.kind === k).length;
-  const tray = Object.keys(KINDS).map(k => { const total = FOOT.filter(f => f.kind === k).length, left = total - used(k); return `<button data-hand="${k}" class="${hand === k ? "on" : ""}" style="${left <= 0 ? "opacity:.4" : ""}">${KINDS[k].name}${KINDS[k].code ? ` (${KINDS[k].code})` : ""} ×${Math.max(0, left)}</button>`; }).join("");
-  const holes = [[18,18],[982,18],[18,462],[982,462]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="9" fill="#0b1220" stroke="#d9a441" stroke-width="4"/>`).join("");
-  const traces = "M45 80H100M150 75H180M230 75H255M305 75H335M385 75H415M45 140H20V462H440V355M480 40V460M510 110H510V170H560M620 170H680V230M620 430H700V300M780 120V180L810 200M830 235H865V240M865 130V220M865 290V350M900 190H865";
-  $("#tab-pcb").innerHTML = `<details id="pcbsch" ${coarse ? "" : "open"}><summary>PCB 회로도</summary>${pcbSchematic()}</details>
+  const board = BOARDS[boardNo], put = placedOn(boardNo), s = pcbState(boardNo), used = k => Object.values(put).filter(p => p.kind === k).length;
+  const tray = [...new Set(Object.keys(KINDS).filter(k => board.foot.some(f => f.kind === k)))].map(k => { const left = board.foot.filter(f => f.kind === k).length - used(k); return `<button data-hand="${k}" class="${hand === k ? "on" : ""}" style="${left <= 0 ? "opacity:.4" : ""}">${KINDS[k].name}${KINDS[k].code ? ` (${KINDS[k].code})` : ""} ×${Math.max(0, left)}</button>`; }).join("");
+  const holes = [[47,60],[996,60],[47,493],[996,493]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="18" fill="#0b1220" stroke="#e5e7eb" stroke-width="3"/>`).join("");
+  const motor = boardNo === 1 ? [207, 240].map(y => `<text x="72" y="${y + 5}" font-size="13" font-weight="800" fill="#fff">모터</text>`).join("") : "";
+  $("#tab-pcb").innerHTML = `<div class="bar">${[1, 2].map(n => `<button data-board="${n}" class="${boardNo === n ? "on" : ""}">PCB${n} ${n === 1 ? "(동작 확인용)" : "(납땜 연습)"}</button>`).join("")}</div>
+    ${boardNo === 1 ? `<details id="pcbsch" ${coarse ? "" : "open"}><summary>PCB1 회로도</summary>${pcbSchematic()}</details>` : ""}
     <div class="bar">${tray}</div>
-    <div class="bar"><button data-hand="off" class="${hand === "off" ? "on" : ""}">빼기</button><button id="pcbAns">정답 배치</button><button id="pcbClear">전부 빼기</button><b>${s.done ? "🎉 PCB 완성" : `맞게 붙인 부품 ${s.ok} / ${FOOT.length}`}</b></div>
+    <div class="bar"><button data-hand="off" class="${hand === "off" ? "on" : ""}">빼기</button><button id="pcbAns">정답 배치</button><button id="pcbClear">전부 빼기</button><b>${s.done ? `🎉 PCB${boardNo} 완성` : `맞게 붙인 부품 ${s.ok} / ${s.total}`}</b></div>
     <div id="msg2" style="text-align:center;font-weight:800;min-height:22px;color:${s.bad.length ? "#fca5a5" : "#fde68a"}">${s.bad[0] || (hand && hand !== "off" ? `${KINDS[hand].name} — 붙일 자리를 누르세요. 붙인 부품을 다시 누르면 방향이 바뀝니다.` : "위에서 부품을 고르고 자리를 누르세요.")}</div>
-    <svg class="pcbsvg" viewBox="0 0 1000 480"><rect width="1000" height="480" rx="14" fill="#15803d"/><path d="${traces}" fill="none" stroke="#4ade80" stroke-width="3" opacity=".45"/>${holes}
-    <text x="950" y="468" text-anchor="end" font-size="14" fill="#dcfce7">PCB1 · 연습용 배치</text>${FOOT.map(footprint).join("")}</svg>`;
+    <svg class="pcbsvg" viewBox="0 0 1042 540"><rect x="10" y="22" width="1022" height="510" rx="16" fill="#14532d"/>${holes}
+    <text x="520" y="50" text-anchor="middle" font-size="22" font-weight="800" fill="#dcfce7">${board.title} ver 1.0</text>${motor}${board.foot.map(footprint).join("")}</svg>`;
 }
 $("#tab-pcb").addEventListener("click", e => {
-  const b = e.target.closest("button"), g = e.target.closest("[data-fp]");
-  if (b?.dataset.hand) hand = b.dataset.hand;
-  else if (b?.id === "pcbAns") { if (!confirm("정답대로 모두 붙일까요?")) return; pcbAnswer(); }
-  else if (b?.id === "pcbClear") { if (!confirm("PCB 부품을 모두 뺄까요?")) return; pcb.fp = {}; }
+  const b = e.target.closest("button"), g = e.target.closest("[data-fp]"), foot = BOARDS[boardNo].foot, put = placedOn(boardNo);
+  if (b?.dataset.board) { boardNo = +b.dataset.board; hand = null; }
+  else if (b?.dataset.hand) hand = b.dataset.hand;
+  else if (b?.id === "pcbAns") { if (!confirm("정답대로 모두 붙일까요?")) return; pcbAnswer(boardNo); }
+  else if (b?.id === "pcbClear") { if (!confirm("이 PCB의 부품을 모두 뺄까요?")) return; Object.keys(put).forEach(k => delete put[k]); }
   else if (g) {
-    const id = g.dataset.fp, cur = pcb.fp[id];
-    if (hand === "off") delete pcb.fp[id];
+    const id = g.dataset.fp, cur = put[id];
+    if (hand === "off") delete put[id];
     else if (cur && (!hand || cur.kind === hand)) cur.flip = !cur.flip;
     else if (hand) {
-      const total = FOOT.filter(f => f.kind === hand).length;
-      if (Object.values(pcb.fp).filter(p => p.kind === hand).length >= total && cur?.kind !== hand) return;
+      const total = foot.filter(f => f.kind === hand).length;
+      if (Object.values(put).filter(p => p.kind === hand).length >= total && cur?.kind !== hand) return;
       // 방향이 있는 부품은 아무 방향으로나 놓이므로 표시를 보고 돌려야 한다
-      pcb.fp[id] = { kind: hand, flip: !!KINDS[hand].polar && Math.random() < .5 };
+      put[id] = { kind: hand, flip: !!KINDS[hand].polar && Math.random() < .5 };
     }
   } else return;
-  const open = $("#pcbsch").open;
-  savePcb(); pcbView(); $("#pcbsch").open = open;
+  const open = $("#pcbsch")?.open;
+  savePcb(); pcbView(); if (open !== undefined && $("#pcbsch")) $("#pcbsch").open = open;
 });
 function pcbSchematic() {
   const L = d => `<polyline class="w" points="${d}"/>`, T = (x, y, t, a = "start") => `<text x="${x}" y="${y}" text-anchor="${a}">${t}</text>`;
