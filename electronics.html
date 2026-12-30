@@ -10,6 +10,7 @@
   header { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; background: #020617; border-bottom: 1px solid #334155; }
   h1 { margin: 0 10px 0 0; font-size: 17px; color: #facc15; } h1 a { color: inherit; text-decoration: none; }
   a.btn.home { border-color: #facc15; color: #facc15; }
+  #task { border-color: #facc15; }
   .bar .home { display: none; } body.full .bar a.btn.home { display: inline-block; }
   button, select, a.btn { font: inherit; font-weight: 800; font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 2px solid #475569; background: #1e293b; color: #e2e8f0; cursor: pointer; text-decoration: none; touch-action: manipulation; }
   button:active { transform: translateY(2px); }
@@ -93,6 +94,10 @@
 <body>
 <header>
   <h1><a href="index.html" title="메인 화면으로">전자기능사 만능기판 연습</a></h1>
+  <select id="task" aria-label="과제 선택">
+    <option value="1">1과제 (PCB1)</option><option value="2">2과제 (PCB1)</option><option value="3">3과제 (PCB1)</option>
+    <option value="4">4과제 (PCB2)</option><option value="5">5과제 (PCB2)</option><option value="6">6과제 (PCB2)</option>
+  </select>
   <button data-tab="board" class="on">① 만능기판</button>
   <button data-tab="pcb">② SMD PCB</button>
   <button data-tab="link">③ 핀헤더·모터 연결</button>
@@ -127,6 +132,7 @@
     <aside><h3 id="prog"></h3><div id="nets"></div></aside>
   </div>
 </section>
+<section id="tab-wait" hidden></section>
 <section id="tab-pcb" hidden></section>
 <section id="tab-link" hidden></section>
 <section id="tab-sim" hidden></section>
@@ -873,8 +879,8 @@ function pcbView() {
   const tray = [...new Set(Object.keys(KINDS).filter(k => board.foot.some(f => f.kind === k)))].map(k => { const left = board.foot.filter(f => f.kind === k).length - used(k); return `<button data-hand="${k}" class="${hand === k ? "on" : ""}" style="${left <= 0 ? "opacity:.4" : ""}">${KINDS[k].name}${KINDS[k].code ? ` (${KINDS[k].code})` : ""} ×${Math.max(0, left)}</button>`; }).join("");
   const holes = [[47,60],[996,60],[47,493],[996,493]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="18" fill="#0b1220" stroke="#e5e7eb" stroke-width="3"/>`).join("");
   const motor = boardNo === 1 ? [207, 240].map(y => `<text x="72" y="${y + 5}" font-size="13" font-weight="800" fill="#fff">모터</text>`).join("") : "";
-  $("#tab-pcb").innerHTML = `<div class="bar">${[1, 2].map(n => `<button data-board="${n}" class="${boardNo === n ? "on" : ""}">PCB${n} ${n === 1 ? "(동작 확인용)" : "(납땜 연습)"}</button>`).join("")}</div>
-    ${boardNo === 1 ? `<details id="pcbsch" ${coarse ? "" : "open"}><summary>PCB1 회로도</summary>${pcbSchematic()}</details>` : ""}
+  $("#tab-pcb").innerHTML = `<div class="bar"><b>${taskNo}과제 · PCB${boardNo}</b>${taskNo === 2 || taskNo === 3 ? "<span>(부품 값은 1과제 회로 기준입니다)</span>" : ""}</div>
+    ${taskNo === 1 ? `<details id="pcbsch" ${coarse ? "" : "open"}><summary>PCB1 회로도</summary>${pcbSchematic()}</details>` : ""}
     <div class="bar">${tray}</div>
     <div class="bar"><button data-hand="off" class="${hand === "off" ? "on" : ""}">빼기</button><button id="pcbAns">정답 배치</button><button id="pcbClear">전부 빼기</button><b>${s.done ? `🎉 PCB${boardNo} 완성` : `맞게 붙인 부품 ${s.ok} / ${s.total}`}</b></div>
     <div id="msg2" style="text-align:center;font-weight:800;min-height:22px;color:${s.bad.length ? "#fca5a5" : "#fde68a"}">${s.bad[0] || (hand && hand !== "off" ? `${KINDS[hand].name} — 붙일 자리를 누르세요. 붙인 부품을 다시 누르면 방향이 바뀝니다.` : "위에서 부품을 고르고 자리를 누르세요.")}</div>
@@ -883,8 +889,7 @@ function pcbView() {
 }
 $("#tab-pcb").addEventListener("click", e => {
   const b = e.target.closest("button"), g = e.target.closest("[data-fp]"), foot = BOARDS[boardNo].foot, put = placedOn(boardNo);
-  if (b?.dataset.board) { boardNo = +b.dataset.board; hand = null; }
-  else if (b?.dataset.hand) hand = b.dataset.hand;
+  if (b?.dataset.hand) hand = b.dataset.hand;
   else if (b?.id === "pcbAns") { if (!confirm("정답대로 모두 붙일까요?")) return; pcbAnswer(boardNo); }
   else if (b?.id === "pcbClear") { if (!confirm("이 PCB의 부품을 모두 뺄까요?")) return; Object.keys(put).forEach(k => delete put[k]); }
   else if (g) {
@@ -991,19 +996,34 @@ function partsView() {
   }).join("") + `</div>`;
 }
 
-document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
-  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x === b));
-  ["board", "pcb", "link", "sim", "parts", "ops"].forEach(t => $("#tab-" + t).hidden = t !== b.dataset.tab);
-  if (b.dataset.tab === "sim") simView(); else stop();
-  if (b.dataset.tab === "pcb") pcbView();
-  if (b.dataset.tab === "link") linkView();
-  if (b.dataset.tab === "parts") partsView();
-  if (b.dataset.tab === "board") sizeBoard();
-});
+/* 과제 1~3은 PCB1, 4~6은 PCB2. 만능기판 회로 자료는 지금 1과제만 있다 */
+let taskNo = +localStorage.getItem("etron_task") || 1, tab = "board";
+function showTab(name) {
+  tab = name;
+  const waiting = taskNo !== 1 && ["board", "link", "sim", "ops"].includes(name);
+  document.querySelectorAll("[data-tab]").forEach(x => x.classList.toggle("on", x.dataset.tab === name));
+  ["board", "pcb", "link", "sim", "parts", "ops"].forEach(t => $("#tab-" + t).hidden = waiting || t !== name);
+  $("#tab-wait").hidden = !waiting;
+  if (waiting) $("#tab-wait").innerHTML = `<div class="doc" style="text-align:center"><h2>${taskNo}과제는 회로 자료를 준비 중입니다</h2><p>${taskNo}과제의 회로도와 동작사항이 들어오면 만능기판·연결·동작 확인을 추가합니다.<br>지금은 <b>② SMD PCB</b>에서 PCB${boardNo} 납땜 위치를 연습할 수 있습니다.</p></div>`;
+  if (name === "sim" && !waiting) simView(); else stop();
+  if (name === "pcb") pcbView();
+  if (name === "link" && !waiting) linkView();
+  if (name === "board" && !waiting) sizeBoard();
+  if (name === "parts") partsView();
+}
+document.querySelectorAll("[data-tab]").forEach(x => x.onclick = () => showTab(x.dataset.tab));
+function setTask(n) {
+  taskNo = n; boardNo = n <= 3 ? 1 : 2; hand = null;
+  try { localStorage.setItem("etron_task", n); } catch (e) {}
+  $("#task").value = n;
+}
+$("#task").onchange = e => { setTask(+e.target.value); showTab(taskNo === 1 ? "board" : "pcb"); };
+setTask(taskNo);
 $("#sch").innerHTML = schematic();
 if (coarse) $("#schbox").open = false;   // 태블릿은 기판이 바로 보이도록 회로도를 접어 둔다
 say("부품을 고르고 구멍을 누르거나, 「예시 배치」로 시작하세요.");
 render();
+if (taskNo !== 1) showTab("pcb");
 </script>
 </body>
 </html>
