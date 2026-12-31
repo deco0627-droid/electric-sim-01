@@ -39,6 +39,7 @@
       return !!(input.mccb && input.eocr);
     }
     if (typeof ptState !== "undefined" && ptState.active && ptState.bz) return true;
+    if (window.simBuzzing?.()) return true; // 전기기능장 시뮬레이션
     return [...document.querySelectorAll('#sheet-sim.active [id$="-coil-bz"].on')].some(el => el.getClientRects().length > 0);
   };
   setInterval(() => {

@@ -1,0 +1,224 @@
+/* 전기기능장 1번 과제: 회로 데이터와 동작 엔진. 회로도·정답 배선·동작시험이 모두 이 데이터에서 나온다. */
+const TB_STRIPS = {
+  TB4A: { name: "TB1 전원 (4P)", labels: ["L1", "L2", "L3", "PE"] },
+  TB4: { name: "TB4 (20P)", labels: ["PL_A", "PL_B", "PL_C", "PL_D", "PL_E", "공통", "PB1", "PB1", "PB0", "PB0", "BZ", "PL0", "PL1", "PL2", "PL3", "공통", "PB_A", "PB_B", "PB_C", "공통"] },
+  TB4S: { name: "예비 (4P)", labels: ["", "", "", ""] },
+  TB5U: { name: "TB2 (4P)", labels: ["U1", "V1", "W1", "PE"] },
+  TB5V: { name: "TB3 (4P)", labels: ["U2", "V2", "W2", "PE"] },
+  TB5: { name: "TB5 (20P)", labels: ["SS_A", "SS_B", "SS_C", "공통", "", "", "", "", "", "", "", "", "SEN", "SEN", "PL4", "공통", "공통", "SS→K1", "SS→K2", "SS3"] }
+};
+
+/* 제어회로: [기구, 종류, 위 단자, 아래 단자, 위 노드, 아래 노드, x, y] · 종류 a/b=접점, ta/tb=한시접점, coil=코일·램프
+   단자가 null이면 컨트롤 박스 안에서 점퍼로 이어진 곳이라 제어판에서는 배선하지 않는다. */
+const LADDER = [
+  ["EOCR", "coil", "EOCR:6", "EOCR:12", "P", "N", 510, 600],
+  ["EOCR", "eb", "EOCR:10", "EOCR:4", "P", "T", 690, 70],
+  ["EOCR", "ea", "EOCR:10", "EOCR:5", "P", "Q", 580, 140],
+  ["PL0", "coil", "TB4:12", "TB4:16", "Q", "N", 580, 600],
+  ["BZ", "coil", "TB4:11", "TB4:16", "Q", "N", 645, 600],
+
+  ["SS1", "a", "TB5:17", null, "T", "j1", 750, 140],
+  ["SS2", "b", null, "TB5:18", "j1", "n1", 750, 240],
+  ["K3", "b", "K3:9", "K3:1", "n1", "n1b", 750, 440],
+  ["K2", "b", "K2:9", "K2:1", "n1b", "n1c", 750, 520],
+  ["K1", "coil", "K1:14", "K1:13", "n1c", "N", 750, 600],
+
+  ["SS1", "b", "TB5:17", null, "T", "j2", 835, 140],
+  ["SS2", "a", null, "TB5:19", "j2", "n2", 835, 240],
+  ["K3", "b", "K3:10", "K3:2", "n2", "n2b", 835, 440],
+  ["K1", "b", "K1:11", "K1:3", "n2b", "n2c", 835, 520],
+  ["K2", "coil", "K2:14", "K2:13", "n2c", "N", 835, 600],
+
+  ["SS3", "a", "TB5:17", "TB5:20", "T", "n3", 925, 140],
+  ["K3", "coil", "K3:14", "K3:13", "n3", "N", 925, 600],
+
+  ["PB1", "a", "TB4:7", "TB4:8", "T", "A", 1085, 140],
+  ["K4", "a", "K4:9", "K4:5", "T", "A", 1165, 140],
+  ["K1", "a", "K1:9", "K1:5", "A", "B", 1085, 240],
+  ["K2", "a", "K2:10", "K2:6", "A", "B", 1165, 240],
+  ["K1", "a", "K1:10", "K1:6", "B", "t1", 1005, 370],
+  ["T1", "coil", "T1:2", "T1:7", "t1", "N", 1005, 600],
+  ["PB0", "b", "TB4:9", "TB4:10", "B", "p0", 1085, 370],
+  ["K3", "b", "K3:11", "K3:3", "p0", "C", 1085, 440],
+  ["MC4", "b", "MC4:5", "MC4:11", "C", "m1", 1085, 530],
+  ["MC1", "coil", "MC1:6", "MC1:12", "m1", "N", 1085, 600],
+  ["K4", "coil", "K4:14", "K4:13", "C", "N", 1165, 600],
+
+  ["K4", "a", "K4:10", "K4:6", "T", "D", 1255, 140],
+  ["T2", "tb", "T2:8", "T2:5", "D", "d1", 1255, 370],
+  ["K2", "b", "K2:11", "K2:3", "d1", "m2", 1255, 440],
+  ["MC2", "coil", "MC2:6", "MC2:12", "m2", "N", 1255, 600],
+  ["T1", "ta", "T1:8", "T1:6", "D", "E", 1335, 370],
+  ["K2", "a", "K2:12", "K2:8", "D", "E", 1415, 370],
+  ["MC3", "coil", "MC3:6", "MC3:12", "E", "N", 1415, 600],
+  ["T2", "coil", "T2:2", "T2:7", "E", "N", 1485, 600],
+
+  ["K3", "a", "K3:12", "K3:8", "T", "s1", 1565, 140],
+  ["SEN", "b", "TB5:13", "TB5:14", "s1", "s2", 1565, 240],
+  ["MC1", "b", "MC1:5", "MC1:11", "s2", "m4", 1565, 530],
+  ["MC4", "coil", "MC4:6", "MC4:12", "m4", "N", 1565, 600],
+
+  ["MC1", "a", "MC1:4", "MC1:10", "T", "l1", 1645, 140],
+  ["PL1", "coil", "TB4:13", "TB4:16", "l1", "N", 1645, 600],
+  ["MC2", "a", "MC2:4", "MC2:10", "T", "l2", 1710, 140],
+  ["PL2", "coil", "TB4:14", "TB4:16", "l2", "N", 1710, 600],
+  ["MC3", "a", "MC3:4", "MC3:10", "T", "l3", 1775, 140],
+  ["PL3", "coil", "TB4:15", "TB4:16", "l3", "N", 1775, 600],
+  ["MC4", "a", "MC4:4", "MC4:10", "T", "l4", 1840, 140],
+  ["PL4", "coil", "TB5:15", "TB5:16", "l4", "N", 1840, 600]
+];
+
+/* 사용자가 고친 핀 번호. el: 제어회로 기구별 계전기 핀, tb: 단자대 번호 맞바꿈(외부 기구와 단자대 이름표도 함께 옮겨 간다). */
+const PIN_STORE = "master_pins_v1";
+const PIN_EDIT = (() => {
+  try { return JSON.parse(localStorage.getItem(PIN_STORE)) || {}; } catch (e) { return {}; }
+})();
+const T = id => PIN_EDIT.tb?.[id] || id;
+LADDER.forEach((e, i) => {
+  const own = PIN_EDIT.el?.[i];
+  [2, 3].forEach(c => { if (e[c]) e[c] = own ? own[c - 2] : T(e[c]); });
+});
+["TB4", "TB5"].forEach(s => {
+  const old = [...TB_STRIPS[s].labels];
+  old.forEach((label, i) => { TB_STRIPS[s].labels[+T(`${s}:${i + 1}`).split(":")[1] - 1] = label; });
+});
+
+/* 주회로·접지·PLC 전원: [선 색, 단자...] */
+const MAIN_NETS = [
+  ["L1", "TB4A:1", "EOCR:1", "F2:1", "F1:1"],
+  ["L2", "TB4A:2", "EOCR:2"],
+  ["L3", "TB4A:3", "EOCR:3", "F2:3", "F1:3"],
+  ["PE", "TB4A:4", "TB5U:4", "TB5V:4", "PLC:PE"],
+  ["L1", "EOCR:7", "MC1:1"], ["L2", "EOCR:8", "MC1:2"], ["L3", "EOCR:9", "MC1:3"],
+  ["L1", "MC1:7", "MC3:1", "MC2:1"], ["L2", "MC1:8", "MC3:2", "MC2:2"], ["L3", "MC1:9", "MC3:3", "MC2:3"],
+  ["L1", "MC3:7", "TB5U:1"], ["L2", "MC3:8", "TB5U:2"], ["L3", "MC3:9", "TB5U:3"],
+  ["L1", "MC2:7", "MC4:7", "TB5V:1"], ["L2", "MC2:8", "MC4:8", "TB5V:2"], ["L3", "MC2:9", "MC4:9", "TB5V:3"],
+  ["L2", "MC4:1", "MC4:2", "MC4:3"],
+  ["CTRL", "F1:2", "PLC:L"], ["CTRL", "F1:4", "PLC:N"]
+];
+
+/* 단자 이름 → 같은 점. 단자대 위·아래 나사는 한 점, EOCR 10·11번은 내부에서 이어져 있다. */
+const key = id => id.replace(/^(TB[0-9A-Z]+:\d+)[ab]$/, "$1").replace(/^EOCR:11$/, "EOCR:10");
+
+// 정답 결선망: [{ color, pins: [...] }]
+const NETS = (() => {
+  const nodes = { P: ["F2:2"], N: ["F2:4"] };
+  LADDER.forEach(([, , p1, p2, n1, n2]) => {
+    [[p1, n1], [p2, n2]].forEach(([p, n]) => {
+      if (!p) return;
+      (nodes[n] ||= []).includes(p) || nodes[n].push(p);
+    });
+  });
+  const ctrl = Object.entries(nodes).filter(([, pins]) => pins.length > 1).map(([node, pins]) => ({ node, color: "CTRL", pins }));
+  return [...MAIN_NETS.map(([color, ...pins]) => ({ color, pins })), ...ctrl];
+})();
+const NET_OF = {};
+NETS.forEach((net, i) => net.pins.forEach(p => { NET_OF[p] = i; }));
+
+function makeUF() {
+  const up = new Map();
+  const find = k => {
+    let r = k;
+    while (up.has(r)) r = up.get(r);
+    if (r !== k) up.set(k, r);
+    return r;
+  };
+  return { find, union: (a, b) => { const x = find(a), y = find(b); if (x !== y) up.set(x, y); }, same: (a, b) => find(a) === find(b) };
+}
+
+const RELAYS = ["K1", "K2", "K3", "K4"], MCS = ["MC1", "MC2", "MC3", "MC4"], TIMERS = ["T1", "T2"];
+
+/* 배선(wires: [단자, 단자])과 조작 상태로 실제 동작을 계산한다. */
+class Machine {
+  constructor(wires) {
+    this.wires = wires;
+    this.in = { power: false, trip: false, PB0: false, PB1: false, SS1: false, SS2: false, SS3: false, SEN: false };
+    this.set = { T1: 3, T2: 3 };
+    this.reset();
+  }
+  reset() {
+    this.on = {};          // 여자된 계전기·접촉기·타이머
+    this.elapsed = { T1: 0, T2: 0 };
+    this.out = {};
+    this.uf = makeUF();
+  }
+  network() {
+    const uf = makeUF(), i = this.in, on = this.on;
+    const join = (a, b) => uf.union(key(a), key(b));
+    this.wires().forEach(([a, b]) => join(a, b));
+    ["F1", "F2"].forEach(f => { join(`${f}:1`, `${f}:2`); join(`${f}:3`, `${f}:4`); });
+    [1, 2, 3].forEach(n => join(`EOCR:${n}`, `EOCR:${n + 6}`));          // EOCR 주회로는 늘 통한다
+    join("EOCR:10", i.trip ? "EOCR:5" : "EOCR:4");
+    RELAYS.forEach(k => [1, 2, 3, 4].forEach(p => join(`${k}:${p + 8}`, on[k] ? `${k}:${p + 4}` : `${k}:${p}`)));
+    MCS.forEach(m => {
+      if (on[m]) { [1, 2, 3].forEach(n => join(`${m}:${n}`, `${m}:${n + 6}`)); join(`${m}:4`, `${m}:10`); }
+      else join(`${m}:5`, `${m}:11`);
+    });
+    TIMERS.forEach(t => {
+      if (on[t]) join(`${t}:1`, `${t}:3`);
+      join(`${t}:8`, on[t] && this.elapsed[t] >= this.set[t] ? `${t}:6` : `${t}:5`);
+    });
+    // 외부 기구(컨트롤 박스)
+    if (i.PB1) join(T("TB4:7"), T("TB4:8"));
+    if (!i.PB0) join(T("TB4:9"), T("TB4:10"));
+    if (i.SS1 && !i.SS2) join(T("TB5:17"), T("TB5:18"));
+    if (!i.SS1 && i.SS2) join(T("TB5:17"), T("TB5:19"));
+    if (i.SS3) join(T("TB5:17"), T("TB5:20"));
+    if (!i.SEN) join(T("TB5:13"), T("TB5:14"));
+    return uf;
+  }
+  // 두 단자에 L1과 L3가 걸리면 전압이 걸린 것
+  across(a, b) {
+    const u = this.uf, x = u.find(key(a)), y = u.find(key(b)), l = u.find("TB4A:1"), n = u.find("TB4A:3");
+    return this.in.power && !this.short && ((x === l && y === n) || (x === n && y === l));
+  }
+  settle() {
+    const coils = [...RELAYS.map(k => [k, `${k}:14`, `${k}:13`]), ...MCS.map(m => [m, `${m}:6`, `${m}:12`]), ...TIMERS.map(t => [t, `${t}:2`, `${t}:7`])];
+    for (let round = 0; round < 30; round++) {
+      let changed = false;
+      for (const [name, a, b] of coils) { // 하나씩 반영해야 인터록이 먼저 동작한 쪽으로 정해진다
+        this.uf = this.network();
+        this.short = this.in.power && ["TB4A:2", "TB4A:3"].some(p => this.uf.same("TB4A:1", p)) || this.in.power && this.uf.same("TB4A:2", "TB4A:3");
+        const next = this.across(a, b);
+        if (!!this.on[name] !== next) { this.on[name] = next; if (!next && this.elapsed[name] !== undefined) this.elapsed[name] = 0; changed = true; }
+      }
+      if (!changed) break;
+    }
+    this.uf = this.network();
+    const u = this.uf, live = (p, src) => this.in.power && !this.short && u.same(p, src);
+    const motor = set => ["1", "2", "3"].every(n => live(`${set}:${n}`, `TB4A:${n}`));
+    this.out = {
+      EOCR: this.across("EOCR:6", "EOCR:12"),
+      PL0: this.across(T("TB4:12"), T("TB4:16")), BZ: this.across(T("TB4:11"), T("TB4:16")),
+      PL1: this.across(T("TB4:13"), T("TB4:16")), PL2: this.across(T("TB4:14"), T("TB4:16")), PL3: this.across(T("TB4:15"), T("TB4:16")),
+      PL4: this.across(T("TB5:15"), T("TB5:16")),
+      PLC: this.across("PLC:L", "PLC:N"),
+      run: motor("TB5U"), reactor: motor("TB5V"),
+      brake: !!this.on.MC4 && u.same("TB5V:1", "TB5V:2") && u.same("TB5V:2", "TB5V:3")
+    };
+  }
+  tick(dt) {
+    let moved = false;
+    TIMERS.forEach(t => {
+      if (this.on[t] && this.elapsed[t] < this.set[t]) { this.elapsed[t] = Math.min(this.set[t], this.elapsed[t] + dt); moved = true; }
+    });
+    if (moved) this.settle();
+    return moved;
+  }
+  motorText() {
+    const o = this.out;
+    if (o.run && o.reactor) return "전전압 운전 (리액터 투입 중)";
+    if (o.run) return "전전압 운전";
+    if (o.reactor) return "리액터 저전압 기동";
+    if (o.brake) return "감속 운전 (MC4)";
+    return "정지";
+  }
+}
+
+// 정답 배선: 결선망마다 단자를 차례로 잇는다(단자당 2가닥 이내). 단자대는 제어판 안쪽 나사를 쓴다.
+const answerWires = () => NETS.flatMap(net => {
+  const ids = net.pins.map(p => p.startsWith("TB4") ? p + "b" : p.startsWith("TB5") ? p + "a" : p);
+  return ids.slice(1).map((id, i) => [ids[i], id]);
+});
+
+if (typeof module !== "undefined") module.exports = { LADDER, MAIN_NETS, NETS, NET_OF, Machine, answerWires, key, TB_STRIPS };

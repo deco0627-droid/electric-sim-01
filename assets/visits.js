@@ -1,9 +1,9 @@
-/* 방문자 카운터: 총합(오늘/누적)과 과목별 누적. index.html과 electronics.html이 함께 쓴다.
+/* 방문자 카운터: 총합(오늘/누적)과 과목별 누적. index.html, electronics.html, master.html이 함께 쓴다.
    내 기기 제외: 주소 끝에 ?me=1 을 붙여 한 번 접속하면 그 브라우저는 숫자만 읽고 올리지 않는다. (?me=0 해제) */
 (function () {
   const BASE = "deco0627droid-electric-sim-01-";
-  const EXAMS = { elec: "전기기능사", elevator: "승강기기능사", railway: "철도신호기능사", electronics: "전자기능사" };
-  const electronics = /electronics\.html$/.test(location.pathname);
+  const EXAMS = { elec: "전기기능사", elevator: "승강기기능사", railway: "철도신호기능사", electronics: "전자기능사", master: "전기기능장" };
+  const direct = (location.pathname.match(/(electronics|master)\.html$/) || [])[1]; // 메인을 거치지 않고 따로 열리는 과목 페이지
   let mine = false;
   try {
     const me = new URLSearchParams(location.search).get("me");
@@ -23,8 +23,8 @@
     el.src = src;
   };
 
-  // 총합: 메인 화면을 열 때마다 1회. 전자기능사는 메인을 거치지 않고 바로 들어온 경우에만 올린다.
-  const countTotal = !electronics || !seen("visit_total");
+  // 총합: 메인 화면을 열 때마다 1회. 전자기능사·전기기능장은 메인을 거치지 않고 바로 들어온 경우에만 올린다.
+  const countTotal = !direct || !seen("visit_total");
   mark("visit_total");
   const d = new Date();
   const day = `day-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -54,7 +54,7 @@
     if (badge) { badge.onload = () => refresh(exam); show(badge, url(`exam-${exam}`, count)); }
   }
   Object.keys(EXAMS).forEach(refresh);
-  if (electronics) enter("electronics");
+  if (direct) enter(direct);
   else {
     const pick = v => enter(String(v).startsWith("rail") ? "railway" : v);
     document.addEventListener("click", e => { const b = e.target.closest?.("#main-menu [data-exam]"); if (b) pick(b.dataset.exam); }, true);
