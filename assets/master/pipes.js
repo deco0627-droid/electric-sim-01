@@ -1,12 +1,14 @@
 /* 배관 및 기구 배치도(입체 표현). 좌표는 시험 도면의 배치를 그대로 옮긴 것이다. */
-const PIPE_RUNS = [
+/* runs: 관 [종류, 경로] · boxes: [x, y, w, h, [이름, 종류, x, y, 글자 위치, 색]...] · dims: [눈금 x, y, 치수] · side: 세로 치수 [선 x, 글자 x, [위, 아래, 치수]] */
+const PIPE = {
+  1: {
+    runs: [
   ["flex", "M264 591 V472 H404 V592"],
   ["duct", "M444 592 V432 H240"], ["flex", "M204 432 H85 V592"], ["pe", "M225 452 V572 L185 652 V772"],
   ["pe", "M484 592 V432 H604"], ["flex", "M524 592 V472 H683 V592"],
   ["flex", "M244 771 V930 H385 V771"], ["pe", "M424 771 V970"], ["pe", "M464 771 V970"], ["pe", "M504 771 V930 H723 V771"], ["flex", "M544 771 V891 H683 V771"]
-];
-// [x, y, w, h, [이름, 종류, 색, 글자 위치]...]
-const PIPE_BOXES = [
+],
+    boxes: [
   [603, 418, 58, 29, [["BZ", "bz", 619, 432, "up"], ["PL0", "lamp", 643, 432, "up2", "#ef4444"]]],
   [664, 418, 75, 29, [["PL1", "lamp", 678, 432, "up", "#ef4444"], ["PL2", "lamp", 701, 432, "up2", "#ef4444"], ["PL3", "lamp", 725, 432, "up", "#ef4444"]]],
   [70, 592, 30, 58, [["PL_A", "lamp", 85, 608, "right", "#f8fafc"], ["PL_B", "lamp", 85, 633, "right", "#f8fafc"]]],
@@ -16,7 +18,37 @@ const PIPE_BOXES = [
   [668, 592, 30, 75, [["PB_A", "pb", 683, 605, "right", "#2563eb"], ["PB_B", "pb", 683, 629, "right", "#2563eb"], ["PB_C", "pb", 683, 653, "right", "#2563eb"]]],
   [668, 697, 30, 74, [["SS1", "ss", 683, 710, "left"], ["SS2", "ss", 683, 734, "left"], ["SS3", "ss", 683, 758, "left"]]],
   [708, 714, 30, 57, [["SEN", "ss", 723, 731, "right"], ["PL4", "lamp", 723, 754, "right", "#ef4444"]]]
-];
+],
+    dims: [[[85, 185, 225, 264, 404, 444, 484, 524, 604, 683], 313, [250, 100, 100, 350, 100, 100, 100, 200, 200]], [[185, 244, 385, 424, 464, 504, 544, 683, 723], 1050, [150, 350, 100, 100, 100, 100, 350, 100]]],
+    side: [803, 826, [[432, 472, 100], [472, 592, 300], [592, 771, 450], [771, 891, 300], [891, 930, 100], [930, 970, 100]]],
+    box: [225, 433],
+    tbs: [["TB1", 264, 608], ["TB2", 424, 988], ["TB3", 464, 988]],
+    marks: [["②", 105, 490], ["①", 205, 530], ["②", 384, 510], ["③", 424, 510], ["①", 464, 510], ["②", 504, 510], ["②", 364, 828], ["①", 404, 828], ["①", 444, 828], ["①", 484, 828], ["②", 524, 828]]
+  },
+  2: {
+    runs: [
+      ["flex", "M244 592 V472 H404 V592"], ["pe", "M324 432 H444 V592"], ["flex", "M484 433 V592"], ["flex", "M524 592 V432 H743 V592"],
+      ["pe", "M663 512 V632 L703 712 V931"],
+      ["pe", "M205 771 V931 H384 V771"], ["pe", "M424 771 V970"], ["pe", "M464 771 V970"], ["duct", "M504 771 V931 H683"], ["flex", "M723 931 H842 V771"], ["flex", "M544 771 V891 H663 V771"]
+    ],
+    boxes: [
+      [189, 418, 75, 29, [["PL3", "lamp", 201, 432, "up", "#ef4444"], ["PL2", "lamp", 226, 432, "up2", "#ef4444"], ["PL1", "lamp", 251, 432, "up", "#ef4444"]]],
+      [267, 418, 58, 29, [["PL0", "lamp", 283, 432, "up2", "#ef4444"], ["BZ", "bz", 308, 432, "up"]]],
+      [229, 592, 30, 75, [["SS1", "ss", 244, 605, "left"], ["SS2", "ss", 244, 629, "left"], ["SS3", "ss", 244, 653, "left"]]],
+      [190, 697, 30, 74, [["PB_A", "pb", 205, 710, "right", "#2563eb"], ["PB_B", "pb", 205, 734, "right", "#2563eb"], ["PB_C", "pb", 205, 758, "right", "#2563eb"]]],
+      [648, 455, 30, 57, [["PB1", "pb", 663, 471, "left", "#16a34a"], ["PB0", "pb", 663, 495, "left", "#dc2626"]]],
+      [728, 592, 30, 75, [["SS_A", "ss", 743, 605, "left"], ["SS_B", "ss", 743, 629, "left"], ["SS_C", "ss", 743, 653, "left"]]],
+      [827, 636, 30, 58, [["PL_A", "lamp", 842, 653, "left", "#f8fafc"], ["PL_B", "lamp", 842, 677, "left", "#f8fafc"]]],
+      [827, 697, 30, 74, [["PL_C", "lamp", 842, 710, "left", "#f8fafc"], ["PL_D", "lamp", 842, 734, "left", "#f8fafc"], ["PL_E", "lamp", 842, 758, "left", "#f8fafc"]]],
+      [648, 715, 30, 56, [["PL4", "lamp", 663, 731, "left", "#ef4444"], ["SEN", "ss", 663, 754, "left"]]]
+    ],
+    dims: [[[244, 324, 404, 444, 484, 524, 663, 743], 313, [200, 200, 100, 100, 100, 350, 200]], [[205, 384, 424, 464, 504, 544, 663, 703, 842], 1050, [450, 100, 100, 100, 100, 300, 100, 350]]],
+    side: [110, 86, [[432, 472, 100], [472, 592, 300], [592, 771, 450], [771, 891, 300], [891, 931, 100], [931, 971, 100]]],
+    box: [703, 931],
+    tbs: [["TB1", 484, 409, true], ["TB2", 424, 988], ["TB3", 464, 988]],
+    marks: [["②", 384, 510], ["①", 424, 510], ["②", 464, 510], ["②", 504, 510], ["①", 364, 849], ["①", 404, 849], ["①", 444, 849], ["③", 484, 849], ["②", 524, 849], ["①", 723, 849], ["②", 822, 849]]
+  }
+}[TASK];
 // 직각으로 꺾는 점을 곡선(반지름 r)으로 바꾼다.
 function roundPath(d, r = 24) {
   const pts = [];
@@ -92,14 +124,14 @@ function pipeDiagram() {
     <linearGradient id="pg-case" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient></defs>
     <rect x="0" y="270" width="920" height="790" fill="#f1f5f9"/>`;
   // 치수선
-  const dim = (xs, y) => `<path d="M${xs[0]} ${y} H${xs[xs.length - 1]} ${xs.map(x => `M${x} ${y - 7} v14`).join(" ")}" class="dim"/>` +
-    xs.slice(1).map((x, i) => `<text class="dimt" x="${(x + xs[i]) / 2}" y="${y - 6}">${dimText.shift()}</text>`).join("");
-  const dimText = [250, 100, 100, 350, 100, 100, 100, 200, 200, 150, 350, 100, 100, 100, 100, 350, 100];
-  s += dim([85, 185, 225, 264, 404, 444, 484, 524, 604, 683], 313) + dim([185, 244, 385, 424, 464, 504, 544, 683, 723], 1050);
-  [[432, 472, 100], [472, 592, 300], [592, 771, 450], [771, 891, 300], [891, 930, 100], [930, 970, 100]].forEach(([a, b, t]) => {
-    s += `<path d="M803 ${a} V${b} M796 ${a} h14 M796 ${b} h14" class="dim"/><text class="dimt" x="826" y="${(a + b) / 2 + 4}">${t}</text>`;
+  const dim = ([xs, y, texts]) => `<path d="M${xs[0]} ${y} H${xs[xs.length - 1]} ${xs.map(x => `M${x} ${y - 7} v14`).join(" ")}" class="dim"/>` +
+    texts.map((t, i) => `<text class="dimt" x="${(xs[i] + xs[i + 1]) / 2}" y="${y - 6}">${t}</text>`).join("");
+  s += PIPE.dims.map(dim).join("");
+  const [vx, tx, parts] = PIPE.side;
+  parts.forEach(([a, b, t]) => {
+    s += `<path d="M${vx} ${a} V${b} M${vx - 7} ${a} h14 M${vx - 7} ${b} h14" class="dim"/><text class="dimt" x="${tx}" y="${(a + b) / 2 + 4}">${t}</text>`;
   });
-  s += PIPE_RUNS.map(pipeRun).join("");
+  s += PIPE.runs.map(pipeRun).join("");
   // 제어함: 옆면과 윗면이 보이는 상자
   s += `<path d="M564 592 l14 12 V783 L564 771 Z M364 771 l14 12 H578 L564 771 Z" fill="#64748b"/>
     <rect x="364" y="592" width="200" height="179" rx="4" fill="url(#pg-case)" stroke="#334155" stroke-width="3"/>
@@ -108,9 +140,10 @@ function pipeDiagram() {
     <text class="pn" x="464" y="722">① PE 전선관</text><text class="pn" x="464" y="738">② 플렉시블 전선관</text><text class="pn" x="464" y="754">③ PVC 덕트(40×40)</text>`;
   // 8각 박스: 카탈로그 사진(octbox.jpg)을 외곽선대로 잘라 쓴다.
   const octPath = "M92 2H266L354 88V284L276 372H90L14 294V88Z";
-  s += `<svg x="193" y="398" width="64" height="70" viewBox="14 2 340 370"><clipPath id="pg-oct"><path d="${octPath}"/></clipPath><path d="${octPath}" transform="translate(16,20)" fill="#000" opacity=".25"/><image href="assets/master/octbox.jpg" width="356" height="380" clip-path="url(#pg-oct)"/></svg>
-    <text class="pn big" x="225" y="439">J</text>`;
-  PIPE_BOXES.forEach(([x, y, w, h, items]) => {
+  const [jx, jy] = PIPE.box;
+  s += `<svg x="${jx - 32}" y="${jy - 35}" width="64" height="70" viewBox="14 2 340 370"><clipPath id="pg-oct"><path d="${octPath}"/></clipPath><path d="${octPath}" transform="translate(16,20)" fill="#000" opacity=".25"/><image href="assets/master/octbox.jpg" width="356" height="380" clip-path="url(#pg-oct)"/></svg>
+    <text class="pn big" x="${jx}" y="${jy + 6}">J</text>`;
+  PIPE.boxes.forEach(([x, y, w, h, items]) => {
     // 사진이 들어가도록 상자를 조금 키운다.
     s += w < h ? photoBox(x - 3, y - 2, w + 6, h + 4) : photoBox(x - 1, y - 2, w + 2, h + 4);
     items.forEach(([name, type, cx, cy, at, color]) => {
@@ -125,11 +158,11 @@ function pipeDiagram() {
       s += `<text class="pn" x="${out}" y="${pos[1]}" style="text-anchor:${at === "right" ? "start" : at === "left" ? "end" : "middle"}">${name}</text></g>`;
     });
   });
-  [["TB1", 264, 608], ["TB2", 424, 988], ["TB3", 464, 988]].forEach(([name, cx, y]) => {
-    s += photoTB(cx, y) + `<text class="pn" x="${cx}" y="${y + 34}">${name}</text>`;
+  PIPE.tbs.forEach(([name, cx, y, up]) => {
+    s += photoTB(cx, y) + `<text class="pn" x="${cx}" y="${up ? y - 4 : y + 34}">${name}</text>`;
   });
-  [[["②", 105, 490], ["①", 205, 530], ["②", 384, 510], ["③", 424, 510], ["①", 464, 510], ["②", 504, 510], ["②", 364, 828], ["①", 404, 828], ["①", 444, 828], ["①", 484, 828], ["②", 524, 828]]].forEach(list => list.forEach(([t, x, y]) => {
+  PIPE.marks.forEach(([t, x, y]) => {
     s += `<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="#111827" stroke-width="2"/><text class="pn" x="${x}" y="${y + 4.5}">${t}</text>`;
-  }));
+  });
   return `<svg class="pipes" viewBox="0 270 920 800" role="img" aria-label="배관 및 기구 배치도">${s}</svg>`;
 }

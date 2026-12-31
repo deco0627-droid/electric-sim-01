@@ -10,8 +10,13 @@ function justify(widths) {
   let x = EDGE.L;
   return widths.map(w => { const c = x + w / 2; x += w + gap; return { c, gap, left: x - w - gap, right: x - gap }; });
 }
-const ROW_A = justify([248, 110, 110, 180, 180, 690]);           // EOCR, F1, F2, T1, T2, PLC
-const ROW_B = justify([248, 248, 248, 248, 136, 136, 136, 136]); // MC1~4, K1~4
+const LAYOUT = {
+  1: { a: ["EOCR", "F1", "F2", "T1", "T2", "PLC"], b: ["MC1", "MC2", "MC3", "MC4", "K1", "K2", "K3", "K4"], top: ["TB4A", "TB4", "TB4S"] },
+  2: { a: ["T1", "T2", "F1", "F2", "EOCR", "PLC"], b: ["K1", "K2", "K3", "K4", "MC1", "MC2", "MC3", "MC4"], top: ["TB4", "TB4A", "TB4S"] }
+}[TASK];
+const widthOf = n => n === "PLC" ? 690 : n[0] === "F" ? 110 : n[0] === "T" ? 180 : n[0] === "K" ? 136 : 248;
+const CX = {};   // 기구 가운데 x
+[LAYOUT.a, LAYOUT.b].forEach(row => justify(row.map(widthOf)).forEach((place, i) => { CX[row[i]] = place.c; }));
 // 줄을 건너가는 전선은 기구와 기구 사이를 지나지 않고 판의 좌우 가장자리로만 돌아간다.
 const SIDES = [70, 1930];
 
@@ -119,15 +124,14 @@ function drawBoard() {
     <radialGradient id="steel" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></radialGradient>
     <filter id="drop" x="-20%" y="-20%" width="140%" height="145%"><feDropShadow dx="0" dy="9" stdDeviation="7" flood-opacity=".45"/></filter>${CLIPS()}</defs>
     <rect x="30" width="1940" height="1800" rx="20" fill="url(#wood)" stroke="#7c4a14" stroke-width="8"/><rect x="30" width="1940" height="1800" rx="20" fill="url(#grain)"/>`;
-  [[["TB4A", "TB4", "TB4S"], 200], [["TB5U", "TB5V", "TB5"], 1605]].forEach(([ids, cy]) => {
+  [[LAYOUT.top, 200], [["TB5U", "TB5V", "TB5"], 1605]].forEach(([ids, cy]) => {
     // 사진 양끝의 흰 여백(4)만큼 바깥에서 시작해야 보이는 끝이 기구 줄과 맞는다.
     const places = justify(ids.map(id => TB_STRIPS[id].labels.length * POLE + 140 * POLE / 53.5 - 8));
     ids.forEach((id, i) => { STRIP_AT[id] = [places[i].left - 4, cy]; art += strip(id, ...STRIP_AT[id]).art; });
   });
-  const [eocr, f1, f2, t1, t2, unit] = ROW_A.map(d => d.c);
-  art += socket12("EOCR", eocr, 650) + fuse("F1", f1, 650) + fuse("F2", f2, 650) + socket8("T1", t1, 650) + socket8("T2", t2, 650) + plc(unit, 650);
-  ["MC1", "MC2", "MC3", "MC4"].forEach((m, i) => { art += socket12(m, ROW_B[i].c, 1180); });
-  RELAYS.forEach((k, i) => { art += socket14(k, ROW_B[i + 4].c, 1180); });
+  const make = (n, cy) => n === "PLC" ? plc(CX[n], cy) : n[0] === "F" ? fuse(n, CX[n], cy) : n[0] === "T" ? socket8(n, CX[n], cy) : n[0] === "K" ? socket14(n, CX[n], cy) : socket12(n, CX[n], cy);
+  LAYOUT.a.forEach(n => { art += make(n, 650); });
+  LAYOUT.b.forEach(n => { art += make(n, 1180); });
   return art;
 }
 
@@ -153,9 +157,9 @@ const WIRE_COLORS = { L1: "#7c3f0c", L2: "#0b0b0b", L3: "#9ca3af", PE: "#16a34a"
 
 /* ── 동작시험: 소켓에 계전기 장착 + 컨트롤 박스의 외부 기구 ── */
 const PLUGS = [
-  ["EOCR", "assets/relays/eocr.svg", ROW_A[0].c, 650, 176, 224], ["T1", "assets/relays/timer.svg", ROW_A[3].c, 650, 150, 188], ["T2", "assets/relays/timer.svg", ROW_A[4].c, 650, 150, 188],
-  ...["MC1", "MC2", "MC3", "MC4"].map((m, i) => [m, "assets/relays/mc.svg", ROW_B[i].c, 1180, 176, 224]),
-  ...["K1", "K2", "K3", "K4"].map((k, i) => [k, "assets/master/relay14.jpg", ROW_B[i + 4].c, 1180, 128, 176])
+  ["EOCR", "assets/relays/eocr.svg", CX.EOCR, 650, 176, 224], ["T1", "assets/relays/timer.svg", CX.T1, 650, 150, 188], ["T2", "assets/relays/timer.svg", CX.T2, 650, 150, 188],
+  ...["MC1", "MC2", "MC3", "MC4"].map(m => [m, "assets/relays/mc.svg", CX[m], 1180, 176, 224]),
+  ...["K1", "K2", "K3", "K4"].map(k => [k, "assets/master/relay14.jpg", CX[k], 1180, 128, 176])
 ];
 function drawPlugs() {
   return PLUGS.map(([name, file, cx, cy, w, h], i) => `<g class="plug" data-plug="${name}" style="--from:${i % 2 ? 420 : -420}px">
@@ -163,12 +167,18 @@ function drawPlugs() {
     <image href="${file}" x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}"${file.endsWith("relay14.jpg") ? ' clip-path="url(#cut-r14)"' : ""}/>${tag(cx, cy + h / 2 - 8, name)}</g>`).join("");
 }
 // [이름, 종류, x, y, 연결 단자대 칸, 색]
-const DEVICES = [
+const DEVICES = TASK === 1 ? [
   ["PB1", "pb", 330, -170, [T("TB4:7"), T("TB4:8")], "#16a34a"], ["PB0", "pb", 520, -170, [T("TB4:9"), T("TB4:10")], "#dc2626"],
   ["BZ", "bz", 760, -170, [T("TB4:11")], ""], ["PL0", "lamp", 940, -170, [T("TB4:12")], "#ef4444"],
   ["PL1", "lamp", 1150, -170, [T("TB4:13")], "#ef4444"], ["PL2", "lamp", 1330, -170, [T("TB4:14")], "#ef4444"], ["PL3", "lamp", 1510, -170, [T("TB4:15"), T("TB4:16")], "#ef4444"],
   ["SEN", "ss", 1080, 1960, [T("TB5:13"), T("TB5:14")], ""], ["PL4", "lamp", 1260, 1960, [T("TB5:15"), T("TB5:16")], "#ef4444"],
   ["SS1", "ss", 1480, 1960, [T("TB5:17"), T("TB5:18")], ""], ["SS2", "ss", 1660, 1960, [T("TB5:19")], ""], ["SS3", "ss", 1840, 1960, [T("TB5:20")], ""]
+] : [
+  ["SS1", "ss", 190, -170, [T("TB4:1"), T("TB4:2")], ""], ["SS2", "ss", 370, -170, [T("TB4:3")], ""], ["SS3", "ss", 550, -170, [T("TB4:4")], ""],
+  ["PL0", "lamp", 760, -170, [T("TB4:7")], "#ef4444"], ["PL1", "lamp", 940, -170, [T("TB4:8")], "#ef4444"], ["PL2", "lamp", 1120, -170, [T("TB4:9")], "#ef4444"],
+  ["PL3", "lamp", 1300, -170, [T("TB4:10")], "#ef4444"], ["BZ", "bz", 1480, -170, [T("TB4:11"), T("TB4:12")], ""],
+  ["PB1", "pb", 1060, 1960, [T("TB5:5"), T("TB5:6")], "#16a34a"], ["PB0", "pb", 1250, 1960, [T("TB5:7"), T("TB5:8")], "#dc2626"],
+  ["SEN", "ss", 1500, 1960, [T("TB5:15"), T("TB5:16")], ""], ["PL4", "lamp", 1690, 1960, [T("TB5:17"), T("TB5:18")], "#ef4444"]
 ];
 function drawDevices() {
   return DEVICES.map(([name, type, x, y, poles, color]) => {
@@ -211,7 +221,8 @@ function drawMotorSet() {
   const k = 200 / 210, fx = M.x - 140 + (280 - 260 * k) / 2 + 72 * k, fy = M.y - 100 + 96 * k;
   const blade = a => `<path d="M0 0C8 -14 18 -26 28 -22C24 -12 14 -3 0 0Z" transform="rotate(${a})" fill="#e2e8f0" stroke="#475569"/>`;
   const fan = `<g class="spin" transform="translate(${fx} ${fy}) scale(${k})"><circle r="39" fill="#1e293b"/><g class="blades">${[0, 1, 2, 3, 4, 5, 6].map(i => blade(i * 360 / 7)).join("")}<circle r="31" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="40 57"/></g><circle r="7" fill="#f8fafc" stroke="#475569"/></g>`;
-  MOTOR_VIEW = [STRIP_AT.TB5U[0] - 14, 1530, L.x + L.w / 2 + 90 - (STRIP_AT.TB5U[0] - 14), M.y + 195 - 1530];
+  const left = Math.min(STRIP_AT.TB5U[0] - 14, M.x - 200); // 상태 글자가 잘리지 않게
+  MOTOR_VIEW = [left, 1530, L.x + L.w / 2 + 90 - left, M.y + 195 - 1530];
   return `<g class="ext motor" data-dev="M">${ground}${wires}${dots}
     <image href="assets/motor.svg" x="${M.x - 140}" y="${M.y - 100}" width="280" height="200"/>${fan}${num(M.x, M.y + 138, "전동기 M", 30, "#f8fafc")}<text class="motor-state" x="${M.x}" y="${M.y + 178}" text-anchor="middle" font-size="28" font-weight="900" fill="#fde047">정지</text></g>
     <g class="ext reactor" data-dev="L"><rect class="halo" x="${L.x - L.w / 2}" y="${L.y - L.h / 2 + 20}" width="${L.w}" height="${L.h - 40}" rx="30" fill="#f97316"/>

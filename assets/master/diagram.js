@@ -10,13 +10,29 @@ const D_DOT = (x, y, node) => `<circle class="dd" data-node="${node}" cx="${x}" 
 const D_TEXT = (x, y, t, cls = "dt", anchor = "start") => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}">${t}</text>`;
 const D_TERM = (x, y) => `<circle class="dc" cx="${x}" cy="${y}" r="4"/>`;
 
-// 제어회로의 가로선·갈래 (노드별)
-const BUSES = [
-  ["P", "M480 70 H672"], ["T", "M708 70 H1840"], ["N", "M480 660 H1840"],
-  ["Q", "M580 560 H645"], ["A", "M1085 190 H1165"], ["B", "M1005 300 H1165"], ["C", "M1085 485 H1165"],
-  ["D", "M1255 300 H1415"], ["E", "M1335 430 H1415 M1415 540 H1485"]
-];
-const DOTS = [["P", 510, 70], ["P", 580, 70], ["A", 1085, 190], ["A", 1165, 190], ["B", 1085, 300], ["C", 1085, 485], ["D", 1255, 300], ["D", 1335, 300], ["E", 1415, 430], ["E", 1415, 540], ["Q", 580, 560]];
+// 제어회로의 가로선·갈래 (과제별): 가로선, 접속점, 노드의 가로선 높이, 따로 긋는 선
+const ART = {
+  1: {
+    buses: [
+      ["P", "M480 70 H672"], ["T", "M708 70 H1840"], ["N", "M480 660 H1840"],
+      ["Q", "M580 560 H645"], ["A", "M1085 190 H1165"], ["B", "M1005 300 H1165"], ["C", "M1085 485 H1165"],
+      ["D", "M1255 300 H1415"], ["E", "M1335 430 H1415 M1415 540 H1485"]
+    ],
+    dots: [["P", 510, 70], ["P", 580, 70], ["A", 1085, 190], ["A", 1165, 190], ["B", 1085, 300], ["C", 1085, 485], ["D", 1255, 300], ["D", 1335, 300], ["E", 1415, 430], ["E", 1415, 540], ["Q", 580, 560]],
+    busY: { P: 70, T: 70, N: 660, Q: 560, A: 190, B: 300, C: 485, D: 300 },
+    extra: [["Q", "M580 160 V560"], ["C", "M1085 485 V510"], ["E", "M1415 430 V540"]]
+  },
+  2: {
+    buses: [
+      ["P", "M480 70 H672"], ["T", "M708 70 H1845"], ["N", "M480 660 H1845"],
+      ["Q", "M580 560 H645"], ["A", "M1055 190 H1135"], ["B", "M1055 300 H1135"],
+      ["D", "M1225 300 H1455"], ["E", "M1375 430 H1455"]
+    ],
+    dots: [["P", 510, 70], ["P", 580, 70], ["Q", 580, 560], ["A", 1055, 190], ["A", 1135, 190], ["B", 1055, 300], ["B", 1135, 300], ["D", 1295, 300], ["D", 1375, 300], ["E", 1455, 430]],
+    busY: { P: 70, T: 70, N: 660, Q: 560, A: 190, B: 300, D: 300, E: 430 },
+    extra: []
+  }
+}[TASK];
 
 const round = dev => /^(PL|BZ)/.test(dev);
 // 노드마다 위·아래 기구 사이를 세로선으로 잇는다.
@@ -33,19 +49,19 @@ function ladderWires() {
     const [, kind] = LADDER[e.i];
     if (kind === "eb") return;
     const top = list.length && LADDER[e.i][4] === node; // 이 끝이 기구의 위쪽 단자인가
-    const bus = { P: 70, T: 70, N: 660, Q: 560, A: 190, B: 300, C: 485, D: 300 }[node];
-    if (node === "E") line(node, e.x, e.y, top ? 540 : 430);
+    const bus = ART.busY[node];
+    if (node === "E" && TASK === 1) line(node, e.x, e.y, top ? 540 : 430);
     else if (bus !== undefined) line(node, e.x, e.y, bus);
     else if (top) { // 같은 노드의 위 기구와 잇는다
       const up = list.find(o => LADDER[o.i][5] === node);
       if (up) line(node, e.x, up.y, e.y);
     }
   }));
-  return stubs.join("") + D_PATH("M580 160 V560", "Q") + D_PATH("M1085 485 V510", "C") + D_PATH("M1415 430 V540", "E");
+  return stubs.join("") + ART.extra.map(([node, path]) => D_PATH(path, node)).join("");
 }
 
 function controlArt() {
-  let s = BUSES.map(([node, d]) => D_PATH(d, node)).join("") + ladderWires() + DOTS.map(([n, x, y]) => D_DOT(x, y, n)).join("");
+  let s = ART.buses.map(([node, d]) => D_PATH(d, node)).join("") + ladderWires() + ART.dots.map(([n, x, y]) => D_DOT(x, y, n)).join("");
   LADDER.forEach(([dev, kind, p1, p2, , , x, y], i) => {
     const a = pinText(p1), b = pinText(p2);
     s += `<g class="el ${kind}" data-el="${i}">`;
@@ -59,11 +75,17 @@ function controlArt() {
       if (kind === "ea") s += `<path class="bar" d="M${x + 4} ${y - 5} l10 10 M${x + 14} ${y - 5} l-10 10"/>`;
       if (kind === "ta" || kind === "tb") s += `<path class="bar" d="M${x + (nc ? -1 : 14)} ${y - 7} l9 7 l-9 7"/>`;
       if (dev === "SEN") s += `<path class="bar" d="M${x - 11} ${y - 21} v42 M${x - 11} ${y - 21} h6 M${x - 11} ${y + 21} h6"/>`;
-      s += `</g>${D_TEXT(x + (kind === "a" || kind === "b" ? 14 : 22), y + 5, dev, "dn")}${D_TEXT(x - 7, y - 20, a, "dp", "end")}${D_TEXT(x - 7, y + 30, b, "dp", "end")}`;
+      // 누름버튼은 막대 가운데에서 오른쪽으로 짧은 선, 셀렉터는 그 끝에 꺾쇠. 막대와 함께 움직인다.
+      const ss = /^SS/.test(dev), pb = /^PB/.test(dev);
+      if (ss || pb) s += `<path class="bar" d="M${x + (nc ? -5 : 9)} ${y} h${nc ? 22 : 10}${ss ? " l-6 6" : ""}"/>`;
+      // 2단으로 묶인 셀렉터는 시험지처럼 이름을 한 번만 적는다: SS1은 왼쪽 칸의 왼쪽, SS2는 오른쪽 칸의 오른쪽.
+      const label = dev === "SS1" ? (x < 800 ? D_TEXT(x - 12, y + 5, dev, "dn", "end") : "") : dev === "SS2" && x < 800 ? "" :
+        D_TEXT(x + (ss || pb ? 24 : kind === "a" || kind === "b" ? 14 : 22), y + 5, dev, "dn");
+      s += `</g>${label}${D_TEXT(x - 7, y - 20, a, "dp", "end")}${D_TEXT(x - 7, y + 30, b, "dp", "end")}`;
     }
     s += `</g>`;
   });
-  s += `<path class="link" d="M794 140 H826 M794 240 H826"/>`;
+  s += `<path class="link" d="M769 140 H821 M758 240 H844"/>`;
   return s;
 }
 

@@ -1,16 +1,30 @@
 /* 전기기능장 1번 과제: 회로 데이터와 동작 엔진. 회로도·정답 배선·동작시험이 모두 이 데이터에서 나온다. */
-const TB_STRIPS = {
+/* 과제 번호: 주소의 ?no= → 저장해 둔 선택 → 1번 */
+const TASK = (() => {
+  if (typeof location === "undefined") return +(globalThis.MASTER_TASK || 1);
+  let saved = null;
+  try { saved = localStorage.getItem("master_task"); } catch (e) {}
+  return +(new URLSearchParams(location.search).get("no") || saved) === 2 ? 2 : 1;
+})();
+
+/* 제어회로: [기구, 종류, 위 단자, 아래 단자, 위 노드, 아래 노드, x, y] · 종류 a/b=접점, ta/tb=한시접점, coil=코일·램프
+   단자가 null이면 컨트롤 박스 안에서 점퍼로 이어진 곳이라 제어판에서는 배선하지 않는다. */
+/* ext: 컨트롤 박스 쪽 기구가 물리는 단자대 칸. ss = [공통, K1 쪽, K2 쪽, SS3] */
+const TASKS = {
+  1: {
+    strips: {
   TB4A: { name: "TB1 전원 (4P)", labels: ["L1", "L2", "L3", "PE"] },
   TB4: { name: "TB4 (20P)", labels: ["PL_A", "PL_B", "PL_C", "PL_D", "PL_E", "공통", "PB1", "PB1", "PB0", "PB0", "BZ", "PL0", "PL1", "PL2", "PL3", "공통", "PB_A", "PB_B", "PB_C", "공통"] },
   TB4S: { name: "예비 (4P)", labels: ["", "", "", ""] },
   TB5U: { name: "TB2 (4P)", labels: ["U1", "V1", "W1", "PE"] },
   TB5V: { name: "TB3 (4P)", labels: ["U2", "V2", "W2", "PE"] },
   TB5: { name: "TB5 (20P)", labels: ["SS_A", "SS_B", "SS_C", "공통", "", "", "", "", "", "", "", "", "SEN", "SEN", "PL4", "공통", "공통", "SS→K1", "SS→K2", "SS3"] }
-};
-
-/* 제어회로: [기구, 종류, 위 단자, 아래 단자, 위 노드, 아래 노드, x, y] · 종류 a/b=접점, ta/tb=한시접점, coil=코일·램프
-   단자가 null이면 컨트롤 박스 안에서 점퍼로 이어진 곳이라 제어판에서는 배선하지 않는다. */
-const LADDER = [
+},
+    ext: {
+      PB1: ["TB4:7", "TB4:8"], PB0: ["TB4:9", "TB4:10"], SEN: ["TB5:13", "TB5:14"], ss: ["TB5:17", "TB5:18", "TB5:19", "TB5:20"],
+      lamp: { PL0: ["TB4:12", "TB4:16"], BZ: ["TB4:11", "TB4:16"], PL1: ["TB4:13", "TB4:16"], PL2: ["TB4:14", "TB4:16"], PL3: ["TB4:15", "TB4:16"], PL4: ["TB5:15", "TB5:16"] }
+    },
+    ladder: [
   ["EOCR", "coil", "EOCR:6", "EOCR:12", "P", "N", 510, 600],
   ["EOCR", "eb", "EOCR:10", "EOCR:4", "P", "T", 690, 70],
   ["EOCR", "ea", "EOCR:10", "EOCR:5", "P", "Q", 580, 140],
@@ -66,10 +80,86 @@ const LADDER = [
   ["PL3", "coil", "TB4:15", "TB4:16", "l3", "N", 1775, 600],
   ["MC4", "a", "MC4:4", "MC4:10", "T", "l4", 1840, 140],
   ["PL4", "coil", "TB5:15", "TB5:16", "l4", "N", 1840, 600]
-];
+]
+  },
+  2: {
+    strips: {
+      TB4: { name: "TB4 (20P)", labels: ["공통", "SS→K1", "SS→K2", "SS3", "", "", "PL0", "PL1", "PL2", "PL3", "BZ", "공통", "", "", "", "", "", "", "", ""] },
+      TB4A: { name: "TB1 전원 (4P)", labels: ["L1", "L2", "L3", "PE"] },
+      TB4S: { name: "SS_A~C (4P)", labels: ["SS_A", "SS_B", "SS_C", "공통"] },
+      TB5U: { name: "TB2 (4P)", labels: ["U1", "V1", "W1", "PE"] },
+      TB5V: { name: "TB3 (4P)", labels: ["U2", "V2", "W2", "PE"] },
+      TB5: { name: "TB5 (20P)", labels: ["PB_A", "PB_B", "PB_C", "공통", "PB1", "PB1", "PB0", "PB0", "PL_A", "PL_B", "PL_C", "PL_D", "PL_E", "공통", "SEN", "SEN", "PL4", "공통", "", ""] }
+    },
+    ext: {
+      PB1: ["TB5:5", "TB5:6"], PB0: ["TB5:7", "TB5:8"], SEN: ["TB5:15", "TB5:16"], ss: ["TB4:1", "TB4:2", "TB4:3", "TB4:4"],
+      lamp: { PL0: ["TB4:7", "TB4:12"], BZ: ["TB4:11", "TB4:12"], PL1: ["TB4:8", "TB4:12"], PL2: ["TB4:9", "TB4:12"], PL3: ["TB4:10", "TB4:12"], PL4: ["TB5:17", "TB5:18"] }
+    },
+    ladder: [
+  ["EOCR", "coil", "EOCR:6", "EOCR:12", "P", "N", 510, 600],
+  ["EOCR", "eb", "EOCR:10", "EOCR:4", "P", "T", 690, 70],
+  ["EOCR", "ea", "EOCR:10", "EOCR:5", "P", "Q", 580, 140],
+  ["PL0", "coil", "TB4:7", "TB4:12", "Q", "N", 580, 600],
+  ["BZ", "coil", "TB4:11", "TB4:12", "Q", "N", 645, 600],
+
+  ["SS1", "a", "TB4:1", null, "T", "j1", 750, 140],
+  ["SS2", "b", null, "TB4:2", "j1", "n1", 750, 240],
+  ["K3", "b", "K3:9", "K3:1", "n1", "n1b", 750, 440],
+  ["K2", "b", "K2:9", "K2:1", "n1b", "n1c", 750, 520],
+  ["K1", "coil", "K1:14", "K1:13", "n1c", "N", 750, 600],
+
+  ["SS1", "b", "TB4:1", null, "T", "j2", 835, 140],
+  ["SS2", "a", null, "TB4:3", "j2", "n2", 835, 240],
+  ["K3", "b", "K3:10", "K3:2", "n2", "n2b", 835, 440],
+  ["K1", "b", "K1:11", "K1:3", "n2b", "n2c", 835, 520],
+  ["K2", "coil", "K2:14", "K2:13", "n2c", "N", 835, 600],
+
+  ["SS3", "a", "TB4:1", "TB4:4", "T", "n3", 925, 140],
+  ["K3", "coil", "K3:14", "K3:13", "n3", "N", 925, 600],
+
+  ["PB1", "a", "TB5:5", "TB5:6", "T", "A", 1055, 140],
+  ["K4", "a", "K4:9", "K4:5", "T", "A", 1135, 140],
+  ["K1", "a", "K1:9", "K1:5", "A", "B", 1055, 240],
+  ["K2", "a", "K2:10", "K2:6", "A", "B", 1135, 240],
+  ["PB0", "b", "TB5:7", "TB5:8", "B", "p0", 1055, 370],
+  ["K3", "b", "K3:11", "K3:3", "p0", "C", 1055, 440],
+  ["K4", "coil", "K4:14", "K4:13", "C", "N", 1055, 600],
+  ["K1", "a", "K1:10", "K1:6", "B", "t1", 1135, 370],
+  ["T1", "coil", "T1:2", "T1:7", "t1", "N", 1135, 600],
+
+  ["K4", "a", "K4:10", "K4:6", "T", "D", 1295, 140],
+  ["MC4", "b", "MC4:5", "MC4:11", "D", "m1", 1225, 500],
+  ["MC1", "coil", "MC1:6", "MC1:12", "m1", "N", 1225, 600],
+  ["K2", "b", "K2:11", "K2:3", "D", "m2", 1295, 370],
+  ["MC2", "coil", "MC2:6", "MC2:12", "m2", "N", 1295, 600],
+  ["T1", "ta", "T1:8", "T1:6", "D", "E", 1375, 370],
+  ["K2", "a", "K2:12", "K2:8", "D", "E", 1455, 370],
+  ["MC3", "coil", "MC3:6", "MC3:12", "E", "N", 1455, 600],
+
+  ["K3", "a", "K3:12", "K3:8", "T", "s1", 1530, 140],
+  ["T2", "coil", "T2:2", "T2:7", "s1", "N", 1530, 600],
+
+  ["T2", "ta", "T2:8", "T2:6", "T", "u1", 1600, 140],
+  ["SEN", "b", "TB5:15", "TB5:16", "u1", "u2", 1600, 240],
+  ["MC1", "b", "MC1:5", "MC1:11", "u2", "m4", 1600, 530],
+  ["MC4", "coil", "MC4:6", "MC4:12", "m4", "N", 1600, 600],
+
+  ["MC1", "a", "MC1:4", "MC1:10", "T", "l1", 1665, 140],
+  ["PL1", "coil", "TB4:8", "TB4:12", "l1", "N", 1665, 600],
+  ["MC2", "a", "MC2:4", "MC2:10", "T", "l2", 1725, 140],
+  ["PL2", "coil", "TB4:9", "TB4:12", "l2", "N", 1725, 600],
+  ["MC3", "a", "MC3:4", "MC3:10", "T", "l3", 1785, 140],
+  ["PL3", "coil", "TB4:10", "TB4:12", "l3", "N", 1785, 600],
+  ["MC4", "a", "MC4:4", "MC4:10", "T", "l4", 1845, 140],
+  ["PL4", "coil", "TB5:17", "TB5:18", "l4", "N", 1845, 600]
+]
+  }
+};
+const { strips: TB_STRIPS, ext: EXT, ladder: LADDER } = TASKS[TASK];
 
 /* 사용자가 고친 핀 번호. el: 제어회로 기구별 계전기 핀, tb: 단자대 번호 맞바꿈(외부 기구와 단자대 이름표도 함께 옮겨 간다). */
-const PIN_STORE = "master_pins_v1";
+const STORE_KEY = TASK === 1 ? "master" : `master${TASK}`;
+const PIN_STORE = `${STORE_KEY}_pins_v1`;
 const PIN_EDIT = (() => {
   try { return JSON.parse(localStorage.getItem(PIN_STORE)) || {}; } catch (e) { return {}; }
 })();
@@ -159,12 +249,13 @@ class Machine {
       join(`${t}:8`, on[t] && this.elapsed[t] >= this.set[t] ? `${t}:6` : `${t}:5`);
     });
     // 외부 기구(컨트롤 박스)
-    if (i.PB1) join(T("TB4:7"), T("TB4:8"));
-    if (!i.PB0) join(T("TB4:9"), T("TB4:10"));
-    if (i.SS1 && !i.SS2) join(T("TB5:17"), T("TB5:18"));
-    if (!i.SS1 && i.SS2) join(T("TB5:17"), T("TB5:19"));
-    if (i.SS3) join(T("TB5:17"), T("TB5:20"));
-    if (!i.SEN) join(T("TB5:13"), T("TB5:14"));
+    const wire = ([a, b]) => join(T(a), T(b)), [com, k1, k2, ss3] = EXT.ss;
+    if (i.PB1) wire(EXT.PB1);
+    if (!i.PB0) wire(EXT.PB0);
+    if (i.SS1 && !i.SS2) wire([com, k1]);
+    if (!i.SS1 && i.SS2) wire([com, k2]);
+    if (i.SS3) wire([com, ss3]);
+    if (!i.SEN) wire(EXT.SEN);
     return uf;
   }
   // 두 단자에 L1과 L3가 걸리면 전압이 걸린 것
@@ -187,11 +278,9 @@ class Machine {
     this.uf = this.network();
     const u = this.uf, live = (p, src) => this.in.power && !this.short && u.same(p, src);
     const motor = set => ["1", "2", "3"].every(n => live(`${set}:${n}`, `TB4A:${n}`));
+    const lamps = Object.fromEntries(Object.entries(EXT.lamp).map(([n, [a, b]]) => [n, this.across(T(a), T(b))]));
     this.out = {
-      EOCR: this.across("EOCR:6", "EOCR:12"),
-      PL0: this.across(T("TB4:12"), T("TB4:16")), BZ: this.across(T("TB4:11"), T("TB4:16")),
-      PL1: this.across(T("TB4:13"), T("TB4:16")), PL2: this.across(T("TB4:14"), T("TB4:16")), PL3: this.across(T("TB4:15"), T("TB4:16")),
-      PL4: this.across(T("TB5:15"), T("TB5:16")),
+      EOCR: this.across("EOCR:6", "EOCR:12"), ...lamps,
       PLC: this.across("PLC:L", "PLC:N"),
       run: motor("TB5U"), reactor: motor("TB5V"),
       brake: !!this.on.MC4 && u.same("TB5V:1", "TB5V:2") && u.same("TB5V:2", "TB5V:3")
@@ -221,4 +310,4 @@ const answerWires = () => NETS.flatMap(net => {
   return ids.slice(1).map((id, i) => [ids[i], id]);
 });
 
-if (typeof module !== "undefined") module.exports = { LADDER, MAIN_NETS, NETS, NET_OF, Machine, answerWires, key, TB_STRIPS };
+if (typeof module !== "undefined") module.exports = { LADDER, MAIN_NETS, NETS, NET_OF, Machine, answerWires, key, TB_STRIPS, TASK, EXT };

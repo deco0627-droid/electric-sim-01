@@ -1,7 +1,7 @@
 /* 화면 동작: 배선·채점·동작시험·시뮬레이션 */
 const $ = q => document.querySelector(q);
 const $$ = q => [...document.querySelectorAll(q)];
-const STORE = "master_wires_v1";
+const STORE = `${STORE_KEY}_wires_v1`;
 let wires = [];          // [단자, 단자, 색]
 let selected = null, erasing = false, color = "AUTO", zoom = 0;
 const ptState = { active: false, bz: false };   // assets/buzzer.js가 읽는다
@@ -110,8 +110,8 @@ function paintLinks(p) {
   });
   // SS1–SS2 사이는 컨트롤 박스 안 점퍼라 제어판 단자가 없다. 양쪽 단자가 결선되면 함께 칠한다.
   const wired = (id, node) => p.uf.same(key(id), key(NETS.find(n => n.node === node).pins.find(q => q !== id)));
-  [[T("TB5:18"), "n1", 750], [T("TB5:19"), "n2", 835]].forEach(([out, node, x]) => {
-    if (wired(T("TB5:17"), "T") && wired(out, node)) links.push(`<polyline class="hl ctrl" points="${x},160 ${x},220"/>`);
+  [[T(EXT.ss[1]), "n1", 750], [T(EXT.ss[2]), "n2", 835]].forEach(([out, node, x]) => {
+    if (wired(T(EXT.ss[0]), "T") && wired(out, node)) links.push(`<polyline class="hl ctrl" points="${x},160 ${x},220"/>`);
   });
   const wrong = p.wrong.map(([a, b]) => {
     const u = at(a)[0], v = at(b)[0];
@@ -172,7 +172,14 @@ $("#grade").onclick = () => {
   const p = progress(), list = a => a.length ? `<ul>${a.map(x => `<li>${x.replace(/(TB\w+:\d+)[ab]/g, "$1")}</li>`).join("")}</ul>` : "";
   modal(`<h2>채점 결과</h2><p>연결 ${p.done} / ${p.total}</p><p>❌ 덜 이어진 곳 ${p.missing.length}군데</p>${list(p.missing)}<p>⚠ 도면과 다른 전선 ${p.wrong.length}개</p>${list(p.wrong.map(([a, b]) => `${a} ↔ ${b}`))}`, { "닫기": null });
 };
+let testZoom = +localStorage.getItem("master_test_zoom") || 0;
+const fitTest = () => board.style.setProperty("--fit", 1 + testZoom * .12);
 const setZoom = z => {
+  if (ptState.active) { // 시험 중에는 한 화면 크기를 기준으로 줄이거나 키운다
+    testZoom = z === 0 ? 0 : Math.max(-4, Math.min(5, testZoom + z - zoom));
+    localStorage.setItem("master_test_zoom", testZoom);
+    return fitTest();
+  }
   zoom = Math.max(0, Math.min(4, z));
   board.classList.toggle("zoomed", zoom > 0);
   board.style.width = zoom ? `${100 + zoom * 60}%` : "";
@@ -251,6 +258,37 @@ function paintMotor(root, m, active) {
   $$(`${root} .motor-state`).forEach(t => { t.textContent = active ? m.motorText() : "정지"; });
 }
 let zoomClosed = false;
+let zoomPos = null; // 끌어서 옮긴 자리
+try { zoomPos = JSON.parse(localStorage.getItem("master_zoom_pos")); } catch (e) {}
+function placeZoom() {
+  const box = $("#motorzoom");
+  if (!zoomPos || box.hidden) return;
+  // 화면 밖으로 나가지 않게: 머리줄은 항상 잡을 수 있어야 한다
+  const x = Math.max(0, Math.min(zoomPos[0], innerWidth - box.offsetWidth)), y = Math.max(0, Math.min(zoomPos[1], innerHeight - box.offsetHeight));
+  Object.assign(box.style, { left: x + "px", top: y + "px", right: "auto", bottom: "auto" });
+}
+(function dragZoom() {
+  const box = $("#motorzoom"), head = box; // 창 어디를 잡아도 옮길 수 있다
+  let grab = null;
+  head.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
+    e.preventDefault();
+    const r = box.getBoundingClientRect();
+    grab = [e.clientX - r.left, e.clientY - r.top];
+    head.setPointerCapture(e.pointerId);
+  });
+  head.addEventListener("pointermove", e => {
+    if (!grab) return;
+    zoomPos = [e.clientX - grab[0], e.clientY - grab[1]];
+    box.classList.remove("left");
+    box.style.width = "";
+    placeZoom();
+  });
+  ["pointerup", "pointercancel"].forEach(t => head.addEventListener(t, () => {
+    if (grab && zoomPos) localStorage.setItem("master_zoom_pos", JSON.stringify(zoomPos));
+    grab = null;
+  }));
+})();
 function updateMotorZoom() {
   const box = $("#motorzoom");
   const m = !$("#tab-sim").hidden ? simMachine : !$("#tab-panel").hidden && ptState.active ? panelMachine : null;
@@ -258,6 +296,19 @@ function updateMotorZoom() {
   if (!on) zoomClosed = false;
   box.hidden = !on || zoomClosed;
   if (box.hidden) return;
+  // 시뮬레이션은 램프가 오른쪽에 있으므로 창을 왼쪽에 둔다. 끌어서 옮기면 그 자리를 따른다.
+  box.classList.toggle("left", m === simMachine && !zoomPos);
+  // 왼쪽에 둘 때는 첫 램프(PL0)를 가리지 않는 너비까지만
+  const lamp = box.classList.contains("left") && $$("#simseq [data-el]").find(g => LADDER[+g.dataset.el][0] === "PL0");
+  box.style.width = lamp && innerWidth > 900 ? `${Math.max(300, Math.min(470, lamp.getBoundingClientRect().left - 18))}px` : "";
+  if (!zoomPos) box.style.right = "";
+  // 동작시험: 제어판과 안내 사이 빈자리에 맞춘다. 자리가 좁으면 안내 칸 위에 띄워 기구를 가리지 않는다.
+  if (!zoomPos && m === panelMachine && innerWidth > 900 && innerWidth > innerHeight) {
+    const guide = $("#tab-panel aside").getBoundingClientRect(), free = guide.left - board.getBoundingClientRect().right - 16;
+    box.style.width = `${Math.round(Math.min(470, free >= 260 ? free : guide.width))}px`;
+    if (free >= 260) box.style.right = `${Math.round(document.documentElement.clientWidth - guide.left + 8)}px`;
+  }
+  placeZoom();
   paintMotor("#motorzoom", m, true);
   box.querySelector("span").textContent = m.motorText();
 }
@@ -282,7 +333,12 @@ $("#test").onclick = e => {
   Object.keys(panelMachine.in).forEach(k => panelMachine.in[k] = false);
   panelMachine.reset();
   panelGuide.restart();
-  board.setAttribute("viewBox", ptState.active ? "0 -320 2000 2780" : "30 0 1940 1800");
+  board.setAttribute("viewBox", ptState.active ? "0 -300 2000 2400" : "30 0 1940 1800");
+  // 배선할 때의 확대는 풀고, 시험에서 고른 크기를 쓴다
+  zoom = 0;
+  board.classList.remove("zoomed");
+  board.style.width = "";
+  fitTest();
   refreshPanel();
   if (!ptState.active) say("");
 };
@@ -404,12 +460,19 @@ setInterval(() => {
 })();
 $("#tab-ops").innerHTML = `<div class="doc"><h2>동작사항 요약</h2>
   <p><b>처음 상태</b> — EOCR 정상, SEN OFF, SS1~SS3 OFF</p>
-  <h3>리액터(저전압) 기동 — SS1</h3>
+${TASK === 1 ? `  <h3>리액터(저전압) 기동 — SS1</h3>
   <p>SS1 ON → K1 여자. PB1을 누르면 MC1·MC2·K4·T1이 동작하고 PL1·PL2가 켜집니다(리액터 기동).<br>T1 시간이 지나면 MC3·T2가 동작하고 PL3이 켜집니다(전전압).<br>T2 시간이 지나면 MC2와 PL2가 꺼져 리액터가 분리됩니다.</p>
   <h3>전전압 기동 — SS2</h3>
   <p>SS2 ON → K2 여자. PB1을 누르면 MC1·MC3·K4·T2가 동작하고 PL1·PL3이 켜집니다.</p>
   <h3>정지 · 감속 · 과부하</h3>
   <p><b>PB0</b> — 전동기 정지.<br><b>SS3</b> — 운전 중에 켜면 K3이 동작해 운전이 풀리고 MC4·PL4가 동작합니다(감속).<br><b>SEN</b> — 감속 중 리액터 과열을 감지하면 MC4·PL4가 멈추고, 해제하면 다시 감속합니다.<br><b>EOCR 트립</b> — 모두 정지하고 BZ와 PL0이 동작합니다. 복귀하면 다시 운전할 수 있습니다.</p>
+` : `  <h3>리액터(저전압) 기동 — SS1</h3>
+  <p>SS1 ON → K1 여자. PB1을 누르면 MC1·MC2·K4·T1이 동작하고 PL1·PL2가 켜집니다(리액터 기동).<br>T1 시간이 지나면 MC3이 동작하고 PL3이 켜집니다(전전압).</p>
+  <h3>전전압 기동 — SS2</h3>
+  <p>SS2 ON → K2 여자. PB1을 누르면 MC1·MC3·K4가 동작하고 PL1·PL3이 켜집니다.</p>
+  <h3>정지 · 감속 · 과부하</h3>
+  <p><b>PB0</b> — 전동기 정지.<br><b>SS3</b> — 운전 중에 켜면 K3이 동작해 운전이 풀리고 T2가 동작합니다. T2 시간이 지나면 MC4·PL4가 동작합니다(감속).<br><b>SEN</b> — 감속 중 리액터 과열을 감지하면 MC4·PL4가 멈추고, 해제하면 다시 감속합니다.<br><b>EOCR 트립</b> — 모두 정지하고 BZ와 PL0이 동작합니다. 복귀하면 다시 운전할 수 있습니다.</p>
+`}
   <p>PB_A~C, PL_A~E, SS_A~C는 PLC에 연결하는 기구라 이 시퀀스 동작에는 들어가지 않습니다.</p></div>`;
 
 /* ── 시퀀스 핀 번호 수정: 기호를 누르고 번호를 고르면 정답배선·채점·시뮬레이션까지 함께 바뀐다 ── */
@@ -486,6 +549,13 @@ $("#tab-ops").innerHTML = `<div class="doc"><h2>동작사항 요약</h2>
     check();
   });
 })();
+
+/* ── 과제 고르기 ── */
+$("#tasksel").value = TASK;
+$("#tasksel").onchange = e => {
+  localStorage.setItem("master_task", e.target.value);
+  location.href = location.pathname; // 주소의 ?no=는 지우고 다시 연다
+};
 
 /* ── 탭·시작 ── */
 $$("nav [data-tab]").forEach(b => b.onclick = () => {

@@ -2,7 +2,7 @@
 const GUIDE_ON = { SS1: "K1", RUN_R: "K1 K4 MC1 MC3 T1 T2", RUN_F: "K2 K4 MC1 MC3 T2", SLOW: "K3 MC4" };
 
 /* act: PB1/PB0=눌렀다 떼기, [입력, 값]=스위치 전환, wait=타이머 기다리기 · on: 여자되어야 할 계전기 · lamp: 켜져야 할 램프 */
-const GUIDE_STEPS = [
+const STEPS_1 = [
   { part: "가) 동작 조건", act: "init", on: "", lamp: "", text: "전원 공급 후 조건: EOCR ON(정상), SEN OFF, SS1~SS3 OFF" },
 
   { part: "나) 리액터(저전압) 기동", act: ["SS1", true], on: "K1", lamp: "", text: "SS1을 켜서 리액터 기동 모드를 선택하면 K1이 동작한다." },
@@ -30,6 +30,39 @@ const GUIDE_STEPS = [
   { act: ["trip", true], on: "", lamp: "PL0 BZ", text: "운전 중 과부하로 EOCR이 동작하면 모두 정지하고 BZ·PL0이 동작한다." },
   { act: ["trip", false], on: "K2", lamp: "", text: "EOCR을 RESET하면 BZ·PL0이 꺼지고 다시 운전할 수 있는 상태가 된다." }
 ];
+
+/* 2번: T1 뒤에도 MC2가 그대로이고, 감속은 T2 설정시간 뒤에 시작한다 */
+const R2 = "K1 K4 MC1 MC2 MC3 T1", F2_ON = "K2 K4 MC1 MC3", WAIT2 = "K3 T2", SLOW2 = "K3 MC4 T2";
+const STEPS_2 = [
+  { part: "가) 동작 조건", act: "init", on: "", lamp: "", text: "전원 공급 후 조건: EOCR ON(정상), SEN OFF, SS1~SS3 OFF" },
+
+  { part: "나) 리액터(저전압) 기동", act: ["SS1", true], on: "K1", lamp: "", text: "SS1을 켜서 리액터 기동 모드를 선택하면 K1이 동작한다." },
+  { act: "PB1", on: "K1 K4 MC1 MC2 T1", lamp: "PL1 PL2", text: "PB1을 누르면 전동기는 리액터에 의해 저전압으로 기동한다." },
+  { act: "wait", timer: "T1", on: R2, lamp: "PL1 PL2 PL3", text: "T1 설정시간 후 MC3이 동작하고 PL3이 켜진다(전전압 기동 완료)." },
+
+  { part: "라) 정지 · 감속 (리액터 기동)", act: "PB0", on: "K1", lamp: "", text: "운전 중 PB0를 누르면 전동기는 정지한다." },
+  { act: "PB1", on: R2, lamp: "PL1 PL2 PL3", text: "PB1을 다시 눌러 기동이 완료될 때까지(T1) 기다린다." },
+  { act: ["SS3", true], on: WAIT2, lamp: "", text: "SS3을 켜면 K3이 동작해 운전이 풀리고 T2가 시간을 잰다." },
+  { act: "wait", timer: "T2", on: SLOW2, lamp: "PL4", text: "T2 설정시간 후 MC4·PL4가 동작해 감속 운전한다." },
+  { act: ["SEN", true], on: WAIT2, lamp: "", text: "감속 중 리액터 과열을 감지(SEN ON)하면 MC4·PL4가 꺼져 일시 정지한다." },
+  { act: ["SEN", false], on: SLOW2, lamp: "PL4", text: "과열 감지가 해제(SEN OFF)되면 다시 감속 운전한다." },
+  { act: ["SS3", false], on: "K1", lamp: "", text: "SS3을 끈다. 감속이 끝나고 K1만 남는다." },
+  { act: ["SS1", false], on: "", lamp: "", text: "SS1을 끈다. 모두 소자된다." },
+
+  { part: "다) 전전압 기동", act: ["SS2", true], on: "K2", lamp: "", text: "SS2를 켜서 전전압 기동 모드를 선택하면 K2가 동작한다." },
+  { act: "PB1", on: F2_ON, lamp: "PL1 PL3", text: "PB1을 누르면 전동기는 전전압으로 기동한다." },
+
+  { part: "라) 정지 · 감속 (전전압 기동)", act: "PB0", on: "K2", lamp: "", text: "운전 중 PB0를 누르면 전동기는 정지한다." },
+  { act: "PB1", on: F2_ON, lamp: "PL1 PL3", text: "PB1을 눌러 다시 운전한다." },
+  { act: ["SS3", true], on: WAIT2, lamp: "", text: "SS3을 켜면 K3이 동작해 운전이 풀리고 T2가 시간을 잰다." },
+  { act: "wait", timer: "T2", on: SLOW2, lamp: "PL4", text: "T2 설정시간 후 감속 운전한다(MC4·PL4)." },
+  { act: ["SS3", false], on: "K2", lamp: "", text: "SS3을 끈다. K2만 남는다." },
+
+  { part: "라) EOCR 동작", act: "PB1", on: F2_ON, lamp: "PL1 PL3", text: "PB1을 눌러 전동기를 운전한다." },
+  { act: ["trip", true], on: "", lamp: "PL0 BZ", text: "운전 중 과부하로 EOCR이 동작하면 모두 정지하고 BZ·PL0이 동작한다." },
+  { act: ["trip", false], on: "K2", lamp: "", text: "EOCR을 RESET하면 BZ·PL0이 꺼지고 다시 운전할 수 있는 상태가 된다." }
+];
+const GUIDE_STEPS = (typeof TASK !== "undefined" ? TASK : +(globalThis.MASTER_TASK || 1)) === 2 ? STEPS_2 : STEPS_1;
 
 const GUIDE_LAMPS = ["PL0", "PL1", "PL2", "PL3", "PL4", "BZ"];
 const guideName = act => act[0] === "trip" ? (act[1] ? "EOCR 트립" : "EOCR 복귀") : `${act[0]} ${act[1] ? "ON" : "OFF"}`;
