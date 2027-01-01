@@ -5,7 +5,7 @@ let bad = 0; const check = (name, ok) => { if (!ok) bad++; console.log((ok ? "�
 // 화면 없이 돌리기 위한 가짜 요소
 const el = () => ({ hidden: false, value: "", textContent: "", innerHTML: "", dataset: {}, classList: { toggle() {} }, focus() {}, select() {}, setAttribute() {}, removeAttribute() {}, querySelector: () => el(), addEventListener(t, f) { this["on" + t] = f; } });
 const parts = {}, part = s => parts[s] = parts[s] || Object.assign(el(), s === ".edAsk" ? { input: el(), span: el(), querySelector(q) { return q === "input" ? this.input : this.span; } } : {});
-const acts = ["cut", "copy", "paste", "a", "b", "up", "down", "hline", "vline", "coil", "set", "rst", "func", "note", "insRow", "delRow", "del", "undo"].map(a => Object.assign(el(), { dataset: { act: a } }));
+const acts = ["cut", "copy", "paste", "a", "b", "up", "down", "hline", "vline", "coil", "set", "rst", "func", "note", "insCell", "delCell", "insRow", "delRow", "del", "undo"].map(a => Object.assign(el(), { dataset: { act: a } }));
 const bar = { hidden: false, querySelector: part, querySelectorAll: () => acts };
 const host = Object.assign(el(), { scrollTop: 0, scrollLeft: 0, querySelector: () => null });
 globalThis.liveLadder = () => ({});
@@ -56,6 +56,34 @@ press("ArrowLeft", { ctrlKey: true }); press("ArrowLeft", { ctrlKey: true }); ch
 press("Home"); for (let i = 0; i < 20; i++) press("ArrowUp"); press("ArrowDown"); press("ArrowDown"); press("F3"); enter("MC"); press("F9"); enter("GL"); press("F4"); enter("MC"); press("F9"); enter("RL");
 check("선을 그어 만든 회로가 과제 2 통과", grade() && !ed.check().length);
 press("F3"); enter("P20"); press("F9"); enter("M7"); check("연결 안 된 주소 알림", ed.check().some(s => s.includes("P00020")));
+
+// 칸 삽입·삭제 (Ctrl+I, Ctrl+T)
+{ const I = () => press("i", { ctrlKey: true }), T = () => press("t", { ctrlKey: true });
+  const home = () => { press("Home"); for (let i = 0; i < 20; i++) press("ArrowUp"); };
+  const snap = () => { const q = ed.program(); return JSON.stringify([q.contacts.map(c => [c.row, c.col, c.dev]).sort(), q.links.map(v => v.row + ":" + v.at).sort(), q.outputs.map(o => [o.row, o.text]), q.cols]); };
+  const where = () => ed.program().contacts.map(c => c.row + ":" + c.col + " " + c.dev.slice(-2)).sort().join("|");
+
+  ed.open("c1", false); press("F3"); enter("M1"); press("F3"); enter("M2"); press("F9"); enter("M9");
+  home(); press("ArrowRight"); let before = snap(); I();
+  check("Ctrl+I: 두 접점 사이에 빈 칸", where() === "0:0 01|0:2 02");
+  T(); check("Ctrl+T: 다시 붙음", snap() === before);
+  I(); press("F3"); enter("M3"); check("빈 칸에 접점 넣기", where() === "0:0 01|0:1 03|0:2 02" && !ed.check().length);
+  home(); press("ArrowRight"); press("ArrowRight"); press("Delete"); press("ArrowRight"); press("F3"); enter("M4");
+  home(); for (let i = 0; i < 3; i++) press("ArrowRight"); T(); check("접점 위에서 Ctrl+T: 왼쪽 빈 칸으로 당김", where() === "0:0 01|0:1 03|0:2 04");
+
+  // 자기유지(OR) 회로: 세로선으로 이어진 줄도 함께 움직인다
+  ed.open("c2", false); press("F3"); enter("M1"); press("F4"); enter("M2"); press("F9"); enter("M9"); press("F3"); enter("M3");
+  press("ArrowUp"); press("F6"); home(); before = snap(); I();
+  let q = ed.program(); check("OR 앞에 끼우면 세로선과 아랫줄도 밀림", q.links[0].at === 2 && where() === "0:1 01|0:2 02|1:1 03" && q.wires.some(w => w.row === 1 && w.from === 0));
+  T(); check("OR 회로 되돌아옴", snap() === before);
+  home(); press("ArrowRight"); I(); q = ed.program(); check("세로선 바로 뒤에 끼우면 가지는 그대로", q.links[0].at === 1 && where() === "0:0 01|0:2 02|1:0 03");
+  T(); check("다시 당김", snap() === before);
+
+  // 칸이 꽉 차면 늘어나고, 당기면 다시 줄어든다
+  ed.open("c3", false); for (let i = 1; i <= 8; i++) { press("F3"); enter("M" + i); } press("F9"); enter("M99");
+  home(); before = snap(); I(); check("꽉 차면 칸이 늘어남", ed.program().cols === 9 && ed.program().contacts.length === 8);
+  T(); check("당기면 원래 칸 수", snap() === before);
+}
 
 // 블록 선택, 잘라내기·복사·붙여넣기
 ed.open("y3", false);

@@ -259,6 +259,43 @@
       mark();
     }
 
+    // 칸 삽입·삭제: 커서 줄(과 세로선으로 이어진 줄)의 접점을 한 칸 밀거나 당긴다
+    const linkAt = k => k.split(":").map(Number);
+    function joined(r) {
+      const set = new Set([r]);
+      for (let n = 0; n !== set.size;) { n = set.size; for (const [a] of st.links.map(linkAt)) if (set.has(a) || set.has(a + 1)) { set.add(a); set.add(a + 1); } }
+      return [...set].filter(i => st.rows[i]?.cells);
+    }
+    function insCell() {
+      here();
+      const c = cur.c, rows = joined(cur.r), old = st.cols;
+      if (c >= old) throw "맨 오른쪽 칸은 출력 자리라서 밀 수 없습니다.";
+      if (rows.some(i => st.rows[i].cells[old - 1] && st.rows[i].cells[old - 1].t !== "-")) {
+        if (old >= 31) throw "더 이상 오른쪽으로 밀 수 없습니다.";
+        st.cols++; for (const r of st.rows) r.cells?.push(null);
+      }
+      // 다른 줄은 선이 지나가던 자리면 가로선으로 이어 준다
+      const fill = rows.map(i => i !== cur.r && st.rows[i].cells.slice(c).some(Boolean) && (!c || !!st.rows[i].cells[c - 1] || st.links.includes(i + ":" + c) || st.links.includes((i - 1) + ":" + c)));
+      st.links = st.links.map(k => { const [r, at] = linkAt(k); return rows.includes(r) ? r + ":" + (at > c ? at + 1 : at) : r + ":" + (at === old ? st.cols : at); });
+      rows.forEach((i, n) => { const cells = st.rows[i].cells; cells.splice(c, 0, fill[n] ? { t: "-" } : null); cells.length = st.cols; });
+    }
+    function delCell() {
+      const cells = here().cells, c = cur.c;
+      if (c >= st.cols) throw "맨 오른쪽 칸은 출력 자리라서 당길 수 없습니다.";
+      const k = cells[c] && c && !cells[c - 1] ? c - 1 : c;     // 왼쪽이 빈 칸이면 그 빈 칸을 없애고 당긴다
+      const rows = joined(cur.r), moves = st.links.map(linkAt).some(([r, at]) => rows.includes(r) && at > k);
+      const others = moves ? rows.filter(i => i !== cur.r) : [];
+      if (others.some(i => st.rows[i].cells[k] && st.rows[i].cells[k].t !== "-")) throw "세로선으로 이어진 다른 줄에 접점이 있어 당길 수 없습니다.";
+      for (const i of [cur.r, ...others]) { st.rows[i].cells.splice(k, 1); st.rows[i].cells.push(null); }
+      st.links = [...new Set(st.links.map(v => { const [r, at] = linkAt(v); return r + ":" + (rows.includes(r) && at > k ? at - 1 : at); }))].filter(v => linkAt(v)[1]);
+      cur.c = k;
+      while (st.cols > MIN_COLS && st.rows.every(r => !r.cells?.[st.cols - 1])) {     // 늘렸던 칸은 비면 다시 줄인다
+        st.links = [...new Set(st.links.map(v => { const [r, at] = linkAt(v); return r + ":" + Math.min(at, st.cols - 1); }))];
+        st.cols--; for (const r of st.rows) if (r.cells) r.cells.length = st.cols;
+        cur.c = Math.min(cur.c, st.cols);
+      }
+    }
+
     /* ── 고치기 ── */
     function change(fn) {
       if (fn === shiftDown) anchor = null;
@@ -286,9 +323,18 @@
         else if (r.cells[cur.c]) r.cells[cur.c] = null;
         else st.links = st.links.filter(k => k !== cur.r + ":" + cur.c);
       }),
+      insCell: () => { anchor = null; change(insCell); mark(); },
+      delCell: () => { anchor = null; change(delCell); mark(); },
       insRow: () => change(shiftDown),
       delRow: () => change(() => { st.rows.splice(cur.r, 1); st.links = st.links.flatMap(k => { const [r, at] = k.split(":").map(Number); return r === cur.r || r === cur.r - 1 ? [] : [(r > cur.r ? r - 1 : r) + ":" + at]; }); }),
       undo: back,
+      // Ctrl+T(칸 삭제)는 일반 창에서는 브라우저의 새 탭이다. 전체 화면에서 키를 잠가야 편집기로 들어온다 (크롬·엣지)
+      full: async () => {
+        if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+        try { await document.documentElement.requestFullscreen(); await navigator.keyboard.lock(["KeyT"]); say("전체 화면입니다. Ctrl+T로 접점을 당길 수 있습니다. Esc로 나갑니다."); }
+        catch { say("이 브라우저에서는 Ctrl+T를 쓸 수 없습니다. 칸 삭제 단추를 누르세요.", true); }
+        host.focus({ preventScroll: true });
+      },
       clear: () => { if (confirm("이 과제에 작성한 레더를 모두 지울까요?")) change(() => { st.rows = []; st.links = []; st.cols = MIN_COLS; cur = { r: 0, c: 0 }; }); },
       save: () => {
         const a = document.createElement("a");
@@ -353,7 +399,7 @@
       const ctrl = e.ctrlKey || e.metaKey, k = e.key;
       const F = e.shiftKey ? { F1: "up", F2: "down", F3: "set", F4: "rst" } : { F3: "a", F4: "b", F5: "hline", F6: "vline", F9: "coil", F10: "func" };
       const letter = e.code?.startsWith("Key") ? e.code[3].toLowerCase() : k.toLowerCase();      // 한글 입력 상태에서도 단축키가 되게
-      const act = ctrl ? { z: "undo", l: "insRow", d: "delRow", c: "copy", x: "cut", v: "paste" }[letter] : F[k] || (k === "Delete" ? "del" : null);
+      const act = ctrl ? { z: "undo", i: "insCell", t: "delCell", l: "insRow", d: "delRow", c: "copy", x: "cut", v: "paste" }[letter] : F[k] || (k === "Delete" ? "del" : null);
       const arrowKey = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[k];
       if (act) ACT[act](); else if (arrowKey && ctrl) draw(...arrowKey); else if (arrowKey) move(...arrowKey, e.shiftKey); else if (k === "Enter") edit(); else if (k === "Home") move(0, -cur.c, e.shiftKey); else if (k === "End") move(0, st.cols - cur.c, e.shiftKey); else if (k === "Escape") { anchor = null; mark(); } else return;
       e.preventDefault(); e.stopPropagation();
