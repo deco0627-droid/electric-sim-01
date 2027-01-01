@@ -56,6 +56,12 @@ aside { flex: 1 1 45%; min-width: 0; max-height: calc(100vh - 170px); overflow: 
 aside .sheet svg { min-width: 1250px; } aside .guide svg { min-width: 0; } aside .sheet.fit svg { min-width: 0; }
 .testing #boardwrap, .testing #board { max-height: calc(100vh - 220px); } aside .sheet { overflow: auto; }
 @media (orientation: portrait), (max-width: 900px) { .work { flex-direction: column; } #boardwrap, aside { flex: none; width: 100%; max-height: none; } #board { max-height: none; } }
+/* 가로 화면: 제어판 칸을 그림 너비에 맞추고 남는 폭은 모두 도면에 준다(전기기능장과 같은 배치) */
+@media (orientation: landscape) and (min-width: 901px) {
+  .work { gap: 8px; } aside { flex: 1 1 0; }
+  #boardwrap { flex: 0 0 min(62%, calc((100vh - 170px) * 1940 / 1800)); }
+  .testing #boardwrap { flex: 0 0 min(62%, calc((100vh - 220px) * 1940 / 2660)); }
+}
 svg text.pn { fill: #1d4ed8; font-size: 15px; } .w.done { stroke: #2563eb; stroke-width: 4; }
 #report { max-width: 900px; margin: 0 auto 10px; padding: 10px 18px; background: #020617; border: 2px solid #475569; border-radius: 10px; max-height: 50vh; overflow: auto; line-height: 1.6; }
 #report h3.ok { color: #4ade80; } #report h3.bad { color: #fca5a5; }
