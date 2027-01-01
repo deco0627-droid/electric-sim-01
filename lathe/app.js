@@ -12,18 +12,8 @@
   const taskList = () => { $("task").innerHTML = [...TASKS, ...(mine ? [mine] : [])].map(v => opt(v.id, `[${v.level}] ${v.name}`)).join(""); $("task").value = t.id; };
 
   /* ── 선생님 말과 소리 ── */
-  // 굵은 남자 목소리. 한국어 남자 목소리(Edge의 인준·현수 등)를 먼저 찾고, 없으면 있는 목소리를 가장 낮게 읽는다
-  const MALE = /injoon|hyunsu|bongjin|gookmin|minsu|인준|현수|봉진|국민|민수|남성|남자|\bmale\b/i;
-  function pickVoice() { const ko = window.speechSynthesis.getVoices().filter(v => /^ko/i.test(v.lang)), man = ko.filter(v => MALE.test(v.name)); return { voice: man.find(v => /injoon|인준/i.test(v.name)) || man[0] || ko.find(v => v.localService) || ko[0], man: man.length > 0 }; }
-  let waiting = null; window.speechSynthesis?.addEventListener?.("voiceschanged", () => { if (waiting) { const w = waiting; waiting = null; speak(w); } });
-  function speak(text) {
-    if (!$("voice").checked || !window.speechSynthesis) return;
-    if (!speechSynthesis.getVoices().length) { waiting = text; return; }          // 목소리 목록은 조금 늦게 온다
-    speechSynthesis.cancel(); const { voice, man } = pickVoice(), u = new SpeechSynthesisUtterance(text);
-    u.lang = "ko-KR"; if (voice) u.voice = voice; u.pitch = man ? 0.6 : 0.1; u.rate = man ? 0.95 : 0.92; speechSynthesis.speak(u);
-    $("voice").parentNode.title = man ? "목소리: " + voice.name : "이 브라우저에는 한국어 남자 목소리가 없어 낮은 음으로 읽습니다. 인터넷에 연결된 Microsoft Edge에서 열면 남자 목소리로 나옵니다.";
-  }
-  let sayEnd; function teach(kind, text) { view?.teacher.say(text, kind); speak(text); const e = $("say"); e.hidden = false; e.className = kind; e.innerHTML = `<b>윤부장</b> ${text}`; clearTimeout(sayEnd); sayEnd = setTimeout(() => { e.hidden = true; }, 5000 + text.length * 100); }
+  const voice = createVoice({ box: $("voice"), first: /injoon|인준/i }), speak = text => voice.speak(text);
+  let sayEnd; function teach(kind, text) { view?.teacher.say(text, kind); speak(text); const e = $("say"); e.hidden = false; e.className = kind; e.innerHTML = `<b>김부장</b> ${text}`; clearTimeout(sayEnd); sayEnd = setTimeout(() => { e.hidden = true; }, 5000 + text.length * 100); }
   let au = null;
   function audio() {
     const on = $("sound").checked; if (on && !au) { const c = new AudioContext(), hum = c.createOscillator(), g1 = c.createGain(), b = c.createBuffer(1, c.sampleRate, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = c.createBufferSource(), f = c.createBiquadFilter(), g2 = c.createGain(), lp = c.createBiquadFilter(); n.buffer = b; n.loop = true; f.type = "bandpass"; f.frequency.value = 2600; hum.type = "sawtooth"; lp.frequency.value = 260; hum.connect(lp).connect(g1).connect(c.destination); n.connect(f).connect(g2).connect(c.destination); g1.gain.value = g2.gain.value = 0; hum.start(); n.start(); au = { c, hum, g1, g2, f }; }
@@ -46,7 +36,7 @@
   }
   function showStep() {
     const s = steps[at]; said = at; $("count").textContent = s ? `${at + 1} / ${steps.length}` : "완료";
-    $("now").className = s ? "now" : "now ok"; $("now").innerHTML = s ? `<b class="g">${s.group}</b><b class="t">${s.title}</b><p>${s.how}</p><small>왜? ${s.why}</small><div class="line">윤부장: “${s.say}”</div>` : `<b class="t">모든 작업을 마쳤습니다</b><p>아래 채점 결과를 확인하고, 다른 도면이나 더 좁은 공차에 도전해 보세요.</p>`;
+    $("now").className = s ? "now" : "now ok"; $("now").innerHTML = s ? `<b class="g">${s.group}</b><b class="t">${s.title}</b><p>${s.how}</p><small>왜? ${s.why}</small><div class="line">김부장: “${s.say}”</div>` : `<b class="t">모든 작업을 마쳤습니다</b><p>아래 채점 결과를 확인하고, 다른 도면이나 더 좁은 공차에 도전해 보세요.</p>`;
     for (const li of $("steps").querySelectorAll("li")) { const i = +li.dataset.i; li.className = i < at ? "done" : i === at ? "cur" : ""; }
     const li = $("steps").querySelector(".cur"); if (li) $("steps").scrollTop = li.offsetTop - $("steps").offsetTop - 60;
     for (const d of document.querySelectorAll("[data-tab]")) { const on = !!s && d.dataset.tab === s.tab; d.classList.toggle("need", on); if (on) d.open = true; }
@@ -124,7 +114,7 @@
   $("demoAll").onclick = () => { if (all) { all = false; demo.stop(); } else { all = true; } };
   $("skip").onclick = () => { demo.stop(); all = false; if (at < steps.length) { at++; showStep(); } };
   $("again").onclick = start; $("task").onchange = () => { t = [...TASKS, mine].find(v => v && v.id === $("task").value); start(); }; $("level").onchange = () => { tol = +$("level").value; start(); }; $("rate").onchange = () => { m.speed = +$("rate").value; };
-  $("rulesBtn").onclick = () => $("rules").showModal(); $("sound").onchange = audio; $("voice").onchange = () => $("voice").checked ? speak(steps[at]?.say || "") : window.speechSynthesis?.cancel();
+  $("rulesBtn").onclick = () => $("rules").showModal(); $("sound").onchange = audio; $("voice").onchange = () => speak(steps[at]?.say || "");
   function ppe() { $("ppeList").innerHTML = PPE.map(p => `<label><input type="checkbox" data-ppe="${p.key}" ${m.ppe[p.key] ? "checked" : ""}> ${p.name} <small>${m.ppe[p.key] ? "착용 중" : "착용 안 함"}</small></label>`).join(""); if (!$("ppeDlg").open) $("ppeDlg").showModal(); }
   $("ppeList").onchange = e => { const k = e.target.dataset.ppe; m.ppe[k] = e.target.checked; e.target.parentNode.querySelector("small").textContent = e.target.checked ? "착용 중" : "착용 안 함"; };
   $("ppeDlg").onclose = () => { const p = PPE.find(p => m.ppe[p.key] !== p.good); if (p) teach("warn", `${p.name}, 다시 봐라. ${p.why}`); else teach("ok", "복장 좋다!"); };
@@ -154,7 +144,7 @@
     const D = m.work ? Math.max(1, 2 * m.work.o.at(Math.max(1, m.work.S - 3))) : t.D, k = m.tool || "turn", b = bestRpm(t.mat, D, k); $("calc").textContent = k === "thread" ? "나사 깎기는 70 rpm 안팎의 저속으로 합니다." : `지름 ${D.toFixed(1)}, V ${b.v.toFixed(0)} m/min → n = 1000V÷(πD) ≈ ${b.n.toFixed(0)}, 알맞은 값 ${b.rpm} rpm`;
     $("tailNow").textContent = `심압축 ${f3(m.tail.quill)} mm${m.work ? ` · 단면까지 ${f3(m.tailTip() - m.work.S)} mm` : ""}${m.supported ? " · 센터로 받침" : ""}`;
     $("safety").textContent = `안전 ${m.score}점`; $("safety").className = m.score < 80 ? "low" : ""; const L = m.log.slice(-5).map(l => `<li>${l.text} (−${l.minus})</li>`).join(""); if ($("log").innerHTML !== L) $("log").innerHTML = L;
-    $("demo").textContent = demo.on ? "시범 멈추기" : "윤부장 시범 (이 순서)"; $("demoAll").textContent = all ? "멈추기" : "끝까지 시범"; $("demo").disabled = !steps[at];
+    $("demo").textContent = demo.on ? "시범 멈추기" : "김부장 시범 (이 순서)"; $("demoAll").textContent = all ? "멈추기" : "끝까지 시범"; $("demo").disabled = !steps[at];
     if (m.accident && !$("accDlg").open && !paint.wait) { paint.wait = true; setTimeout(() => { paint.wait = false; if (!m.accident) return; $("accDlg").querySelector("h2").textContent = m.accident.title; $("accDlg").querySelector("p").textContent = m.accident.text; $("accDlg").showModal(); }, 1800); }
     paintSection($("section"), m, t, $("close").checked); audio();
   }
@@ -171,7 +161,7 @@
   createHelp([
     ["3D 화면 움직이기", [["끌기", "화면 회전"], ["Ctrl+끌기", "상하좌우 이동 (오른쪽 버튼으로 끌어도 됩니다)"], ["휠", "확대·축소 (핸들 위에서는 핸들이 돌아갑니다)"], ["두 손가락", "휴대폰·태블릿에서 확대·축소"]]],
     ["3D에서 직접 만지기", [["핸들 끌기", "왕복대·가로·복식·심압축 핸들을 끌거나 휠로 돌립니다. 한 번에 움직이는 양은 오른쪽의 ‘한 칸’입니다"], ["누르기", "주축 레버, 비상정지, 척 커버, 척 핸들, 이송 레버, 하프 너트, 심압대 고정, 펜스 문, 절삭유, 작업등"], ["서랍과 수납장", "공구 수레의 서랍과 기계 밑의 문을 누르면 열립니다. 안의 공구나 소재를 누르면 바로 끼우거나 물립니다"], ["척 핸들 끌기", "꽂은 뒤 오른쪽으로 끌면 조이고, 왼쪽으로 끌면 풉니다"], ["누르고 있기", "발 브레이크"], ["노란 화살표", "지금 순서에서 만질 부품"]]],
-    ["가공하기", [["공작물 크기", "‘척·공작물’에서 재질, 지름, 길이, 나온 길이를 적고 ‘공작물 넣기’를 누릅니다. 회전수와 작업 순서도 그 크기에 맞춰 바뀝니다"], ["윤부장 시범", "지금 순서를 윤부장이 대신 보여 줍니다. 아무 조작이나 하면 시범이 멈춥니다"], ["Z 정지", "자동 이송이 이 값에서 저절로 풀립니다"], ["X 맞추기", "마이크로미터로 잰 지름을 넣으면 DRO가 실제 지름을 가리킵니다"], ["열과 절삭유", "마른 채로 깎으면 날끝이 뜨거워져 연기가 나고 날이 닳습니다. 더운 공작물은 부풀어 있어 식으면 치수가 작아집니다"], ["가공 단면", "빨간 점선이 도면의 완성 모양입니다"]]],
+    ["가공하기", [["공작물 크기", "‘척·공작물’에서 재질, 지름, 길이, 나온 길이를 적고 ‘공작물 넣기’를 누릅니다. 회전수와 작업 순서도 그 크기에 맞춰 바뀝니다"], ["김부장 시범", "지금 순서를 김부장이 대신 보여 줍니다. 아무 조작이나 하면 시범이 멈춥니다"], ["Z 정지", "자동 이송이 이 값에서 저절로 풀립니다"], ["X 맞추기", "마이크로미터로 잰 지름을 넣으면 DRO가 실제 지름을 가리킵니다"], ["열과 절삭유", "마른 채로 깎으면 날끝이 뜨거워져 연기가 나고 날이 닳습니다. 더운 공작물은 부풀어 있어 식으면 치수가 작아집니다"], ["가공 단면", "빨간 점선이 도면의 완성 모양입니다"]]],
     ["단축키", [["← →", "왕복대(Z)"], ["↑ ↓", "가로 이송(X). ↑가 안쪽"], ["Shift+화살표", "열 칸씩"], ["[ ]", "한 칸의 크기 바꾸기"], ["스페이스바", "비상정지"], ["?", "도움말"]]]
   ]);
 })();

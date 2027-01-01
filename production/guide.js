@@ -133,7 +133,7 @@
     }
 
     choose("test");
-    return { pressed, tick, paint, reset: () => choose(mode), state: () => ({ mode, step: result ? result.step : steps.length, text: message()[1], emg: emg.step }) };
+    return { pressed, tick, paint, reset: () => choose(mode), state: () => ({ mode, step: result ? result.step : steps.length, text: message()[1], cls: message()[0], running: running && mode !== "emg", emg: emg.step }) };
   }
   g.createGuide = createGuide;
 })(globalThis);

@@ -9,7 +9,7 @@
   const CX = -3.2, CY = -3.4, CZ = -6.5;            // 콤프레셔 (바닥 높이 -3.4)
 
   // onSwitch(key, 눌림): 조작함의 스위치를 눌렀을 때
-  function createView3d(host, onSwitch) {
+  function createView3d(host, onSwitch, voice = {}) {
     const T = g.THREE, { renderer, scene, camera, canvasTexture, rnd, concrete, mat, M, add, box, rbox, cyl, cylX, cylZ, ring, lathe, pipe, arc, screw, screwZ, fitting, labels, label, lampFlare, FONT } = g.createStage3d(host);
 
     const leds = {};
@@ -380,8 +380,8 @@
     pipe([[AX + 0.6, FY, FZ], [AX + 0.86, FY - 0.03, FZ + 0.04], [AX + 1.02, FY - 0.4, FZ + 0.12], [AX + 0.98, 1.3, FZ + 0.35], [AX + 0.9, 0.55, 0.35], [VX + 0.95, 0.2, VZ - 0.75], [VX + 0.9, 0.2, VZ - 0.1], [VX + 0.6, 0.2, VZ]], 0.034, M.hose);
     pipe([[AX - 0.63, FY, FZ], [AX - 0.9, FY - 0.05, FZ], [-5.5, FY - 0.6, FZ - 0.15], [-5.62, 0.9, -2.5], [-5.64, 0.3, -3.05], [-5.64, -0.5, -3.5], [-5.7, -1.7, -4.1], [-5.85, -2.35, -5.0], [-5.75, -2.3, CZ + 0.15], [CX - 1.72, CY + 1.42, CZ + 0.28], [CX - 1.5, CY + 1.42, CZ + 0.28]], 0.034, M.hose);
 
-    /* ── 콤프레셔 제어반과 점검하는 친구 (panel3d.js) ── */
-    const panel = g.createPanel3d(T, { scene, M, mat, box, rbox, cyl, cylX, cylZ, ring, pipe, add, canvasTexture, font: FONT, floor: CY });
+    /* ── 콤프레셔 제어반과 점검하는 윤부장 (panel3d.js) ── */
+    const panel = g.createPanel3d(T, { scene, M, mat, box, rbox, cyl, cylX, cylZ, ring, pipe, add, canvasTexture, font: FONT, floor: CY, onSay: voice.onSay, talking: voice.talking });
     g.createFence3d(T, { scene, M, mat, cyl, rbox, add, canvasTexture, font: FONT, floor: CY });
     label("콤프레셔 제어반", 3.5, CY + 5.5, -7.2);
 
@@ -503,7 +503,7 @@
     /* ── 시점과 조작 ── */
     const VIEWS = { home: { yaw: -0.06, pitch: 0.57, dist: 14, at: [0.05, 0.55, -0.1] }, front: { yaw: 0, pitch: 0.24, dist: 15, at: [0, 0.3, 0.1] }, top: { yaw: 0, pitch: 1.5, dist: 15.5, at: [0, 0, 0.15] },
       left: { yaw: -0.95, pitch: 0.5, dist: 14.5, at: [0, 0.2, 0.1] }, back: { yaw: 2.6, pitch: 0.6, dist: 15, at: [0, 0.1, 0.1] },
-      sensor: { yaw: 0.35, pitch: 0.42, dist: 5.2, at: [SX + 0.1, H + 0.2, LZ] }, comp: { yaw: 3.75, pitch: 0.34, dist: 5.9, at: [CX - 0.3, CY + 1.4, CZ + 0.3] }, cab: { yaw: -0.12, pitch: 0.42, dist: 12.4, at: [1.9, -0.25, -7.3] }, gauge: { yaw: 0.05, pitch: 0.2, dist: 3.2, at: [AX - 0.1, FY + 0.06, FZ] }, panel: { yaw: 0, pitch: 0.9, dist: 6.2, at: [PX, 0.3, PZ] } };
+      sensor: { yaw: 0.35, pitch: 0.42, dist: 5.2, at: [SX + 0.1, H + 0.2, LZ] }, comp: { yaw: 3.75, pitch: 0.34, dist: 5.9, at: [CX - 0.3, CY + 1.4, CZ + 0.3] }, boss: { yaw: -0.5, pitch: 0.1, dist: 8, at: [panel.spot.x, CY + 4.95, panel.spot.z] }, cab: { yaw: -0.12, pitch: 0.42, dist: 12.4, at: [1.9, -0.25, -7.3] }, gauge: { yaw: 0.05, pitch: 0.2, dist: 3.2, at: [AX - 0.1, FY + 0.06, FZ] }, panel: { yaw: 0, pitch: 0.9, dist: 6.2, at: [PX, 0.3, PZ] } };
     const view = JSON.parse(JSON.stringify(VIEWS.home));
     function look() {
       view.pitch = Math.max(0.04, Math.min(1.5, view.pitch));

@@ -4509,6 +4509,11 @@ function setupKkMascots() {
   const fit = () => list.forEach(btn => { const s = Math.min(btn.clientHeight / 262, btn.clientWidth / 290); if (s) btn.querySelector(".stage").style.transform = `scale(${s}) rotateX(-8deg)`; });
   const watcher = new ResizeObserver(fit);
   list.forEach(btn => watcher.observe(btn));
+  // 빛살이나 날아가는 공이 화면 밖으로 나갈 때 스크롤 막대가 생겨 전체가 밀리지 않게, 내용이 정말 넘칠 때만 스크롤한다
+  const menu = document.getElementById("main-menu"), ends = [...menu.querySelectorAll(".mm-credit, .mm-total, #visit-admin-btn")];
+  const settle = () => { if (menu.clientHeight) menu.style.overflowY = Math.max(...ends.map(e => e.offsetTop + e.offsetHeight)) + 8 > menu.clientHeight ? "auto" : "hidden"; };
+  const sizes = new ResizeObserver(settle);
+  [menu, ...ends, ...menu.querySelectorAll(".mm-visits img")].forEach(e => sizes.observe(e));
   list.find(b => b.dataset.kk === "lathe")?.insertAdjacentHTML("beforeend", '<span class="lone-say" aria-hidden="true">나만 혼자야… 🥺</span><span class="lone-say b" aria-hidden="true">나랑도 놀아 줘…</span>');
   kkRelay(list);
 }

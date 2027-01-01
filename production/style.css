@@ -156,3 +156,5 @@ button.jump { display: inline; padding: 0 5px; border: 0; border-radius: 4px; ba
 .help dt { font-size: 13px; } .help dd { margin: 0; font-size: 14px; }
 kbd { padding: 1px 7px; border: 1px solid #64748b; border-bottom-width: 3px; border-radius: 5px; background: #0f172a; font: inherit; white-space: nowrap; }
 .help form { margin-top: 14px; text-align: right; }
+/* 선생님이 지금 하는 말 */
+#say { position: absolute; left: 10px; top: 10px; max-width: 62%; padding: 7px 14px; border-radius: 10px; background: rgba(15, 23, 42, .9); border: 2px solid #64748b; color: #fff; font-size: 15px; pointer-events: none; } #say b { color: #facc15; margin-right: 6px; } #say.bad, #say.accident { background: rgba(127, 29, 29, .95); border-color: #f87171; } #say.warn { border-color: #f59e0b; } #say.ok { border-color: #22c55e; }

@@ -5,7 +5,7 @@
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 
   let file = null, prog = null, plc = null, rig = createRig(), map = load(), emgNC = false, ladder = null, state = null, fit = true;
-  const pressed = {};
+  const pressed = {}, letting = new Map();
 
   const inputAddr = new Set(), outputAddr = new Set();
   function collect() {
@@ -44,8 +44,8 @@
     if (!plc || (latch && !down)) return;
     const v = latch ? !pressed[key] : down;
     if (v && !pressed[key] && key !== "man") guide.pressed(key, rig);
-    if (v || latch) { pressed[key] = v; clearTimeout(press[key]); }
-    else press[key] = setTimeout(() => { pressed[key] = false; mark(key); }, 80);      // 아주 짧게 눌러도 PLC가 한 번은 읽게 한다
+    if (v || latch) { pressed[key] = v; letting.delete(key); }
+    else letting.set(key, 8);      // 아주 짧게 눌러도, 느린 컴퓨터에서도 PLC가 읽은 뒤에 떼어진다(8스캔)
     mark(key);
   }
   // 공압 조정 유닛: 압력(MPa)과 차단밸브
@@ -114,9 +114,28 @@
       $("mapBox").open = !n || !!$("mapState").innerHTML;
   }
 
+  /* ── 윤부장의 안내: 동작 안내가 바뀌면 화면의 말풍선과 목소리로 알려 준다 ── */
+  const voice = createVoice({ box: $("voice"), first: /hyunsu|현수/i, pitch: 0.65, key: "production-voice" });
+  let heard = null, since = 0, wasRunning = false, sayEnd;
+  function teach(text, kind = "") {
+    view3d?.panel.talk(text); voice.speak(text.replace(/이\(가\)/g, "이"));
+    const e = $("say"); e.hidden = false; e.className = kind; e.innerHTML = "<b>윤부장</b>"; e.append(text); clearTimeout(sayEnd); sayEnd = setTimeout(() => { e.hidden = true; }, 4000 + text.length * 90);
+  }
+  function announce(now) {
+    const s = guide.state();
+    if (s.running && !wasRunning) { wasRunning = true; heard = s.text; return teach(`${{ test: "테스트", single: "단속", cont: "연속" }[s.mode] || ""}동작 시작! 순서를 잘 보세요.`); }
+    wasRunning = s.running;
+    if (s.text === heard) { since = 0; return; }
+    if (!since || announce.text !== s.text) { since = now; announce.text = s.text; return; }
+    if (now - since < 350) return;                       // 잠깐 스쳐 가는 안내는 읽지 않는다
+    heard = s.text; since = 0;
+    if (s.cls === "wrong") teach("잠깐! " + s.text, "warn"); else if (s.cls === "ok") teach("좋아요! " + s.text.replace("✔ ", ""), "ok"); else if (!s.running) teach(s.text);
+  }
+
   function tick(ms) {
     if (!plc) return;
     applyScan(plc, rig, map, pressed, emgNC, ms);
+    for (const [key, left] of letting) if (left > 1) letting.set(key, left - 1); else { letting.delete(key); pressed[key] = false; mark(key); }
     const now = rigState(rig);
     guide.tick(state ? rigEvents(state, now) : [], rig, pressed);
     state = now;
@@ -135,7 +154,7 @@
       if (id !== run) return;
       try {
         const { done, value } = it.next();
-        if (done) { $("score").textContent = `채점 결과: 6개 항목 중 ${pass}개 통과`; $("grade").disabled = false; return; }
+        if (done) { $("score").textContent = `채점 결과: 6개 항목 중 ${pass}개 통과`; $("grade").disabled = false; teach(`채점 결과, ${total}개 항목 가운데 ${pass}개를 통과했습니다.${pass === total ? " 아주 잘했어요!" : " 틀린 항목의 까닭을 읽어 보세요."}`, pass === total ? "ok" : "warn"); return; }
         const ok = value.checks.length > 0 && value.checks.every(c => c.ok);
         total++; if (ok) pass++;
         $("result").insertAdjacentHTML("beforeend", `<details class="item ${ok ? "pass" : "fail"}"${ok ? "" : " open"}><summary>${ok ? "✔" : "✘"} ${esc(value.title)}</summary><ul>` +
@@ -148,10 +167,10 @@
   }
 
   // 3D 화면을 만들 수 없는 컴퓨터(WebGL 미지원)에서는 2D만 쓴다
-  let view3d = null, mode = "3d";
+  let view3d = null, mode = "3d", checked = false;
   function setMode(next) {
     if (next === "3d" && !view3d) {
-      try { view3d = createView3d($("rig3d"), press); view3d.labels($("labels").checked); view3d.lid(lid); }
+      try { view3d = createView3d($("rig3d"), press, { onSay: (text, soft) => { if (text === "전압 정상, 이상 없음!") { if (checked) return; checked = true; } voice.speak(text, soft); }, talking: () => voice.talking }); view3d.labels($("labels").checked); view3d.lid(lid); }
       catch (e) { next = "2d"; document.querySelector('[data-mode="3d"]').disabled = true; }
     }
     mode = next; painted = 0;
@@ -188,7 +207,7 @@
     const list = rig.events.slice(-8).reverse().map(e => `${(e.time / 1000).toFixed(1)}초 · ${esc(e.text)}`);
     $("lastEvent").textContent = rig.events.length ? list[0].replace(/&[a-z]+;/g, "") : "";
     $("events").innerHTML = list.map(t => `<li>${t}</li>`).join("");
-    ladder.update(plc, $("follow").checked); guide.paint();
+    ladder.update(plc, $("follow").checked); guide.paint(); announce(now);
   }
 
   const drop = $("drop");
@@ -221,13 +240,13 @@
   window.simOpen = open;
   // 검사용: 시간을 직접 진행하고, 버튼을 바로 누르고 뗀다
   window.simRun = ms => { for (let t = 0; t < ms; t += 10) tick(10); painted = 0; };
-  window.simPress = (key, down) => { press(key, down); if (!down && key !== "emg" && key !== "man") { clearTimeout(press[key]); pressed[key] = false; } };
+  window.simPress = (key, down) => { press(key, down); if (!down && key !== "emg" && key !== "man") { letting.delete(key); pressed[key] = false; } };
   window.simState = () => ({ ...guide.state(), rig, pressed: { ...pressed }, view3d });
   requestAnimationFrame(frame);
 
   createHelp([
     ["3D 화면 움직이기", [["끌기", "화면 회전"], ["Ctrl+끌기", "상하좌우 이동 (오른쪽 버튼으로 끌어도 됩니다)"], ["휠", "확대·축소"], ["두 손가락", "휴대폰·태블릿에서 벌리거나 오므려 확대·축소"], ["전체·센서·제어반 …", "정해 둔 시점으로 바로 이동"]]],
-    ["3D에서 눌러 보기", [["PB1~PB3", "조작함 버튼. 누르고 있는 동안 켜집니다"], ["비상정지", "누르면 잠기고, 다시 누르면 풀립니다"], ["수동/자동 레버", "누르면 돌아갑니다"], ["덕트", "누르면 뚜껑을 떼거나 덮습니다"], ["압력 손잡이", "좌우로 끌거나 휠을 굴려 0~0.7 MPa로 조절"], ["빨간 밸브 레버", "공기를 막거나 엽니다"], ["점검하는 친구", "톡톡 건드려 보세요. 설비가 움직이면 제어반 문을 닫습니다"], ["열린 제어반", "문이 열렸을 때 만지면 감전!"]]],
+    ["3D에서 눌러 보기", [["PB1~PB3", "조작함 버튼. 누르고 있는 동안 켜집니다"], ["비상정지", "누르면 잠기고, 다시 누르면 풀립니다"], ["수동/자동 레버", "누르면 돌아갑니다"], ["덕트", "누르면 뚜껑을 떼거나 덮습니다"], ["압력 손잡이", "좌우로 끌거나 휠을 굴려 0~0.7 MPa로 조절"], ["빨간 밸브 레버", "공기를 막거나 엽니다"], ["윤부장", "톡톡 건드려 보세요. 설비가 움직이면 제어반 문을 닫습니다. 위의 ‘윤부장 목소리’로 소리를 켜고 끕니다"], ["열린 제어반", "문이 열렸을 때 만지면 감전!"]]],
     ["프로그램 돌려 보기", [["파일 열기", "XG5000에서 저장한 .xgwx 파일을 고르거나 끌어다 놓습니다"], ["입출력 매칭", "내 프로그램의 주소를 설비에 연결합니다"], ["동작내용", "왼쪽 단계가 ✔로 바뀌며, 멈추면 원인이 되는 레더 줄을 알려 줍니다"], ["노란 줄 번호", "누르면 레더도의 그 줄로 갑니다"], ["채점하기", "공개문제 ①의 6개 항목을 자동으로 실행합니다"]]],
     ["단축키", [["?", "이 도움말 열기"], ["Esc", "도움말 닫기"]]]
   ]);

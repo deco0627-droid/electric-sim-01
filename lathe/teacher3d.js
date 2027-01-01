@@ -1,4 +1,4 @@
-/* 옆에서 안내하는 실습 선생님. 키 172 cm, 어깨가 넓고 다부진 체격, 스포츠 머리(앞머리 위쪽이 둥글게), 부리부리한 눈.
+/* 옆에서 안내하는 실습 선생님. 키 172 cm, 어깨가 넓고 다부진 체격, 살짝 곱슬한 머리, 부리부리한 눈.
    길이 단위: 1 = 250 mm → 키 6.88. 기본 도형으로 직접 만든 가상 인물이다 */
 (function (g) {
   const REST = { turn: 0, lean: 0, yaw: 0, pitch: 0, ls: 0.05, lz: 0.16, le: -0.25, rs: 0.05, rz: 0.16, re: -0.25, brow: 0, mouth: 0, thumb: 0, hop: 0 };
@@ -35,7 +35,7 @@
     for (const y of [0.62]) { const o = add(new T.Mesh(new T.TorusGeometry(0.675, 0.035, 8, 48), band), 0, y, 0, body); o.rotation.x = Math.PI / 2; o.scale.set(1, 0.67, 1.7); }
     rbox(0.025, 1.5, 0.02, suit2, 0, 1.05, 0.5, body, 0.006).rotation.x = -0.09;
     for (const s of [-1, 1]) { rbox(0.34, 0.3, 0.03, suit2, s * 0.37, 1.42, 0.53, body, 0.01).rotation.set(-0.03, s * 0.24, 0); const c = rbox(0.34, 0.1, 0.2, suit2, s * 0.16, 2.17, 0.16, body, 0.03); c.rotation.set(0.4, 0, -s * 0.5); }
-    const tag = add(new T.Mesh(new T.PlaneGeometry(0.34, 0.12), mat(0xffffff, 0, 0.6, { map: canvasTexture(256, 90, c => { c.fillStyle = "#fff"; c.fillRect(0, 0, 256, 90); c.fillStyle = "#0f172a"; c.font = `bold 54px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("윤부장", 128, 49); }) })), 0.37, 1.68, 0.575, body); tag.rotation.set(-0.02, 0.24, 0); tag.castShadow = false;
+    const tag = add(new T.Mesh(new T.PlaneGeometry(0.34, 0.12), mat(0xffffff, 0, 0.6, { map: canvasTexture(256, 90, c => { c.fillStyle = "#fff"; c.fillRect(0, 0, 256, 90); c.fillStyle = "#0f172a"; c.font = `bold 54px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("김부장", 128, 49); }) })), 0.37, 1.68, 0.575, body); tag.rotation.set(-0.02, 0.24, 0); tag.castShadow = false;
 
     // 팔. 손은 맨손(선반에서는 장갑 금지)
     const arms = [-1, 1].map(s => {
@@ -66,26 +66,15 @@
     // 투명 보안경
     for (const s of [-1, 1]) { const o = add(new T.Mesh(new T.SphereGeometry(0.19, 24, 12, 0, Math.PI * 2, 0, 1.1), lens), s * 0.165, 0.575, 0.33, head); o.rotation.x = Math.PI / 2; o.castShadow = false; const t = rbox(0.02, 0.035, 0.5, M.black, s * 0.41, 0.6, 0.16, head, 0.006); t.rotation.y = s * 0.05; }
     rbox(0.72, 0.022, 0.03, M.black, 0, 0.69, 0.44, head, 0.006);
-    // 스포츠 머리: 옆과 뒤는 바짝, 앞머리 위쪽은 둥글게 솟는다. 한 장의 곡면이라 옆머리와 윗머리가 이어진다
-    {
-      const smooth = x => x * x * (3 - 2 * x), edge = [[0, 0.82], [0.7, 0.9], [1.15, 1.22], [1.6, 1.3], [2.3, 1.85], [Math.PI, 2.0]];   // [방향, 머리선까지의 각도]
-      const line = q => { const i = edge.findIndex(e => e[0] >= q) || 1, [q0, h0] = edge[i - 1], [q1, h1] = edge[i]; return h0 + (h1 - h0) * smooth((q - q0) / (q1 - q0)); };
-      const at = (az, v) => {
-        const q = Math.atan2(Math.sin(az), Math.cos(az)), th = v * line(Math.abs(q)), x = Math.sin(th) * Math.sin(q), y = Math.cos(th), z = Math.sin(th) * Math.cos(q);
-        const top = Math.exp(-(x * x / 0.95 + (z - 0.42) * (z - 0.42) / 0.85)) * Math.max(0, y), thick = 0.004 + (1 - v ** 8) * (0.016 + 0.072 * top);
-        const pos = new T.Vector3(x * 0.4, 0.5 + y * (y > 0 ? 0.456 : 0.48), z * (z > 0 ? 0.404 : 0.417)), out = new T.Vector3(x, y, z);
-        return { pos: pos.addScaledVector(out, thick), out, top };
-      };
-      const A = 72, V = 28, ps = [], cs = [], ids = [], dark = new T.Color(0x030202), fade = new T.Color(0x0e0a08);
-      for (let j = 0; j <= V; j++) for (let i = 0; i <= A; i++) { const h = at(i / A * Math.PI * 2, j / V), c = fade.clone().lerp(dark, Math.min(1, h.top * 1.6)); ps.push(h.pos.x, h.pos.y, h.pos.z); cs.push(c.r, c.g, c.b); }
-      for (let j = 0; j < V; j++) for (let i = 0; i < A; i++) { const n = j * (A + 1) + i; ids.push(n, n + A + 1, n + 1, n + 1, n + A + 1, n + A + 2); }
-      const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute(ps, 3)); geo.setAttribute("color", new T.Float32BufferAttribute(cs, 3)); geo.setIndex(ids); geo.computeVertexNormals();
-      add(new T.Mesh(geo, mat(0xffffff, 0, 0.85, { vertexColors: true, side: T.DoubleSide })), 0, 0, 0, head);
-      // 짧게 선 머리카락
-      const N = 900, bristles = new T.InstancedMesh(new T.ConeGeometry(0.008, 0.036, 4), hair, N), O = new T.Object3D(), up = new T.Vector3(0, 1, 0);
-      for (let i = 0; i < N; i++) { const h = at(i * 2.39996, Math.sqrt((i + 0.5) / N) * 0.93); O.position.copy(h.pos); O.quaternion.setFromUnitVectors(up, h.out); O.scale.setScalar(0.5 + h.top * 0.65 + (i * 7 % 10) * 0.02); O.updateMatrix(); bristles.setMatrixAt(i, O.matrix); }
-      head.add(bristles);
+    // 살짝 곱슬한 짧은 머리
+    const cap = add(new T.Mesh(new T.SphereGeometry(0.45, 28, 18, 0, Math.PI * 2, 0, 1.45), hair), 0, 0.57, -0.04, head); cap.scale.set(0.95, 1.06, 0.96); cap.rotation.x = -0.34;
+    const curls = new T.InstancedMesh(new T.TorusGeometry(0.062, 0.03, 7, 12), hair, 230), O = new T.Object3D(); let n = 0;
+    for (let i = 0; i < 420 && n < 230; i++) {
+      const y = 1 - (i + 0.5) / 420 * 1.5, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, x = Math.cos(a) * r, z = Math.sin(a) * r;
+      if (z > 0.3 && y < 0.62 || y < -0.1 && z > -0.25 || Math.abs(x) > 0.8 && y < 0.12 && z > -0.1) continue;
+      O.position.set(x * 0.425, 0.56 + y * 0.485, z * 0.425 - 0.035); O.rotation.set(i * 1.7, i * 2.3, i); O.scale.setScalar(0.85 + (i * 7 % 10) * 0.035); O.updateMatrix(); curls.setMatrixAt(n++, O.matrix);
     }
+    curls.count = n; curls.castShadow = true; head.add(curls);
 
     const hit = new T.Mesh(new T.BoxGeometry(2.1, 6.9, 1.2), new T.MeshBasicMaterial()); hit.position.y = 3.45; hit.visible = false; hit.userData = { key: "teacher", live: true }; man.add(hit); hits.push(hit);
 

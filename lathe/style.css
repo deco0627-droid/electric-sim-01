@@ -42,7 +42,6 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13px; } .t th, .t t
 @media (max-width: 1250px) { .lwork { grid-template-columns: minmax(0, 1fr) 350px; } #guide { grid-column: 1 / -1; grid-row: 1; } .steps { max-height: 150px; } }
 @media (max-width: 860px) { .lwork { grid-template-columns: minmax(0, 1fr); } #guide { grid-row: auto; } .under { grid-template-columns: 1fr; } #scene { height: 52vh; } .ax button { padding: 8px 10px; } }
 .views select { width: auto; }
-#say { position: absolute; left: 10px; top: 10px; max-width: 62%; padding: 7px 14px; border-radius: 10px; background: rgba(15, 23, 42, .9); border: 2px solid #64748b; color: #fff; font-size: 15px; pointer-events: none; } #say b { color: #facc15; margin-right: 6px; } #say.bad, #say.accident { background: rgba(127, 29, 29, .95); border-color: #f87171; } #say.warn { border-color: #f59e0b; } #say.ok { border-color: #22c55e; }
 #heat { color: #93c5fd; } #heat.hot { color: #fca5a5; font-weight: bold; } #drawers { flex-wrap: wrap; }
 /* 눌린 비상정지: 전기기능사 램프와 같은 번짐과 빛살 */
 #bigStop.lit { transform: scale(.95); background: radial-gradient(circle at 50% 42%, #ffb3b3, #ff1e1e 42%, #c00000); animation: stop-glow 1.1s ease-in-out infinite; }

@@ -161,7 +161,7 @@
     spot("gate", "안전 펜스 출입문", 10.7, 0.6, 0.3, 5.4, 2.1, 0, gate); spot("gate", "안전 펜스 출입문", 0.5, FH, 0.5, 0, FH / 2, 0, gate); cyl(0.11, 0.4, M.red, -5.4, 2.1, FF);
     const line = plate(15.9, 0.26, 0, 0.012, FF + 0.35, scene, stripes, 2048); line.rotation.x = -Math.PI / 2;
 
-    const teacher = g.createTeacher3d(kit, [5.35, 1.35]); hits.push(...teacher.hits); NAMES.teacher = "윤부장 (다시 듣기)";
+    const teacher = g.createTeacher3d(kit, [5.35, 1.35]); hits.push(...teacher.hits); NAMES.teacher = "김부장 (다시 듣기)";
 
     /* ── 이름표 ── */
     for (const [t, x, y, z] of [["주축대", -3.3, 5.5, 0.4], ["베드", 2.2, 3.1, 0.7], ["칩 받이", 0.2, 2.1, 1.2], ["발 브레이크", 1.2, 0.5, 1.2], ["비상정지", -2.5, 3.72, 1.0], ["변속", -3.9, 5.02, 0.9], ["이송 선택", -3.02, 5.02, 0.9], ["DRO", -2.75, 6.7, 0], ["공구 수레", -6.3, 3.75, 0.3], ["소재 보관함", -3.25, 2.05, 1.0], ["절삭유 탱크", 3.2, 2.05, 0.9]]) label(t, x, y, z, 0.82);

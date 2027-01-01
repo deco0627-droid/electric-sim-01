@@ -1,4 +1,4 @@
-/* 콤프레셔에 전기를 보내는 제어반과, 그 앞에서 점검하는 친구. 톡톡 건드리면 반응한다.
+/* 콤프레셔에 전기를 보내는 제어반과, 그 앞에서 점검하는 윤부장. 톡톡 건드리면 반응한다.
    설비가 움직이면 물러서서 제어반 문을 닫고, 멈추면 다시 열고 점검한다. 문이 열린 채로 자꾸 건드리면 감전된다 */
 (function (g) {
   const CYCLE = 19;                                  // 점검 동작 한 바퀴(초)
@@ -17,6 +17,8 @@
     angry: ["전기 작업 중엔 장난 금지!", t => ({ rs: -1.5, re: -1.35, rz: -0.1 + Math.sin(t * 9) * 0.16, lz: 0.75, ls: 0.15, le: -1.5, lean: 0.12, headYaw: Math.sin(t * 9) * 0.12, brow: -1, smile: 0 })],
     zap: ["찌리리릿!!", t => t < ZAP ? { jump: 0.1 + Math.abs(Math.sin(t * 23)) * 0.09, roll: Math.sin(t * 31) * 0.07, headRoll: Math.sin(t * 29) * 0.12, rs: -1.4, re: -0.25, rz: -0.25 + Math.sin(t * 27) * 0.12, ls: -0.4, le: -0.6, lz: 1.0 + Math.sin(t * 25) * 0.15, slip: 0.5, brow: 1, smile: 0 }
       : { lean: 0.16, bend: 0.14, roll: Math.sin(t * 4) * 0.06, headRoll: Math.sin(t * 4 + 1) * 0.12, headPitch: 0.2, ls: 0, le: -0.15, re: -0.15, slip: 0.8, brow: 1, smile: 0 }, 5.2, "휴... 점검 전엔 전원부터 차단!"],
+    // 안내하는 말: 보는 사람 쪽으로 돌아서서 손짓한다
+    talk: ["", t => ({ rs: -0.75 + Math.sin(t * 3) * 0.14, re: -1.35 + Math.sin(t * 3 + 1) * 0.18, rz: -0.25, headPitch: Math.sin(t * 3.4) * 0.05, headYaw: Math.sin(t * 1.7) * 0.1 }), 4.5],
     safe: ["문을 닫아서 안전해요~", t => ({ rs: -0.5, re: -2.1, rz: -0.5, rt: 0.2, headPitch: 0.15 * Math.max(0, Math.sin(t * 7)) })],
     sigh: ["에휴... 나 일 좀 하자~", t => ({ lean: 0.22, headPitch: 0.5, headYaw: Math.sin(t * 3) * 0.25, ls: 0, le: -0.1, re: -0.1, bend: 0.12, smile: 0 })]
   };
@@ -82,7 +84,7 @@
     });
     lamps.power.emissiveIntensity = 1;
 
-    /* ── 점검하는 친구 ── */
+    /* ── 점검하는 윤부장 ── */
     const man = new T.Group(); man.userData.live = true; scene.add(man);
     // 점검하는 자리와, 문이 도는 반경 밖으로 물러선 자리
     const near = at([-0.85, 0, 2.15]), away = at([0.75, 0, 2.5]), aim = at([0.1, 0, 0]), spot = near.clone();
@@ -101,6 +103,7 @@
     const yoke = add(new T.Mesh(new T.CapsuleGeometry(0.17, 0.62, 6, 16), coat), 0, 1.56, 0, body); yoke.rotation.z = Math.PI / 2;
     for (const y of [0.72, 1.12]) { const b = cyl(0.342, 0.085, vest, 0, y, 0, body); b.scale.z = 0.69; }
     for (const s of [-0.2, 0.2]) box(0.07, 0.56, 0.02, vest, s, 1.38, 0.205, body); rbox(0.68, 0.12, 0.48, M.black, 0, 0.16, 0, body, 0.04); rbox(0.1, 0.09, 0.03, M.brass, 0, 0.16, 0.25, body, 0.01);
+    { const o = plane(0.27, 0.1, canvasTexture(270, 100, c => { c.fillStyle = "#fff"; c.fillRect(0, 0, 270, 100); c.fillStyle = "#0f172a"; c.font = `bold 66px ${font}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("윤부장", 135, 54); }), 0.0, 1.3, 0.236, body); o.rotation.x = -0.02; }
     cyl(0.105, 0.3, skin, 0, 1.84, 0, body);
     const arm = s => {
       const shoulder = joint(s * 0.46, 1.56, 0, body), elbow = joint(0, -0.9, 0, shoulder), hand = joint(0, -0.94, 0, elbow);
@@ -115,9 +118,26 @@
 
     const head = joint(0, 1.95, 0, body);
     ball(0.42, skin, 0, 0.46, 0, head, 0.86, 1.14, 0.93);
-    // 짧게 자른 머리: 윗머리 + 더 짧은 옆·뒷머리
-    const cut = (r, angle, tilt, m) => { const o = add(new T.Mesh(new T.SphereGeometry(r, 36, 24, 0, Math.PI * 2, 0, angle), m), 0, 0.46, 0, head); o.scale.set(0.87, 1.15, 0.94); o.rotation.x = tilt; };
-    cut(0.437, 1.12, -0.3, hair); cut(0.428, 1.62, -0.62, mat(0x2b241e, 0, 1));
+    // 스포츠 머리: 옆과 뒤는 바짝, 앞머리 위쪽은 둥글게 솟는다. 한 장의 곡면이라 옆머리와 윗머리가 이어진다
+    {
+      const smooth = x => x * x * (3 - 2 * x), edge = [[0, 0.82], [0.7, 0.9], [1.15, 1.22], [1.6, 1.3], [2.3, 1.85], [Math.PI, 2.0]];   // [방향, 머리선까지의 각도]
+      const line = q => { const i = edge.findIndex(e => e[0] >= q) || 1, [q0, h0] = edge[i - 1], [q1, h1] = edge[i]; return h0 + (h1 - h0) * smooth((q - q0) / (q1 - q0)); };
+      const at = (az, v) => {
+        const q = Math.atan2(Math.sin(az), Math.cos(az)), th = v * line(Math.abs(q)), x = Math.sin(th) * Math.sin(q), y = Math.cos(th), z = Math.sin(th) * Math.cos(q);
+        const top = Math.exp(-(x * x / 0.95 + (z - 0.42) * (z - 0.42) / 0.85)) * Math.max(0, y), thick = 0.004 + (1 - v ** 8) * (0.016 + 0.072 * top);
+        const pos = new T.Vector3(x * 0.364, 0.46 + y * 0.482, z * 0.394), out = new T.Vector3(x, y, z);
+        return { pos: pos.addScaledVector(out, thick), out, top };
+      };
+      const A = 72, V = 28, ps = [], cs = [], ids = [], dark = new T.Color(0x030202), fade = new T.Color(0x0e0a08);
+      for (let j = 0; j <= V; j++) for (let i = 0; i <= A; i++) { const h = at(i / A * Math.PI * 2, j / V), c = fade.clone().lerp(dark, Math.min(1, h.top * 1.6)); ps.push(h.pos.x, h.pos.y, h.pos.z); cs.push(c.r, c.g, c.b); }
+      for (let j = 0; j < V; j++) for (let i = 0; i < A; i++) { const n = j * (A + 1) + i; ids.push(n, n + A + 1, n + 1, n + 1, n + A + 1, n + A + 2); }
+      const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute(ps, 3)); geo.setAttribute("color", new T.Float32BufferAttribute(cs, 3)); geo.setIndex(ids); geo.computeVertexNormals();
+      add(new T.Mesh(geo, mat(0xffffff, 0, 0.85, { vertexColors: true, side: T.DoubleSide })), 0, 0, 0, head);
+      // 짧게 선 머리카락
+      const N = 900, bristles = new T.InstancedMesh(new T.ConeGeometry(0.008, 0.036, 4), hair, N), O = new T.Object3D(), up = new T.Vector3(0, 1, 0);
+      for (let i = 0; i < N; i++) { const h = at(i * 2.39996, Math.sqrt((i + 0.5) / N) * 0.93); O.position.copy(h.pos); O.quaternion.setFromUnitVectors(up, h.out); O.scale.setScalar(0.5 + h.top * 0.65 + (i * 7 % 10) * 0.02); O.updateMatrix(); bristles.setMatrixAt(i, O.matrix); }
+      head.add(bristles);
+    }
     for (const s of [-1, 1]) ball(0.085, skin, s * 0.365, 0.44, -0.01, head, 0.5, 1, 0.8);
     ball(0.06, skin, 0, 0.42, 0.4, head, 0.75, 1.1, 1);
     const eyes = [-1, 1].map(s => { const e = joint(s * 0.145, 0.52, 0.352, head); ball(0.058, M.wWhite, 0, 0, 0, e, 1, 0.9, 0.5); ball(0.034, dark, 0, 0, 0.024, e, 1, 1, 0.5); return e; });
@@ -148,15 +168,16 @@
     function say(text) {
       if (!made[text]) {
         const f = `bold 46px ${font}`, c = document.createElement("canvas").getContext("2d"); c.font = f;
-        const w = Math.ceil(c.measureText(text).width) + 64;
-        made[text] = [canvasTexture(w, 116, ctx => {
-          ctx.fillStyle = "#fff"; ctx.strokeStyle = "#1f2937"; ctx.lineWidth = 5; ctx.lineJoin = "round"; const r = 26, b = 86; ctx.beginPath(); ctx.moveTo(r + 4, 4); ctx.arcTo(w - 4, 4, w - 4, b, r); ctx.arcTo(w - 4, b, 4, b, r); ctx.lineTo(w / 2 + 16, b); ctx.lineTo(w / 2, 111); ctx.lineTo(w / 2 - 16, b); ctx.arcTo(4, b, 4, 4, r); ctx.arcTo(4, 4, w, 4, r); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.font = f; ctx.fillStyle = "#111827"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, w / 2, 48);
-        }), w];
+        const lines = []; let line = ""; for (const s of text.split(" ")) { const next = line ? line + " " + s : s; if (c.measureText(next).width > 620 && line) { lines.push(line); line = s; } else line = next; } lines.push(line);
+        const w = Math.ceil(Math.max(...lines.map(l => c.measureText(l).width))) + 64, more = (lines.length - 1) * 58;
+        made[text] = [canvasTexture(w, 116 + more, ctx => {
+          ctx.fillStyle = "#fff"; ctx.strokeStyle = "#1f2937"; ctx.lineWidth = 5; ctx.lineJoin = "round"; const r = 26, b = 86 + more; ctx.beginPath(); ctx.moveTo(r + 4, 4); ctx.arcTo(w - 4, 4, w - 4, b, r); ctx.arcTo(w - 4, b, 4, b, r); ctx.lineTo(w / 2 + 16, b); ctx.lineTo(w / 2, 111 + more); ctx.lineTo(w / 2 - 16, b); ctx.arcTo(4, b, 4, 4, r); ctx.arcTo(4, 4, w, 4, r); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.font = f; ctx.fillStyle = "#111827"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; lines.forEach((l, i) => ctx.fillText(l, w / 2, 48 + i * 58));
+        }), w, 116 + more];
       }
-      const [map, w] = made[text];
+      const [map, w, h] = made[text];
       if (bubble.material.map !== map) { bubble.material.map = map; bubble.material.needsUpdate = true; }
-      bubble.scale.set(0.05 * w / 116, 0.05, 1);
+      bubble.scale.set(0.05 * w / 116, 0.05 * h / 116, 1);
     }
 
     const pose = { ...REST }; let last = 0, work = 0, react = null, shut = 0, step = 0, busyAt = -1e9, closedAt = -1e9, count = 0, pokedAt = -1e9, before = "";
@@ -170,6 +191,9 @@
       before = name; react = { name, from: now };
       return REACT[name][0];
     }
+    // 안내 말. 감전되어 떠는 동안에는 끼어들지 않는다
+    function talk(text, now = performance.now()) { if (react?.name !== "zap") react = { name: "talk", text, from: now }; }
+    let told = "";
     const tipA = new T.Vector3(), tipB = new T.Vector3();
     // running: 콤프레셔 운전, moving: 설비가 움직이는 중
     function update(now, camera, running, moving) {
@@ -207,13 +231,15 @@
       R.hand.localToWorld(tipA.set(0, -0.05, 0.05)); meter.localToWorld(tipB.set(0, -0.1, 0));
       const mid = tipA.clone().lerp(tipB, 0.5); mid.y -= 0.55;
       lead.geometry.dispose(); lead.geometry = new T.TubeGeometry(new T.QuadraticBezierCurve3(tipA.clone(), mid, tipB.clone()), 16, 0.013, 6);
-      const text = react ? zap > ZAP ? REACT.zap[3] : REACT[react.name][0] : busy && shut < 1 ? "잠깐, 문부터 닫고!" : now - closedAt < 2200 && shut === 1 ? "문 닫힘 확인, 운전!" : !step && t > 15 && t < 17.6 ? "전압 정상, 이상 없음!" : "";
-      bubble.visible = !!text;
-      if (text) { say(text); head.localToWorld(bubble.position.set(0, 1.12, 0)); }
+      const text = react ? zap > ZAP ? REACT.zap[3] : react.text || REACT[react.name][0] : busy && shut < 1 ? "잠깐, 문부터 닫고!" : now - closedAt < 2200 && shut === 1 ? "문 닫힘 확인, 운전!" : !step && t > 15 && t < 17.6 ? "전압 정상, 이상 없음!" : "";
+      if (text !== told) { told = text; if (text && !react?.text) k.onSay?.(text, !react); }        // 말풍선과 같은 말을 소리로도 낸다
+      if (k.talking?.()) { gasp.visible = Math.sin(now / 55) > 0; smile.visible = !gasp.visible; }
+      bubble.visible = !!text && !react?.text;            // 안내 말은 화면 왼쪽 위에 크게 나온다
+      if (bubble.visible) { say(text); head.localToWorld(bubble.position.set(0, 1.12, 0)); }
       lamps.run.emissiveIntensity = running ? 1.3 : 0; lamps.stop.emissiveIntensity = running ? 0 : 1.1;
     }
     // 콤프레셔 전선이 들어가는 자리
-    return { hits, poke, update, inlet: [[-1.35, 0.03, -0.3], [-1.14, 0.1, -0.2], [-1.0, 0.45, -0.18], [-0.9, 0.5, -0.18]].map(p => at(p).toArray()), state: () => ({ react: react && react.name, pose: { ...pose }, shut, step: step }), skip: s => { work = s; } };
+    return { hits, poke, talk, spot: near, update, inlet: [[-1.35, 0.03, -0.3], [-1.14, 0.1, -0.2], [-1.0, 0.45, -0.18], [-0.9, 0.5, -0.18]].map(p => at(p).toArray()), state: () => ({ react: react && react.name, pose: { ...pose }, shut, step: step }), skip: s => { work = s; } };
   }
   g.createPanel3d = createPanel3d;
 })(globalThis);

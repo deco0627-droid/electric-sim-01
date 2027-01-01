@@ -13,7 +13,7 @@
   <label>공차 <select id="level"></select></label>
   <button id="again">처음부터</button>
   <span class="gap"></span>
-  <label class="chk"><input type="checkbox" id="voice"> 윤부장 목소리</label>
+  <label class="chk"><input type="checkbox" id="voice"> 김부장 목소리</label>
   <label class="chk"><input type="checkbox" id="sound"> 기계 소리</label>
   <button id="rulesBtn">⚠ 안전수칙</button>
   <button data-help>❔ 도움말</button>
@@ -24,12 +24,12 @@
     <section class="panel" id="guide">
       <div class="lhead"><b>작업 순서</b><span id="count"></span><span class="gap"></span><span id="safety"></span></div>
       <div class="now" id="now"></div>
-      <div class="row2"><button class="go" id="demo">윤부장 시범</button><button id="demoAll">끝까지 시범</button><button id="skip">건너뛰기</button></div>
+      <div class="row2"><button class="go" id="demo">김부장 시범</button><button id="demoAll">끝까지 시범</button><button id="skip">건너뛰기</button></div>
       <ol class="steps" id="steps"></ol>
     </section>
     <section class="panel" id="stage">
       <div class="views">
-        <button data-view="home">전체</button><button data-view="work">척·공작물</button><button data-view="tip">날끝</button><button data-view="head">주축대</button><button data-view="apron">왕복대</button><button data-view="tail">심압대</button><button data-view="top">위</button><button data-view="cart">공구 수레</button><button data-view="teacher">윤부장</button>
+        <button data-view="home">전체</button><button data-view="work">척·공작물</button><button data-view="tip">날끝</button><button data-view="head">주축대</button><button data-view="apron">왕복대</button><button data-view="tail">심압대</button><button data-view="top">위</button><button data-view="cart">공구 수레</button><button data-view="teacher">김부장</button>
         <button data-zoom="0.85" aria-label="확대">＋</button><button data-zoom="1.18" aria-label="축소">－</button>
         <label><input type="checkbox" id="labels" checked> 이름표</label>
         <span class="gap"></span>
@@ -100,6 +100,7 @@
 <script src="../production/vendor/three.min.js"></script>
 <script src="../production/stage3d.js"></script>
 <script src="../production/help.js"></script>
+<script src="../production/voice.js"></script>
 <script src="profile.js"></script>
 <script src="machine.js"></script>
 <script src="tasks.js"></script>
