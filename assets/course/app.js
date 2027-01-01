@@ -300,7 +300,7 @@ function renderSheet() {
   <div class="paper"><h3>2) 제어판 내부 기구 배치도</h3>${panelSVG()}<h3>[ 범 례 ]</h3>${legend()}</div>
   <div class="paper wide"><h3>3) 시퀀스 회로도 — 동작 사항을 분석하여 빈칸의 회로를 완성하시오.</h3><div class="scroll">${circuit({ v: {}, h: [] }, "blank")}</div>
     <p class="note">※ FLS에서 TB4로 배선하는 E1, E2, E3는 보조회로 전선을 사용한다.<br>※ FLS의 보호도체(접지)는 제어판에서 보호도체 회로 전선으로 결선한다.<br>※ 본 도면은 연습용으로 임의 구성한 것이다.</p></div>
-  <div class="paper">${opsHTML()}</div>`;
+  <div class="paper">${opsHTML()}<p class="printsrc">${$("#fontsrc").textContent}</p></div>`;
 }
 
 /* ── 회로 작성 ── */
