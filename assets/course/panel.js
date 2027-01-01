@@ -4,7 +4,10 @@
 const EDGE = 220, POLE = (2000 - 2 * EDGE) / (20 + 140 / 53.5);
 const LANES = { A: 335, B: 965, C: 1430 }, SIDES = [(30 + EDGE) / 2, 2000 - (30 + EDGE) / 2];
 const COLORS = { L1: "#7c3f0c", L2: "#0b0b0b", L3: "#9ca3af", PE: "#16a34a", CTRL: "#facc15" };
-const PLUG = { EOCR: ["eocr", 176, 224], MC1: ["mc", 176, 224], MC2: ["mc", 176, 224], T: ["timer", 150, 188], FR: ["flicker", 150, 188], FLS: ["fls", 150, 188], X1: ["relay", 150, 188], X2: ["relay", 150, 188] };
+const PLUG = { EOCR: ["eocr", 176, 224], MC1: ["mc", 176, 224], MC2: ["mc", 176, 224], T: ["timer", 150, 188], FR: ["flicker", 150, 188], FLS: ["fls", 150, 188], X1: ["relay", 150, 188], X2: ["relay", 150, 188], X3: ["relay", 150, 188] };
+let choice = {};              // 릴레이 c접점을 고른 번호(핀 번호 바꾸기)
+const choiceKey = () => `course_pins_${p.id}`;
+const has = d => D.net.parts.some(e => e[0] === d);
 let D, PINS, CX, wires = [], selected = null, erasing = false, color = "AUTO", zoom = 0, reveal = false;
 let test = null;             // 동작시험 상태
 const q = s => document.querySelector(`#t-panel ${s}`);
@@ -99,14 +102,14 @@ const drawPlugs = () => Object.entries(CX).filter(([n]) => PLUG[n]).map(([n, [cx
 /* ── 동작시험 때 나타나는 컨트롤 박스 기구·전동기·수조 ── */
 const cable = (d, c = "#94a3b8", w = 7, cls = "") => `<path class="${cls}" d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" opacity=".9"/>`;
 const box = (x, y) => `<rect x="${x - 74}" y="${y - 78}" width="156" height="162" rx="14" fill="#000" opacity=".3"/><svg x="${x - 78}" y="${y - 82}" width="156" height="162" viewBox="0 0 296 417" preserveAspectRatio="none" style="min-width:0"><image href="assets/rail/box2.jpg" width="296" height="417"/></svg>`;
-const PART = { red: ["lamp_red", 225, 240, 112, 132, 90], white: ["lamp_white", 225, 240, 112, 132, 90], yellow: ["lamp_yellow", 225, 240, 112, 132, 90],
+const PART = { red: ["lamp_red", 225, 240, 112, 132, 90], white: ["lamp_white", 225, 240, 112, 132, 90], green: ["lamp_green", 225, 240, 112, 132, 90], yellow: ["lamp_yellow", 225, 240, 112, 132, 90],
   PB0: ["pb0_front", 225, 240, 112, 132, 89], PB: ["pb1_front", 223, 240, 111, 132, 89], ss: ["ss_front", 221, 237, 109, 128, 91] };
 let clipNo = 0;
 function part(key, x, y, r, cls = "") {
   const [file, w, h, px, py, pr] = PART[key], id = `pc${++clipNo}`;
   return `<svg class="${cls}" x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" viewBox="${px - pr} ${py - pr} ${2 * pr} ${2 * pr}" style="min-width:0"><clipPath id="${id}"><circle cx="${px}" cy="${py}" r="${pr}"/></clipPath><image href="assets/rail/${file}.jpg" width="${w}" height="${h}" clip-path="url(#${id})"/></svg>`;
 }
-const GLOW = { RL1: "#ff2b2b", RL2: "#ff2b2b", WL: "#fff7c2", YL: "#ffd400", BZ: "#38bdf8" };
+const GLOW = { GL: "#22c55e", RL1: "#ff2b2b", RL2: "#ff2b2b", WL: "#fff7c2", YL: "#ffd400", BZ: "#38bdf8" };
 function device(d, x, y) {
   const name = d.name, pins = [...new Set(d.pins)];
   let s = `<g class="ext ${name.startsWith("PB") ? "pb" : name === "SS" ? "ss" : ""}" data-dev="${name}">`;
@@ -120,7 +123,7 @@ function device(d, x, y) {
   else if (name === "SS") s += part("ss", x, y, 52) + `<g class="knob" transform="translate(${x} ${y})"><circle r="34" fill="#18181b"/><path d="M0 24 V-26" stroke="#3f3f46" stroke-width="22" stroke-linecap="round"/><path d="M0 -8 V-28" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>` + num(x - 44, y - 54, "M", 24, "#111827") + num(x + 44, y - 54, "A", 24, "#111827");
   else if (name === "BZ") s += part("PB0", x, y, 54) + `<circle cx="${x}" cy="${y}" r="38" fill="#18181b"/>` + [29, 19, 9].map(r => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#71717a" stroke-width="3"/>`).join("");
   else {
-    const key = name.startsWith("RL") ? "red" : name === "YL" ? "yellow" : "white";
+    const key = name.startsWith("RL") ? "red" : name === "YL" ? "yellow" : name === "GL" ? "green" : "white";
     s += part(key, x, y, 54, "lens") + `<circle class="lit" cx="${x}" cy="${y}" r="40" fill="${GLOW[name]}"/>`;
   }
   return s + num(x, y + (d.top ? -98 : 122), name, 34, "#f8fafc") + `</g>`;
@@ -145,10 +148,18 @@ function tank() {
   [9, 10, 11].forEach((n, i) => { s += num(x - 60 + i * 60, y + [62, 122, 202][i], `E${i + 1}`, 26, "#f8fafc"); });
   return s + num(x, y + 285, "수조 (눌러서 수위 변경)", 30, "#f8fafc") + "</g>";
 }
+function limits() {
+  return [1, 2].map(n => {
+    const x = 1060 + (n - 1) * 260, y = 2080, pins = D.tb.dev[`LS${n}`];
+    return `<g class="ext limit" data-dev="LS${n}">` + pins.map((id, k) => { const pin = PINS[id + "b"]; return cable(`M${pin.x} ${pin.y} V${1790 + n * 16 + k * 8} L${x - 20 + k * 40} 1930 V${y - 40}`, "#cbd5e1", 5); }).join("") +
+      `<rect x="${x - 70}" y="${y - 40}" width="140" height="100" rx="12" fill="#334155" stroke="#94a3b8" stroke-width="4"/><g class="lever"><path d="M${x - 30} ${y - 44} L${x + 55} ${y - 100}" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/><circle cx="${x + 60}" cy="${y - 103}" r="22" fill="#f59e0b"/></g>` +
+      num(x, y + 22, `LS${n}`, 34, "#f8fafc") + num(x, y + 105, "눌러서 감지", 28, "#f8fafc") + "</g>";
+  }).join("");
+}
 function drawDevices() {
   const top = D.tb.devices.filter(d => d.top), low = D.tb.devices.filter(d => !d.top);
   return top.map((d, i) => device(d, 1000 + (i - (top.length - 1) / 2) * Math.min(215, 1740 / top.length), -180)).join("") +
-    low.map((d, i) => device(d, 1760 - i * 200, 2000)).join("") + motor("M1", 260, 1) + motor("M2", 690, 5) + tank();
+    low.map((d, i) => device(d, (p.ls ? 1780 : 1760) - i * 200, p.ls ? 2340 : 2000)).join("") + motor("M1", 260, 1) + motor("M2", 690, 5) + (p.ls ? limits() : tank());
 }
 
 /* ── 전선 ── */
@@ -196,12 +207,39 @@ function paintRef(st) {
     mark = { pin, done: () => false, main: k => (typeof k === "number" ? k !== 3 && D.main[k].slice(1).every(hot) : k === "P" && hot("F:2")) ? " hot" : "" };
   } else {
     const done = k => typeof k === "number" ? new Set(D.main[k].slice(1).map(st.find)).size === 1 : doneNodes.has(D.net.base[k === "P" ? D.net.P : D.net.N]);
-    mark = { pin, done: pt => doneNodes.has(D.net.base[D.net.at(pt)]), main: k => done(k) ? " done" : "" };
+    mark = { pin, done: pt => doneNodes.has(D.net.base[D.net.at(pt)]), main: k => done(k) ? " done" : "",
+      pick: e => { // 다른 핀으로 바꿀 수 있는 접점만
+        const n = D.net.parts.findIndex(o => same(o, e)), name = D.net.parts[n]?.[0], o = D.options[name];
+        if (!o) return;
+        const at = o.parts.indexOf(n), now = String(o.all[(choice[name] || 0) % o.all.length][at]);
+        return o.all.some(x => String(x[at]) !== now) ? n : undefined;
+      } };
   }
   q("#refsvg").innerHTML = circuit(show ? p.answer : { v: {}, h: [] }, show ? "full" : "blank", run, mark);
   q("#reveal").hidden = solved;
   q("#reveal").textContent = reveal ? "빈칸 정답 숨기기" : "빈칸 정답 보기";
   q("#refnote").textContent = solved ? "빈칸 문제를 풀었으므로 전체 회로에 핀 번호를 표시합니다." : reveal ? "빈칸 정답을 표시 중입니다." : "② 회로 완성에서 빈칸을 풀면 빈칸 부분의 핀 번호도 표시됩니다.";
+}
+
+/* ── 접점 핀 번호 바꾸기: 같은 릴레이의 다른 c접점(공통·a·b)으로 옮긴다 ── */
+function repin(n) {
+  const name = D.net.parts[n][0], o = D.options[name];
+  if (!o) return say(`${name} 접점은 핀 번호가 하나로 정해져 있어 바꿀 수 없습니다.`);
+  const at = o.parts.indexOf(n), cur = (choice[name] || 0) % o.all.length, now = String(o.all[cur][at]);
+  for (let k = 1; k < o.all.length; k++) {
+    const next = (cur + k) % o.all.length;
+    if (String(o.all[next][at]) !== now) {
+      choice[name] = next;
+      applyPins();
+      return say(`${name} 핀 번호 변경: ${now.replaceAll(name + ":", "").replace(",", "-")} → ${String(o.all[next][at]).replaceAll(name + ":", "").replace(",", "-")}`);
+    }
+  }
+  say(`${name}의 이 접점은 다른 핀으로 바꿀 수 없습니다.`);
+}
+function applyPins() {
+  localStorage.setItem(choiceKey(), JSON.stringify(choice));
+  D = design(p, choice);
+  redraw();
 }
 
 /* ── 동작시험 ── */
@@ -222,15 +260,15 @@ function paintTest() {
   });
   q("#board").querySelectorAll(".ext").forEach(g => {
     const n = g.dataset.dev;
-    g.classList.toggle("live", n.startsWith("PB") ? i.pb.split("+").includes(n) : n === "water" ? i.water : !!s[n]);
+    g.classList.toggle("live", n.startsWith("PB") ? i.pb.split("+").includes(n) : n === "water" ? i.water : n.startsWith("LS") ? i[n.toLowerCase()] : !!s[n]);
     if (n === "SS") g.querySelector(".knob").setAttribute("transform", g.querySelector(".knob").getAttribute("transform").replace(/ rotate.*/, "") + ` rotate(${{ M: -45, OFF: 0, A: 45 }[i.ss]})`);
   });
   const btn = (attr, label, on) => `<button type="button" ${attr} class="${on ? "on" : ""}">${label}</button>`;
-  q("#testbar").innerHTML = btn('data-act="power"', "MCCB", i.power) + ["M", "OFF", "A"].map(v => btn(`data-ss="${v}"`, { M: "SS 수동(M)", OFF: "SS 중립", A: "SS 자동(A)" }[v], i.ss === v)).join("")
-    + ["PB0", "PB1", "PB2", ...(p.dual ? ["PB1+PB2"] : [])].map(n => btn(`data-pb="${n}"`, n === "PB1+PB2" ? "PB1·PB2 동시" : n, i.pb === n)).join("")
-    + btn('data-act="water"', "FLS 수위 감지", i.water) + btn('data-act="trip"', i.trip ? "EOCR 리셋" : "EOCR 동작", i.trip)
+  q("#testbar").innerHTML = btn('data-act="power"', "MCCB", i.power) + (D.tb.dev.SS ? ["M", "OFF", "A"] : []).map(v => btn(`data-ss="${v}"`, { M: "SS 수동(M)", OFF: "SS 중립", A: "SS 자동(A)" }[v], i.ss === v)).join("")
+    + ["PB0", "PB1", "PB2", ...(p.dual ? ["PB1+PB2"] : [])].filter(n => n.includes("+") || has(n)).map(n => btn(`data-pb="${n}"`, n === "PB1+PB2" ? "PB1·PB2 동시" : n, i.pb === n)).join("")
+    + (p.ls ? [1, 2].map(n => btn(`data-act="ls${n}"`, `LS${n} 감지`, i[`ls${n}`])).join("") : btn('data-act="water"', "FLS 수위 감지", i.water)) + btn('data-act="trip"', i.trip ? "EOCR 리셋" : "EOCR 동작", i.trip)
     + `<label>t = <select data-delay>${[3, 5, 10].map(n => `<option value="${n}" ${n === test.delay ? "selected" : ""}>${n}초</option>`).join("")}</select></label>`;
-  const on = ["X1", "X2", "T", "FR", "MC1", "MC2"].filter(n => s[n]);
+  const on = ["X1", "X2", "X3", "T", "FR", "MC1", "MC2"].filter(n => s[n]);
   say(test.error ? `⚠ ${test.error} — 배선을 확인하세요.` : !i.power ? "MCCB를 투입하세요." : `여자: ${on.join(" ") || "없음"}${s.T ? ` · ${i.done ? "타이머 시간 경과" : `타이머 ${(test.t / 10).toFixed(1)}/${test.delay}초`}` : ""}`);
   beep(!!s.BZ);
   const key = JSON.stringify([s, i, test.error]);
@@ -254,7 +292,7 @@ function setTesting(on) {
   q("").classList.toggle("testing", on);
   q("#test").classList.toggle("on", on);
   q("#test").textContent = on ? "■ 시험 종료" : "▶ 동작시험";
-  q("#board").setAttribute("viewBox", on ? "30 -330 1940 2660" : "30 0 1940 1800");
+  q("#board").setAttribute("viewBox", on ? `30 -330 1940 ${p.ls ? 2860 : 2660}` : "30 0 1940 1800");
   beep(false);
   refKey = "";
   if (on) {
@@ -309,7 +347,8 @@ function confirmTwice(id, text, run) { // 지우기처럼 되돌리기 어려운
 }
 
 window.loadPanel = () => {
-  D = design(p); PINS = {}; reveal = false; erasing = false; zoom = 0; test = null;
+  try { choice = JSON.parse(localStorage.getItem(choiceKey())) || {}; } catch (e) { choice = {}; }
+  D = design(p, choice); PINS = {}; reveal = false; erasing = false; zoom = 0; test = null;
   try { wires = JSON.parse(localStorage.getItem(store())) || []; } catch (e) { wires = []; }
   const svg = q("#board");
   svg.innerHTML = drawBase() + '<g id="wires"></g><g id="devices"></g><g id="plugs"></g><g id="pins"></g>';
@@ -331,9 +370,12 @@ root.addEventListener("click", e => {
     const ext = t.closest(".ext");
     if (ext?.dataset.dev === "SS") return testStep({ ss: test.i.ss === "M" ? "OFF" : test.i.ss === "OFF" ? "A" : "M" });
     if (ext?.dataset.dev === "water") return testStep({ water: !test.i.water });
+    if (ext?.dataset.dev.startsWith("LS")) { const k = ext.dataset.dev.toLowerCase(); return testStep({ [k]: !test.i[k] }); }
     if (b?.dataset.ss) return testStep({ ss: b.dataset.ss });
     if (b?.dataset.act) return testStep({ [b.dataset.act]: !test.i[b.dataset.act] });
   } else {
+    const contact = t.closest("[data-contact]");
+    if (contact) return repin(+contact.dataset.contact);
     const pin = t.closest("[data-pin]"), wire = t.closest("[data-wire]");
     if (pin) return onPin(pin.dataset.pin);
     if (wire) { if (!erasing) return say("전선을 지우려면 [✂ 선 삭제]를 켜고 누르세요."); wires.splice(+wire.dataset.wire, 1); return redraw(); }
@@ -346,6 +388,7 @@ root.addEventListener("click", e => {
   else if (b.id === "load" && !test) confirmTwice("load", "지금 배선을 정답 배선으로 바꾸", () => { wires = D.answer.map(([x, y]) => [x, y, "AUTO"]); redraw(); say(`정답 배선 ${wires.length}가닥을 불러왔습니다.`); });
   else if (b.id === "gradew") showGrade();
   else if (b.id === "test") setTesting(!test);
+  else if (b.id === "pinreset" && !test) { choice = {}; applyPins(); say("핀 번호를 기본값으로 되돌렸습니다."); }
   else if (b.id === "fitref") { const fit = q("#refsvg").classList.toggle("fit"); b.textContent = fit ? "회로도 크게 보기" : "회로도 한눈에 보기"; }
   else if (b.id === "reveal") { reveal = !reveal; redraw(); }
   else if (b.id === "closeReport") q("#report").hidden = true;

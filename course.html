@@ -99,6 +99,8 @@ svg text.pn { fill: #1d4ed8; font-size: 15px; } .w.done { stroke: #2563eb; strok
 .rg-list li { display: flex; gap: 6px; padding: 4px 6px; border-radius: 6px; color: #94a3b8; }
 .rg-list i { flex: none; width: 18px; font-style: normal; font-weight: 800; }
 .rg-list li.rg-part { color: #38bdf8; font-weight: 800; padding-top: 8px; } .rg-list li.cur { background: #334155; color: #fff; } .rg-list li.done { color: #4ade80; }
+.pinpick { cursor: pointer; } .pinpick rect { fill: transparent; } .pinpick:hover rect { fill: rgba(245,158,11,.25); } .pinpick text.pn { text-decoration: underline; }
+.ext.limit { cursor: pointer; } .ext.limit .lever { transition: transform .2s; transform-box: fill-box; transform-origin: 0 100%; } .ext.limit.live .lever { transform: rotate(28deg); }
 .w.lead { stroke-width: 1.4; } .w.lead.hot, .w.lead.done { stroke-width: 3; }
 footer { max-width: 900px; margin: 0 auto; padding: 14px 12px 18px; text-align: center; font-size: 11px; line-height: 1.6; color: #94a3b8; }
 .printsrc { display: none; }
@@ -161,7 +163,7 @@ body.locked > header, body.locked > section { display: none !important; }
   <div id="report" hidden></div>
   <div class="work">
     <div id="boardwrap"><svg id="board" viewBox="30 0 1940 1800" role="img" aria-label="제어판"></svg></div>
-    <aside><div class="guide" id="testguide"></div><h2 id="progress"></h2><p class="note" id="refnote"></p><button type="button" id="reveal">빈칸 정답 보기</button><button type="button" id="fitref">회로도 한눈에 보기</button><div class="sheet" id="refsvg"></div><p class="note">상○ = 상단 단자대 TB5, 하○ = 하단 단자대 TB6 · 파란 선은 배선이 끝난 구간, 빨간 선은 동작시험에서 전기가 흐르는 구간입니다.</p></aside>
+    <aside><div class="guide" id="testguide"></div><h2 id="progress"></h2><p class="note" id="refnote"></p><button type="button" id="reveal">빈칸 정답 보기</button><button type="button" id="fitref">회로도 한눈에 보기</button><button type="button" id="pinreset">↺ 핀 번호 기본값</button><div class="sheet" id="refsvg"></div><p class="note">상○ = 상단 단자대 TB5, 하○ = 하단 단자대 TB6 · 밑줄 친 릴레이 핀 번호(X·T·FR·FLS)를 누르면 다른 접점 핀으로 바뀝니다. 파란 선은 배선이 끝난 구간, 빨간 선은 동작시험에서 전기가 흐르는 구간입니다.</p></aside>
   </div>
 </section>
 <section id="t-sim" hidden>

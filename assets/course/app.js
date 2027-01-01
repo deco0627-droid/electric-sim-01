@@ -9,11 +9,14 @@ let p = PROBLEMS[0], sol = { v: {}, h: [] }, history = [], tool = "PB1:a";
 const store = () => `course_sample_${p.id}`;
 
 /* ── 시퀀스 회로도 ── */
-const KIND_NAME = { a: "a접점", b: "b접점" };
+const KIND_NAME = { a: "a접점", b: "b접점", ta: "한시 a접점", tb: "한시 b접점" };
+const used = d => p.parts.some(e => e[0] === d) || p.choices.some(c => c.startsWith(d + ":"));
 
 /* 접점: 세로 (x,y)~(x,y+60). moved = 동작해서 상태가 바뀜 */
 function contact(d, k, x, y, moved) {
-  const nc = k === "b" || k === "tb", dx = nc ? (moved ? 10 : -5) : (moved ? -10 : 9);
+  // SS의 수동(M) 접점은 가동편을 왼쪽에 그린다(자동 A 접점과 마주 보는 모양)
+  const manual = d === "SS" && x >= 600;
+  const nc = k === "b" || k === "tb", dx = (nc ? (moved ? 10 : -5) : (moved ? -10 : 9)) * (manual ? -1 : 1);
   let s = line(x, y, x, y + 11) + line(x, y + 49, x, y + 60) + ring(x, y + 15) + ring(x, y + 45);
   const bx = x + (nc ? dx : dx);
   s += line(bx, y + 9, bx, y + 51, "bar2");
@@ -21,16 +24,17 @@ function contact(d, k, x, y, moved) {
   if (k === "ta" || k === "tb") s += `<path class="bar2" d="M${bx} ${y + 23} l8 7 l-8 7"/>`;
   if (d === "FR") s += `<path d="M${bx - 7} ${y + 30} l7 -7 7 7 -7 7z" fill="#111827"/>`;
   if (d.startsWith("PB")) s += line(bx, y + 30, bx + 8, y + 30, "bar2");
+  if (d.startsWith("LS")) s += `<rect class="sym" x="${bx - 4}" y="${y + 20}" width="8" height="20"/>`;
   const label = d === "SS" ? "SS" : d;
   s += text(x + (bx > x ? bx - x : 0) + 11, y + 35, label, 14);
-  if (d === "SS") s += text(x - 10, y + 50, x < 600 ? "A" : "M", 13, "end");
+  if (d === "SS") s += manual ? text(x + 10, y + 52, "M", 13) : text(x - 10, y + 50, "A", 13, "end");
   return s;
 }
 function part([d, k, x, y], moved) {
   if (k === "coil") {
     const body = d === "BZ"
       ? `<rect class="sym" x="${x - 20}" y="${y + 12}" width="36" height="36"/><path class="bar2" d="M${x + 16} ${y + 16} l8 32"/>`
-      : /^(RL|WL|YL)/.test(d) ? `<circle class="sym" cx="${x}" cy="${y + 30}" r="23"/>`
+      : /^(RL|WL|YL|GL)/.test(d) ? `<circle class="sym" cx="${x}" cy="${y + 30}" r="23"/>`
       : `<rect class="sym" x="${x - 27}" y="${y + 12}" width="54" height="36" rx="2"/>`;
     return line(x, y, x, y + 8) + line(x, y + 52, x, y + 60) + body + text(d === "BZ" ? x - 2 : x, y + 35, d, d.length > 3 ? 12 : 14, "middle");
   }
@@ -104,7 +108,7 @@ function dots(segs) {
 
 /* mode: blank(문제) · edit(작성) · full(정답/시뮬레이션). run = {s, i, r} */
 function circuit(sheet, mode, run, mark) {
-  const net = compile(p, sheet), left = p.box[0] - 35, right = p.box[3] + 50;
+  const net = compile(p, sheet), left = p.box[0] - 35, right = p.box[p.box.length - 1] + 50;
   const main = mark?.main || (run ? k => run.i.power && (typeof k === "number" ? k !== 3 && (k < 10 || run.s[k < 13 ? "MC1" : "MC2"]) : k === "P") ? " hot" : "" : undefined);
   let s = mainCircuit(run?.s, !!mark, main);
   net.wires.forEach(([a, b, c, d]) => { s += line(a, b, c, d, "w" + (run?.r.live(run.net.at([a, b])) ? " hot" : "") + (mark?.done([a, b]) ? " done" : "")); });
@@ -113,21 +117,22 @@ function circuit(sheet, mode, run, mark) {
     const [d, k, x] = e;
     const moved = !!run && k !== "coil" && (d === "SS" ? ssClosed(x, run.i) : closed(d, k, run.s, run.i)) !== ["b", "tb", "hb"].includes(k);
     s += `<g class="${k === "coil" ? "coil" : ""}${run && (k === "coil" ? run.s[d] : moved) ? " hot" : ""}">${part(e, moved)}</g>`;
-    const nums = mark?.pin(e);
-    if (nums) s += k === "coil" ? pn(e[2] - 4, e[3] - 2, nums[0]) + pn(e[2] - 4, e[3] + 72, nums[1])
+    const nums = mark?.pin(e), pick = mark?.pick?.(e);
+    if (nums && pick !== undefined) s += `<g class="pinpick" data-contact="${pick}"><rect x="${e[2] - 30}" y="${e[3]}" width="48" height="60"/>${pn(e[2] - 9, e[3] + 14, nums[0]) + pn(e[2] - 9, e[3] + 56, nums[1])}</g>`;
+    else if (nums) s += k === "coil" ? pn(e[2] - 4, e[3] - 2, nums[0]) + pn(e[2] - 4, e[3] + 72, nums[1])
       : k === "hb" ? pn(e[2] + 8, e[3] - 6, nums[0]) + pn(e[2] + 66, e[3] - 6, nums[1]) : pn(e[2] - 9, e[3] + 14, nums[0]) + pn(e[2] - 9, e[3] + 56, nums[1]);
   });
   // SS 연동선, FLS 전극 단자, EOCR 표기
   const ssx = p.parts.filter(e => e[0] === "SS").map(e => e[2]);
-  s += line(ssx[0] + 45, 110, ssx[1] - 6, 110, "w", `stroke-dasharray="6 5" style="stroke-width:1.2"`);
-  const fx = p.parts.find(e => e[0] === "FLS" && e[1] === "coil")[2];
-  [[3, `M${fx + 27} 541 H${fx + 37} V660`], [17, `M${fx + 27} 553 H${fx + 31} V660`], [16, `M${fx + 20} 562 H${fx + 25} V660`]].forEach(([k, d]) => { s += `<path class="w lead${main ? main(k) : ""}" d="${d}"/>`; });
-  s += `<rect class="sym" x="${fx + 11}" y="660" width="40" height="16"/>` + text(fx + 5, 673, "TB4", 13, "end") + text(fx + 31, 690, "E1 E2 E3", 10, "middle");
+  if (ssx.length) s += line(ssx[0] + 45, 110, ssx[1] - 10, 110, "w", `stroke-dasharray="6 5" style="stroke-width:1.2"`);
+  const fx = p.parts.find(e => e[0] === "FLS" && e[1] === "coil")?.[2];
+  if (fx) { [[3, `M${fx + 27} 541 H${fx + 37} V660`], [17, `M${fx + 27} 553 H${fx + 31} V660`], [16, `M${fx + 20} 562 H${fx + 25} V660`]].forEach(([k, d]) => { s += `<path class="w lead${main ? main(k) : ""}" d="${d}"/>`; });
+  s += `<rect class="sym" x="${fx + 11}" y="660" width="40" height="16"/>` + text(fx + 5, 673, "TB4", 13, "end") + text(fx + 31, 690, "E1 E2 E3", 10, "middle"); }
   if (mode !== "full") s += `<rect x="${left}" y="${BOX_Y}" width="${right - left}" height="${ROW * ROWS}" fill="none" stroke="#111827" stroke-width="2.5"/>`;
   if (mode === "edit") {
-    for (let c = 0; c < 4; c++) for (let r = 0; r < ROWS; r++)
+    for (let c = 0; c < p.box.length; c++) for (let r = 0; r < ROWS; r++)
       s += `<g class="slot" data-slot="${c},${r}"><rect x="${p.box[c] - 32}" y="${BOX_Y + ROW * r + 11}" width="64" height="${ROW - 22}" style="${sheet.v[c + "," + r] ? "fill:transparent;stroke:none" : ""}"/></g>`;
-    for (let c = 0; c < 3; c++) for (let l = 0; l <= ROWS; l++) {
+    for (let c = 0; c < p.box.length - 1; c++) for (let l = 0; l <= ROWS; l++) {
       const y = BOX_Y + ROW * l;
       s += `<g class="link" data-link="${c},${l}">${line(p.box[c] + 12, y, p.box[c + 1] - 12, y, "")}<circle cx="${(p.box[c] + p.box[c + 1]) / 2}" cy="${y}" r="3.5"/></g>`;
     }
@@ -139,7 +144,7 @@ const pn = (x, y, t) => `<text class="pn" x="${x}" y="${y}" font-size="11" text-
 
 /* ── 배관 및 기구 배치도 (단위 mm, 원점 = 제어함 중심) ── */
 const PIPE_NAME = ["PE 전선관", "플렉시블 전선관", "케이블", "금속관"], MARK = "①②③④";
-const DEV_LAMP = /^(RL|WL|YL)/;
+const DEV_LAMP = /^(RL|WL|YL|GL)/;
 
 function station([x, y, names]) {
   const h = names.length * 62 + 14, top = y - h / 2;
@@ -183,7 +188,7 @@ function layoutSVG() {
 }
 
 /* ── 배관 및 기구 배치도(화면용 입체 표현). 좌표는 평면도와 같은 LAYOUT(mm)을 쓴다. 인쇄할 때는 평면도가 나간다. ── */
-const PHOTO = { red: ["lamp_red", 225, 240, 112, 132, 90], white: ["lamp_white", 225, 240, 112, 132, 90], yellow: ["lamp_yellow", 225, 240, 112, 132, 90],
+const PHOTO = { red: ["lamp_red", 225, 240, 112, 132, 90], white: ["lamp_white", 225, 240, 112, 132, 90], green: ["lamp_green", 225, 240, 112, 132, 90], yellow: ["lamp_yellow", 225, 240, 112, 132, 90],
   PB0: ["pb0_front", 225, 240, 112, 132, 89], PB: ["pb1_front", 223, 240, 111, 132, 89], ss: ["ss_front", 221, 237, 109, 128, 91] };
 let photoNo = 0;
 const inner = (x, y, w, h, view, body) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${view}" preserveAspectRatio="none" style="min-width:0">${body}</svg>`;
@@ -246,7 +251,7 @@ function layout3dSVG() {
       else if (n === "SS") s += photo("ss", x, cy, 27) + label(x - 34, top - 10, "M", 22) + label(x + 34, top - 10, "A", 22);
       else if (n === "BZ") s += photo("PB0", x, cy, 27) + `<circle cx="${x}" cy="${cy}" r="19" fill="#18181b"/>` + [14, 9, 4].map(r => `<circle cx="${x}" cy="${cy}" r="${r}" fill="none" stroke="#71717a" stroke-width="2"/>`).join("");
       else if (n === "CAP") s += `<circle cx="${x}" cy="${cy}" r="25" fill="#3f3f46" stroke="#18181b" stroke-width="4"/><circle cx="${x - 6}" cy="${cy - 6}" r="8" fill="#71717a"/>`;
-      else s += photo(n.startsWith("RL") ? "red" : n === "YL" ? "yellow" : "white", x, cy, 27);
+      else s += photo(n.startsWith("RL") ? "red" : n === "YL" ? "yellow" : n === "GL" ? "green" : "white", x, cy, 27);
       s += label(x - 56, cy + 10, n, 28, "end");
     });
   });
@@ -274,16 +279,17 @@ function panelSVG() {
 
 const LEGEND = {
   TB1: "전원 (단자대 4P)", "TB2, TB3": "전동기 (단자대 4P)", TB4: "플로트레스 (단자대 4P)", "TB5, TB6": "단자대 (10P+10P)", MCCB: "배선용차단기", F: "퓨즈 및 퓨즈홀더",
-  EOCR: "EOCR (12P)", "MC1, MC2": "전자접촉기", "X1, X2": "릴레이 (8P)", T: "타이머 (8P)", FR: "플리커릴레이 (8P)", FLS: "플로트레스 스위치 (8P)",
-  SS: "셀렉터 스위치 (3단)", PB0: "푸시버튼 스위치 (적색)", "PB1, PB2": "푸시버튼 스위치 (녹색)", "RL1, RL2": "램프 (적색)", WL: "램프 (백색)", YL: "램프 (황색)", BZ: "부저", CAP: "홀마개", J: "8각 박스"
+  EOCR: "EOCR (12P)", "MC1, MC2": "전자접촉기", "X1, X2, X3": "릴레이 (8P)", T: "타이머 (8P)", FR: "플리커릴레이 (8P)", FLS: "플로트레스 스위치 (8P)",
+  SS: "셀렉터 스위치 (3단)", PB0: "푸시버튼 스위치 (적색)", "PB1, PB2": "푸시버튼 스위치 (녹색)", "RL1, RL2": "램프 (적색)", WL: "램프 (백색)", YL: "램프 (황색)", GL: "램프 (녹색)", BZ: "부저", CAP: "홀마개", J: "8각 박스"
 };
 function legend() {
-  const used = new Set(p.parts.map(e => e[0]).concat(p.panel.flat()));
-  const fixed = /^(TB|MCCB|F$|PB|SS|CAP|J)/;
+  const inPanel = new Set(p.panel.flat());
+  const fixed = /^(TB|MCCB|F$|CAP|J)/;
   const rows = Object.entries(LEGEND).map(([k, v]) => {
     const names = k.split(", ");
+    if (k === "TB4" && p.ls) return [k, "리미트 스위치 (단자대 4P)"];
     if (fixed.test(names[0])) return [k, v];
-    const have = names.filter(n => used.has(n));
+    const have = names.filter(n => inPanel.has(n) || used(n));
     return have.length ? [have.join(", "), v] : null;
   }).filter(Boolean);
   let s = "<table><tr><th>기호</th><th>명칭</th><th>기호</th><th>명칭</th></tr>";
@@ -292,14 +298,15 @@ function legend() {
 }
 const opsHTML = () => {
   const list = a => "<ol>" + a.map(t => `<li>${t}</li>`).join("") + "</ol>";
-  return `<h3>4) 제어회로의 동작 사항</h3><p class="note">가) MCCB를 통해 전원을 투입하면 EOCR에 전원이 공급된다.</p><h3>나) 수동 운전</h3>${list(p.manual)}<h3>다) 자동 운전</h3>${list(p.auto)}<h3>라) EOCR 동작</h3>${list([p.eocr, "EOCR을 리셋하면 제어회로는 초기 상태로 복귀한다."])}`;
+  const sections = [...(p.sections || [["나) 수동 운전", p.manual], ["다) 자동 운전", p.auto]]), ["라) EOCR 동작", [p.eocr, "EOCR을 리셋하면 제어회로는 초기 상태로 복귀한다."]]];
+  return `<h3>4) 제어회로의 동작 사항</h3><p class="note">가) MCCB를 통해 전원을 투입하면 EOCR에 전원이 공급된다. ${p.standby || ""}</p>` + sections.map(([title, a], n) => `<h3>${"나다라마바"[n]}) ${title.replace(/^.\) /, "")}</h3>${list(a)}`).join("");
 };
 function renderSheet() {
   $("#t-sheet").innerHTML = `
   <div class="paper"><h3>${p.id}형. ${p.title}</h3><h3>1) 배관 및 기구 배치도</h3><div class="view3d">${layout3dSVG()}</div><div class="viewflat">${layoutSVG()}</div><p class="note">※ 치수 기준점은 제어함의 중심으로 한다. (단위 mm)</p></div>
   <div class="paper"><h3>2) 제어판 내부 기구 배치도</h3>${panelSVG()}<h3>[ 범 례 ]</h3>${legend()}</div>
   <div class="paper wide"><h3>3) 시퀀스 회로도 — 동작 사항을 분석하여 빈칸의 회로를 완성하시오.</h3><div class="scroll">${circuit({ v: {}, h: [] }, "blank")}</div>
-    <p class="note">※ FLS에서 TB4로 배선하는 E1, E2, E3는 보조회로 전선을 사용한다.<br>※ FLS의 보호도체(접지)는 제어판에서 보호도체 회로 전선으로 결선한다.<br>※ 본 도면은 연습용으로 임의 구성한 것이다.</p></div>
+    <p class="note">${p.ls ? "※ 리미트 스위치 LS1, LS2는 단자대 TB4까지만 배선한다.<br>" : "※ FLS에서 TB4로 배선하는 E1, E2, E3는 보조회로 전선을 사용한다.<br>※ FLS의 보호도체(접지)는 제어판에서 보호도체 회로 전선으로 결선한다.<br>"}※ 본 도면은 연습용으로 임의 구성한 것이다.</p></div>
   <div class="paper">${opsHTML()}<p class="printsrc">${$("#fontsrc").textContent}</p></div>`;
 }
 
@@ -336,8 +343,8 @@ $("#grade").onclick = () => {
 };
 
 /* ── 동작 안내: 동작사항을 순서대로 보여 주고, 다음 조작과 정상 결과를 알려 준다 ── */
-const GUIDE_RELAYS = ["X1", "X2", "T", "FR", "MC1", "MC2"], GUIDE_LAMPS = ["RL1", "RL2", "WL", "YL", "BZ"];
-const stepChange = st => st.act === "power" ? { power: true, ss: "OFF", water: false, trip: false } : st.act === "release" ? { pb: "" } : st.act === "wait" ? { done: true }
+const GUIDE_RELAYS = ["X1", "X2", "X3", "T", "FR", "MC1", "MC2"], GUIDE_LAMPS = ["RL1", "RL2", "WL", "GL", "YL", "BZ"];
+const stepChange = st => st.act === "power" ? { power: true, ss: "OFF", water: false, ls1: false, ls2: false, trip: false } : st.act === "release" ? { pb: "" } : st.act === "wait" ? { done: true }
   : Array.isArray(st.act) ? { [st.act[0]]: st.act[1] } : { pb: st.act };
 
 /* 정답 회로를 안내 순서대로 돌려 단계마다의 정상 결과를 구한다. */
@@ -349,15 +356,15 @@ function guideExpect(p) {
   return p.steps.map(st => {
     Object.assign(i, stepChange(st));
     run({});
+    if (!st.hold && typeof st.act === "string" && st.act.startsWith("PB")) { i.pb = ""; run({}); } // 눌렀다 뗀 뒤의 상태가 정상 결과
     if (!s.T) i.done = false;
     const held = s;
     const phase = s.FR ? [true, false].map(fr => settle(net, held, { ...i, fr }).s) : [held, held];
     const expect = {
-      relays: GUIDE_RELAYS.filter(n => held[n]),
+      relays: GUIDE_RELAYS.filter(n => phase[0][n] && phase[1][n]),
       lamps: GUIDE_LAMPS.filter(n => phase[0][n] && phase[1][n]),
-      blink: GUIDE_LAMPS.filter(n => !!phase[0][n] !== !!phase[1][n])
+      blink: [...GUIDE_RELAYS, ...GUIDE_LAMPS].filter(n => !!phase[0][n] !== !!phase[1][n])
     };
-    if (!st.hold && typeof st.act === "string" && st.act.startsWith("PB")) { i.pb = ""; run({}); expect.relays = GUIDE_RELAYS.filter(n => s[n]); if (!s.FR) expect.lamps = GUIDE_LAMPS.filter(n => s[n]); }
     return expect;
   });
 }
@@ -374,7 +381,7 @@ function makeGuide(host, get, apply, reset) {
   const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
   const label = st => st.act === "power" ? "MCCB 투입" : st.act === "release" ? "PB에서 손 떼기" : st.act === "PB1+PB2" ? "PB1·PB2 동시에 누르기"
     : isPB(st.act) ? `${st.act} ${st.hold ? "누르고 있기" : "누르기"}` : st.act[0] === "ss" ? `SS → ${{ M: "M(수동)", A: "A(자동)", OFF: "중립" }[st.act[1]]}`
-    : st.act[0] === "water" ? (st.act[1] ? "FLS 수위 감지" : "FLS 감지 해제") : st.act[1] ? "EOCR 동작" : "EOCR 리셋";
+    : /^ls/.test(st.act[0]) ? `${st.act[0].toUpperCase()} ${st.act[1] ? "감지" : "감지 해제"}` : st.act[0] === "water" ? (st.act[1] ? "FLS 수위 감지" : "FLS 감지 해제") : st.act[1] ? "EOCR 동작" : "EOCR 리셋";
 
   function update() {
     const t = performance.now(), { s, i, error } = get();
@@ -383,11 +390,11 @@ function makeGuide(host, get, apply, reset) {
     let acted = false;
     if (st) {
       if (isPB(st.act) && i.pb === st.act) pressed = true;
-      acted = st.act === "power" ? i.power && i.ss === "OFF" && !i.water && !i.trip : st.act === "wait" ? true : st.act === "release" ? !i.pb
+      acted = st.act === "power" ? i.power && i.ss === "OFF" && !i.water && !i.ls1 && !i.ls2 && !i.trip : st.act === "wait" ? true : st.act === "release" ? !i.pb
         : Array.isArray(st.act) ? i[st.act[0]] === st.act[1] : st.hold ? i.pb === st.act : pressed && !i.pb;
     }
     const exp = want[at];
-    const match = () => same(exp.relays, GUIDE_RELAYS.filter(n => s[n])) && same(exp.lamps, GUIDE_LAMPS.filter(n => s[n] && !exp.blink.includes(n)));
+    const match = () => same(exp.relays, GUIDE_RELAYS.filter(n => s[n] && !exp.blink.includes(n))) && same(exp.lamps, GUIDE_LAMPS.filter(n => s[n] && !exp.blink.includes(n)));
     const ok = st && !error && i.power && acted && match();
     matched = ok ? matched || t : 0;
     since = st && i.power && acted && !ok ? since || t : 0;
@@ -397,8 +404,9 @@ function makeGuide(host, get, apply, reset) {
     if (!st) body = `<strong>🎉 동작사항을 모두 확인했습니다.</strong>`;
     else {
       const chips = (title, names) => `<div class="rg-chips"><span>${title}</span>${names}</div>`;
-      const relays = exp.relays.length ? exp.relays.map(n => `<em class="lit">${n}</em>`).join("") : "<em>모두 소자</em>";
-      const lamps = GUIDE_LAMPS.map(n => `<em class="${exp.blink.includes(n) ? "lit blink" : exp.lamps.includes(n) ? "lit" : ""}">${n}</em>`).join("");
+      const on = GUIDE_RELAYS.filter(n => exp.relays.includes(n) || exp.blink.includes(n));
+      const relays = on.length ? on.map(n => `<em class="lit${exp.blink.includes(n) ? " blink" : ""}">${n}</em>`).join("") : "<em>모두 소자</em>";
+      const lamps = GUIDE_LAMPS.filter(used).map(n => `<em class="${exp.blink.includes(n) ? "lit blink" : exp.lamps.includes(n) ? "lit" : ""}">${n}</em>`).join("");
       const waiting = st.act === "wait" && s.T && !i.done;
       const head = st.act === "wait" ? `<strong>⏳ 타이머 설정시간 기다리기</strong>`
         : ok ? `<strong>✔ 정상 동작입니다.</strong>`
@@ -438,15 +446,15 @@ function simStep(change) {
   if (!sim.s.FR) sim.i.fr = false;
   renderSim();
 }
-const OUTS = [["MC1", "M1", "#f59e0b", "⚙"], ["MC2", "M2", "#f59e0b", "⚙"], ["RL1", "RL1", "#ef4444"], ["RL2", "RL2", "#ef4444"], ["WL", "WL", "#f8fafc"], ["YL", "YL", "#facc15"], ["BZ", "BZ", "#38bdf8", "🔔"]];
+const OUTS = [["MC1", "M1", "#f59e0b", "⚙"], ["MC2", "M2", "#f59e0b", "⚙"], ["RL1", "RL1", "#ef4444"], ["RL2", "RL2", "#ef4444"], ["WL", "WL", "#f8fafc"], ["GL", "GL", "#22c55e"], ["YL", "YL", "#facc15"], ["BZ", "BZ", "#38bdf8", "🔔"]];
 function renderSim() {
   const i = sim.i, b = (attr, label, on) => `<button ${attr} class="${on ? "on" : ""}">${label}</button>`;
   $("#simsrc").innerHTML = b('data-src="ans"', "정답 회로", !useMine) + b('data-src="mine"', "내가 작성한 회로", useMine);
-  $("#simbar").innerHTML = b('data-act="power"', "MCCB", i.power) + b('data-ss="M"', "SS 수동(M)", i.ss === "M") + b('data-ss="OFF"', "SS 중립", i.ss === "OFF") + b('data-ss="A"', "SS 자동(A)", i.ss === "A")
-    + ["PB0", "PB1", "PB2", ...(p.dual ? ["PB1+PB2"] : [])].map(n => b(`data-pb="${n}"`, n === "PB1+PB2" ? "PB1·PB2 동시" : n)).join("") + b('data-act="water"', "FLS 수위 감지", i.water) + b('data-act="trip"', i.trip ? "EOCR 리셋" : "EOCR 동작", i.trip)
+  $("#simbar").innerHTML = b('data-act="power"', "MCCB", i.power) + (used("SS") ? b('data-ss="M"', "SS 수동(M)", i.ss === "M") + b('data-ss="OFF"', "SS 중립", i.ss === "OFF") + b('data-ss="A"', "SS 자동(A)", i.ss === "A") : "")
+    + ["PB0", "PB1", "PB2", ...(p.dual ? ["PB1+PB2"] : [])].filter(n => n.includes("+") || used(n)).map(n => b(`data-pb="${n}"`, n === "PB1+PB2" ? "PB1·PB2 동시" : n)).join("") + (p.ls ? [1, 2].map(n => b(`data-act="ls${n}"`, `LS${n} 감지`, i[`ls${n}`])).join("") : b('data-act="water"', "FLS 수위 감지", i.water)) + b('data-act="trip"', i.trip ? "EOCR 리셋" : "EOCR 동작", i.trip)
     + `<label>t = <select data-delay>${[3, 5, 10].map(n => `<option value="${n}" ${n === delay ? "selected" : ""}>${n}초</option>`).join("")}</select></label>` + b('data-act="reset"', "초기화");
   $("#simmsg").textContent = sim.error ? `⚠ ${sim.error}` : !i.power ? "MCCB를 먼저 투입하세요." : sim.s.T ? (i.done ? "타이머 설정 시간 경과" : `타이머 ${(sim.t / 10).toFixed(1)} / ${delay}초`) : "푸시버튼은 누르고 있는 동안만 입력됩니다.";
-  $("#outs").innerHTML = OUTS.map(([d, n, c, icon]) => `<div class="out ${sim.s[d] ? "on" : ""}" style="--c:${c}"><i class="${d.startsWith("MC") ? "spin" : ""}">${icon || ""}</i>${n}</div>`).join("");
+  $("#outs").innerHTML = OUTS.filter(o => used(o[0])).map(([d, n, c, icon]) => `<div class="out ${sim.s[d] ? "on" : ""}" style="--c:${c}"><i class="${d.startsWith("MC") ? "spin" : ""}">${icon || ""}</i>${n}</div>`).join("");
   const r = solve(sim.net, sim.s, i);
   $("#simsvg").innerHTML = circuit(useMine ? sol : p.answer, "full", { s: sim.s, i, r, net: sim.net });
   if (simGuide?.id !== p.id) simGuide = makeGuide($("#simguide"), () => sim, simStep, simReset);
