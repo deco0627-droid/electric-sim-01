@@ -30,7 +30,8 @@ function part([d, k, x, y], moved) {
   if (k === "coil") {
     const body = d === "BZ"
       ? `<rect class="sym" x="${x - 20}" y="${y + 12}" width="36" height="36"/><path class="bar2" d="M${x + 16} ${y + 16} l8 32"/>`
-      : `<circle class="sym" cx="${x}" cy="${y + 30}" r="23"/>`;
+      : /^(RL|WL|YL)/.test(d) ? `<circle class="sym" cx="${x}" cy="${y + 30}" r="23"/>`
+      : `<rect class="sym" x="${x - 27}" y="${y + 12}" width="54" height="36" rx="2"/>`;
     return line(x, y, x, y + 8) + line(x, y + 52, x, y + 60) + body + text(d === "BZ" ? x - 2 : x, y + 35, d, d.length > 3 ? 12 : 14, "middle");
   }
   if (k === "hb") { // EOCR b접점 (가로)
@@ -42,32 +43,39 @@ function part([d, k, x, y], moved) {
 }
 
 /* 주회로(고정 그림). 전동기만 운전 상태를 표시한다. */
-function mainCircuit(on = {}, pins = false) {
+function mainCircuit(on = {}, pins = false, cls = () => "") {
+  // 선 번호 = 제어판 주회로 결선망 번호(panel-core의 main 순서), "P"·"N" = 퓨즈 뒤 제어 모선
   const X = [-300, -270, -240, -210];
+  const wl = (k, x1, y1, x2, y2) => line(x1, y1, x2, y2, "w" + cls(k));
+  const wp = (k, d, extra = "") => `<path class="w${cls(k)}" d="${d}" ${extra}/>`;
   let s = text(-345, 45, "TB1", 14) + `<rect class="sym" x="-312" y="28" width="114" height="26"/>` + X.map(x => ring(x, 41)).join("");
   ["갈", "흑", "회", "녹-황"].forEach((t, n) => { s += text(X[n] + 4, 70, t, 11); });
   s += text(-355, 135, "MCCB", 14);
-  X.slice(0, 3).forEach(x => { s += line(x, 54, x, 112) + ring(x, 116) + ring(x, 148) + `<path class="w" d="M${x} 116 q18 16 0 32"/>` + line(x, 152, x, 260) + line(x, 300, x, 400); });
+  X.slice(0, 3).forEach((x, n) => { s += wl(n, x, 54, x, 112) + ring(x, 116) + ring(x, 148) + `<path class="w" d="M${x} 116 q18 16 0 32"/>` + wl(4 + n, x, 152, x, 260) + wl(7 + n, x, 300, x, 400); });
   s += line(-300, 132, -224, 132, "w", `stroke-dasharray="4 4"`);
   // 퓨즈 → 제어 모선
-  s += `<path class="w" d="M-300 175 H30 V80 M-240 205 H10 V620 H30"/>` + dot(-300, 175) + dot(-240, 205);
+  s += wp(4, "M-300 175 H-110") + wp("P", "M-76 175 H30 V80") + wp(6, "M-240 205 H-110") + wp("N", "M-76 205 H10 V620 H30") + dot(-300, 175) + dot(-240, 205);
   [175, 205].forEach(y => { s += `<rect class="sym" x="-110" y="${y - 8}" width="34" height="16"/>` + line(-110, y, -76, y); });
   s += text(-93, 160, "FUSE", 13, "middle");
-  s += line(-210, 54, -210, 580) + `<rect class="sym" x="-318" y="260" width="125" height="40"/>` + text(-255, 286, "EOCR", 17, "middle");
+  s += wl(3, -210, 54, -210, 580) + `<rect class="sym" x="-318" y="260" width="125" height="40"/>` + text(-255, 286, "EOCR", 17, "middle");
   const X2 = [-150, -120, -90];
-  s += `<path class="w" d="M-300 330 H-150 V400 M-270 345 H-120 V400 M-240 360 H-90 V400 M-210 315 H-60 V580"/>`;
+  s += wp(7, "M-300 330 H-150 V400") + wp(8, "M-270 345 H-120 V400") + wp(9, "M-240 360 H-90 V400") + wp(3, "M-210 315 H-60 V580");
   s += dot(-300, 330) + dot(-270, 345) + dot(-240, 360) + dot(-210, 315);
   [[X.slice(0, 3), "MC1", -355], [X2, "MC2", -193]].forEach(([xs, name, tx]) => {
     const hot = on[name];
-    xs.forEach(x => { s += ring(x, 404) + ring(x, 440) + line(x, 438, x + (hot ? 0 : 12), 408, "bar2") + line(x, 444, x, 580); });
+    xs.forEach((x, n) => {
+      const blade = hot ? `M${x} 440 L${x} 405 A6.5 6.5 0 0 0 ${x} 418 Z` : `M${x} 440 L${x + 12} 404 A6.5 6.5 0 0 0 ${x + 8.3} 416.5 Z`;
+      s += ring(x, 404) + ring(x, 440) + `<path class="bar2" d="${blade}" style="stroke-linejoin:round"/>` + wl((name === "MC1" ? 10 : 13) + n, x, 444, x, 580);
+    });
+    s += line(xs[0] + 7, 422, xs[2] + 7, 422, "w", `stroke-dasharray="4 4" style="stroke-width:1.2"`);
     s += text(tx, 428, name, 14);
   });
   [[X.slice(0, 3).concat(-210), "TB2", -355, ["U1", "V1", "W1"], "M1", -270, "MC1"], [X2.concat(-60), "TB3", -38, ["U2", "V2", "W2"], "M2", -120, "MC2"]].forEach(([xs, name, tx, lab, m, mx, mc]) => {
     s += text(tx, 590, name, 14) + `<rect class="sym" x="${xs[0] - 12}" y="572" width="${xs[3] - xs[0] + 24}" height="26"/>`;
     xs.forEach(x => { s += ring(x, 585); });
     lab.concat("PE").forEach((t, n) => { s += text(xs[n] + 3, 568, t, 10); });
-    xs.slice(0, 3).forEach(x => { s += line(x, 598, mx, 640); });
-    s += `<circle class="sym" cx="${mx}" cy="648" r="28" style="${on[mc] ? "fill:#fde047" : ""}"/>` + text(mx, 654, m, 17, "middle") + line(xs[3], 598, xs[3], 648) + line(xs[3], 648, mx + 28, 648);
+    xs.slice(0, 3).forEach((x, n) => { s += wl((mc === "MC1" ? 10 : 13) + n, x, 598, mx, 640); });
+    s += `<circle class="sym" cx="${mx}" cy="648" r="28" style="${(on[m] ?? on[mc]) ? "fill:#fde047" : ""}"/>` + text(mx, 654, m, 17, "middle") + wl(3, xs[3], 598, xs[3], 648) + wl(3, xs[3], 648, mx + 28, 648);
   });
   if (pins) {
     const n = (x, y, t) => { s += `<text class="pn" x="${x}" y="${y}" font-size="11" text-anchor="end">${t}</text>`; };
@@ -97,7 +105,8 @@ function dots(segs) {
 /* mode: blank(문제) · edit(작성) · full(정답/시뮬레이션). run = {s, i, r} */
 function circuit(sheet, mode, run, mark) {
   const net = compile(p, sheet), left = p.box[0] - 35, right = p.box[3] + 50;
-  let s = mainCircuit(run?.s, !!mark);
+  const main = mark?.main || (run ? k => run.i.power && (typeof k === "number" ? k !== 3 && (k < 10 || run.s[k < 13 ? "MC1" : "MC2"]) : k === "P") ? " hot" : "" : undefined);
+  let s = mainCircuit(run?.s, !!mark, main);
   net.wires.forEach(([a, b, c, d]) => { s += line(a, b, c, d, "w" + (run?.r.live(run.net.at([a, b])) ? " hot" : "") + (mark?.done([a, b]) ? " done" : "")); });
   s += dots(net.wires.concat(net.parts.map(e => partEnds(e).flat())));
   net.parts.forEach(e => {
@@ -111,8 +120,9 @@ function circuit(sheet, mode, run, mark) {
   // SS 연동선, FLS 전극 단자, EOCR 표기
   const ssx = p.parts.filter(e => e[0] === "SS").map(e => e[2]);
   s += line(ssx[0] + 45, 110, ssx[1] - 6, 110, "w", `stroke-dasharray="6 5" style="stroke-width:1.2"`);
-  s += `<path class="w" style="stroke-width:1.4" d="M393 545 H402 V660 M391 557 H396 V660 M385 567 H390 V660"/>`;
-  s += `<rect class="sym" x="376" y="660" width="40" height="16"/>` + text(370, 673, "TB4", 13, "end") + text(396, 690, "E1 E2 E3", 10, "middle");
+  const fx = p.parts.find(e => e[0] === "FLS" && e[1] === "coil")[2];
+  [[3, `M${fx + 27} 541 H${fx + 37} V660`], [17, `M${fx + 27} 553 H${fx + 31} V660`], [16, `M${fx + 20} 562 H${fx + 25} V660`]].forEach(([k, d]) => { s += `<path class="w lead${main ? main(k) : ""}" d="${d}"/>`; });
+  s += `<rect class="sym" x="${fx + 11}" y="660" width="40" height="16"/>` + text(fx + 5, 673, "TB4", 13, "end") + text(fx + 31, 690, "E1 E2 E3", 10, "middle");
   if (mode !== "full") s += `<rect x="${left}" y="${BOX_Y}" width="${right - left}" height="${ROW * ROWS}" fill="none" stroke="#111827" stroke-width="2.5"/>`;
   if (mode === "edit") {
     for (let c = 0; c < 4; c++) for (let r = 0; r < ROWS; r++)
@@ -172,6 +182,81 @@ function layoutSVG() {
   return `<svg viewBox="-950 -740 1800 1450" role="img" aria-label="배관 및 기구 배치도">${s}</svg>`;
 }
 
+/* ── 배관 및 기구 배치도(화면용 입체 표현). 좌표는 평면도와 같은 LAYOUT(mm)을 쓴다. 인쇄할 때는 평면도가 나간다. ── */
+const PHOTO = { red: ["lamp_red", 225, 240, 112, 132, 90], white: ["lamp_white", 225, 240, 112, 132, 90], yellow: ["lamp_yellow", 225, 240, 112, 132, 90],
+  PB0: ["pb0_front", 225, 240, 112, 132, 89], PB: ["pb1_front", 223, 240, 111, 132, 89], ss: ["ss_front", 221, 237, 109, 128, 91] };
+let photoNo = 0;
+const inner = (x, y, w, h, view, body) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${view}" preserveAspectRatio="none" style="min-width:0">${body}</svg>`;
+function photo(key, cx, cy, r) {
+  const [file, w, h, px, py, pr] = PHOTO[key], id = `lp${++photoNo}`;
+  return inner(cx - r, cy - r, 2 * r, 2 * r, `${px - pr} ${py - pr} ${2 * pr} ${2 * pr}`, `<clipPath id="${id}"><circle cx="${px}" cy="${py}" r="${pr}"/></clipPath><image href="assets/rail/${file}.jpg" width="${w}" height="${h}" clip-path="url(#${id})"/>`);
+}
+function yellowBox(x, y, w, h, c = 22) { // 컨트롤 박스 사진을 9조각으로 늘린다
+  const part = (dx, dy, dw, dh, view) => inner(dx, dy, dw, dh, view, `<image href="assets/rail/box2.jpg" width="296" height="417"/>`);
+  const mw = w - 2 * c, mh = h - 2 * c;
+  return `<rect x="${x + 9}" y="${y + 12}" width="${w}" height="${h}" rx="8" fill="#000" opacity=".3"/>` + part(x + c - 1, y + c - 1, mw + 2, mh + 2, "30 195 30 30") +
+    part(x + c - 1, y, mw + 2, c, "70 2 150 55") + part(x + c - 1, y + h - c, mw + 2, c, "70 360 150 55") + part(x, y + c - 1, c, mh + 2, "2 100 55 220") + part(x + w - c, y + c - 1, c, mh + 2, "239 100 55 220") +
+    part(x, y, c, c, "2 2 55 55") + part(x + w - c, y, c, c, "239 2 55 55") + part(x, y + h - c, c, c, "2 360 55 55") + part(x + w - c, y + h - c, c, c, "239 360 55 55");
+}
+function photoStrip(cx, cy, vert) { // 4P 단자대
+  const w = 104, k = w / 345, h = 187 * k;
+  let x = cx - w / 2, s = `<rect x="${x + 6}" y="${cy - h / 2 + 8}" width="${w}" height="${h}" rx="4" fill="#000" opacity=".3"/>`;
+  [[5, 65], [70, 214], [599, 66]].forEach(([sx, sw]) => { s += inner(x, cy - h / 2, sw * k + .5, h, `${sx} 8 ${sw} 187`, `<image href="assets/rail/tb10.jpg" width="669" height="207"/>`); x += sw * k; });
+  return vert ? `<g transform="rotate(90 ${cx} ${cy})">${s}</g>` : s;
+}
+const bend = (pts, r = 45) => pts.slice(1, -1).reduce((d, c, i) => {
+  const toward = to => { const len = Math.hypot(to[0] - c[0], to[1] - c[1]), k = Math.min(r, len / 2) / len; return [c[0] + (to[0] - c[0]) * k, c[1] + (to[1] - c[1]) * k]; };
+  return d + ` L${toward(pts[i])} Q${c} ${toward(pts[i + 2])}`;
+}, `M${pts[0]}`) + ` L${pts[pts.length - 1]}`;
+function pipe3d([type, pts]) {
+  const d = bend(pts);
+  const path = (color, w, extra = "") => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}" stroke-linejoin="round" ${extra}/>`;
+  const shadow = `<g transform="translate(10,14)" opacity=".28">${path("#000", type === 3 ? 18 : 28)}</g>`;
+  if (type === 1) return shadow + path("#111827", 28) + path("#4b5563", 21) + path("#9ca3af", 7, `transform="translate(-4,-4)"`);
+  if (type === 2) return shadow + path("#1f2937", 28) + path("#94a3b8", 23) + path("#334155", 23, `stroke-dasharray="4 8"`) + path("#f1f5f9", 5, `transform="translate(-4,-4)" opacity=".75"`);
+  if (type === 3) return shadow + path("#030712", 18) + path("#374151", 12) + path("#9ca3af", 3, `transform="translate(-3,-3)"`);
+  return shadow + path("#475569", 26) + path("#cbd5e1", 20) + path("#f8fafc", 7, `transform="translate(-3,-3)"`) + path("#64748b", 20, `stroke-dasharray="6 150" stroke-dashoffset="-70"`);
+}
+function layout3dSVG() {
+  const L = LAYOUT[p.id];
+  const label = (x, y, t, size = 30, anchor = "middle") => `<text class="pl" x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}">${t}</text>`;
+  let s = `<defs><linearGradient id="cab" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient></defs><rect x="-950" y="-740" width="1800" height="1450" rx="24" fill="#eef2f7"/>`;
+  const tick = (x, y) => `<circle cx="${x}" cy="${y}" r="8" fill="#334155"/>`;
+  const dimX = (xs, y) => xs.slice(1).reduce((a, x, n) => a + line(xs[n], y, x, y, "dl") + label((x + xs[n]) / 2, y - 14, x - xs[n], 26), "") + xs.map(x => tick(x, y)).join("");
+  s += dimX(L.dx[0], -690) + dimX(L.dx[1], 680);
+  L.dy.slice(1).forEach((y, n) => { s += line(-840, L.dy[n], -840, y, "dl") + label(-860, (y + L.dy[n]) / 2 + 9, y - L.dy[n], 26, "end"); });
+  s += L.dy.map(y => tick(-840, y)).join("") + L.pipes.map(pipe3d).join("");
+  // 제어함: 윗면과 옆면이 보이는 상자
+  s += `<rect x="-180" y="-188" width="414" height="434" fill="#000" opacity=".22"/><path d="M200 -210 l26 24 V234 L200 210 Z M-200 210 l26 24 H226 L200 210 Z" fill="#64748b"/>
+    <rect x="-200" y="-210" width="400" height="420" rx="8" fill="url(#cab)" stroke="#334155" stroke-width="6"/>` +
+    [[-176, -186], [176, -186], [-176, 186], [176, 186]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#94a3b8" stroke="#475569" stroke-width="3"/>`).join("") +
+    label(0, -125, "제 어 함", 36) + label(0, -85, "(400 × 420)", 28) + `<path d="M-22 -45h44M0 -67v44" stroke="#334155" stroke-width="3"/>` + PIPE_NAME.map((n, i) => label(-145, 25 + i * 42, `${MARK[i]} ${n}`, 27, "start")).join("");
+  L.pipes.forEach(([type, pts]) => {
+    const v = pts.slice(1).map((b, n) => [pts[n], b]).filter(([a, b]) => a[0] === b[0]).sort((m, n) => Math.abs(n[0][1] - n[1][1]) - Math.abs(m[0][1] - m[1][1]))[0];
+    if (v) { const x = v[0][0] - 36, y = (v[0][1] + v[1][1]) / 2; s += `<circle cx="${x}" cy="${y}" r="21" fill="#fff" stroke="#111827" stroke-width="3"/>` + label(x, y + 10, MARK[type - 1].replace(/[①②③④]/, c => "①②③④".indexOf(c) + 1), 28); }
+  });
+  const oct = "M92 2H266L354 88V284L276 372H90L14 294V88Z", [jx, jy] = L.j;
+  s += inner(jx - 50, jy - 54, 100, 108, "14 2 340 370", `<clipPath id="oct3d"><path d="${oct}"/></clipPath><image href="assets/master/octbox.jpg" width="356" height="380" clip-path="url(#oct3d)"/>`) + label(jx, jy + 12, "J", 36);
+  L.st.forEach(([x, y, names]) => {
+    const h = names.length * 62 + 18, top = y - h / 2;
+    s += yellowBox(x - 46, top, 92, h);
+    names.forEach((n, i) => {
+      const cy = top + 40 + i * 62;
+      if (n.startsWith("PB")) s += photo(n === "PB0" ? "PB0" : "PB", x, cy, 27);
+      else if (n === "SS") s += photo("ss", x, cy, 27) + label(x - 34, top - 10, "M", 22) + label(x + 34, top - 10, "A", 22);
+      else if (n === "BZ") s += photo("PB0", x, cy, 27) + `<circle cx="${x}" cy="${cy}" r="19" fill="#18181b"/>` + [14, 9, 4].map(r => `<circle cx="${x}" cy="${cy}" r="${r}" fill="none" stroke="#71717a" stroke-width="2"/>`).join("");
+      else if (n === "CAP") s += `<circle cx="${x}" cy="${cy}" r="25" fill="#3f3f46" stroke="#18181b" stroke-width="4"/><circle cx="${x - 6}" cy="${cy - 6}" r="8" fill="#71717a"/>`;
+      else s += photo(n.startsWith("RL") ? "red" : n === "YL" ? "yellow" : "white", x, cy, 27);
+      s += label(x - 56, cy + 10, n, 28, "end");
+    });
+  });
+  L.tb.forEach(([name, x, y, vert]) => {
+    const before = L.before && name === "TB4";
+    s += photoStrip(x, y, vert) + (vert ? label(x, y - 66, name, 28) : label(x + (before ? -66 : 66), y + 10, name, 28, before ? "end" : "start"));
+  });
+  return `<svg viewBox="-950 -740 1800 1450" role="img" aria-label="배관 및 기구 배치도(입체)">${s}</svg>`;
+}
+
 /* ── 제어판 내부 기구 배치도 ── */
 function panelSVG() {
   const box = (x, y, w, h, t) => `<rect class="sym" x="${x}" y="${y}" width="${w}" height="${h}"/>` + text(x + w / 2, y + h / 2 + 5, t, 14, "middle");
@@ -211,7 +296,7 @@ const opsHTML = () => {
 };
 function renderSheet() {
   $("#t-sheet").innerHTML = `
-  <div class="paper"><h3>${p.id}형. ${p.title}</h3><h3>1) 배관 및 기구 배치도</h3>${layoutSVG()}<p class="note">※ 치수 기준점은 제어함의 중심으로 한다. (단위 mm)</p></div>
+  <div class="paper"><h3>${p.id}형. ${p.title}</h3><h3>1) 배관 및 기구 배치도</h3><div class="view3d">${layout3dSVG()}</div><div class="viewflat">${layoutSVG()}</div><p class="note">※ 치수 기준점은 제어함의 중심으로 한다. (단위 mm)</p></div>
   <div class="paper"><h3>2) 제어판 내부 기구 배치도</h3>${panelSVG()}<h3>[ 범 례 ]</h3>${legend()}</div>
   <div class="paper wide"><h3>3) 시퀀스 회로도 — 동작 사항을 분석하여 빈칸의 회로를 완성하시오.</h3><div class="scroll">${circuit({ v: {}, h: [] }, "blank")}</div>
     <p class="note">※ FLS에서 TB4로 배선하는 E1, E2, E3는 보조회로 전선을 사용한다.<br>※ FLS의 보호도체(접지)는 제어판에서 보호도체 회로 전선으로 결선한다.<br>※ 본 도면은 연습용으로 임의 구성한 것이다.</p></div>
@@ -221,6 +306,7 @@ function renderSheet() {
 /* ── 회로 작성 ── */
 const chipName = c => c === "wire" ? "｜ 전선" : c === "erase" ? "✂ 지우개" : `${c.split(":")[0]} ${KIND_NAME[c.split(":")[1]]}`;
 function renderEdit() {
+  $("#editops").innerHTML = opsHTML().replace("<h3>4) 제어회로의 동작 사항</h3>", "");
   $("#palette").innerHTML = [...p.choices, "wire", "erase"].map(c => `<button data-c="${c}" class="${c === tool ? "on" : ""}">${chipName(c)}</button>`).join("");
   $("#editsvg").innerHTML = circuit(sol, "edit");
 }
@@ -238,6 +324,7 @@ $("#editsvg").onclick = e => {
   if (slot) change(() => { const k = slot.dataset.slot; if (tool === "erase" || sol.v[k] === tool) delete sol.v[k]; else sol.v[k] = tool; });
   else if (link) change(() => { const k = link.dataset.link, n = sol.h.indexOf(k); if (n >= 0) sol.h.splice(n, 1); else if (tool !== "erase") sol.h.push(k); });
 };
+$("#trymine").onclick = () => { useMine = true; window.history.replaceState(null, "", "#sim"); show("sim"); };
 $("#undo").onclick = () => { if (history.length) { sol = JSON.parse(history.pop()); localStorage.setItem(store(), JSON.stringify(sol)); say(""); renderEdit(); } };
 $("#clear").onclick = () => change(() => { sol = { v: {}, h: [] }; });
 let hintNo = 0;
@@ -248,8 +335,100 @@ $("#grade").onclick = () => {
   else say(`❌ ${r.reason}${r.path.length ? `<br>확인 조작 순서: ${r.path.join(" → ")}` : ""}`, "bad");
 };
 
+/* ── 동작 안내: 동작사항을 순서대로 보여 주고, 다음 조작과 정상 결과를 알려 준다 ── */
+const GUIDE_RELAYS = ["X1", "X2", "T", "FR", "MC1", "MC2"], GUIDE_LAMPS = ["RL1", "RL2", "WL", "YL", "BZ"];
+const stepChange = st => st.act === "power" ? { power: true, ss: "OFF", water: false, trip: false } : st.act === "release" ? { pb: "" } : st.act === "wait" ? { done: true }
+  : Array.isArray(st.act) ? { [st.act[0]]: st.act[1] } : { pb: st.act };
+
+/* 정답 회로를 안내 순서대로 돌려 단계마다의 정상 결과를 구한다. */
+function guideExpect(p) {
+  const net = compile(p, p.answer);
+  let s = {};
+  const i = { ...START, power: false };
+  const run = extra => { const r = settle(net, s, { ...i, ...extra }); s = r.s; };
+  return p.steps.map(st => {
+    Object.assign(i, stepChange(st));
+    run({});
+    if (!s.T) i.done = false;
+    const held = s;
+    const phase = s.FR ? [true, false].map(fr => settle(net, held, { ...i, fr }).s) : [held, held];
+    const expect = {
+      relays: GUIDE_RELAYS.filter(n => held[n]),
+      lamps: GUIDE_LAMPS.filter(n => phase[0][n] && phase[1][n]),
+      blink: GUIDE_LAMPS.filter(n => !!phase[0][n] !== !!phase[1][n])
+    };
+    if (!st.hold && typeof st.act === "string" && st.act.startsWith("PB")) { i.pb = ""; run({}); expect.relays = GUIDE_RELAYS.filter(n => s[n]); if (!s.FR) expect.lamps = GUIDE_LAMPS.filter(n => s[n]); }
+    return expect;
+  });
+}
+
+/* get() → {s, i, error}, apply(입력 변화), reset() */
+function makeGuide(host, get, apply, reset) {
+  const steps = p.steps, want = guideExpect(p);
+  const isPB = a => typeof a === "string" && a.startsWith("PB");
+  host.innerHTML = `<div class="rg-head"><b>📋 동작 안내</b><button type="button" data-reset>↺ 처음부터</button></div><div class="rg-now" aria-live="polite"></div>
+    <ol class="rg-list">${steps.map((st, n) => `${st.part ? `<li class="rg-part">${st.part}</li>` : ""}<li data-step="${n}"><i>${n + 1}</i><span>${st.text}</span></li>`).join("")}</ol>`;
+  const now = host.querySelector(".rg-now"), list = host.querySelector(".rg-list"), items = [...list.querySelectorAll("[data-step]")];
+  let at = 0, pressed = false, matched = 0, since = 0, shown = -1, html = "";
+  const go = n => { at = n; pressed = false; matched = since = 0; };
+  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
+  const label = st => st.act === "power" ? "MCCB 투입" : st.act === "release" ? "PB에서 손 떼기" : st.act === "PB1+PB2" ? "PB1·PB2 동시에 누르기"
+    : isPB(st.act) ? `${st.act} ${st.hold ? "누르고 있기" : "누르기"}` : st.act[0] === "ss" ? `SS → ${{ M: "M(수동)", A: "A(자동)", OFF: "중립" }[st.act[1]]}`
+    : st.act[0] === "water" ? (st.act[1] ? "FLS 수위 감지" : "FLS 감지 해제") : st.act[1] ? "EOCR 동작" : "EOCR 리셋";
+
+  function update() {
+    const t = performance.now(), { s, i, error } = get();
+    if (!i.power && at) go(0);
+    const st = steps[at];
+    let acted = false;
+    if (st) {
+      if (isPB(st.act) && i.pb === st.act) pressed = true;
+      acted = st.act === "power" ? i.power && i.ss === "OFF" && !i.water && !i.trip : st.act === "wait" ? true : st.act === "release" ? !i.pb
+        : Array.isArray(st.act) ? i[st.act[0]] === st.act[1] : st.hold ? i.pb === st.act : pressed && !i.pb;
+    }
+    const exp = want[at];
+    const match = () => same(exp.relays, GUIDE_RELAYS.filter(n => s[n])) && same(exp.lamps, GUIDE_LAMPS.filter(n => s[n] && !exp.blink.includes(n)));
+    const ok = st && !error && i.power && acted && match();
+    matched = ok ? matched || t : 0;
+    since = st && i.power && acted && !ok ? since || t : 0;
+    if (matched && t - matched >= 600) { go(at + 1); return update(); }
+
+    let body;
+    if (!st) body = `<strong>🎉 동작사항을 모두 확인했습니다.</strong>`;
+    else {
+      const chips = (title, names) => `<div class="rg-chips"><span>${title}</span>${names}</div>`;
+      const relays = exp.relays.length ? exp.relays.map(n => `<em class="lit">${n}</em>`).join("") : "<em>모두 소자</em>";
+      const lamps = GUIDE_LAMPS.map(n => `<em class="${exp.blink.includes(n) ? "lit blink" : exp.lamps.includes(n) ? "lit" : ""}">${n}</em>`).join("");
+      const waiting = st.act === "wait" && s.T && !i.done;
+      const head = st.act === "wait" ? `<strong>⏳ 타이머 설정시간 기다리기</strong>`
+        : ok ? `<strong>✔ 정상 동작입니다.</strong>`
+        : acted && !isPB(st.act) ? `<strong>👀 동작 상태를 확인하세요.</strong>`
+        : `<strong>${label(st)}</strong><button type="button" class="rg-press" data-go="${at}">👆 ${label(st)}</button>`;
+      body = `<small>${at + 1} / ${steps.length}</small>${head}<p>${st.text}</p>${chips("계전기", relays)}${chips("램프", lamps)}`;
+      if (error) body += `<p class="rg-warn">⚠ ${error} — 회로를 확인하세요.</p>`;
+      else if (since && t - since > 1500 && !waiting) body += `<p class="rg-warn">⚠ 결과가 다릅니다. 회로(배선)를 확인하거나 [↺ 처음부터]를 누르세요.</p>`;
+    }
+    if (body !== html) now.innerHTML = html = body;
+    if (shown !== at) {
+      shown = at;
+      items.forEach((li, n) => { li.className = n < at ? "done" : n === at ? "cur" : ""; });
+      list.scrollTop = items[Math.min(at, items.length - 1)].offsetTop - 30;
+    }
+  }
+  // 안내 카드의 버튼: 누름버튼은 누르는 동안, 나머지는 한 번
+  const act = () => apply(stepChange(steps[at]));
+  now.onpointerdown = e => { if (e.target.closest("[data-go]") && isPB(steps[at].act)) { e.preventDefault(); act(); } };
+  now.onclick = e => {
+    if (!e.target.closest("[data-go]")) return;
+    if (!isPB(steps[at].act)) act();
+    else if (!e.detail) { act(); apply({ pb: "" }); } // 키보드
+  };
+  host.querySelector("[data-reset]").onclick = () => { reset(); go(0); shown = -1; update(); };
+  return { id: p.id, update };
+}
+
 /* ── 시뮬레이션 ── */
-let sim, useMine = false, delay = 3;
+let sim, simGuide, useMine = false, delay = 3;
 function simReset() { sim = { net: compile(p, useMine ? sol : p.answer), s: {}, i: { ...START, power: false }, t: 0 }; simStep({}); }
 function simStep(change) {
   Object.assign(sim.i, change);
@@ -270,6 +449,8 @@ function renderSim() {
   $("#outs").innerHTML = OUTS.map(([d, n, c, icon]) => `<div class="out ${sim.s[d] ? "on" : ""}" style="--c:${c}"><i class="${d.startsWith("MC") ? "spin" : ""}">${icon || ""}</i>${n}</div>`).join("");
   const r = solve(sim.net, sim.s, i);
   $("#simsvg").innerHTML = circuit(useMine ? sol : p.answer, "full", { s: sim.s, i, r, net: sim.net });
+  if (simGuide?.id !== p.id) simGuide = makeGuide($("#simguide"), () => sim, simStep, simReset);
+  simGuide.update();
 }
 $("#t-sim").addEventListener("click", e => {
   const b = e.target.closest("button");
@@ -288,6 +469,7 @@ let tick = 0;
 setInterval(() => {
   if (!sim || $("#t-sim").hidden || document.activeElement?.matches("[data-delay]")) return;
   tick++;
+  simGuide?.update();
   if (sim.s.T && !sim.i.done) { sim.t++; simStep({ done: sim.t >= delay * 10 }); }
   if (sim.s.FR && tick % 6 === 0) simStep({ fr: !sim.i.fr });
 }, 100);
@@ -302,7 +484,7 @@ function show(tab) {
   $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   ["sheet", "edit", "panel", "sim", "ans"].forEach(t => { $(`#t-${t}`).hidden = t !== tab; });
   if (tab === "edit") renderEdit();
-  if (tab === "sim") simReset();
+  if (tab === "sim") { simGuide = null; simReset(); }
   if (tab === "panel") openPanel();
   if (tab === "ans") renderAnswer();
 }

@@ -174,14 +174,29 @@ function redraw() {
   drawRef(st);
 }
 const pinText = id => id.replace(/^TB5:/, "상").replace(/^TB6:/, "하").replace(/^[A-Z0-9]+:/, "");
+let solved = false, panelGuide = null, refKey = "";
 function drawRef(st) {
-  const solved = grade(p, sol).ok, show = reveal || solved;
+  solved = grade(p, sol).ok;
+  paintRef(st);
+}
+/* 옆 회로도: 배선 중에는 끝난 구간을 파랗게, 동작시험 중에는 전기가 흐르는 구간을 빨갛게 */
+function paintRef(st) {
+  const show = reveal || solved;
   const same = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3];
   const doneNodes = new Set(D.nets.filter(n => n.node !== undefined && new Set(n.pins.map(st.find)).size === 1).map(n => n.node));
-  q("#refsvg").innerHTML = circuit(show ? p.answer : { v: {}, h: [] }, show ? "full" : "blank", undefined, {
-    pin: e => { const n = D.net.parts.findIndex(o => same(o, e)); return D.pins[n]?.map(pinText); },
-    done: pt => doneNodes.has(D.net.base[D.net.at(pt)])
-  });
+  const pin = e => { const n = D.net.parts.findIndex(o => same(o, e)); return D.pins[n]?.map(pinText); };
+  let run, mark;
+  if (test) {
+    const find = panelNet(D, wires, test.s, test.i), phase = new Set([1, 2, 3].map(n => find(`TB5:${n}`)));
+    const power = test.i.power && !test.error, hot = id => power && phase.has(find(id));
+    const control = node => D.nets.some(n => n.node === node && n.pins.some(id => find(id) === find("TB5:1")));
+    run = { s: test.s, i: test.i, net: D.net, r: { live: n => power && control(D.net.base[n]) } };
+    mark = { pin, done: () => false, main: k => (typeof k === "number" ? k !== 3 && D.main[k].slice(1).every(hot) : k === "P" && hot("F:2")) ? " hot" : "" };
+  } else {
+    const done = k => typeof k === "number" ? new Set(D.main[k].slice(1).map(st.find)).size === 1 : doneNodes.has(D.net.base[k === "P" ? D.net.P : D.net.N]);
+    mark = { pin, done: pt => doneNodes.has(D.net.base[D.net.at(pt)]), main: k => done(k) ? " done" : "" };
+  }
+  q("#refsvg").innerHTML = circuit(show ? p.answer : { v: {}, h: [] }, show ? "full" : "blank", run, mark);
   q("#reveal").hidden = solved;
   q("#reveal").textContent = reveal ? "빈칸 정답 숨기기" : "빈칸 정답 보기";
   q("#refnote").textContent = solved ? "빈칸 문제를 풀었으므로 전체 회로에 핀 번호를 표시합니다." : reveal ? "빈칸 정답을 표시 중입니다." : "② 회로 완성에서 빈칸을 풀면 빈칸 부분의 핀 번호도 표시됩니다.";
@@ -216,6 +231,9 @@ function paintTest() {
   const on = ["X1", "X2", "T", "FR", "MC1", "MC2"].filter(n => s[n]);
   say(test.error ? `⚠ ${test.error} — 배선을 확인하세요.` : !i.power ? "MCCB를 투입하세요." : `여자: ${on.join(" ") || "없음"}${s.T ? ` · ${i.done ? "타이머 시간 경과" : `타이머 ${(test.t / 10).toFixed(1)}/${test.delay}초`}` : ""}`);
   beep(!!s.BZ);
+  const key = JSON.stringify([s, i, test.error]);
+  if (key !== refKey) { refKey = key; paintRef(linkState(D, wires)); }
+  panelGuide.update();
 }
 let audio = null;
 function beep(on) {
@@ -236,7 +254,15 @@ function setTesting(on) {
   q("#test").textContent = on ? "■ 시험 종료" : "▶ 동작시험";
   q("#board").setAttribute("viewBox", on ? "30 -330 1940 2660" : "30 0 1940 1800");
   beep(false);
-  if (on) testStep({}); else say("단자 두 곳을 차례로 누르면 전선이 연결됩니다. 한 단자에는 2가닥까지.");
+  refKey = "";
+  if (on) {
+    panelGuide = makeGuide(q("#testguide"), () => test, testStep, () => { Object.assign(test, { s: {}, i: { ...START, power: false }, t: 0 }); testStep({}); });
+    testStep({});
+    q("aside").scrollTop = 0;
+    return;
+  }
+  paintRef(linkState(D, wires));
+  say("단자 두 곳을 차례로 누르면 전선이 연결됩니다. 한 단자에는 2가닥까지.");
 }
 let tick = 0;
 setInterval(() => {
@@ -244,6 +270,7 @@ setInterval(() => {
   if (document.querySelector("#t-panel").hidden) return beep(false);
   if (document.activeElement?.matches("[data-delay]")) return;
   tick++;
+  panelGuide.update();
   if (test.s.T && !test.i.done) { test.t++; testStep({ done: test.t >= test.delay * 10 }); }
   if (test.s.FR && tick % 6 === 0) testStep({ fr: !test.i.fr });
 }, 100);
