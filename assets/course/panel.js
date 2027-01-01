@@ -1,6 +1,8 @@
 /* 제어판 화면: 소켓·단자대 그림, 전선 배선, 채점, 동작시험 */
 (() => {
-const LANES = { A: 335, B: 965, C: 1430 }, SIDES = [70, 1930], POLE = 46;
+// 좌우에 같은 배선 공간(30~EDGE)을 두고, 단자대와 기구 줄의 양 끝을 EDGE 선에 맞춘다.
+const EDGE = 220, POLE = (2000 - 2 * EDGE) / (20 + 140 / 53.5);
+const LANES = { A: 335, B: 965, C: 1430 }, SIDES = [(30 + EDGE) / 2, 2000 - (30 + EDGE) / 2];
 const COLORS = { L1: "#7c3f0c", L2: "#0b0b0b", L3: "#9ca3af", PE: "#16a34a", CTRL: "#facc15" };
 const PLUG = { EOCR: ["eocr", 176, 224], MC1: ["mc", 176, 224], MC2: ["mc", 176, 224], T: ["timer", 150, 188], FR: ["flicker", 150, 188], FLS: ["fls", 150, 188], X1: ["relay", 150, 188], X2: ["relay", 150, 188] };
 let D, PINS, CX, wires = [], selected = null, erasing = false, color = "AUTO", zoom = 0, reveal = false;
@@ -63,7 +65,7 @@ function strip(id, labels, cy) {
   labels.forEach((label, i) => {
     const px = x + cap + (i + .5) * POLE;
     addPin(`${id}:${i + 1}a`, px, y + 50 * k, "tb", 15); addPin(`${id}:${i + 1}b`, px, y + 158 * k, "tb", 15);
-    s += num(px, cy - 1, label, label.length > 3 ? 13 : 17, "#111827") + num(px, cy + 16, i + 1, 13, "#475569");
+    s += num(px, cy - 2, label, label.length > 3 ? 19 : 25, "#111827") + num(px, cy + 24, i + 1, 18, "#475569");
   });
   return s;
 }
@@ -78,8 +80,8 @@ function drawBase() {
   art += strip("TB5", D.tb.TB5, 200) + strip("TB6", D.tb.TB6, 1605);
   CX = {};
   p.panel.forEach((row, r) => {
-    const total = row.reduce((a, n) => a + widthOf(n), 0), gap = Math.min(130, (1752 - total) / (row.length - 1));
-    let x = 1000 - (total + gap * (row.length - 1)) / 2;
+    const total = row.reduce((a, n) => a + widthOf(n), 0), gap = (2000 - 2 * EDGE - total) / (row.length - 1);
+    let x = EDGE;
     row.forEach(n => {
       const cx = x + widthOf(n) / 2, cy = r ? 1180 : 650;
       CX[n] = [cx, cy];
