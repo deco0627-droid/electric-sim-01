@@ -732,6 +732,28 @@
     #main-menu .mm-card4.mm-card6 { left: 163.7%; }
     #main-menu .mm-card4.mm-card7 { left: 99.4%; }
     @media (max-width: 600px) { #main-menu .mm-label { white-space: normal; word-break: break-all; } #main-menu .mm-labels { height: 3.4em; } }
+    /* 핸드폰: 한 줄에 4개씩(첫 줄 4, 둘째 줄 3). 그림·이름·방문자·캐릭터를 종목별 칸으로 다시 놓는다.
+       8칸 격자에서 한 종목이 2칸을 써서 둘째 줄 3개가 가운데에 온다. */
+    @media (max-width: 700px) {
+      #main-menu { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: safe center; justify-content: stretch; gap: 6px 3px; padding: 12px 16px; overflow-x: hidden; }
+      #main-menu :is(.mm-stage, .mm-labels, .mm-visits, .mm-mascots) { display: contents; }
+      #main-menu .mm-labels { font-size: 14px; }
+      #main-menu :is([data-exam="elec"], [src*="menu_electric."], #visit-menu-elec, [data-kk="elec"]) { --col: 1; }
+      #main-menu :is([data-exam="elevator"], [src*="menu_elevator."], #visit-menu-elevator, [data-kk="elevator"]) { --col: 3; }
+      #main-menu :is([data-exam="railway"], [src*="menu_railway."], #visit-menu-railway, [data-kk="railway"]) { --col: 5; }
+      #main-menu :is([href^="production"], [data-kk="production"]) { --col: 7; }
+      #main-menu :is([href="electronics.html"], #visit-menu-electronics, [data-kk="electronics"]) { --col: 2; --row: 4; }
+      #main-menu :is([href="course.html"], [data-kk="course"]) { --col: 4; --row: 4; }
+      #main-menu :is([href="master.html"], #visit-menu-master, [data-kk="master"]) { --col: 6; --row: 4; }
+      #main-menu :is(.mm-art, .mm-hit, .mm-card4, .mm-label, .mm-mascot, .mm-visits img) { grid-column: var(--col) / span 2; left: 0 !important; top: 0; width: auto; margin: 0; }
+      #main-menu :is(.mm-art, .mm-hit, .mm-card4) { grid-row: calc(var(--row, 0) + 1); position: relative; height: auto; aspect-ratio: 336 / 500; }
+      #main-menu .mm-card4 img { position: absolute; inset: 0; }
+      #main-menu .mm-label { grid-row: calc(var(--row, 0) + 2); position: relative; }
+      #main-menu .mm-visits img { grid-row: calc(var(--row, 0) + 3); position: static; justify-self: center; height: 14px; max-width: 100%; transform: none; }
+      #main-menu .mm-mascot { grid-row: calc(var(--row, 0) + 4); position: relative; height: clamp(72px, 22vw, 130px); }
+      #main-menu :is(.mm-credit, .mm-total, #visit-admin-btn) { grid-column: 1 / -1; justify-self: center; }
+      #main-menu .mm-credit { grid-row: 9; } #main-menu .mm-total { grid-row: 10; } #visit-admin-btn { grid-row: 11; }
+    }
     /* 종목별 3D 캐릭터: 꾹 누르면 크게 나온다 */
     #main-menu .mm-mascot { background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; touch-action: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform .2s; }
     #main-menu .mm-mascot.pressing { transform: scale(.88); transition: transform .7s; }
@@ -4460,7 +4482,8 @@ function setupKkMascots() {
     setupKkukCheer(btn, btn.dataset.kk);
   });
   const fit = () => list.forEach(btn => { const s = Math.min(btn.clientHeight / 262, btn.clientWidth / 290); if (s) btn.querySelector(".stage").style.transform = `scale(${s}) rotateX(-8deg)`; });
-  new ResizeObserver(fit).observe(document.querySelector("#main-menu .mm-mascots"));
+  const watcher = new ResizeObserver(fit);
+  list.forEach(btn => watcher.observe(btn));
   kkRelay(list);
 }
 /* 왼쪽부터 차례로: 전기 → 동력 → 신호 → 회로 → 중간 마스터의 도면 → 최고의 명장 */
