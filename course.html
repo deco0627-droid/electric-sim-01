@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전기공사산업기사 과정형 평가 연습 </title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; background: #0f172a; color: #e2e8f0; font-family: "Malgun Gothic", system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px; background: #020617; border-bottom: 1px solid #334155; }
+h1 { margin: 0; font-size: 18px; color: #facc15; } h1 small { font-size: 12px; color: #cbd5e1; margin-left: 6px; }
+nav, .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.bar { justify-content: center; margin-bottom: 8px; }
+button, select { font: inherit; font-weight: 800; font-size: 14px; padding: 7px 12px; border-radius: 8px; border: 2px solid #475569; background: #1e293b; color: #e2e8f0; cursor: pointer; }
+button.on { background: #0284c7; border-color: #38bdf8; color: #fff; }
+section { padding: 10px; max-width: 1500px; margin: 0 auto; } section[hidden] { display: none; }
+.paper { background: #fff; color: #111827; border-radius: 8px; padding: 22px 26px; margin: 0 auto 14px; max-width: 900px; }
+.paper.wide { max-width: 1500px; }
+.paper h3 { margin: 12px 0 8px; font-size: 16px; } .paper li { margin: 5px 0; line-height: 1.65; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; text-align: center; }
+td, th { border: 1px solid #111827; padding: 4px 6px; }
+.note { font-size: 13px; margin: 6px 0; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-weight: 800; font-family: "Malgun Gothic", sans-serif; fill: #111827; }
+.sheet { background: #fff; border-radius: 8px; }
+.w { stroke: #111827; stroke-width: 2; fill: none; } .w.hot { stroke: #dc2626; stroke-width: 4; }
+.sym { stroke: #111827; stroke-width: 2; fill: #fff; } .bar2 { stroke: #111827; stroke-width: 2.2; fill: none; }
+.hot .sym { fill: #fee2e2; stroke: #dc2626; } .coil.hot .sym { fill: #fde047; }
+.scroll { overflow-x: auto; } .scroll > svg { min-width: 900px; }
+.slot rect { fill: rgba(14,165,233,.07); stroke: #7dd3fc; stroke-dasharray: 3 3; cursor: pointer; }
+.slot rect:hover { fill: rgba(14,165,233,.3); }
+.link line { stroke: transparent; stroke-width: 20; cursor: pointer; } .link line:hover { stroke: rgba(245,158,11,.45); }
+.link circle { fill: #f59e0b; opacity: .9; r: 5px; pointer-events: none; }
+#result { text-align: center; font-weight: 800; line-height: 1.7; margin: 10px; color: #fde68a; }
+#result.ok { color: #4ade80; } #result.bad { color: #fca5a5; }
+.lamp { fill: #e5e7eb; stroke: #111827; stroke-width: 3; }
+.outs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 8px 0; }
+.out { width: 76px; text-align: center; font-weight: 800; font-size: 13px; }
+.out i { display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; margin: 0 auto 4px; border-radius: 50%; background: #334155; border: 3px solid #64748b; font-style: normal; font-size: 20px; }
+.out.on i { background: var(--c); box-shadow: 0 0 18px var(--c); border-color: #fff; }
+.out.on i.spin { animation: spin .8s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } }
+#t-panel { max-width: none; }
+.gap { width: 12px; } #testbar { display: none; } #t-panel.testing #testbar { display: flex; }
+#testbar label { font-weight: 800; font-size: 13px; }
+#pmsg { min-height: 22px; margin: 0 0 6px; text-align: center; font-weight: 800; color: #fde68a; }
+.work { display: flex; gap: 10px; align-items: flex-start; }
+#boardwrap { flex: 1 1 55%; min-width: 0; max-height: calc(100vh - 170px); overflow: auto; }
+#board { display: block; width: 100%; height: auto; max-height: calc(100vh - 170px); margin: 0 auto; touch-action: pan-x pan-y pinch-zoom; user-select: none; }
+#board.zoomed { max-height: none; }
+aside { flex: 1 1 45%; min-width: 0; max-height: calc(100vh - 170px); overflow: auto; } aside h2 { margin: 0 0 4px; font-size: 15px; }
+aside .sheet svg { min-width: 1250px; } aside .sheet.fit svg { min-width: 0; }
+.testing #boardwrap, .testing #board { max-height: calc(100vh - 220px); } aside .sheet { overflow: auto; }
+@media (orientation: portrait), (max-width: 900px) { .work { flex-direction: column; } #boardwrap, aside { flex: none; width: 100%; max-height: none; } #board { max-height: none; } }
+svg text.pn { fill: #1d4ed8; font-size: 15px; } .w.done { stroke: #2563eb; stroke-width: 4; }
+#report { max-width: 900px; margin: 0 auto 10px; padding: 10px 18px; background: #020617; border: 2px solid #475569; border-radius: 10px; max-height: 50vh; overflow: auto; line-height: 1.6; }
+#report h3.ok { color: #4ade80; } #report h3.bad { color: #fca5a5; }
+.pin { cursor: pointer; } .pin circle { fill: transparent; stroke: transparent; stroke-width: 5; }
+.pin:hover circle { stroke: #38bdf8; } .pin.sel circle { stroke: #2563eb; fill: rgba(37,99,235,.5); }
+.wire { fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; pointer-events: stroke; cursor: pointer; }
+.wire.pe { stroke-dasharray: 18 10; } .wire-edge { fill: none; stroke: rgba(0,0,0,.45); stroke-width: 10; stroke-linejoin: round; pointer-events: none; }
+.wire:hover { stroke: #38bdf8 !important; }
+.testing .wire, .testing .wire-edge { opacity: .35; pointer-events: none; } .testing .pin { display: none; }
+.plug { display: none; pointer-events: none; } .testing .plug { display: inline; animation: plug-in 1.4s cubic-bezier(.3,.7,.3,1) both; }
+@keyframes plug-in { 0% { transform: translate(var(--from), -260px) scale(1.15); opacity: 0; } 15% { opacity: 1; } 60% { transform: translate(0, -110px) scale(1.1); } 100% { transform: none; } }
+.plug-ring { fill: none; stroke: #facc15; stroke-width: 9; opacity: 0; }
+.plug.live .plug-ring { opacity: 1; filter: drop-shadow(0 0 10px #facc15); animation: blink .9s ease-in-out infinite; }
+.plug.trip .plug-ring { opacity: 1; stroke: #ef4444; animation: blink .35s linear infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+.ext { display: none; } .testing .ext { display: inline; } .ext.pb, .ext.ss, .ext.tank { cursor: pointer; }
+.ext .halo, .ext .lit { opacity: 0; } .ext.live .halo { opacity: .6; filter: blur(16px); animation: blink 1s infinite; } .ext.live .lit { opacity: .8; }
+.ext .lens { filter: brightness(.5); } .ext.live .lens { filter: brightness(1.4); } .ext.pb.live .face { filter: brightness(.5); }
+.ext .fan { display: none; } .ext.motor.live .fan { display: inline; } .ext.motor .blades { animation: turn .45s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.ext.tank .water { transform-box: fill-box; transform-origin: bottom; transform: scaleY(.25); transition: transform .8s; opacity: .8; } .ext.tank.live .water { transform: scaleY(1); }
+a.home { color: #facc15; font-weight: 800; border: 2px solid #facc15; border-radius: 8px; padding: 7px 12px; text-decoration: none; }
+#lock { max-width: 340px; margin: 12vh auto; padding: 26px; display: flex; flex-direction: column; gap: 10px; text-align: center; background: #fff; color: #0f172a; border-radius: 16px; }
+#lock h2 { margin: 0; font-size: 18px; } #lock p { margin: 0; font-size: 13px; font-weight: 700; } #lockmsg { color: #dc2626; min-height: 1.2em; }
+#lock input { padding: 12px; font-size: 18px; text-align: center; border: 2px solid #cbd5e1; border-radius: 10px; }
+#lock button { background: #2563eb; border-color: #2563eb; color: #fff; } #lock a { font-size: 13px; color: #475569; }
+body.locked > header, body.locked > section { display: none !important; }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  body { background: #fff; } header, section:not(#t-sheet) { display: none !important; }
+  section#t-sheet { display: block !important; padding: 0; }
+  .paper { max-width: none; padding: 0; margin: 0; break-after: page; } .scroll > svg { min-width: 0; }
+}
+</style>
+</head>
+<body class="locked">
+<form id="lock" autocomplete="off">
+  <h2>🔒 전기공사산업기사 과정형 평가</h2>
+  <p>비밀번호를 아는 사람만 이용할 수 있습니다.</p>
+  <input type="password" id="pw" aria-label="비밀번호" placeholder="비밀번호" required autofocus>
+  <button type="submit">열기</button>
+  <p id="lockmsg" aria-live="polite"></p>
+  <a href="index.html">메인 화면</a>
+</form>
+<header>
+  <h1>전기공사산업기사 <small>과정형 평가 연습</small></h1>
+  <select id="sel" aria-label="문제 선택"></select>
+  <nav>
+    <button data-tab="sheet" class="on">① 문제지</button><button data-tab="edit">② 회로 완성</button><button data-tab="panel">③ 제어판 배선</button><button data-tab="sim">④ 동작 시뮬레이션</button><button data-tab="ans">⑤ 정답·해설</button>
+  </nav>
+  <a class="home" href="index.html">메인 화면</a>
+  <button id="print">🖨 문제지 인쇄</button>
+</header>
+<section id="t-sheet"></section>
+<section id="t-edit" hidden>
+  <div class="bar" id="palette"></div>
+  <div class="scroll sheet" id="editsvg"></div>
+  <div class="bar" style="margin-top:8px"><button id="grade">📝 채점하기</button><button id="undo">↩ 취소</button><button id="clear">🗑 전체 지우기</button><button id="hint">💡 힌트</button></div>
+  <p id="result" aria-live="polite"></p>
+</section>
+<section id="t-panel" hidden>
+  <div class="bar">
+    <button type="button" data-color="AUTO" class="on">자동</button><button type="button" data-color="L1">L1 갈</button><button type="button" data-color="L2">L2 흑</button><button type="button" data-color="L3">L3 회</button><button type="button" data-color="PE">PE 녹황</button><button type="button" data-color="CTRL">황색</button>
+    <span class="gap"></span>
+    <button type="button" id="erase">✂ 선 삭제</button><button type="button" id="undow">↩ 취소</button><button type="button" id="clearw">🗑 전체 삭제</button>
+    <button type="button" id="load">📥 정답 배선</button><button type="button" id="gradew">📝 채점하기</button><button type="button" id="test">▶ 동작시험</button>
+    <span class="gap"></span>
+    <button type="button" id="zoomOut">－</button><button type="button" id="zoomFit">전체 보기</button><button type="button" id="zoomIn">＋ 크게</button>
+  </div>
+  <div class="bar" id="testbar"></div>
+  <p id="pmsg" aria-live="polite"></p>
+  <div id="report" hidden></div>
+  <div class="work">
+    <div id="boardwrap"><svg id="board" viewBox="30 0 1940 1800" role="img" aria-label="제어판"></svg></div>
+    <aside><h2 id="progress"></h2><p class="note" id="refnote"></p><button type="button" id="reveal">빈칸 정답 보기</button><button type="button" id="fitref">회로도 한눈에 보기</button><div class="sheet" id="refsvg"></div><p class="note">상○ = 상단 단자대 TB5, 하○ = 하단 단자대 TB6 · 파란 선은 배선이 끝난 구간입니다.</p></aside>
+  </div>
+</section>
+<section id="t-sim" hidden>
+  <div class="bar" id="simsrc"></div>
+  <div class="bar" id="simbar"></div>
+  <p id="simmsg" style="text-align:center;font-weight:800;color:#fde68a;margin:4px"></p>
+  <div class="outs" id="outs"></div>
+  <div class="scroll sheet" id="simsvg"></div>
+</section>
+<section id="t-ans" hidden></section>
+<script src="assets/course/locked.js"></script>
+<script src="assets/course/lock.js"></script>
+</body>
+</html>
