@@ -94,6 +94,20 @@ function drawBase() {
   });
   return art;
 }
+// 문제지 화면용 입체 배치도: 배선 화면과 같은 소켓·단자대 그림에 치수선을 붙인다. 인쇄할 때는 평면도가 나간다.
+window.boardView = () => {
+  const keep = [D, PINS, CX];
+  D = design(p, {}); PINS = {}; CX = {};
+  // 배선 화면의 SVG와 id가 겹치면 숨긴 탭의 정의를 참조해 그림이 사라진다.
+  const art = drawBase().replace(/(id="|url\(#)(wood|bakelite|steel|drop)\b/g, "$1v-$2");
+  [D, PINS, CX] = keep;
+  const text = (x, y, t) => `<text x="${x}" y="${y}" font-size="46" text-anchor="middle">${t}</text>`;
+  const line = (a, b, c, d) => `<path d="M${a} ${b}L${c} ${d}" stroke="#334155" stroke-width="5"/>`;
+  const ys = [0, 200, 650, 1180, 1605, 1800];
+  let dim = line(-50, 0, -50, 1800) + ys.map(y => line(-80, y, -20, y)).join("") + [50, 95, 130, 95, 50].map((v, i) => text(-115, (ys[i] + ys[i + 1]) / 2 + 16, v)).join("");
+  dim += line(30, -40, 1970, -40) + line(30, -70, 30, -10) + line(1970, -70, 1970, -10) + text(1000, -58, "400");
+  return `<svg viewBox="-190 -120 2170 1930" style="max-width:700px;margin:auto" role="img" aria-label="제어판 내부 기구 배치도(입체)">${art}${dim}</svg>`;
+};
 const drawPlugs = () => Object.entries(CX).filter(([n]) => PLUG[n]).map(([n, [cx, cy]], i) => {
   const [file, w, h] = PLUG[n];
   return `<g class="plug" data-plug="${n}" style="--from:${i % 2 ? 420 : -420}px"><rect class="plug-ring" x="${cx - w / 2 - 6}" y="${cy - h / 2 - 6}" width="${w + 12}" height="${h + 12}" rx="12"/><image href="assets/relays/${file}.svg" x="${cx - w / 2}" y="${cy - h / 2}" width="${w}" height="${h}"/>${tag(cx, cy + h / 2 - 8, n)}</g>`;

@@ -19,12 +19,13 @@ function contact(d, k, x, y, moved) {
   const nc = k === "b" || k === "tb", dx = (nc ? (moved ? 10 : -5) : (moved ? -10 : 9)) * (manual ? -1 : 1);
   let s = line(x, y, x, y + 11) + line(x, y + 49, x, y + 60) + ring(x, y + 15) + ring(x, y + 45);
   const bx = x + (nc ? dx : dx);
-  s += line(bx, y + 9, bx, y + 51, "bar2");
+  const limit = d.startsWith("LS"); // 리미트 스위치의 가동편은 직사각형만 그린다
+  if (!limit) s += line(bx, y + 9, bx, y + 51, "bar2");
   if (d === "EOCR") s += `<path class="bar2" d="M${bx - 5} ${y + 25} l10 10 M${bx + 5} ${y + 25} l-10 10"/>`;
   if (k === "ta" || k === "tb") s += `<path class="bar2" d="M${bx} ${y + 23} l8 7 l-8 7"/>`;
   if (d === "FR") s += `<path d="M${bx - 7} ${y + 30} l7 -7 7 7 -7 7z" fill="#111827"/>`;
   if (d.startsWith("PB")) s += line(bx, y + 30, bx + 8, y + 30, "bar2");
-  if (d.startsWith("LS")) s += `<rect class="sym" x="${bx - 4}" y="${y + 20}" width="8" height="20"/>`;
+  if (limit) s += `<rect class="sym" x="${bx - (bx < x ? 7 : 4)}" y="${y + 12}" width="8" height="36"/>`;
   const label = d === "SS" ? "SS" : d;
   s += text(x + (bx > x ? bx - x : 0) + 11, y + 35, label, 14);
   if (d === "SS") s += manual ? text(x + 10, y + 52, "M", 13) : text(x - 10, y + 50, "A", 13, "end");
@@ -304,9 +305,9 @@ const opsHTML = () => {
 function renderSheet() {
   $("#t-sheet").innerHTML = `
   <div class="paper"><h3>${p.id}형. ${p.title}</h3><h3>1) 배관 및 기구 배치도</h3><div class="view3d">${layout3dSVG()}</div><div class="viewflat">${layoutSVG()}</div><p class="note">※ 치수 기준점은 제어함의 중심으로 한다. (단위 mm)</p></div>
-  <div class="paper"><h3>2) 제어판 내부 기구 배치도</h3>${panelSVG()}<h3>[ 범 례 ]</h3>${legend()}</div>
-  <div class="paper wide"><h3>3) 시퀀스 회로도 — 동작 사항을 분석하여 빈칸의 회로를 완성하시오.</h3><div class="scroll">${circuit({ v: {}, h: [] }, "blank")}</div>
-    <p class="note">${p.ls ? "※ 리미트 스위치 LS1, LS2는 단자대 TB4까지만 배선한다.<br>" : "※ FLS에서 TB4로 배선하는 E1, E2, E3는 보조회로 전선을 사용한다.<br>※ FLS의 보호도체(접지)는 제어판에서 보호도체 회로 전선으로 결선한다.<br>"}※ 본 도면은 연습용으로 임의 구성한 것이다.</p></div>
+  <div class="paper"><h3>2) 제어판 내부 기구 배치도</h3><div class="view3d">${boardView()}</div><div class="viewflat">${panelSVG()}</div><h3>[ 범 례 ]</h3>${legend()}</div>
+  <div class="paper wide"><div class="rot"><h3>3) 시퀀스 회로도 — 동작 사항을 분석하여 빈칸의 회로를 완성하시오.</h3><div class="scroll">${circuit({ v: {}, h: [] }, "blank")}</div>
+    <p class="note">${p.ls ? "※ 리미트 스위치 LS1, LS2는 단자대 TB4까지만 배선한다.<br>" : "※ FLS에서 TB4로 배선하는 E1, E2, E3는 보조회로 전선을 사용한다.<br>※ FLS의 보호도체(접지)는 제어판에서 보호도체 회로 전선으로 결선한다.<br>"}※ 본 도면은 연습용으로 임의 구성한 것이다.</p></div></div>
   <div class="paper">${opsHTML()}<p class="printsrc">${$("#fontsrc").textContent}</p></div>`;
 }
 

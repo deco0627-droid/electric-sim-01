@@ -115,8 +115,11 @@ body.locked > header, body.locked > section { display: none !important; }
 @media print {
   .view3d { display: none !important; } .viewflat { display: block; }
   @page { size: A4; margin: 10mm; }
-  @page wide { size: A4 landscape; margin: 8mm; }
-  .paper.wide { page: wide; } footer { display: none; } .printsrc { display: block; font-size: 10px; color: #475569; margin-top: 14px; }
+  /* 시퀀스 회로도는 세로 용지에 90도 돌려 찍는다. 용지 방향을 섞으면 프린터가 가로 쪽을 줄여 버린다. */
+  .paper.wide { position: relative; width: 190mm; height: 275mm; overflow: hidden; break-inside: avoid; }
+  .paper.wide .rot { position: absolute; top: 0; left: 190mm; width: 275mm; height: 190mm; transform-origin: 0 0; transform: rotate(90deg); }
+  .paper.wide .rot .scroll { overflow: visible; } .paper.wide .rot svg { max-height: 158mm; }
+  footer { display: none; } .printsrc { display: block; font-size: 10px; color: #475569; margin-top: 14px; }
   body { background: #fff; } header, section:not(#t-sheet) { display: none !important; }
   section#t-sheet { display: block !important; padding: 0; }
   .paper { max-width: none; padding: 0; margin: 0; break-after: page; } .scroll > svg { min-width: 0; }
