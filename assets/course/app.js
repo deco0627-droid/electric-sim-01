@@ -485,7 +485,9 @@ setInterval(() => {
 
 /* ── 정답 ── */
 function renderAnswer() {
-  $("#t-ans").innerHTML = `<div class="paper wide"><h3>${p.id}형 정답 회로</h3><div class="scroll">${circuit(p.answer, "full")}</div><h3>풀이</h3><ol>${p.explain.map(t => `<li>${t}</li>`).join("")}</ol></div>`;
+  // 풀이 영상은 YouTube에서 불러온다. 세로(Shorts) 영상.
+  const video = p.video ? `<div class="paper"><h3>▶ ${p.id}형 풀이 영상</h3><iframe class="video" src="https://www.youtube-nocookie.com/embed/${p.video}?playsinline=1&rel=0" title="${p.id}형 풀이 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>` : "";
+  $("#t-ans").innerHTML = video + `<div class="paper wide"><h3>${p.id}형 정답 회로</h3><div class="scroll">${circuit(p.answer, "full")}</div><h3>풀이</h3><ol>${p.explain.map(t => `<li>${t}</li>`).join("")}</ol></div>`;
 }
 
 /* ── 화면 전환 ── */
@@ -495,7 +497,7 @@ function show(tab) {
   if (tab === "edit") renderEdit();
   if (tab === "sim") { simGuide = null; simReset(); }
   if (tab === "panel") openPanel();
-  if (tab === "ans") renderAnswer();
+  if (tab === "ans") renderAnswer(); else $("#t-ans").innerHTML = ""; // 다른 화면에서는 영상이 계속 재생되지 않게 비운다
 }
 function load(id) {
   p = PROBLEMS.find(x => x.id === id);
