@@ -93,7 +93,8 @@ const TASKS = {
     },
     ext: {
       PB1: ["TB5:5", "TB5:6"], PB0: ["TB5:7", "TB5:8"], SEN: ["TB5:15", "TB5:16"], ss: ["TB4:1", "TB4:2", "TB4:3", "TB4:4"],
-      lamp: { PL0: ["TB4:7", "TB4:12"], BZ: ["TB4:11", "TB4:12"], PL1: ["TB4:8", "TB4:12"], PL2: ["TB4:9", "TB4:12"], PL3: ["TB4:10", "TB4:12"], PL4: ["TB5:17", "TB5:18"] }
+      lamp: { PL0: ["TB4:7", "TB4:12"], BZ: ["TB4:11", "TB4:12"], PL1: ["TB4:8", "TB4:12"], PL2: ["TB4:9", "TB4:12"], PL3: ["TB4:10", "TB4:12"], PL4: ["TB5:17", "TB5:18"],
+        PL_A: ["TB5:9", "TB5:14"], PL_B: ["TB5:10", "TB5:14"], PL_C: ["TB5:11", "TB5:14"], PL_D: ["TB5:12", "TB5:14"], PL_E: ["TB5:13", "TB5:14"] }
     },
     ladder: [
   ["EOCR", "coil", "EOCR:6", "EOCR:12", "P", "N", 510, 600],
@@ -187,6 +188,24 @@ const MAIN_NETS = [
   ["CTRL", "F1:2", "PLC:L"], ["CTRL", "F1:4", "PLC:N"]
 ];
 
+/* 2번 과제 PLC 입출력: [기구, 레더 번지, PLC 단자, 단자대 칸]. 번지는 plc.js의 레더와 같아야 한다.
+   입력은 DC 24V(COM0←24V, 스위치 공통←24G), 램프는 AC 220V(COM0·COM1←L, 램프 공통←N). */
+const PLC_IO = TASK !== 2 ? null : (() => {
+  const row = ([name, term, tb]) => [name, "P000" + term.slice(-1), "PLC:" + term, T(tb)];
+  return {
+    input: [["PB_A", "P08", "TB5:1"], ["PB_B", "P0B", "TB5:2"], ["PB_C", "P06", "TB5:3"], ["SS_A", "P0A", "TB4S:1"], ["SS_B", "P07", "TB4S:2"], ["SS_C", "P09", "TB4S:3"]].map(row),
+    output: [["PL_A", "P20", "TB5:9"], ["PL_B", "P21", "TB5:10"], ["PL_C", "P22", "TB5:11"], ["PL_D", "P23", "TB5:12"], ["PL_E", "P24", "TB5:13"]].map(([name, term, tb]) => [name, "P00" + term.slice(1), "PLC:" + term, T(tb)]),
+    com: { pb: T("TB5:4"), ss: "TB4S:4", lamp: T("TB5:14") }
+  };
+})();
+if (PLC_IO) {
+  const net = pins => MAIN_NETS.find(n => n[1] === pins);
+  net("F1:2").push("PLC:OUT-COM0", "PLC:COM1"); // 출력 공통 L
+  net("F1:4").push(PLC_IO.com.lamp);            // 램프 공통 N
+  MAIN_NETS.push(["CTRL", "PLC:24V", "PLC:COM0"], ["CTRL", "PLC:24G", PLC_IO.com.pb, PLC_IO.com.ss],
+    ...[...PLC_IO.input, ...PLC_IO.output].map(([, , term, tb]) => ["CTRL", term, tb]));
+}
+
 /* 단자 이름 → 같은 점. 단자대 위·아래 나사는 한 점, EOCR 10·11번은 내부에서 이어져 있다. */
 const key = id => id.replace(/^(TB[0-9A-Z]+:\d+)[ab]$/, "$1").replace(/^EOCR:11$/, "EOCR:10");
 
@@ -223,6 +242,7 @@ class Machine {
   constructor(wires) {
     this.wires = wires;
     this.in = { power: false, trip: false, PB0: false, PB1: false, SS1: false, SS2: false, SS3: false, SEN: false };
+    PLC_IO?.input.forEach(([name]) => { this.in[name] = false; });
     this.set = { T1: 3, T2: 3 };
     this.reset();
   }
@@ -231,6 +251,7 @@ class Machine {
     this.elapsed = { T1: 0, T2: 0 };
     this.out = {};
     this.uf = makeUF();
+    this.plc = null;       // PLC 전원이 들어와 있을 때의 프로그램 상태
   }
   network() {
     const uf = makeUF(), i = this.in, on = this.on;
@@ -256,6 +277,11 @@ class Machine {
     if (!i.SS1 && i.SS2) wire([com, k2]);
     if (i.SS3) wire([com, ss3]);
     if (!i.SEN) wire(EXT.SEN);
+    if (PLC_IO) {
+      PLC_IO.input.forEach(([name, , , tb]) => { if (i[name]) join(tb, name.startsWith("SS") ? PLC_IO.com.ss : PLC_IO.com.pb); });
+      // 출력 릴레이 접점: P20~P23은 COM0, P24는 COM1
+      if (this.plc) PLC_IO.output.forEach(([, addr, term], n) => { if (this.plc.bits[addr]) join(term, n < 4 ? "PLC:OUT-COM0" : "PLC:COM1"); });
+    }
     return uf;
   }
   // 두 단자에 L1과 L3가 걸리면 전압이 걸린 것
@@ -276,6 +302,7 @@ class Machine {
       if (!changed) break;
     }
     this.uf = this.network();
+    if (this.runPlc(0)) this.uf = this.network();
     const u = this.uf, live = (p, src) => this.in.power && !this.short && u.same(p, src);
     const motor = set => ["1", "2", "3"].every(n => live(`${set}:${n}`, `TB4A:${n}`));
     const lamps = Object.fromEntries(Object.entries(EXT.lamp).map(([n, [a, b]]) => [n, this.across(T(a), T(b))]));
@@ -286,13 +313,29 @@ class Machine {
       brake: !!this.on.MC4 && u.same("TB5V:1", "TB5V:2") && u.same("TB5V:2", "TB5V:3")
     };
   }
+  // 배선된 대로 PLC 입력을 읽어 plc.js의 레더를 돌린다. 출력이 바뀌면 true
+  runPlc(ms) {
+    const sim = globalThis.PLCSIM;
+    if (!PLC_IO || !sim) return false;
+    const outputs = () => PLC_IO.output.map(([, addr]) => this.plc?.bits[addr] ? 1 : 0).join("");
+    const before = outputs();
+    if (!this.across("PLC:L", "PLC:N")) this.plc = null;
+    else {
+      this.plc ||= sim.newPlc();
+      const on = (a, b) => this.uf.same(a, b), v = "PLC:24V", g = "PLC:24G", com = "PLC:COM0";
+      const input = Object.fromEntries(PLC_IO.input.map(([, addr, term]) => [addr, (on(com, v) && on(term, g)) || (on(com, g) && on(term, v))]));
+      sim.cycle(this.plc, input, ms);
+    }
+    return outputs() !== before;
+  }
   tick(dt) {
     let moved = false;
     TIMERS.forEach(t => {
       if (this.on[t] && this.elapsed[t] < this.set[t]) { this.elapsed[t] = Math.min(this.set[t], this.elapsed[t] + dt); moved = true; }
     });
-    if (moved) this.settle();
-    return moved;
+    const lamps = !!this.plc && this.runPlc(dt * 1000);
+    if (moved || lamps) this.settle();
+    return moved || lamps;
   }
   motorText() {
     const o = this.out;
@@ -310,4 +353,4 @@ const answerWires = () => NETS.flatMap(net => {
   return ids.slice(1).map((id, i) => [ids[i], id]);
 });
 
-if (typeof module !== "undefined") module.exports = { LADDER, MAIN_NETS, NETS, NET_OF, Machine, answerWires, key, TB_STRIPS, TASK, EXT };
+if (typeof module !== "undefined") module.exports = { PLC_IO, LADDER, MAIN_NETS, NETS, NET_OF, Machine, answerWires, key, TB_STRIPS, TASK, EXT };

@@ -48,6 +48,7 @@ function redraw() {
   const p = progress();
   $("#progress").textContent = `연결 ${p.done} / ${p.total}` + (p.done === p.total && !p.wrong.length ? " · 결선 완료 ✔" : "");
   paintLinks(p);
+  if (PLC_IO) paintPlcWires(p.uf);
 }
 
 /* ── 참고 회로도 형광펜: 전선을 꽂을 때마다 이어진 구간을 칠한다(제어 파랑·주회로 빨강·틀린 연결 주황) ── */
@@ -219,7 +220,8 @@ function stateText(m) {
   if (m.short) return "⚠ 합선(단락)! 배선을 확인하세요.";
   const coils = Object.keys(m.on).filter(k => m.on[k]);
   const timers = ["T1", "T2"].filter(t => m.on[t]).map(t => `${t} ${m.elapsed[t].toFixed(1)}/${m.set[t]}초`);
-  return `전동기: ${m.motorText()} · 여자: ${coils.join(" ") || "없음"}${timers.length ? " · " + timers.join(", ") : ""}`;
+  const w = m.plc?.words, plc = m.plc?.bits.M0010 ? ` · PLC 2번: N=${w.D0000 || 0} M=${w.D0001 || 0}` : m.plc?.bits.M0000 ? " · PLC 1번" : "";
+  return `${plc ? plc.slice(3) + " · " : ""}전동기: ${m.motorText()} · 여자: ${coils.join(" ") || "없음"}${timers.length ? " · " + timers.join(", ") : ""}`;
 }
 
 /* ── 제어판 동작시험 ── */
@@ -318,10 +320,11 @@ zoomSvg.setAttribute("viewBox", MOTOR_VIEW.join(" "));
 $("#motorzoom button").onclick = () => { zoomClosed = true; updateMotorZoom(); };
 // 안내에서 다음에 조작할 곳: 조작 버튼과 도면·기구
 const barTargets = (bar, key) => $$(`#${bar} [data-t="${key}"], #${bar} [data-p="${key}"]`);
-const panelGuide = makeGuide($("#panelguide"), panelMachine, refreshPanel, key => [...barTargets("testbar", key), ...$$(`#devices [data-dev="${key}"]`)]);
+const panelGuide = makeGuide($("#panelguide"), panelMachine, refreshPanel, key => [...barTargets("testbar", key), ...$$(`#devices [data-dev="${key}"]`)],
+  PLC_IO ? { "시퀀스": GUIDE_STEPS, "PLC 1번": PLC_STEPS_1, "PLC 2번": PLC_STEPS_2 } : undefined);
 $$("#devices .ext").forEach(g => {
   const n = g.dataset.dev;
-  if (n === "PB1" || n === "PB0") hold(g, n, panelMachine, refreshPanel);
+  if (/^PB/.test(n)) hold(g, n, panelMachine, refreshPanel);
   else if (n in panelMachine.in) g.addEventListener("click", () => { panelMachine.in[n] = !panelMachine.in[n]; refreshPanel(); });
 });
 $("#test").onclick = e => {
@@ -455,7 +458,7 @@ setInterval(() => {
     ${card("타이머 T1·T2 (8P)", pair("assets/relays/timer.svg", "타이머", timer), "전원 2-7, 순시 a접점 1-3<br>한시 a접점 8-6, 한시 b접점 8-5")}
     ${card("14핀 릴레이 K1~K4", pair("assets/master/relay14.jpg", "14핀 릴레이", relay), "공통 9~12, a접점 5~8, b접점 1~4<br>코일 13-14")}
     ${card("14핀 소켓", '<img src="assets/master/socket14.jpg" alt="14핀 소켓">', "위 8·7·6·5 / 4·3·2·1<br>아래 14·13 / 12·11·10·9")}
-    ${card("PLC (XBC-DR32H)", '<img src="assets/master/plc.jpg" alt="PLC 단자">', "이 시퀀스에서는 전원(L·N)과 접지(PE)만 배선합니다.")}
+    ${card("PLC (XBC-DR32H)", '<img src="assets/master/plc.jpg" alt="PLC 단자">', TASK === 2 ? "입력 P06~P0B, 출력 P20~P24. 배선은 ① 제어판의 PLC 결선도를 보세요." : "이 시퀀스에서는 전원(L·N)과 접지(PE)만 배선합니다.")}
   </div>`;
 })();
 $("#tab-ops").innerHTML = `<div class="doc"><h2>동작사항 요약</h2>
@@ -473,7 +476,7 @@ ${TASK === 1 ? `  <h3>리액터(저전압) 기동 — SS1</h3>
   <h3>정지 · 감속 · 과부하</h3>
   <p><b>PB0</b> — 전동기 정지.<br><b>SS3</b> — 운전 중에 켜면 K3이 동작해 운전이 풀리고 T2가 동작합니다. T2 시간이 지나면 MC4·PL4가 동작합니다(감속).<br><b>SEN</b> — 감속 중 리액터 과열을 감지하면 MC4·PL4가 멈추고, 해제하면 다시 감속합니다.<br><b>EOCR 트립</b> — 모두 정지하고 BZ와 PL0이 동작합니다. 복귀하면 다시 운전할 수 있습니다.</p>
 `}
-  <p>PB_A~C, PL_A~E, SS_A~C는 PLC에 연결하는 기구라 이 시퀀스 동작에는 들어가지 않습니다.</p></div>`;
+  <p>PB_A~C, PL_A~E, SS_A~C는 PLC에 연결하는 기구라 이 시퀀스 동작에는 들어가지 않습니다.${TASK === 2 ? " PLC 결선은 ① 제어판의 <b>PLC 결선도</b>, 동작은 <b>⑤ PLC</b> 탭에서 확인하세요." : ""}</p></div>`;
 
 /* ── 시퀀스 핀 번호 수정: 기호를 누르고 번호를 고르면 정답배선·채점·시뮬레이션까지 함께 바뀐다 ── */
 (function pinEditor() {
@@ -563,6 +566,17 @@ $$("nav [data-tab]").forEach(b => b.onclick = () => {
   $$("body > section").forEach(s => s.hidden = s.id !== "tab-" + b.dataset.tab);
 });
 $("#refseq").innerHTML = diagramSvg("배선 참고 회로도");
+/* 2번 과제: 참고 도면을 시퀀스 ↔ PLC 결선도로 바꿔 본다(처음에는 시퀀스) */
+if (PLC_IO) {
+  $("#refbar").hidden = false;
+  $("#refplc").innerHTML = plcDiagram();
+  $$("#refbar [data-ref]").forEach(b => b.onclick = () => {
+    $$("#refbar [data-ref]").forEach(x => x.classList.toggle("on", x === b));
+    const plc = b.dataset.ref === "refplc";
+    $("#refplc").hidden = !plc;
+    $("#refseq").hidden = $("#pinbar").hidden = plc;
+  });
+}
 try { wires = (JSON.parse(localStorage.getItem(STORE)) || []).filter(([a, b]) => PINS[a] && PINS[b]); } catch (e) { wires = []; }
 redraw();
 refreshSim();

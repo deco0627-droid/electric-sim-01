@@ -15,6 +15,7 @@
     <button type="button" data-tab="pipe">② 배관도</button>
     <button type="button" data-tab="inner">③ 내부회로도</button>
     <button type="button" data-tab="sim">④ 시뮬레이션</button>
+    <button type="button" data-tab="plc" hidden>⑤ PLC</button>
     <button type="button" data-tab="ops">📋 동작사항</button>
   </nav>
   <a class="btn home" href="index.html">메인 화면</a>
@@ -33,12 +34,13 @@
   <p id="msg" aria-live="polite">단자 두 곳을 차례로 누르면 전선이 연결됩니다. 한 단자에는 2가닥까지.</p>
   <div class="work">
     <div id="boardwrap"><svg id="board" viewBox="30 0 1940 1800" role="img" aria-label="전기기능장 제어판"></svg></div>
-    <aside><h2 id="progress"></h2><div id="pinbar"></div><div id="refseq"></div><div id="panelguide"></div></aside>
+    <aside><h2 id="progress"></h2><div id="pinbar"></div><div id="refbar" hidden><button type="button" data-ref="refseq" class="on">시퀀스 회로</button><button type="button" data-ref="refplc">PLC 결선도</button></div><div id="refplc" hidden></div><div id="refseq"></div><div id="panelguide"></div></aside>
   </div>
 </section>
 <section id="tab-pipe" hidden></section>
 <section id="tab-inner" hidden></section>
 <section id="tab-sim" hidden><div class="bar" id="simbar"></div><p class="state" id="simstate"></p><div class="simwork"><div id="simseq"></div><div id="simguide"></div></div></section>
+<section id="tab-plc" hidden></section>
 <section id="tab-ops" hidden></section>
 
 <div id="motorzoom" hidden><div class="mz-head"><b>🔍 전동기 확대</b><span></span><button type="button" title="닫기">✕</button></div><svg></svg></div>
@@ -50,6 +52,8 @@
 <script src="assets/master/diagram.js"></script>
 <script src="assets/master/pipes.js"></script>
 <script src="assets/master/guide.js"></script>
+<script src="assets/master/plcwire.js"></script>
+<script src="assets/master/plc.js"></script>
 <script src="assets/master/app.js"></script>
 <script src="assets/buzzer.js"></script>
 <script src="assets/visits.js"></script>

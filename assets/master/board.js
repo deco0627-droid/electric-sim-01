@@ -173,13 +173,20 @@ const DEVICES = TASK === 1 ? [
   ["PL1", "lamp", 1150, -170, [T("TB4:13")], "#ef4444"], ["PL2", "lamp", 1330, -170, [T("TB4:14")], "#ef4444"], ["PL3", "lamp", 1510, -170, [T("TB4:15"), T("TB4:16")], "#ef4444"],
   ["SEN", "ss", 1080, 1960, [T("TB5:13"), T("TB5:14")], ""], ["PL4", "lamp", 1260, 1960, [T("TB5:15"), T("TB5:16")], "#ef4444"],
   ["SS1", "ss", 1480, 1960, [T("TB5:17"), T("TB5:18")], ""], ["SS2", "ss", 1660, 1960, [T("TB5:19")], ""], ["SS3", "ss", 1840, 1960, [T("TB5:20")], ""]
-] : [
-  ["SS1", "ss", 190, -170, [T("TB4:1"), T("TB4:2")], ""], ["SS2", "ss", 370, -170, [T("TB4:3")], ""], ["SS3", "ss", 550, -170, [T("TB4:4")], ""],
-  ["PL0", "lamp", 760, -170, [T("TB4:7")], "#ef4444"], ["PL1", "lamp", 940, -170, [T("TB4:8")], "#ef4444"], ["PL2", "lamp", 1120, -170, [T("TB4:9")], "#ef4444"],
-  ["PL3", "lamp", 1300, -170, [T("TB4:10")], "#ef4444"], ["BZ", "bz", 1480, -170, [T("TB4:11"), T("TB4:12")], ""],
-  ["PB1", "pb", 1060, 1960, [T("TB5:5"), T("TB5:6")], "#16a34a"], ["PB0", "pb", 1250, 1960, [T("TB5:7"), T("TB5:8")], "#dc2626"],
-  ["SEN", "ss", 1500, 1960, [T("TB5:15"), T("TB5:16")], ""], ["PL4", "lamp", 1690, 1960, [T("TB5:17"), T("TB5:18")], "#ef4444"]
-];
+] : (() => {
+  // 2번 과제: 위 줄은 TB4·SS단자, 아래 줄은 TB5의 핀 순서대로 놓는다
+  const row = (y, x0, step, list) => list.map(([name, type, poles, color = ""], i) => [name, type, x0 + i * step, y, poles.map(T), color]);
+  return [
+    ...row(-170, 150, 170, [["SS1", "ss", ["TB4:1", "TB4:2"]], ["SS2", "ss", ["TB4:3"]], ["SS3", "ss", ["TB4:4"]],
+      ["PL0", "lamp", ["TB4:7"], "#ef4444"], ["PL1", "lamp", ["TB4:8"], "#ef4444"], ["PL2", "lamp", ["TB4:9"], "#ef4444"], ["PL3", "lamp", ["TB4:10"], "#ef4444"],
+      ["BZ", "bz", ["TB4:11", "TB4:12"]], ["SS_A", "ss", ["TB4S:1"]], ["SS_B", "ss", ["TB4S:2"]], ["SS_C", "ss", ["TB4S:3", "TB4S:4"]]]),
+    ...row(1960, 115, 161, [["PB_A", "pb", ["TB5:1"], "#2563eb"], ["PB_B", "pb", ["TB5:2"], "#2563eb"], ["PB_C", "pb", ["TB5:3", "TB5:4"], "#2563eb"],
+      ["PB1", "pb", ["TB5:5", "TB5:6"], "#16a34a"], ["PB0", "pb", ["TB5:7", "TB5:8"], "#dc2626"],
+      ["PL_A", "lamp", ["TB5:9"], "#f8fafc"], ["PL_B", "lamp", ["TB5:10"], "#f8fafc"], ["PL_C", "lamp", ["TB5:11"], "#f8fafc"], ["PL_D", "lamp", ["TB5:12"], "#f8fafc"], ["PL_E", "lamp", ["TB5:13", "TB5:14"], "#f8fafc"],
+      ["SEN", "ss", ["TB5:15", "TB5:16"]], ["PL4", "lamp", ["TB5:17", "TB5:18"], "#ef4444"]])
+  ];
+})();
+
 function drawDevices() {
   return DEVICES.map(([name, type, x, y, poles, color]) => {
     let s = `<g class="ext ${type}" data-dev="${name}">`;
@@ -190,8 +197,9 @@ function drawDevices() {
     // 카탈로그의 컨트롤 박스와 조작기구 사진
     if (type === "bz") s += `<circle class="halo" cx="${x}" cy="${y}" r="96" fill="#fde047"/>`;
     s += photoBox(x - 78, y - 78, 156, 156, 30);
-    if (type === "pb") s += `<g class="face">${photoPart(color === "#dc2626" ? "pbRed" : "pbGreen", x, y, 52)}</g>`;
-    if (type === "lamp") s += photoPart("red", x, y, 52, "lens") + lampGlow(x, y, 52, "red");
+    if (type === "pb") s += `<g class="face">${photoPart(color === "#dc2626" ? "pbRed" : "pbGreen", x, y, 52, "", color === "#2563eb" ? "filter:hue-rotate(95deg)" : "")}</g>`;
+    const glass = color === "#f8fafc" ? "white" : "red";
+    if (type === "lamp") s += photoPart(glass, x, y, 52, "lens") + lampGlow(x, y, 52, glass);
     if (type === "bz") s += photoBuzzer(x, y, 52);
     if (type === "ss") s += photoSelector(x, y, 47) + num(x - 28, y - 55, "OFF", 17, "#111827") + num(x + 28, y - 55, "ON", 17, "#111827");
     return s + num(x, y + (y < 0 ? -92 : 112), name, 32, "#f8fafc") + `</g>`;

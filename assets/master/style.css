@@ -207,3 +207,64 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 /* 동작시험의 제어판에는 전동기·리액터를 그리지 않는다(돌 때 확대 창에 보인다) */
 body.testing #devices .ext.motor, body.testing #devices .ext.reactor { display: none; }
+
+/* ── PLC 탭 ── */
+.plcwork { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.plcleft { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#plclamps { display: flex; justify-content: center; gap: 18px; }
+#plclamps figure { margin: 0; text-align: center; }
+#plclamps i { display: block; width: 52px; height: 52px; margin: 0 auto 4px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #94a3b8, #475569); border: 5px solid #cbd5e1; }
+#plclamps .live i { background: radial-gradient(circle at 35% 30%, #fff, #fef9c3 55%, #fde047); box-shadow: 0 0 24px 8px rgba(253,224,71,.75); }
+#plclamps b { display: block; font-size: 14px; } #plclamps small { color: #94a3b8; font-weight: 800; }
+#plcchart svg { display: block; width: 100%; height: auto; background: #111c33; border: 1px solid #334155; border-radius: 12px; }
+#plcchart text { font-weight: 800; }
+#plcchart .grid { stroke: #24344f; stroke-width: 1; fill: none; } #plcchart .row { stroke: #1f2d47; fill: none; }
+#plcchart .name { fill: #e2e8f0; font-size: 13px; } #plcchart .addr { fill: #64748b; font-size: 11px; text-anchor: end; }
+#plcchart .sec { fill: #94a3b8; font-size: 12px; text-anchor: middle; }
+#plcchart .ghost { fill: none; stroke: #475569; stroke-width: 1.2; stroke-dasharray: 3 3; }
+#plcchart .done.lamp { fill: #fde047; } #plcchart .done.ss { fill: #38bdf8; } #plcchart .done.pb { fill: #64748b; }
+#plcchart .len { fill: #422006; font-size: 12px; text-anchor: middle; }
+#plcchart .band { opacity: .13; } #plcchart .band.ta { fill: #22d3ee; } #plcchart .band.tb { fill: #a78bfa; }
+#plcchart .bandt { font-size: 12px; text-anchor: middle; } #plcchart .bandt.ta { fill: #67e8f9; } #plcchart .bandt.tb { fill: #c4b5fd; }
+#plcchart .skip { fill: #fca5a5; font-size: 11px; }
+#plcchart .head { stroke: #ef4444; stroke-width: 2; fill: none; }
+.plcdesc { background: #111c33; border: 1px solid #334155; border-radius: 12px; padding: 8px 14px; font-size: 13.5px; line-height: 1.65; }
+.plcdesc h3 { margin: 0; font-size: 14px; color: #facc15; } .plcdesc ul { margin: 4px 0; padding-left: 18px; }
+.plcdesc b { color: #fde68a; margin-right: 6px; } .plcdesc b.ta { color: #67e8f9; } .plcdesc b.tb { color: #c4b5fd; }
+.plcright { min-width: 0; }
+#plcladder { cursor: zoom-out; max-height: calc(100vh - 140px); overflow: auto; border-radius: 10px; }
+#plcladder svg { display: block; width: 100%; height: auto; background: #fff; border-radius: 10px; }
+#plcladder text { text-anchor: middle; font-family: Consolas, "Malgun Gothic", monospace; font-weight: 700; fill: #111827; }
+#plcladder .dev { font-size: 14px; } #plcladder .com { font-size: 13px; fill: #15803d; }
+#plcladder .note { font-size: 13.5px; fill: #64748b; text-anchor: start; } #plcladder .no { font-size: 14px; fill: #64748b; }
+#plcladder .rail { stroke: #111827; stroke-width: 3; fill: none; }
+#plcladder .w { stroke: #334155; stroke-width: 1.8; fill: none; } #plcladder .w.live { stroke: #2563eb; stroke-width: 4; }
+#plcladder .c path { stroke: #111827; stroke-width: 2.4; fill: none; } #plcladder .c rect { fill: transparent; }
+#plcladder .c.live rect { fill: #4ade80; }
+#plcladder .o circle, #plcladder .o rect, #plcladder .end { fill: #fff; stroke: #111827; stroke-width: 2; }
+#plcladder .o text { font-size: 14px; } #plcladder .endt { font-size: 16px; }
+#plcladder .o.live circle { fill: #fde047; stroke: #dc2626; stroke-width: 3; }
+#plcladder .o.live rect { fill: #dbeafe; stroke: #2563eb; } #plcladder .o.done rect { fill: #4ade80; }
+#tab-plc.fitladder #plcladder { cursor: zoom-in; } #tab-plc.fitladder #plcladder svg { max-height: calc(100vh - 140px); }
+#plccount { display: flex; justify-content: center; gap: 12px; } #plccount:empty { display: none; }
+#plccount div { min-width: 120px; padding: 4px 10px; border: 1px solid #334155; border-radius: 10px; background: #111c33; text-align: center; }
+#plccount small { display: block; color: #94a3b8; font-weight: 800; } #plccount b { font-size: 28px; color: #facc15; }
+#plcchart .case { fill: #facc15; font-size: 13px; }
+#plcladder .c.cmp rect { fill: #fff; stroke: #111827; stroke-width: 1.8; } #plcladder .c.cmp.live rect { fill: #4ade80; } #plcladder .c.cmp text { font-size: 13px; }
+#plcladder .o.fn.live rect { fill: #fde047; stroke: #dc2626; }
+@media (orientation: portrait), (max-width: 900px) { .plcwork { grid-template-columns: minmax(0, 1fr); } #plcladder svg { max-height: none; } #plclamps { gap: 10px; } #plclamps i { width: 40px; height: 40px; } }
+#plcchart .edge { stroke-width: 2; stroke-linejoin: round; } #plcchart .edge.rise { stroke: #4ade80; fill: #4ade80; } #plcchart .edge.fall { stroke: #fb923c; fill: #fb923c; } #plcchart .edge.ghost { opacity: .35; }
+.edgekey { margin: -4px 0 0; text-align: center; font-size: 13px; font-weight: 800; color: #cbd5e1; } .edgekey b { margin: 0 6px 0 14px; } .edgekey .rise { color: #4ade80; } .edgekey .fall { color: #fb923c; }
+
+/* ── 제어판 PLC 결선도 ── */
+#refbar { display: flex; justify-content: center; gap: 6px; margin-bottom: 6px; } #refbar[hidden], #refplc[hidden], #refseq[hidden], #pinbar[hidden] { display: none; }
+body.testing #refbar, body.testing #refplc { display: none; }
+.plcsvg { display: block; width: 100%; height: auto; max-height: calc(100vh - 260px); min-height: 360px; background: #fff; border-radius: 8px; }
+.plcsvg text { font-weight: 800; fill: #111827; } .plcsvg .title { font-size: 22px; } .plcsvg .sub { font-size: 14px; fill: #475569; }
+.plcsvg .pn, .plcsvg .dn { font-size: 15px; } .plcsvg .addr { font-size: 11px; fill: #15803d; } .plcsvg .addr.name { font-size: 12px; fill: #111827; } .plcsvg .tn { font-size: 13px; fill: #1d4ed8; } .plcsvg .src { font-size: 14px; }
+.plcsvg .plcbody { fill: #f1f5f9; stroke: #111827; stroke-width: 2.5; }
+.plcsvg .pw { fill: none; stroke: #111827; stroke-width: 1.8; } .plcsvg .pw.done { stroke: #2563eb; stroke-width: 4.5; }
+.plcsvg .sym { fill: none; stroke: #111827; stroke-width: 1.8; } .plcsvg .dash { stroke-dasharray: 4 3; }
+.plcsvg .pd { fill: #111827; } .plcsvg .pt, .plcsvg .lamp { fill: #fff; stroke: #111827; stroke-width: 1.8; }
+.plcsvg .tb { fill: #fef3c7; stroke: #92400e; stroke-width: 1.4; }
+.rg-sets { display: flex; gap: 6px; } .rg-sets button { flex: 1; padding: 5px 6px; font-size: 13px; }
