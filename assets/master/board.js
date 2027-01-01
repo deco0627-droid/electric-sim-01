@@ -110,8 +110,8 @@ function strip(id, x, cy) {
     const px = x + cap + (i + .5) * POLE, top = y + 50 * k, bottom = y + 158 * k;
     addPin(`${id}:${i + 1}a`, px, top, "tb", 15);
     addPin(`${id}:${i + 1}b`, px, bottom, "tb", 15);
-    const size = label.length > 4 ? 12 : 16;
-    s += num(px, cy - 1, label, size, "#111827") + num(px, cy + 15, i + 1, 13, "#64748b");
+    const size = label.length > 6 ? 9 : label.length > 4 ? 12 : 16;
+    s += num(px, cy - 1, label.replace(/&/g, "&amp;").replace(/</g, "&lt;"), size, "#111827") + num(px, cy + 15, i + 1, 13, "#64748b");
   });
   return { art: s + "</g>", end: x + 2 * cap + n * POLE };
 }

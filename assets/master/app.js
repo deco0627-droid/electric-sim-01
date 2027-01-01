@@ -523,6 +523,32 @@ ${TASK === 3 ? OPS_3 : TASK === 1 ? `  <h3>리액터(저전압) 기동 — SS1</
     const a = holder(x), b = holder(y);
     map[a] = y; map[b] = x;
   };
+  /* 단자 이름 수정: 지금 단자대에 놓인 순서대로 보여 주고, 원래 칸 이름으로 저장한다. */
+  const attr = text => String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  $("#tbnames").onclick = () => {
+    const slots = OLD_LABELS.flatMap(([s, labels]) => labels.map((label, i) => ({ orig: `${s}:${i + 1}`, label })));
+    const rows = OLD_LABELS.map(([s, labels]) => `<fieldset><legend>${TB_STRIPS[s].name}</legend>${labels.map((_, i) => {
+      const { orig, label } = slots.find(x => T(x.orig) === `${s}:${i + 1}`);
+      return `<label>${i + 1}<input maxlength="8" data-orig="${orig}" data-default="${attr(label)}" placeholder="${attr(label)}" value="${attr(TB_NAMES[orig] ?? label)}"></label>`;
+    }).join("")}</fieldset>`).join("");
+    const apply = next => {
+      Object.keys(TB_NAMES).forEach(k => delete TB_NAMES[k]);
+      Object.assign(TB_NAMES, next);
+      localStorage.setItem(NAME_STORE, JSON.stringify(TB_NAMES));
+      placeLabels();
+      $$("[data-strip]").forEach(g => { g.outerHTML = strip(g.dataset.strip, ...STRIP_AT[g.dataset.strip]).art; });
+    };
+    modal(`<div class="tbnames"><h2>단자 이름 수정</h2><p>칸마다 원하는 이름을 적으세요. 이름은 화면 표시만 바뀌고 배선·채점은 그대로입니다.</p>${rows}</div>`, {
+      "저장": () => {
+        const next = {};
+        $$("#modal [data-orig]").forEach(el => { if (el.value.trim() !== el.dataset.default) next[el.dataset.orig] = el.value.trim(); });
+        apply(next);
+        say("단자 이름을 저장했습니다.");
+      },
+      "처음 이름으로": () => { apply({}); say("단자 이름을 처음 값으로 되돌렸습니다."); },
+      "취소": null
+    });
+  };
   /* 제어판에서 단자 두 곳을 눌러 맞바꾼다. */
   let first = null;
   const swapButton = $("#swap");

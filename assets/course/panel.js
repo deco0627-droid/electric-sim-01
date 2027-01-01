@@ -9,6 +9,12 @@ let choice = {};              // 릴레이 c접점을 고른 번호(핀 번호 �
 const choiceKey = () => `course_pins_${p.id}`;
 let tbMap = {}, swapping = false;  // 단자 자리 바꾸기
 const tbKey = () => `course_tb_${p.id}`;
+/* 사용자가 적은 단자 이름. 원래 칸을 기준으로 저장해서 자리를 바꾸면 이름도 따라간다. */
+let tbNames = {};
+const nameKey = () => `course_names_${p.id}`;
+const slotsOf = head => Array.from({ length: 20 }, (_, i) => `${head}:${i + 1}`);
+const originOf = now => ["TB5", "TB6"].flatMap(slotsOf).find(d => (tbMap[d] || d) === now);
+const safe = text => String(text).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 const has = d => D.net.parts.some(e => e[0] === d);
 let D, PINS, CX, wires = [], selected = null, erasing = false, color = "AUTO", zoom = 0, reveal = false;
 let test = null;             // 동작시험 상태
@@ -70,7 +76,8 @@ function strip(id, labels, cy) {
   labels.forEach((label, i) => {
     const px = x + cap + (i + .5) * POLE;
     addPin(`${id}:${i + 1}a`, px, y + 50 * k, "tb", 15); addPin(`${id}:${i + 1}b`, px, y + 158 * k, "tb", 15);
-    s += num(px, cy - 2, label, label.length > 3 ? 19 : 25, "#111827") + num(px, cy + 24, i + 1, 18, "#475569");
+    const text = tbNames[originOf(`${id}:${i + 1}`)] ?? label;
+    s += num(px, cy - 2, safe(text), text.length > 6 ? 13 : text.length > 3 ? 19 : 25, "#111827") + num(px, cy + 24, i + 1, 18, "#475569");
   });
   return s;
 }
@@ -393,7 +400,45 @@ function onSwap(pinId) {
   say(`${pinText(first)} ↔ ${pinText(id)} 단자를 맞바꿨습니다. 전선과 회로도 번호도 함께 옮겼습니다.`);
 }
 
+/* 단자 이름 수정 창 */
+const nameBox = document.createElement("dialog");
+nameBox.id = "tbnamebox";
+document.head.insertAdjacentHTML("beforeend", `<style>
+#tbnamebox { width: min(820px, 94vw); max-height: 90vh; padding: 16px; border: 0; border-radius: 14px; background: #fff; color: #0f172a; }
+#tbnamebox::backdrop { background: rgba(2,6,23,.75); }
+#tbnamebox h2 { margin: 0 0 4px; font-size: 20px; } #tbnamebox p { margin: 0 0 8px; font-size: 13px; }
+#tbnamebox fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin: 0 0 8px; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+#tbnamebox legend { font-weight: 900; font-size: 13px; }
+#tbnamebox label { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; color: #64748b; }
+#tbnamebox input { width: 100%; min-width: 0; padding: 6px 4px; border: 2px solid #cbd5e1; border-radius: 6px; font-size: 14px; font-weight: 800; text-align: center; color: #0f172a; background: #fff; }
+#tbnamebox footer { display: flex; justify-content: center; gap: 10px; }
+#tbnamebox button { padding: 9px 18px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 800; cursor: pointer; }
+</style>`);
+document.body.appendChild(nameBox);
+q("#swapreset").insertAdjacentHTML("afterend", '<button type="button" id="tbnames">🏷 단자 이름 수정</button>');
+function editNames() {
+  const rows = ["TB5", "TB6"].map(head => `<fieldset><legend>${head}</legend>${D.tb[head].map((_, i) => {
+    const orig = originOf(`${head}:${i + 1}`), label = D.tb[head][i] ?? "";
+    return `<label>${i + 1}<input maxlength="8" data-orig="${orig}" data-default="${safe(label)}" placeholder="${safe(label)}" value="${safe(tbNames[orig] ?? label)}"></label>`;
+  }).join("")}</fieldset>`).join("");
+  nameBox.innerHTML = `<form method="dialog"><h2>단자 이름 수정</h2><p>칸마다 원하는 이름을 적으세요. 이름은 화면 표시만 바뀌고 배선·채점은 그대로입니다.</p>${rows}
+    <footer><button value="save">저장</button><button value="reset">처음 이름으로</button><button value="cancel">취소</button></footer></form>`;
+  nameBox.returnValue = "";
+  nameBox.showModal();
+}
+nameBox.addEventListener("close", () => {
+  const act = nameBox.returnValue;
+  if (act !== "save" && act !== "reset") return;
+  tbNames = {};
+  if (act === "save") nameBox.querySelectorAll("[data-orig]").forEach(el => { if (el.value.trim() !== el.dataset.default) tbNames[el.dataset.orig] = el.value.trim(); });
+  localStorage.setItem(nameKey(), JSON.stringify(tbNames));
+  build();
+  redraw();
+  say(act === "save" ? "단자 이름을 저장했습니다." : "단자 이름을 처음 값으로 되돌렸습니다.");
+});
+
 window.loadPanel = () => {
+  try { tbNames = JSON.parse(localStorage.getItem(nameKey())) || {}; } catch (e) { tbNames = {}; }
   try { choice = JSON.parse(localStorage.getItem(choiceKey())) || {}; } catch (e) { choice = {}; }
   try { tbMap = JSON.parse(localStorage.getItem(tbKey())) || {}; } catch (e) { tbMap = {}; }
   reveal = false; erasing = false; swapping = false; zoom = 0; test = null;
@@ -428,6 +473,7 @@ root.addEventListener("click", e => {
   if (!b) return;
   if (b.dataset.color) { color = b.dataset.color; root.querySelectorAll("[data-color]").forEach(x => x.classList.toggle("on", x === b)); }
   else if (b.id === "swap" && !test) { swapping = !swapping; b.classList.toggle("on", swapping); erasing = false; q("#erase").classList.remove("on"); pick(null); say(swapping ? "맞바꿀 단자 두 곳을 차례로 누르세요." : ""); }
+  else if (b.id === "tbnames" && !test) { pick(null); editNames(); }
   else if (b.id === "swapreset" && !test) { pick(null); moveTerminals({}); say("단자 자리를 처음 값으로 되돌렸습니다."); }
   else if (b.id === "erase") { swapping = false; q("#swap").classList.remove("on"); erasing = !erasing; b.classList.toggle("on", erasing); pick(null); say(erasing ? "지울 전선을 누르세요." : ""); }
   else if (b.id === "undow" && !test) { wires.pop(); redraw(); }

@@ -258,10 +258,15 @@ setLadderPins();
 /* 자리를 바꿀 수 있는 단자대(전원·전동기 단자대는 주회로에 고정). TB4S는 회로도 번호 표기가 겹치지 않게 그 안에서만 바꾼다. */
 const SWAP_STRIPS = ["TB4", "TB5", "TB4S"];
 const swapGroup = id => { const head = id.split(":")[0]; return !SWAP_STRIPS.includes(head) ? "" : head === "TB4S" ? "S" : "M"; };
-const OLD_LABELS = SWAP_STRIPS.map(s => [s, [...TB_STRIPS[s].labels]]);
+const OLD_LABELS = Object.keys(TB_STRIPS).map(s => [s, [...TB_STRIPS[s].labels]]);
+/* 사용자가 적은 단자 이름. 원래 칸을 기준으로 저장해서 자리를 바꾸면 이름도 따라간다. */
+const NAME_STORE = `${STORE_KEY}_names_v1`;
+const TB_NAMES = (() => {
+  try { return JSON.parse(localStorage.getItem(NAME_STORE)) || {}; } catch (e) { return {}; }
+})();
 const placeLabels = () => OLD_LABELS.forEach(([s, labels]) => labels.forEach((label, i) => {
-  const [head, n] = T(`${s}:${i + 1}`).split(":");
-  TB_STRIPS[head].labels[n - 1] = label;
+  const id = `${s}:${i + 1}`, [head, n] = T(id).split(":");
+  TB_STRIPS[head].labels[n - 1] = TB_NAMES[id] ?? label;
 }));
 placeLabels();
 
