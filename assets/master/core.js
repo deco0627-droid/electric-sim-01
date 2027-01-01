@@ -253,10 +253,14 @@ LADDER.forEach((e, i) => {
   const own = PIN_EDIT.el?.[i];
   [2, 3].forEach(c => { if (e[c]) e[c] = own ? own[c - 2] : T(e[c]); });
 });
-["TB4", "TB5"].forEach(s => {
-  const old = [...TB_STRIPS[s].labels];
-  old.forEach((label, i) => { TB_STRIPS[s].labels[+T(`${s}:${i + 1}`).split(":")[1] - 1] = label; });
-});
+/* 자리를 바꿀 수 있는 단자대(전원·전동기 단자대는 주회로에 고정). TB4S는 회로도 번호 표기가 겹치지 않게 그 안에서만 바꾼다. */
+const SWAP_STRIPS = ["TB4", "TB5", "TB4S"];
+const swapGroup = id => { const head = id.split(":")[0]; return !SWAP_STRIPS.includes(head) ? "" : head === "TB4S" ? "S" : "M"; };
+const OLD_LABELS = SWAP_STRIPS.map(s => [s, [...TB_STRIPS[s].labels]]);
+OLD_LABELS.forEach(([s, labels]) => labels.forEach((label, i) => {
+  const [head, n] = T(`${s}:${i + 1}`).split(":");
+  TB_STRIPS[head].labels[n - 1] = label;
+}));
 
 /* 주회로·접지·PLC 전원: [선 색, 단자...] */
 const MAIN_NETS = TASKS[TASK].main || [

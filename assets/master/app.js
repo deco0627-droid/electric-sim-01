@@ -492,11 +492,51 @@ ${TASK === 3 ? OPS_3 : TASK === 1 ? `  <h3>리액터(저전압) 기동 — SS1</
 (function pinEditor() {
   const ref = $("#refseq"), bar = $("#pinbar");
   bar.innerHTML = `<button type="button" id="pinedit">✏ 핀 번호 수정</button><button type="button" id="pinreset">↺ 원래 번호</button><p hidden>번호를 고칠 기호를 누르세요.</p>`;
+  const ids = SWAP_STRIPS.flatMap(s => TB_STRIPS[s].labels.map((_, i) => `${s}:${i + 1}`));
   const save = data => {
+    const moved = new Map(ids.map(id => [T(id), data.tb?.[id] || id]));
+    const mv = pin => pin.replace(/^(TB4S?:\d+|TB5:\d+)([ab])$/, (_, id, side) => (moved.get(id) || id) + side);
+    localStorage.setItem(STORE, JSON.stringify(wires.map(([a, b, c]) => [mv(a), mv(b), c])));
     localStorage.setItem(PIN_STORE, JSON.stringify(data));
     sessionStorage.setItem("master_pins_reload", "1");
     location.reload();
   };
+  // 지금 x 칸과 y 칸에 있는 것을 맞바꾼다(map = 원래 칸 → 지금 칸).
+  const swapInto = (map, x, y) => {
+    const holder = now => ids.find(d => (map[d] || d) === now);
+    const a = holder(x), b = holder(y);
+    map[a] = y; map[b] = x;
+  };
+  /* 제어판에서 단자 두 곳을 눌러 맞바꾼다. */
+  let first = null;
+  const swapButton = $("#swap");
+  const setSwap = on => {
+    swapButton.classList.toggle("on", on);
+    first = null;
+    select(null);
+    if (on) { erasing = false; $("#erase").classList.remove("on"); }
+  };
+  swapButton.onclick = () => { const on = !swapButton.classList.contains("on"); setSwap(on); say(on ? "맞바꿀 단자 두 곳을 차례로 누르세요." : ""); };
+  $("#erase").addEventListener("click", () => setSwap(false));
+  $("#swapreset").onclick = () => modal("<p>단자 자리를 처음 값으로 되돌릴까요?</p>", { "되돌리기": () => save({ el: { ...PIN_EDIT.el }, tb: {} }), "취소": null });
+  board.addEventListener("click", e => { // 자리 바꾸기 중에는 단자를 눌러도 전선을 잇지 않는다
+    const pin = swapButton.classList.contains("on") && !ptState.active && e.target.closest("[data-pin]");
+    if (!pin) return;
+    e.stopImmediatePropagation();
+    const id = key(pin.dataset.pin), group = swapGroup(id);
+    if (!group) return say(/^TB/.test(id) ? "전원·전동기 단자는 주회로에 고정되어 자리를 바꿀 수 없습니다." : "단자대의 단자를 누르세요.");
+    if (!first) { first = id; select(pin.dataset.pin); return say(`${pinText(id)} 선택 — 맞바꿀 단자를 누르세요.`); }
+    const from = first;
+    first = null;
+    select(null);
+    if (from === id) return say("");
+    if (swapGroup(from) !== group) return say("예비·SS 단자대(TB4S)는 그 단자대 안에서만 맞바꿀 수 있습니다.");
+    const tb = { ...PIN_EDIT.tb };
+    swapInto(tb, from, id);
+    sessionStorage.setItem("master_swapping", "1");
+    save({ el: { ...PIN_EDIT.el }, tb });
+  }, true);
+  if (sessionStorage.getItem("master_swapping")) { sessionStorage.removeItem("master_swapping"); setSwap(true); }
   $("#pinedit").onclick = e => {
     const on = ref.classList.toggle("editing");
     e.target.classList.toggle("on", on);
@@ -537,13 +577,9 @@ ${TASK === 3 ? OPS_3 : TASK === 1 ? `  <h3>리액터(저전압) 기동 — SS1</
         if (!terminal) data.el[index] = next;
         else next.forEach((want, c) => {
           if (!want) return;
-          const head = want.split(":")[0], all = TB_STRIPS[head].labels.map((_, i) => `${head}:${i + 1}`);
-          const holder = now => all.find(d => (data.tb[d] || d) === now);
           const from = pins[c] && (c && next[0] === pins[1] ? pins[0] : pins[c]);
           if (want === from) return;
-          const a = holder(from), b = holder(want);
-          data.tb[a] = want;
-          data.tb[b] = from;
+          swapInto(data.tb, from, want);
         });
         save(data);
       },

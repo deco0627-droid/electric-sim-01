@@ -64,8 +64,18 @@ function assignPoles(name, list) {
   return found;
 }
 
-function design(p, choice = {}) {
-  const net = compile(p, p.answer), tb = strips(p), pins = [], relays = {};
+/* 단자 자리 바꾸기. map = { 원래 칸: 지금 칸 }. 전원·전동기·전극 단자는 주회로에 고정한다. */
+const fixedTerm = (p, id) => { const [head, n] = id.split(":"); return +n <= (head === "TB5" ? 4 : p.ls ? 8 : 11); };
+function moveStrips(p, tb, map) {
+  const mv = id => map[id] || id, old = { TB5: [...tb.TB5], TB6: [...tb.TB6] };
+  Object.entries(old).forEach(([head, list]) => list.forEach((label, i) => { const [to, n] = mv(`${head}:${i + 1}`).split(":"); tb[to][n - 1] = label; }));
+  Object.keys(tb.dev).forEach(name => { tb.dev[name] = tb.dev[name].map(mv); });
+  tb.devices.forEach(d => { d.pins = tb.dev[d.name]; });
+  return tb;
+}
+
+function design(p, choice = {}, map = {}) {
+  const net = compile(p, p.answer), tb = moveStrips(p, strips(p), map), pins = [], relays = {};
   const nodes = net.term.map(t => t.map(i => net.base[i]));
   net.parts.forEach(([d, k, x], n) => {
     if (k === "coil") {
@@ -195,4 +205,4 @@ function gradePanel(D, wires) {
   return { ok: !faults.length && act.ok, faults, act };
 }
 
-if (typeof module !== "undefined") module.exports = { design, panelSettle, linkState, gradePanel, PANEL_KEYS };
+if (typeof module !== "undefined") module.exports = { fixedTerm, design, panelSettle, linkState, gradePanel, PANEL_KEYS };

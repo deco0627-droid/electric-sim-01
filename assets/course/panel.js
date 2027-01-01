@@ -7,6 +7,8 @@ const COLORS = { L1: "#7c3f0c", L2: "#0b0b0b", L3: "#9ca3af", PE: "#16a34a", CTR
 const PLUG = { EOCR: ["eocr", 176, 224], MC1: ["mc", 176, 224], MC2: ["mc", 176, 224], T: ["timer", 150, 188], FR: ["flicker", 150, 188], FLS: ["fls", 150, 188], X1: ["relay", 150, 188], X2: ["relay", 150, 188], X3: ["relay", 150, 188] };
 let choice = {};              // 릴레이 c접점을 고른 번호(핀 번호 바꾸기)
 const choiceKey = () => `course_pins_${p.id}`;
+let tbMap = {}, swapping = false;  // 단자 자리 바꾸기
+const tbKey = () => `course_tb_${p.id}`;
 const has = d => D.net.parts.some(e => e[0] === d);
 let D, PINS, CX, wires = [], selected = null, erasing = false, color = "AUTO", zoom = 0, reveal = false;
 let test = null;             // 동작시험 상태
@@ -252,7 +254,7 @@ function repin(n) {
 }
 function applyPins() {
   localStorage.setItem(choiceKey(), JSON.stringify(choice));
-  D = design(p, choice);
+  D = design(p, choice, tbMap);
   redraw();
 }
 
@@ -360,18 +362,47 @@ function confirmTwice(id, text, run) { // 지우기처럼 되돌리기 어려운
   armed[id] = Date.now() + 3000; say(`${text} 하려면 3초 안에 한 번 더 누르세요.`);
 }
 
-window.loadPanel = () => {
-  try { choice = JSON.parse(localStorage.getItem(choiceKey())) || {}; } catch (e) { choice = {}; }
-  D = design(p, choice); PINS = {}; reveal = false; erasing = false; zoom = 0; test = null;
-  try { wires = JSON.parse(localStorage.getItem(store())) || []; } catch (e) { wires = []; }
-  const svg = q("#board");
-  svg.innerHTML = drawBase() + '<g id="wires"></g><g id="devices"></g><g id="plugs"></g><g id="pins"></g>';
-  svg.style.width = "";
+function build() {
+  D = design(p, choice, tbMap); PINS = {}; selected = null;
+  q("#board").innerHTML = drawBase() + '<g id="wires"></g><g id="devices"></g><g id="plugs"></g><g id="pins"></g>';
   q("#devices").innerHTML = drawDevices();
   q("#plugs").innerHTML = drawPlugs();
   q("#pins").innerHTML = Object.entries(PINS).map(([id, v]) => `<g class="pin" data-pin="${id}"><circle cx="${v.x}" cy="${v.y}" r="${v.r}"/><title>${nice(id)}</title></g>`).join("");
+}
+/* 지금 칸 → 새 칸(moved)을 반영한다. 연결해 둔 전선도 함께 옮겨 간다. */
+function moveTerminals(next) {
+  const ids = ["TB5", "TB6"].flatMap(head => Array.from({ length: 20 }, (_, i) => `${head}:${i + 1}`));
+  const moved = new Map(ids.map(id => [tbMap[id] || id, next[id] || id]));
+  const mv = pin => pin.replace(/^(TB\d:\d+)([ab])$/, (_, id, side) => moved.get(id) + side);
+  wires = wires.map(([a, b, c]) => [mv(a), mv(b), c]);
+  tbMap = next;
+  localStorage.setItem(tbKey(), JSON.stringify(tbMap));
+  build();
+  redraw();
+}
+function onSwap(pinId) {
+  const id = pinKey(pinId);
+  if (!/^TB/.test(id)) return say("단자대(TB5·TB6)의 단자를 누르세요.");
+  if (fixedTerm(p, id)) return say(`${pinText(id)} 단자는 전원·전동기·전극용이라 자리를 바꿀 수 없습니다.`);
+  if (!selected) { pick(pinId); return say(`${pinText(id)} 선택 — 맞바꿀 단자를 누르세요.`); }
+  const first = pinKey(selected);
+  pick(null);
+  if (first === id) return say("");
+  const holder = now => ["TB5", "TB6"].flatMap(head => Array.from({ length: 20 }, (_, i) => `${head}:${i + 1}`)).find(d => (tbMap[d] || d) === now);
+  moveTerminals({ ...tbMap, [holder(first)]: id, [holder(id)]: first });
+  say(`${pinText(first)} ↔ ${pinText(id)} 단자를 맞바꿨습니다. 전선과 회로도 번호도 함께 옮겼습니다.`);
+}
+
+window.loadPanel = () => {
+  try { choice = JSON.parse(localStorage.getItem(choiceKey())) || {}; } catch (e) { choice = {}; }
+  try { tbMap = JSON.parse(localStorage.getItem(tbKey())) || {}; } catch (e) { tbMap = {}; }
+  reveal = false; erasing = false; swapping = false; zoom = 0; test = null;
+  try { wires = JSON.parse(localStorage.getItem(store())) || []; } catch (e) { wires = []; }
+  build();
+  q("#board").style.width = "";
   wires = wires.filter(([a, b]) => PINS[a] && PINS[b]);
   q("#erase").classList.remove("on");
+  q("#swap").classList.remove("on");
   q("#report").hidden = true;
   setTesting(false);
 };
@@ -391,12 +422,14 @@ root.addEventListener("click", e => {
     const contact = t.closest("[data-contact]");
     if (contact) return repin(+contact.dataset.contact);
     const pin = t.closest("[data-pin]"), wire = t.closest("[data-wire]");
-    if (pin) return onPin(pin.dataset.pin);
+    if (pin) return swapping ? onSwap(pin.dataset.pin) : onPin(pin.dataset.pin);
     if (wire) { if (!erasing) return say("전선을 지우려면 [✂ 선 삭제]를 켜고 누르세요."); wires.splice(+wire.dataset.wire, 1); return redraw(); }
   }
   if (!b) return;
   if (b.dataset.color) { color = b.dataset.color; root.querySelectorAll("[data-color]").forEach(x => x.classList.toggle("on", x === b)); }
-  else if (b.id === "erase") { erasing = !erasing; b.classList.toggle("on", erasing); pick(null); say(erasing ? "지울 전선을 누르세요." : ""); }
+  else if (b.id === "swap" && !test) { swapping = !swapping; b.classList.toggle("on", swapping); erasing = false; q("#erase").classList.remove("on"); pick(null); say(swapping ? "맞바꿀 단자 두 곳을 차례로 누르세요." : ""); }
+  else if (b.id === "swapreset" && !test) { pick(null); moveTerminals({}); say("단자 자리를 처음 값으로 되돌렸습니다."); }
+  else if (b.id === "erase") { swapping = false; q("#swap").classList.remove("on"); erasing = !erasing; b.classList.toggle("on", erasing); pick(null); say(erasing ? "지울 전선을 누르세요." : ""); }
   else if (b.id === "undow" && !test) { wires.pop(); redraw(); }
   else if (b.id === "clearw" && !test) confirmTwice("clear", "배선을 모두 지우", () => { wires = []; redraw(); say("배선을 모두 지웠습니다."); });
   else if (b.id === "load" && !test) confirmTwice("load", "지금 배선을 정답 배선으로 바꾸", () => { wires = D.answer.map(([x, y]) => [x, y, "AUTO"]); redraw(); say(`정답 배선 ${wires.length}가닥을 불러왔습니다.`); });
