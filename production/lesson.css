@@ -1,7 +1,27 @@
 /* 수업 페이지 */
-.lesson .work { grid-template-columns: 330px minmax(0, 1.1fr) minmax(0, .8fr); }
+.lesson .work { grid-template-columns: 300px minmax(0, 1fr) minmax(0, 1.2fr); }
 .lesson #guide { display: block; max-height: 1180px; overflow: auto; }
-.lesson #ladder { min-height: 360px; }
+.lesson #ladder { min-height: 460px; outline-offset: -3px; }
+.lesson #ladder:focus { outline: 3px solid #38bdf8; }
+.cursor { fill: rgba(56, 189, 248, .18); stroke: #0284c7; stroke-width: 2.5; }
+.tools { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+.tools button { padding: 3px 8px; font-size: 13px; border-width: 1px; white-space: nowrap; }
+.tools small { font-size: 10px; }
+#link { margin: 0 0 6px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; color: var(--soft); }
+#link.on { border-color: #16a34a; color: var(--good); font-weight: bold; }
+#link.bad { border-color: #ef4444; color: var(--bad); }
+.sel { fill: rgba(250, 204, 21, .3); stroke: #ca8a04; stroke-width: 1.5; }
+.cmp { font-weight: bold; fill: #0b4f9c; }
+.edAsk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 5px; padding: 6px 8px; border: 2px solid #facc15; border-radius: 8px; }
+.edAsk label { display: flex; flex-wrap: wrap; flex: 1; align-items: center; gap: 6px; font-size: 13px; }
+.edAsk input { flex: 1; min-width: 140px; padding: 5px 8px; font: 14px Consolas, "Malgun Gothic", monospace; }
+.edAsk button { padding: 4px 10px; }
+.msg { margin: 0 0 4px; font-size: 13px; } .msg:empty { display: none; }
+#varBox { margin-top: 8px; }
+#vars table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#vars td, #vars th { padding: 2px 4px; border: 1px solid var(--line); text-align: left; }
+#vars input { width: 100%; padding: 3px 5px; font: inherit; background: var(--btn); color: var(--text); border: 1px solid var(--btnLine); border-radius: 4px; }
+.addVar { display: flex; gap: 6px; margin-top: 6px; } .addVar input { max-width: 180px; } .addVar button { padding: 3px 10px; white-space: nowrap; }
 #board3d { width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 6px; background: #b9bfc6; }
 #board3d canvas { display: block; cursor: grab; touch-action: none; }
 .pick { display: flex; align-items: center; gap: 8px; font-weight: bold; }
@@ -21,7 +41,7 @@
 .tick { font-size: 11px; fill: #64748b; } .key { font-size: 13px; font-weight: bold; } .key.in { fill: #1d4ed8; } .key.out { fill: #0f766e; }
 .wave { fill: none; stroke-width: 2.2; } .wave.in { stroke: #1d4ed8; } .wave.out { stroke: #0f766e; } .wave.got { stroke: #ea580c; stroke-dasharray: 5 3; }
 #live .wave.got { stroke-dasharray: none; }
-.node { fill: #eef3fa; stroke: #263445; stroke-width: 1.4; } .node.ask { fill: #fff8dc; } .node.end { fill: #dcfce7; }
+.node { fill: #eef3fa; stroke: #263445; stroke-width: 1.4; } .node.edAsk { fill: #fff8dc; } .node.end { fill: #dcfce7; }
 .wire { fill: none; stroke: #263445; stroke-width: 1.4; } .tip { fill: #263445; }
 .flowText { font-size: 12.5px; fill: #111827; } .flowTag { font-size: 11px; fill: #b45309; font-weight: bold; }
 #switches button { touch-action: none; }
@@ -48,5 +68,6 @@
   .paper h2 { margin: 0 0 6px; font-size: 19px; } .paper h3 { margin: 8px 0 2px; font-size: 14px; break-after: avoid; } .paper small { color: #333; } .paper .chart svg { max-width: 500px; }
   .paper table { width: 100%; border-collapse: collapse; } .paper td, .paper th { border: 1px solid #333; padding: 2px 6px; text-align: left; }
   .paper .two { display: grid; grid-template-columns: 1fr 205px; gap: 16px; } .paper .chart, .paper .flow-svg { break-inside: avoid; padding: 0; }
+  .paper .prog svg { width: auto; height: auto; max-width: 100%; max-height: 225mm; } .paper .write { height: 220px; border: 1px solid #333; break-inside: avoid; }
   .paper ol { margin: 0; padding-left: 20px; } .paper .foot { margin-top: 10px; font-size: 8px; }
 }

@@ -5,6 +5,9 @@
   const CLOCK = [20, 100, 200, 1000, 2000, 10000, 20000, 60000];   // F0090 ~ F0097
   const SUPPORTED = /^(TON|TOFF|TMR|CTU|CTR|MOV|INC|DEC|ADD|SUB|MUL|DIV|BSET|BRST|FMOV|END|NOP)P?$/;
 
+  // 비교 접점: dev = ">=,D00000,5"
+  const COMPARE = { "=": (a, b) => a === b, "<>": (a, b) => a !== b, ">": (a, b) => a > b, "<": (a, b) => a < b, ">=": (a, b) => a >= b, "<=": (a, b) => a <= b };
+
   // 세로선으로 이어진 줄끼리 한 단으로 묶는다
   function rungs(prog) {
     const parent = [], find = r => parent[r] === undefined || parent[r] === r ? r : (parent[r] = find(parent[r]));
@@ -110,6 +113,7 @@
           const c = prog.contacts[e.contact], v = contactValue(c.dev), old = !!prev[e.contact];
           live.contact[e.contact] = c.type === "a" ? v : c.type === "b" ? !v : c.type === "up" ? v && !old : !v && old;
           prev[e.contact] = v;
+          if (c.type === "cmp") { const [op, x, y] = c.dev.split(","); live.contact[e.contact] = COMPARE[op](read(x), read(y)); }
         }
         const q = [...u.rows].map(r => r + ":0"), on = new Set(q);
         while (q.length) for (const e of u.edges[q.pop()] || []) {
@@ -123,7 +127,7 @@
 
     const unsupported = [...new Set(prog.outputs.filter(o => o.kind === "func" && !SUPPORTED.test(o.text.split(",")[0])).map(o => o.text.split(",")[0]))];
     // 타이머·카운터의 현재값/설정값 (화면 표시용)
-    const value = d => timers[d] ? `${(timers[d].ms / 1000).toFixed(1)}/${((timers[d].set || 0) / 1000).toFixed(1)}초` : counters[d] ? `${counters[d].n}/${counters[d].set ?? "?"}회` : "";
+    const value = d => d.includes(" ") || d[0] === "D" ? d.split(" ").map(x => x[0] === "D" ? `${x}=${word[x] || 0}` : value(x)).join("  ") : timers[d] ? `${(timers[d].ms / 1000).toFixed(1)}/${((timers[d].set || 0) / 1000).toFixed(1)}초` : counters[d] ? `${counters[d].n}/${counters[d].set ?? "?"}회` : "";
     return { bit, word, live, scan, unsupported, value };
   }
 

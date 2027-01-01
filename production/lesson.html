@@ -30,8 +30,17 @@
       <div class="chart" id="live"></div>
     </section>
     <section class="panel" id="ladderBox">
-      <div class="views"><b>레더도</b> <small id="progName"></small><span class="gap"></span><button id="answer">예시 정답 보기</button><button id="fit">크게 보기</button></div>
-      <div id="ladder" class="sheet"><p class="empty">XG5000 파일을 열면 여기에 레더도가 나오고 실습판이 그 프로그램대로 움직입니다.</p></div>
+      <div class="views"><b>레더도</b> <small id="progName"></small><span class="gap"></span><button id="toEdit" hidden>직접 작성으로</button><button id="take" hidden>이 프로그램 고치기</button><button id="printProg">프로그램 인쇄</button><button id="answer">예시 정답 보기</button><button id="fit">크게 보기</button></div>
+      <div id="editBar">
+        <p id="link" role="status"></p>
+        <div class="tools"><button data-act="a">┤├ <small>F3</small></button><button data-act="b">┤/├ <small>F4</small></button><button data-act="up">┤↑├ <small>sF1</small></button><button data-act="down">┤↓├ <small>sF2</small></button><button data-act="cmp">비교 <small>&gt; = &lt;</small></button><button data-act="hline">─ 가로선 <small>F5</small></button><button data-act="vline">│ 세로선 <small>F6</small></button><button data-act="coil">( ) 코일 <small>F9</small></button><button data-act="set">(S) <small>sF3</small></button><button data-act="rst">(R) <small>sF4</small></button><button data-act="func">명령 <small>F10</small></button></div>
+        <div class="tools"><button data-act="note">설명문</button><button data-act="insRow">줄 삽입 <small>Ctrl+L</small></button><button data-act="delRow">줄 삭제 <small>Ctrl+D</small></button><button data-act="cut">잘라내기 <small>Ctrl+X</small></button><button data-act="copy">복사 <small>Ctrl+C</small></button><button data-act="paste">붙여넣기 <small>Ctrl+V</small></button><button data-act="del">지우기 <small>Del</small></button><button data-act="undo">되돌리기 <small>Ctrl+Z</small></button><span class="gap"></span><button data-act="save">저장</button><button data-act="load">불러오기</button><button data-act="clear">모두 지우기</button><input type="file" accept=".json" hidden></div>
+        <form class="edAsk" hidden><label><span></span><input list="edVars" autocomplete="off" spellcheck="false"></label><button>확인</button><button type="button">취소</button></form>
+        <datalist id="edVars"></datalist>
+        <p class="msg" role="status"></p>
+      </div>
+      <div id="ladder" class="sheet" tabindex="0" aria-label="레더 편집기"></div>
+      <details id="varBox"><summary>변수·설명 (입출력 할당)</summary><div id="vars"></div></details>
       <details id="mapBox"><summary>입출력 매칭</summary><p class="hint">내 프로그램의 주소가 표준 주소와 다르면 여기서 바꿉니다.</p><div id="map"></div></details>
     </section>
   </div>
@@ -53,6 +62,7 @@
 <script src="stage3d.js"></script>
 <script src="board3d.js"></script>
 <script src="help.js"></script>
+<script src="editor.js"></script>
 <script src="chart.js"></script>
 <script src="lesson.js"></script>
 </body>

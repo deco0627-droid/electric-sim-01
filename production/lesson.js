@@ -6,7 +6,7 @@
   const LATCH = ["SS1", "EMG"];                        // 누를 때마다 상태가 바뀌는 스위치
 
   let task = null, prog = null, plc = null, ladder = null, mine = null, fit = true, map = { ...BOARD_MAP, ...store.get(KEY, {}) };
-  let board = createBoard(), waves = {}, view = null, playing = null, showing = false;
+  let board = createBoard(), waves = {}, view = null, playing = null, showing = false, editing = true;
   const keysOf = t => [...IN, ...OUT].filter(k => t.use.includes(k));
 
   /* ── 과제 고르기 ── */
@@ -17,8 +17,8 @@
   function choose(id) {
     $("pick").value = id;
     task = prepareTask(LESSON_TASKS.find(t => t.id === +id.slice(1)));
-    closeAnswer();                       // 앞 과제의 예시 정답은 내린다
-    sheet(); controls(); restart(); clearGrade();
+    showing = false; mine = null; editor.open(id, id[0] === "t");      // 과제마다 따로 작성한다
+    sheet(); controls(); toEditor();
   }
   $("pick").onchange = e => choose(e.target.value);
 
@@ -39,30 +39,64 @@
     $("print").onclick = printSheet;
   }
   function printSheet() {
-    const t = task, paper = document.createElement("div");
-    paper.className = "paper";
-    paper.innerHTML = `<h2>PLC 수업과제 ${t.id}. ${esc(t.title)} (${t.level})</h2><table><tr><th>학번</th><td style="width:26%"></td><th>이름</th><td style="width:26%"></td><th>날짜</th><td style="width:18%"></td></tr></table>
+    const t = task;
+    printPaper(`<h2>PLC 수업과제 ${t.id}. ${esc(t.title)} (${t.level})</h2><table><tr><th>학번</th><td style="width:26%"></td><th>이름</th><td style="width:26%"></td><th>날짜</th><td style="width:18%"></td></tr></table>
       <h3>학습목표</h3>${esc(t.goal)}<div class="${t.flow ? "two" : ""}"><div><h3>동작사항</h3><ol>${t.desc.map(d => `<li>${esc(d)}</li>`).join("")}</ol><h3>입출력 할당표</h3>${table(keysOf(t))}</div>${t.flow ? `<div><h3>순서도</h3>${flowChart(t.flow)}</div>` : ""}</div>${charts(t)}
-      <p class="foot">${document.querySelector("footer").textContent}</p>`;
+      `);
+  }
+  function printPaper(html) {
+    const paper = document.createElement("div");
+    paper.className = "paper";
+    paper.innerHTML = html + `<p class="foot">${document.querySelector("footer").textContent}</p>`;
     document.body.append(paper); document.body.classList.add("printing");
     const done = () => { paper.remove(); document.body.classList.remove("printing"); removeEventListener("afterprint", done); };
     addEventListener("afterprint", done);
     window.print();
   }
   /* ── 프로그램 ── */
+  const editor = createEditor({
+    host: $("ladder"), bar: $("editBar"), table: $("vars"), keysOf: () => keysOf(task), getMap: () => map,
+    setAddr(k, addr) { map[k] = addr; store.set(KEY, map); mapping(); },
+    onChange() {                       // 고치는 즉시 실습판에 다시 써 넣는다. 켜 둔 스위치는 그대로 둔다
+      const held = { ...board.held };
+      prog = editor.program(); ladder = currentLadder(); restart(); Object.assign(board.held, held); marks(); clearGrade(); linkState();
+    }
+  });
+  function linkState() {
+    const faults = editor.empty() ? [] : editor.check(), el = $("link");
+    el.className = faults.length ? "bad" : editor.empty() ? "" : "on";
+    el.textContent = editor.empty() ? "○ 레더를 입력하면 왼쪽 실습판에 바로 연결됩니다." : faults.length ? "⚠ " + faults.join("  ") : "● RUN · 왼쪽 실습판에 연결되어 있습니다. 스위치를 눌러 시험하세요.";
+  }
+  function currentLadder() { const l = editor.render(); l.fit(fit); return l; }
+  // 편집기, 연 파일, 예시 정답 가운데 지금 보는 것에 맞춰 단추를 바꾼다
+  function chrome(name) {
+    $("progName").textContent = name;
+    $("editBar").hidden = $("varBox").hidden = $("printProg").hidden = !editing;
+    $("mapBox").hidden = editing;
+    $("toEdit").hidden = editing || showing; $("take").hidden = editing || showing || !mine;
+    $("answer").textContent = showing ? "예시 정답 닫기" : "예시 정답 보기";
+  }
+  function toEditor() {
+    editing = true; showing = false; chrome("직접 작성");
+    prog = editor.program(); ladder = currentLadder(); editor.refresh(); mapping(); restart(); clearGrade(); linkState();
+  }
   function useProgram(p, name, symbols) {
-    prog = p; $("progName").textContent = name;
+    editing = false; prog = p; chrome(name);
     ladder = liveLadder($("ladder"), prog); ladder.fit(fit);
     if (symbols) automap(symbols);
     mapping(); restart(); clearGrade();
   }
-  function unload() { prog = plc = ladder = null; $("progName").textContent = ""; $("ladder").innerHTML = '<p class="empty">XG5000 파일을 열면 여기에 레더도가 나오고 실습판이 그 프로그램대로 움직입니다.</p>'; $("answer").textContent = "예시 정답 보기"; }
+  $("toEdit").onclick = () => { mine = null; map = { ...BOARD_MAP, ...store.get(KEY, {}) }; toEditor(); };
+  $("take").onclick = () => {
+    if (!editor.empty() && !confirm("작성하던 레더를 지우고 이 프로그램을 옮길까요?")) return;
+    const p = mine.prog; mine = null; toEditor(); editor.take(p);
+  };
   async function open(f) {
     if (!f) return;
     try {
       const parsed = await parseXgwx(new Uint8Array(await f.arrayBuffer()));
       if (!parsed.programs.length) throw new Error("파일에 저장된 레더 프로그램이 없습니다");
-      showing = false; mine = { prog: parsed.programs[0], name: f.name, symbols: parsed.symbols }; $("answer").textContent = "예시 정답 보기";
+      showing = false; mine = { prog: parsed.programs[0], name: f.name, symbols: parsed.symbols };
       useProgram(mine.prog, mine.name, mine.symbols);
       const warn = [prog.unknown.length && `해석하지 못하는 요소 ${prog.unknown.length}개`, plc.unsupported.length && `실행하지 못하는 명령: ${plc.unsupported.join(", ")}`, parsed.programs.length > 1 && "프로그램이 여러 개라 첫 번째만 실행합니다"].filter(Boolean);
       if (warn.length) $("result").innerHTML = `<p class="warn">${esc(warn.join(" · "))}</p>`;
@@ -74,16 +108,17 @@
   drop.ondragleave = () => drop.classList.remove("over");
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); open(e.dataTransfer.files[0]); };
   $("answer").onclick = () => {
-    showing = $("answer").textContent === "예시 정답 보기";
-    if (showing) { map = { ...BOARD_MAP }; useProgram(taskLadder(task), "예시 정답"); $("answer").textContent = mine ? "내 프로그램으로" : "예시 정답 닫기"; }
-    else { showing = true; closeAnswer(); }
+    if (!showing) { showing = true; map = { ...BOARD_MAP }; useProgram(taskLadder(task), "예시 정답"); return; }
+    showing = false; map = { ...BOARD_MAP, ...store.get(KEY, {}) };
+    if (mine) useProgram(mine.prog, mine.name, mine.symbols); else toEditor();
   };
-  function closeAnswer() {
-    if (!showing) return;
-    showing = false; unload(); map = { ...BOARD_MAP, ...store.get(KEY, {}) };
-    if (mine) useProgram(mine.prog, mine.name, mine.symbols); else { mapping(); restart(); clearGrade(); }
-  }
   $("fit").onclick = () => { fit = !fit; ladder?.fit(fit); $("fit").textContent = fit ? "크게 보기" : "맞춰 보기"; };
+  $("printProg").onclick = () => {
+    const p = editor.program(); delete p.rows;                  // 인쇄에는 빈 줄을 넣지 않는다
+    const t = editor.table(), rows = [...t.board, ...t.user].map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("");
+    printPaper(`<h2>PLC 프로그램 · ${esc(task.title)}</h2><table><tr><th>학번</th><td style="width:26%"></td><th>이름</th><td style="width:26%"></td><th>날짜</th><td style="width:18%"></td></tr></table>
+      <h3>변수·설명</h3><table><tr><th>디바이스</th><th>변수명</th><th>설명</th></tr>${rows}</table><h3>레더 프로그램</h3><div class="prog">${drawLadder(p)}</div><h3>프로그램 설명</h3><div class="write"></div>`);
+  };
 
   // 변수 이름이나 설명이 기호(PB1, GL …)와 같으면 그 주소로 맞춘다
   function automap(symbols) {
@@ -156,20 +191,22 @@
   const word = v => v === 2 ? "깜빡여야" : v ? "켜져 있어야" : "꺼져 있어야", is = v => v === 2 ? "깜빡입니다" : v ? "켜져 있습니다" : "꺼져 있습니다";
   function startGrade() {
     clearGrade();
-    if (!prog) { $("result").innerHTML = '<p class="warn">먼저 XG5000 파일(.xgwx)을 열어 주세요.</p>'; return; }
+    if (editing && editor.empty()) { $("result").innerHTML = '<p class="warn">먼저 레더를 입력하거나 XG5000 파일(.xgwx)을 열어 주세요.</p>'; return; }
+    const faults = editing ? editor.check() : [];
     const res = gradeTask(task, () => createPlc(prog), map);
     // 시나리오 안에서 한 번도 바뀌지 않는 출력은 점수에 넣지 않는다 (빈 프로그램이 점수를 받지 않게)
     const counted = res.flatMap(s => s.checks.filter(c => s.want[c.key].length > 1 || s.want[c.key][0][1])), good = counted.filter(c => !c.bad).length, ok = res.every(s => s.ok);
-    $("result").innerHTML = `<p id="score">${ok ? "🎉 모두 맞았습니다!" : `출력 ${counted.length}개 중 ${good}개가 맞습니다. 아래에서 다른 곳을 확인하세요.`}</p>` +
+    $("result").innerHTML = (faults.length ? `<p class="warn">프로그램 검사: ${esc(faults.join(" "))}</p>` : "") + `<p id="score">${ok ? "🎉 모두 맞았습니다!" : `출력 ${counted.length}개 중 ${good}개가 맞습니다. 아래에서 다른 곳을 확인하세요.`}</p>` +
       res.map(s => `<details class="item ${s.ok ? "pass" : "fail"}"${s.ok ? "" : " open"}><summary>${s.ok ? "✔" : "✘"} ${esc(s.name)}</summary>${s.ok ? "" : `<ul>${s.checks.filter(c => c.bad).map(c => `<li class="no">${(c.bad.t / 1000).toFixed(1)}초: ${c.key}(${c.name})가 ${word(c.bad.want)} 하는데 ${is(c.bad.got)}.</li>`).join("")}</ul>`}<div class="legend">파랑·초록 = 기준, <b>주황 점선</b> = 내 프로그램, 빨간 칸 = 처음 달라진 곳</div><div class="chart">${timingChart({ keys: keysOf(task), want: s.want, got: s.got, to: s.end, bad: Object.fromEntries(s.checks.map(c => [c.key, c.bad])) })}</div></details>`).join("");
   }
   $("grade").onclick = startGrade;
 
   createHelp([
+    ["레더 입력", [["F3", "a접점"], ["F4", "b접점"], ["Shift+F1", "상승 펄스 접점 (하강은 Shift+F2)"], ["F9", "코일 (SET은 Shift+F3, RST는 Shift+F4)"], ["F10", "명령: TON T1 50, CTU C1 3, MOV 5 D0, INCP D0, ADDP D0 1 D1 …"], ["비교 접점", "> D0 5 처럼 씁니다. =, <>, >, <, >=, <= (T·C의 현재값도 가능)"], ["F5", "가로선"], ["F6", "커서 왼쪽에서 아랫줄로 잇는 세로선 (OR 회로)"], ["Ctrl+←→", "가로선을 긋고, 있으면 지웁니다"], ["Ctrl+↑↓", "세로선을 긋고, 있으면 지웁니다"], ["Shift+방향키", "블록 선택 (마우스로 끌어도 됩니다)"], ["Ctrl+X", "잘라내기 (복사는 Ctrl+C)"], ["Ctrl+V", "커서 자리에 붙여넣기. TON·코일은 출력 자리로 갑니다"], ["Enter", "커서 자리 고치기 (두 번 눌러도 됩니다)"], ["Delete", "지우기"], ["Ctrl+L", "줄 삽입 (줄 삭제는 Ctrl+D)"], ["Ctrl+Z", "되돌리기"]]],
     ["실습판 움직이기", [["끌기", "화면 회전"], ["Ctrl+끌기", "상하좌우 이동 (오른쪽 버튼으로 끌어도 됩니다)"], ["휠", "확대·축소"], ["두 손가락", "휴대폰·태블릿에서 확대·축소"]]],
     ["스위치 누르기", [["누르기", "누르고 있는 동안 켜집니다"], ["Shift+누르기", "눌린 채로 잠급니다. 한 번 더 하면 풀립니다"], ["SS1·비상정지", "누를 때마다 켜지고 꺼집니다"], ["S1·S2", "센서 앞에 물체나 금속을 갖다 댑니다"]]],
     ["키보드", [["1", "PB1"], ["2", "PB2"], ["3", "PB3"], ["4", "PB4"], ["Q", "선택스위치 SS1"], ["W", "비상정지 EMG"], ["A", "물체 센서 S1"], ["S", "금속 센서 S2"], ["?", "이 도움말"]]],
-    ["과제 하는 순서", [["① 과제 고르기", "동작사항과 타이밍 차트를 읽습니다"], ["② 레더 작성", "XG5000에서 할당표의 주소로 프로그램을 만들고 저장합니다"], ["③ 파일 열기", ".xgwx 파일을 열고 스위치를 눌러 봅니다"], ["④ 채점하기", "처음 달라진 시각과 출력을 알려 줍니다"]]]
+    ["과제 하는 순서", [["① 과제 고르기", "동작사항과 타이밍 차트를 읽습니다"], ["② 레더 작성", "오른쪽 편집기에 직접 입력하거나, XG5000에서 만든 .xgwx 파일을 엽니다"], ["③ 동작 확인", "스위치를 눌러 보면 레더에 전원이 흐르는 길이 초록색으로 보입니다"], ["④ 채점하기", "처음 달라진 시각과 출력을 알려 줍니다"]]]
   ]);
 
   fillPick(); choose("t1");
@@ -178,5 +215,5 @@
   let last = 0, acc = 0;
   requestAnimationFrame(function frame(now) { acc += Math.min(100, now - (last || now)); last = now; while (acc >= 10) { tick(10); acc -= 10; } paint(now); requestAnimationFrame(frame); });
   // 검사용
-  window.lesson = { choose, press, run(ms) { for (let t = 0; t < ms; t += 10) tick(10); painted = 0; }, grade: startGrade, state: () => ({ board, map, task }), view: () => view, program: p => { showing = false; mine = { prog: p, name: "검사", symbols: [] }; useProgram(p, "검사", []); }, print: printSheet };
+  window.lesson = { choose, press, run(ms) { for (let t = 0; t < ms; t += 10) tick(10); painted = 0; }, grade: startGrade, state: () => ({ board, map, task }), view: () => view, editor: () => editor, program: p => { showing = false; mine = { prog: p, name: "검사", symbols: [] }; useProgram(p, "검사", []); }, print: printSheet };
 })();

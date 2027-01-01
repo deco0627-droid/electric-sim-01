@@ -6,9 +6,12 @@
   const line = (x1, y1, x2, y2, node) => `<path class="w"${node ? ` data-n="${node}"` : ""} d="M${x1} ${y1}L${x2} ${y2}"/>`;
   const label = (x, y, s, cls, anchor = "middle", more = "") => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${anchor}"${more}>${esc(s)}</text>`;
 
+  // 현재값을 보여 줄 디바이스: 타이머·카운터는 자기 값, 그 밖의 명령은 쓰는 D 레지스터
+  const watched = text => { const [name, ...ops] = text.split(","); return /^(TON|TOFF|TMR|CTU|CTR)$/.test(name) ? ops[0] : [...new Set(ops.filter(v => /^D\d/.test(v)))].join(" "); };
+
   function drawLadder(prog) {
-    const cols = Math.max(5, ...prog.contacts.map(c => c.col + 1), ...prog.links.map(v => v.at));
-    const rows = 1 + Math.max(0, ...[prog.contacts, prog.wires, prog.outputs, prog.comments, prog.links].flat().map(e => e.row));
+    const cols = Math.max(prog.cols || 5, ...prog.contacts.map(c => c.col + 1), ...prog.links.map(v => v.at));
+    const rows = Math.max(prog.rows || 0, 1 + Math.max(0, ...[prog.contacts, prog.wires, prog.outputs, prog.comments, prog.links].flat().map(e => e.row)));
     const X = b => LEFT + Math.min(b, cols) * CW, Y = r => r * RH + 36;
     const right = X(cols) + OUT, height = rows * RH + 24, width = right + (prog.comments.some(c => !c.title) ? 220 : 10);
     const name = (x, y, dev) => prog.names?.[dev] ? label(x, y, prog.names[dev], "name") : "";
@@ -19,6 +22,12 @@
     for (const v of prog.links) s += line(X(v.at), Y(v.row), X(v.at), Y(v.row + 1), v.row + ":" + v.at);
     for (const [i, c] of prog.contacts.entries()) {
       const x = X(c.col), y = Y(c.row), m = x + CW / 2;
+      if (c.type === "cmp") {                          // 비교 접점은 상자로
+        const [op, a, b] = c.dev.split(","), watch = [a, b].filter(v => /^[DTC]/.test(v)).join(" ");
+        s += line(x, y, x + 5, y, c.row + ":" + c.col) + line(x + CW - 5, y, x + CW, y, c.row + ":" + (c.col + 1)) + `<rect class="box" data-c="${i}" x="${x + 5}" y="${y - 12}" width="${CW - 10}" height="24" rx="3"/>` +
+          label(m, y + 4, `${op} ${a} ${b}`, "name cmp") + (watch ? label(m, y + 25, "", "val", "middle", ` data-v="${esc(watch)}"`) : "");
+        continue;
+      }
       s += `<rect class="glow" data-c="${i}" x="${m - 8}" y="${y - 10}" width="16" height="20"/>`;
       s += line(x, y, m - 9, y, c.row + ":" + c.col) + line(m + 9, y, x + CW, y, c.row + ":" + (c.col + 1)) + line(m - 9, y - 11, m - 9, y + 11) + line(m + 9, y - 11, m + 9, y + 11);
       if (c.type === "b") s += line(m - 11, y + 10, m + 11, y - 10);
@@ -32,7 +41,7 @@
         label(right - 42, y - 16, o.text, "dev") + name(right - 42, y + 25, o.text) + (o.mode ? label(right - 42, y + 5, o.mode, "edge") : "");
       else s += line(x, y, x + 12, y, node) + `<rect class="box" data-o="${i}" x="${x + 12}" y="${y - 15}" width="${OUT - 20}" height="30" rx="3"/>` +
         label(x + 12 + (OUT - 20) / 2, y + 5, o.text.split(",").join("  "), "dev") + line(right - 8, y, right, y) +
-        (/^(TON|TOFF|TMR|CTU|CTR),/.test(o.text) ? label(x + 12 + (OUT - 20) / 2, y + 29, "", "val", "middle", ` data-v="${esc(o.text.split(",")[1])}"`) : "");
+        (watched(o.text) ? label(x + 12 + (OUT - 20) / 2, y + 29, "", "val", "middle", ` data-v="${esc(watched(o.text))}"`) : "");
     }
     for (const c of prog.comments) s += c.title ? label(LEFT + 10, Y(c.row) + 5, c.text, "title", "start") : label(right + 14, Y(c.row) + 5, c.text, "note", "start");
     for (const u of prog.unknown) s += label(X(u.col) + CW / 2, Y(u.row) + 4, "?", "bad");
