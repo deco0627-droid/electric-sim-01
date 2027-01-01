@@ -143,3 +143,16 @@ svg text { font-family: "ElectricalSafety", "Malgun Gothic", sans-serif; }
 .item.fail summary, li.no { color: var(--bad); }
 .why { white-space: pre-wrap; font-size: 13px; color: var(--text); background: var(--why); border-left: 3px solid #f0a030; padding: 2px 8px; margin: 2px 0; }
 button.jump { display: inline; padding: 0 5px; border: 0; border-radius: 4px; background: #facc15; color: #111827; font-size: 12px; font-weight: bold; }
+
+/* 도움말 */
+.view3d { position: relative; }
+.tip3d { position: absolute; left: 8px; bottom: 8px; padding: 3px 10px; border: 0; border-radius: 99px; background: rgba(15, 23, 42, .78); color: #e2e8f0; font-size: 12px; }
+.tip3d b { color: #facc15; }
+.help { width: min(760px, 94vw); max-height: 88vh; padding: 16px 20px; border: 2px solid #475569; border-radius: 12px; background: #152036; color: #e2e8f0; }
+.help::backdrop { background: rgba(2, 6, 23, .7); }
+.help h2 { margin: 0 0 6px; color: #facc15; font-size: 20px; }
+.help h3 { margin: 12px 0 4px; color: #93c5fd; font-size: 15px; }
+.help dl { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 5px 12px; margin: 0; }
+.help dt { font-size: 13px; } .help dd { margin: 0; font-size: 14px; }
+kbd { padding: 1px 7px; border: 1px solid #64748b; border-bottom-width: 3px; border-radius: 5px; background: #0f172a; font: inherit; white-space: nowrap; }
+.help form { margin-top: 14px; text-align: right; }

@@ -10,6 +10,8 @@
 <header><h1>생산자동화 PLC 시뮬레이터</h1>
   <label id="drop">XG5000 파일(.xgwx) 열기 <small>끌어다 놓아도 됩니다. 파일은 이 브라우저 안에서만 읽습니다.</small>
     <input id="file" type="file" accept=".xgwx" hidden></label>
+  <button data-help>❔ 도움말</button>
+  <a href="lesson.html">PLC 수업·실습판</a>
   <a href="answer.html">예시 정답 도면</a>
   <a href="../index.html">처음 화면</a>
 </header>
@@ -28,11 +30,11 @@
       <section class="panel" id="stage">
         <div class="views">
           <button data-mode="3d" class="sel">3D</button><button data-mode="2d">2D</button>
-          <span class="only3d"><button data-view="home">전체</button><button data-view="front">정면</button><button data-view="left">측면</button><button data-view="back">후면</button><button data-view="top">위</button><button data-view="sensor">센서</button><button data-view="gauge">공압 유닛</button><button data-view="panel">조작함</button><button data-view="comp">콤프레셔</button><button id="lid">덕트 뚜껑 떼기</button>
+          <span class="only3d"><button data-view="home">전체</button><button data-view="front">정면</button><button data-view="left">측면</button><button data-view="back">후면</button><button data-view="top">위</button><button data-view="sensor">센서</button><button data-view="gauge">공압 유닛</button><button data-view="panel">조작함</button><button data-view="comp">콤프레셔</button><button data-view="cab">제어반</button><button id="lid">덕트 뚜껑 떼기</button>
           <button data-zoom="0.85" aria-label="확대">＋</button><button data-zoom="1.18" aria-label="축소">－</button>
           <label><input type="checkbox" id="labels" checked> 이름표</label></span>
         </div>
-        <div id="rig3d"></div>
+        <div class="view3d"><div id="rig3d"></div><button class="tip3d only3d" data-help>끌기 <b>회전</b> · Ctrl+끌기 <b>이동</b> · 휠 <b>확대</b> · 더 보기 ❔</button></div>
         <div id="rig" hidden></div>
         <div class="controls">
           <button data-pb="pb1">PB1 테스트</button><button data-pb="pb2">PB2 단속</button><button data-pb="pb3">PB3 연속</button><button data-pb="emg">비상정지</button><button data-pb="man">스위치: 자동</button>
@@ -43,8 +45,7 @@
           <label class="speed">컨베이어가 끝까지 가는 시간 <input type="range" id="speed" min="3" max="15" step="0.1" value="5"><b id="speedText"></b></label>
           <label class="speed">공기압 <input type="range" id="air" min="0" max="0.7" step="0.01" value="0.5"><b id="airText">0.50 MPa</b></label>
           <button id="valve">차단밸브: 열림</button>
-          <small class="hint only3d">조작함의 스위치, 덕트 뚜껑, 차단밸브를 직접 누를 수 있고, 압력 조절 손잡이는 좌우로 끌어 돌립니다. 끌면 회전, Ctrl을 누르고 끌면 상하좌우 이동, 휠로 확대합니다.</small>
-        </div>
+                  </div>
         <details><summary>설비 기록 <small id="lastEvent"></small></summary><ul id="events"></ul></details>
       </section>
       <section class="panel" id="ladderBox">
@@ -70,7 +71,11 @@
 <script src="guide.js"></script>
 <script src="example.js"></script>
 <script src="vendor/three.min.js"></script>
+<script src="stage3d.js"></script>
+<script src="fence3d.js"></script>
+<script src="panel3d.js"></script>
 <script src="view3d.js"></script>
+<script src="help.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

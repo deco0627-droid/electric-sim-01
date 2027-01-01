@@ -105,7 +105,7 @@
       r.out.forEach((text, i) => {
         if (i) p.links.push({ row: top + i - 1, at: col });
         p.wires.push({ row: top + i, from: col, to: 31 });
-        const coil = /^(?:([SR]) )?([PMK]\w+)$/.exec(text);
+        const coil = /^(?:([SR]) )?([PMKCT]\w+)$/.exec(text);
         p.outputs.push({ row: top + i, col: 31, kind: coil ? "coil" : "func", mode: coil?.[1] || "", text: coil ? coil[2] : text });
       });
       top += height;
@@ -122,4 +122,5 @@
     return { prog, symbols, map, io: IO };
   }
   g.exampleProgram = exampleProgram;
+  g.buildLadder = build;
 })(globalThis);

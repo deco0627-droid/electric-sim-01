@@ -1,0 +1,52 @@
+/* 수업 페이지 */
+.lesson .work { grid-template-columns: 330px minmax(0, 1.1fr) minmax(0, .8fr); }
+.lesson #guide { display: block; max-height: 1180px; overflow: auto; }
+.lesson #ladder { min-height: 360px; }
+#board3d { width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 6px; background: #b9bfc6; }
+#board3d canvas { display: block; cursor: grab; touch-action: none; }
+.pick { display: flex; align-items: center; gap: 8px; font-weight: bold; }
+.pick select { flex: 1; min-width: 0; padding: 7px; font-size: 14px; }
+.level { display: inline-block; padding: 1px 9px; border-radius: 99px; background: #facc15; color: #111827; font-size: 12px; font-weight: bold; }
+.sheetTitle { margin: 10px 0 2px; font-size: 18px; }
+#sheet h3 { margin: 12px 0 4px; color: #93c5fd; }
+#sheet ol, #sheet ul { margin: 0; padding-left: 20px; }
+#sheet li { margin: 3px 0; }
+#sheet details { margin-top: 10px; }
+#sheet table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#sheet td, #sheet th { padding: 2px 6px; border: 1px solid var(--line); text-align: left; }
+.chart { padding: 4px; margin-bottom: 8px; background: #fff; border-radius: 6px; }
+.chart svg, .flow-svg { display: block; width: 100%; height: auto; }
+.flow-svg { max-width: 300px; margin: 0 auto; background: #fff; border-radius: 6px; }
+.grid { stroke: #dbe2ea; } .band { fill: #f4f7fa; } .wrong { fill: #fecaca; }
+.tick { font-size: 11px; fill: #64748b; } .key { font-size: 13px; font-weight: bold; } .key.in { fill: #1d4ed8; } .key.out { fill: #0f766e; }
+.wave { fill: none; stroke-width: 2.2; } .wave.in { stroke: #1d4ed8; } .wave.out { stroke: #0f766e; } .wave.got { stroke: #ea580c; stroke-dasharray: 5 3; }
+#live .wave.got { stroke-dasharray: none; }
+.node { fill: #eef3fa; stroke: #263445; stroke-width: 1.4; } .node.ask { fill: #fff8dc; } .node.end { fill: #dcfce7; }
+.wire { fill: none; stroke: #263445; stroke-width: 1.4; } .tip { fill: #263445; }
+.flowText { font-size: 12.5px; fill: #111827; } .flowTag { font-size: 11px; fill: #b45309; font-weight: bold; }
+#switches button { touch-action: none; }
+#switches button.down { background: #16a34a; border-color: #16a34a; color: #fff; }
+#switches button[data-sw=EMG].down { background: #dc2626; border-color: #dc2626; }
+.lampsRow { display: flex; flex-wrap: wrap; gap: 6px; }
+.lampsRow span { padding: 2px 10px; border: 1px solid var(--btnLine); border-radius: 99px; font-size: 13px; color: var(--soft); }
+.lampsRow .on { color: #111827; background: #fde047; border-color: #fde047; font-weight: bold; }
+#result .chart { max-width: 760px; }
+.empty { padding: 20px; color: #475569; }
+#mapBox { margin-top: 8px; }
+#map { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px; }
+#map label { display: flex; align-items: center; gap: 6px; font-size: 13px; } #map label span { flex: 1; } #map select { width: 104px; }
+.legend { font-size: 13px; } .legend b { color: #fb923c; }
+.paper { display: none; }
+@media (max-width: 1299px) { .lesson .work { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .lesson #guide { max-height: none; } }
+@media (max-width: 899px) { .lesson .work { grid-template-columns: minmax(0, 1fr); } }
+
+/* 과제지 인쇄 */
+@media print {
+  body.printing { background: #fff; color: #000; }
+  body.printing > :not(.paper) { display: none !important; }
+  body.printing .paper { display: block; font-size: 12px; }
+  .paper h2 { margin: 0 0 6px; font-size: 19px; } .paper h3 { margin: 8px 0 2px; font-size: 14px; break-after: avoid; } .paper small { color: #333; } .paper .chart svg { max-width: 500px; }
+  .paper table { width: 100%; border-collapse: collapse; } .paper td, .paper th { border: 1px solid #333; padding: 2px 6px; text-align: left; }
+  .paper .two { display: grid; grid-template-columns: 1fr 205px; gap: 16px; } .paper .chart, .paper .flow-svg { break-inside: avoid; padding: 0; }
+  .paper ol { margin: 0; padding-left: 20px; } .paper .foot { margin-top: 10px; font-size: 8px; }
+}

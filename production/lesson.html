@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLC 수업·제어 실습판</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="lesson.css">
+</head>
+<body class="app lesson">
+<header><h1>PLC 수업·제어 실습판</h1>
+  <label id="drop">XG5000 파일(.xgwx) 열기 <small>끌어다 놓아도 됩니다. 파일은 이 브라우저 안에서만 읽습니다.</small>
+    <input id="file" type="file" accept=".xgwx" hidden></label>
+  <button data-help>❔ 도움말</button>
+  <a href="index.html">생산자동화 시뮬레이터</a>
+  <a href="../index.html">처음 화면</a>
+</header>
+<main>
+  <div class="work">
+    <section class="panel" id="guide">
+      <label class="pick">과제 <select id="pick"></select></label>
+      <div id="sheet"></div>
+    </section>
+    <section class="panel" id="stage">
+      <div class="views"><button id="home">정면</button><button data-zoom="0.85" aria-label="확대">＋</button><button data-zoom="1.18" aria-label="축소">－</button><span class="gap"></span><button id="auto">▶ 대본대로 움직여 보기</button><button id="reset">초기화</button></div>
+      <div class="view3d"><div id="board3d"></div><button class="tip3d" data-help>스위치 <b>누르기</b> · Shift+누르기 <b>잠금</b> · Ctrl+끌기 <b>이동</b> · 더 보기 ❔</button></div>
+      <div class="controls" id="switches"></div>
+      <div class="lampsRow" id="lamps"></div>
+      <h3>지금 내 동작 <small>최근 20초</small></h3>
+      <div class="chart" id="live"></div>
+    </section>
+    <section class="panel" id="ladderBox">
+      <div class="views"><b>레더도</b> <small id="progName"></small><span class="gap"></span><button id="answer">예시 정답 보기</button><button id="fit">크게 보기</button></div>
+      <div id="ladder" class="sheet"><p class="empty">XG5000 파일을 열면 여기에 레더도가 나오고 실습판이 그 프로그램대로 움직입니다.</p></div>
+      <details id="mapBox"><summary>입출력 매칭</summary><p class="hint">내 프로그램의 주소가 표준 주소와 다르면 여기서 바꿉니다.</p><div id="map"></div></details>
+    </section>
+  </div>
+  <div class="panel">
+    <button id="grade">채점하기</button>
+    <span class="hint">대본대로 스위치를 눌러 기준 타이밍과 비교합니다. 0.25초까지의 차이는 봐 줍니다.</span>
+    <div id="result"></div>
+  </div>
+</main>
+<footer>본 저작물은 '한국전기안전공사'에서 작성하여 공공누리 제1유형으로 개방한 '전기안전체'를 이용하였으며, 해당 저작물은 한국전기안전공사(www.kesco.or.kr)에서 무료로 다운받으실 수 있습니다.</footer>
+<script src="bunzip2.js"></script>
+<script src="xgwx.js"></script>
+<script src="ladder.js"></script>
+<script src="plc.js"></script>
+<script src="example.js"></script>
+<script src="board.js"></script>
+<script src="tasks.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="stage3d.js"></script>
+<script src="board3d.js"></script>
+<script src="help.js"></script>
+<script src="chart.js"></script>
+<script src="lesson.js"></script>
+</body>
+</html>

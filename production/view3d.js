@@ -7,110 +7,10 @@
   const Y = H + 0.12;                               // 실린더 축 높이
   const DZ = -2.7, DX = -5.2;                       // 뒤쪽 덕트 z, 왼쪽 덕트 x
   const CX = -3.2, CY = -3.4, CZ = -6.5;            // 콤프레셔 (바닥 높이 -3.4)
-  const FONT = "ElectricalSafety, 'Malgun Gothic', sans-serif";
 
   // onSwitch(key, 눌림): 조작함의 스위치를 눌렀을 때
   function createView3d(host, onSwitch) {
-    const T = g.THREE;
-    T.ColorManagement.legacyMode = false;
-    const renderer = new T.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(2, g.devicePixelRatio || 1));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
-    renderer.outputEncoding = T.sRGBEncoding;
-    renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.74;
-    host.appendChild(renderer.domElement);
-    const scene = new T.Scene();
-    scene.background = new T.Color(0xb9bfc6);
-    const camera = new T.PerspectiveCamera(34, 16 / 9, 0.1, 120);
-
-    // 금속에 비칠 주변(밝은 실내)을 만든다
-    const room = new T.Scene();
-    room.background = new T.Color(0x6c737c);
-    const glow = (w, h, x, y, z, v) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(v, v, v), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); room.add(m); };
-    glow(9, 4, -4, 10, 0, 4); glow(9, 4, 5, 10, 3, 3); glow(3, 10, -10, 3, 2, 2); glow(3, 10, 10, 3, -2, 1.4); glow(14, 3, 0, 4, 10, 1.1); glow(14, 2, 0, 5, -10, 1.8);
-    scene.environment = new T.PMREMGenerator(renderer).fromScene(room, 0.03).texture;
-
-    scene.add(new T.HemisphereLight(0xffffff, 0x6d6a66, 0.3));
-    const sun = new T.DirectionalLight(0xfff4e6, 1.25);
-    sun.position.set(-5, 11, 6);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 2, far: 26 });
-    sun.shadow.bias = -0.0003;
-    sun.shadow.normalBias = 0.02;
-    scene.add(sun);
-
-    /* ── 재질과 기본 도형 ── */
-    function canvasTexture(w, h, paint) {
-      const c = document.createElement("canvas"); c.width = w; c.height = h;
-      paint(c.getContext("2d"), w, h);
-      const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 8;
-      return t;
-    }
-    let seed = 7;
-    const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    const concrete = canvasTexture(512, 512, ctx => {
-      ctx.fillStyle = "#96928b"; ctx.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 5000; i++) { const v = 120 + rnd() * 60; ctx.fillStyle = `rgba(${v},${v - 3},${v - 9},.16)`; const r = 1 + rnd() * 9; ctx.beginPath(); ctx.arc(rnd() * 512, rnd() * 512, r, 0, 7); ctx.fill(); }
-    });
-    concrete.wrapS = concrete.wrapT = T.RepeatWrapping; concrete.repeat.set(14, 14);
-    const mat = (color, metalness = 0, roughness = 0.6, extra) => new T.MeshStandardMaterial({ color, metalness, roughness, ...extra });
-    const M = {
-      alu: mat(0xbcc2c9, 0.8, 0.38), plate: mat(0xaeb4bb, 0.65, 0.5), groove: mat(0x4d5359, 0.5, 0.6), steel: mat(0xe3e7ec, 0.97, 0.16), dull: mat(0x959ca4, 0.8, 0.42),
-      black: mat(0x15171a, 0.2, 0.5), rubber: mat(0x1d1f22, 0, 0.85), bin: mat(0x1c1e22, 0.1, 0.55), red: mat(0xa81c18, 0.15, 0.35), white: mat(0xe6e4dc, 0, 0.5), ivory: mat(0xcfccbd, 0, 0.55),
-      brass: mat(0xc9a04e, 0.95, 0.26), blue: mat(0x1746ad, 0.25, 0.3), navy: mat(0x14346f, 0.25, 0.4), teal: mat(0x17627d, 0.35, 0.32),
-      hose: mat(0x2b93ea, 0, 0.28, { transparent: true, opacity: 0.86 }), collet: mat(0x1767c0, 0, 0.35),
-      belt: mat(0x0f5a45, 0, 0.8), green: mat(0x1c9a4c, 0, 0.35), yellow: mat(0xf0bd00, 0, 0.45), metal: mat(0xcfd5dc, 0.95, 0.24), plastic: mat(0xf0ac00, 0, 0.4),
-      glass: mat(0xd8efff, 0, 0.05, { transparent: true, opacity: 0.16, side: T.DoubleSide, depthWrite: false }), bowl: mat(0xdfe9ee, 0, 0.1, { transparent: true, opacity: 0.45, side: T.DoubleSide, depthWrite: false }),
-      wGray: mat(0x777c82, 0, 0.6), wBlack: mat(0x1b1c1f, 0, 0.55), wBrown: mat(0x6b3a1d, 0, 0.6), wBlue: mat(0x1f4fa0, 0, 0.6), wRed: mat(0xa82020, 0, 0.6), wYellow: mat(0xc9a013, 0, 0.6), wWhite: mat(0xdcdcd6, 0, 0.6)
-    };
-    const add = (mesh, x, y, z, parent = scene) => { mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh; };
-    const box = (w, h, d, m, x, y, z, parent) => add(new T.Mesh(new T.BoxGeometry(w, h, d), m), x, y, z, parent);
-    // 모서리를 둥글린 상자
-    function rbox(w, h, d, m, x, y, z, parent, b = 0.018) {
-      const sw = w / 2 - b, sh = h / 2 - b, s = new T.Shape();
-      s.moveTo(-sw, -sh); s.lineTo(sw, -sh); s.lineTo(sw, sh); s.lineTo(-sw, sh); s.closePath();
-      const geo = new T.ExtrudeGeometry(s, { depth: d - 2 * b, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelSegments: 3 });
-      geo.translate(0, 0, -(d - 2 * b) / 2);
-      return add(new T.Mesh(geo, m), x, y, z, parent);
-    }
-    const cyl = (r, h, m, x, y, z, parent, seg = 32) => add(new T.Mesh(new T.CylinderGeometry(r, r, h, seg), m), x, y, z, parent);
-    const cylX = (r, h, m, x, y, z, parent, seg) => { const o = cyl(r, h, m, x, y, z, parent, seg); o.rotation.z = Math.PI / 2; return o; };
-    const cylZ = (r, h, m, x, y, z, parent, seg) => { const o = cyl(r, h, m, x, y, z, parent, seg); o.rotation.x = Math.PI / 2; return o; };
-    const ring = (R, r, m, x, y, z, parent, axis = "y") => { const o = add(new T.Mesh(new T.TorusGeometry(R, r, 12, 48), m), x, y, z, parent); if (axis === "y") o.rotation.x = Math.PI / 2; if (axis === "x") o.rotation.y = Math.PI / 2; return o; };
-    const lathe = (pts, m, x, y, z, parent) => add(new T.Mesh(new T.LatheGeometry(pts.map(p => new T.Vector2(...p)), 36), m), x, y, z, parent);
-    const V = p => Array.isArray(p) ? new T.Vector3(...p) : p;
-    const pipe = (points, r, m) => add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(points.map(V), false, "centripetal"), points.length * 7, r, 8), m), 0, 0, 0);
-    // 두 끝이 위를 보고 자연스럽게 휘는 공압 호스
-    const arc = (a, b, lift, r = 0.026) => { const p = V(a), q = V(b); return add(new T.Mesh(new T.TubeGeometry(new T.CubicBezierCurve3(p, p.clone().setY(p.y + lift), q.clone().setY(q.y + lift), q), 56, r, 12), M.hose), 0, 0, 0); };
-    const screw = (x, y, z, parent) => { cyl(0.033, 0.024, M.steel, x, y, z, parent, 16); cyl(0.016, 0.027, M.black, x, y, z, parent, 6); };
-    const screwZ = (x, y, z, dir, parent) => { cylZ(0.033, 0.024, M.steel, x, y, z, parent, 16); cylZ(0.016, 0.004, M.black, x, y, z + dir * 0.013, parent, 6); };
-    // 원터치 피팅. 호스를 꽂는 자리를 돌려준다
-    function fitting(x, y, z, parent = scene) {
-      cyl(0.05, 0.05, M.brass, x, y, z, parent, 6); cyl(0.032, 0.04, M.brass, x, y + 0.04, z, parent, 16);
-      cyl(0.045, 0.1, M.white, x, y + 0.1, z, parent, 20); cyl(0.05, 0.022, M.collet, x, y + 0.16, z, parent, 20);
-      parent.updateWorldMatrix(true, false);
-      return parent.localToWorld(new T.Vector3(x, y + 0.15, z));
-    }
-
-    const labels = new T.Group();
-    scene.add(labels);
-    function label(text, x, y, z, size = 1) {
-      const font = `bold 42px ${FONT}`, probe = document.createElement("canvas").getContext("2d");
-      probe.font = font;
-      const w = Math.ceil(probe.measureText(text).width) + 36;
-      const map = canvasTexture(w, 64, ctx => {
-        ctx.font = font; ctx.fillStyle = "rgba(15,23,42,.84)"; ctx.beginPath();
-        ctx.moveTo(14, 0); ctx.arcTo(w, 0, w, 64, 14); ctx.arcTo(w, 64, 0, 64, 14); ctx.arcTo(0, 64, 0, 0, 14); ctx.arcTo(0, 0, w, 0, 14); ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.textBaseline = "middle"; ctx.textAlign = "center"; ctx.fillText(text, w / 2, 34);
-      });
-      const sprite = new T.Sprite(new T.SpriteMaterial({ map, depthTest: false, toneMapped: false, sizeAttenuation: false }));
-      const k = 0.021 * size;                       // 확대해도 화면에서 같은 크기
-      sprite.scale.set(k * w / 64, k, 1); sprite.position.set(x, y, z); sprite.renderOrder = 10;
-      labels.add(sprite);
-    }
+    const T = g.THREE, { renderer, scene, camera, canvasTexture, rnd, concrete, mat, M, add, box, rbox, cyl, cylX, cylZ, ring, lathe, pipe, arc, screw, screwZ, fitting, labels, label, lampFlare, FONT } = g.createStage3d(host);
 
     const leds = {};
     function led(key, x, y, z, parent = scene, r = 0.034) {
@@ -380,15 +280,7 @@
       for (let k = -5; k <= 5; k++) ring(0.165, 0.007, m, TX, y + k * 0.027, TZ);
       cyl(0.175, 0.028, M.dull, TX, y - 0.17, TZ, scene, 48);
       lamps[key] = m;
-      // 켜지면 빛이 번지고 빛살이 돈다 (전기기능장의 램프와 같은 효과)
-      const css = "#" + new T.Color(color).getHexString();
-      const flare = paint => { const s = new T.Sprite(new T.SpriteMaterial({ map: canvasTexture(256, 256, paint), depthWrite: false, toneMapped: false })); s.visible = false; s.userData.home = new T.Vector3(TX, y, TZ); scene.add(s); return s; };
-      const halo = flare(ctx => { const g2 = ctx.createRadialGradient(128, 128, 30, 128, 128, 126); g2.addColorStop(0, css + "e6"); g2.addColorStop(0.35, css + "8c"); g2.addColorStop(1, css + "00"); ctx.fillStyle = g2; ctx.fillRect(0, 0, 256, 256); });
-      const rays = flare(ctx => {
-        ctx.lineCap = "round"; ctx.translate(128, 128);
-        for (let n = 0; n < 10; n++) { ctx.rotate(Math.PI / 5); for (const [w, c] of [[17, "#ffffffcc"], [11, css]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(70, 0); ctx.lineTo(116, 0); ctx.stroke(); } }
-      });
-      flares.push({ key, halo, rays });
+      flares.push([key, lampFlare(color, new T.Vector3(TX, y, TZ))]);
     });
     lathe([[0, 0.1], [0.12, 0.09], [0.17, 0.05], [0.175, 0]], M.white, TX, 2.58, TZ);
     cableBack([[TX - 0.2, 0.08, TZ], [TX - 0.45, 0.04, TZ], [TX - 0.75, 0.04, TZ - 0.1]], 4.05, 0.03, M.wGray);
@@ -488,6 +380,11 @@
     pipe([[AX + 0.6, FY, FZ], [AX + 0.86, FY - 0.03, FZ + 0.04], [AX + 1.02, FY - 0.4, FZ + 0.12], [AX + 0.98, 1.3, FZ + 0.35], [AX + 0.9, 0.55, 0.35], [VX + 0.95, 0.2, VZ - 0.75], [VX + 0.9, 0.2, VZ - 0.1], [VX + 0.6, 0.2, VZ]], 0.034, M.hose);
     pipe([[AX - 0.63, FY, FZ], [AX - 0.9, FY - 0.05, FZ], [-5.5, FY - 0.6, FZ - 0.15], [-5.62, 0.9, -2.5], [-5.64, 0.3, -3.05], [-5.64, -0.5, -3.5], [-5.7, -1.7, -4.1], [-5.85, -2.35, -5.0], [-5.75, -2.3, CZ + 0.15], [CX - 1.72, CY + 1.42, CZ + 0.28], [CX - 1.5, CY + 1.42, CZ + 0.28]], 0.034, M.hose);
 
+    /* ── 콤프레셔 제어반과 점검하는 친구 (panel3d.js) ── */
+    const panel = g.createPanel3d(T, { scene, M, mat, box, rbox, cyl, cylX, cylZ, ring, pipe, add, canvasTexture, font: FONT, floor: CY });
+    g.createFence3d(T, { scene, M, mat, cyl, rbox, add, canvasTexture, font: FONT, floor: CY });
+    label("콤프레셔 제어반", 3.5, CY + 5.5, -7.2);
+
     /* ── 콤프레셔: 작업대 뒤쪽 바닥. 탱크 압력이 떨어지면 돌아서 채운다 ── */
     const air = new T.Group(); air.position.set(CX, CY, CZ); scene.add(air);
     cylX(0.62, 2.1, M.teal, 0, 1.1, 0, air, 64);
@@ -518,7 +415,7 @@
     cylX(0.045, 0.3, M.brass, -1.32, 1.42, 0.28, air); cylX(0.07, 0.1, M.brass, -1.38, 1.42, 0.28, air, 6); rbox(0.22, 0.025, 0.06, M.red, -1.34, 1.53, 0.28, air, 0.008); cyl(0.022, 0.1, M.brass, -1.38, 1.48, 0.28, air);
     cyl(0.03, 0.12, M.brass, 0, 0.44, 0, air); cylX(0.02, 0.14, M.brass, 0, 0.4, 0, air);
     pipe([[CX + 1.15, CY + 1.45, CZ - 0.3], [CX + 1.7, CY + 1.75, CZ - 0.3], [CX + 1.75, CY + 1.78, CZ], [CX + 1.7, CY + 1.75, CZ + 0.3], [CX + 1.15, CY + 1.45, CZ + 0.3]], 0.035, M.black);
-    pipe([[CX - 1.08, CY + 1.95, CZ + 0.05], [CX - 1.1, CY + 1.9, CZ - 0.5], [CX - 1.2, CY + 0.4, CZ - 0.85], [CX - 0.6, CY + 0.03, CZ - 1.2], [CX + 1.5, CY + 0.03, CZ - 1.6], [CX + 4, CY + 0.03, CZ - 1.3]], 0.03, M.wBlack);
+    pipe([[CX - 1.08, CY + 1.95, CZ + 0.05], [CX - 1.1, CY + 1.9, CZ - 0.5], [CX - 1.2, CY + 0.4, CZ - 0.85], [CX - 0.6, CY + 0.03, CZ - 1.3], [CX + 1.5, CY + 0.03, CZ - 2.1], [CX + 3.9, CY + 0.03, CZ - 2.5], ...panel.inlet], 0.03, M.wBlack);
     const brand = canvasTexture(1024, 256, ctx => {
       ctx.fillStyle = "#f4f4ee"; ctx.fillRect(0, 0, 1024, 256); ctx.fillStyle = "#c81e1e"; ctx.fillRect(0, 214, 1024, 42);
       ctx.fillStyle = "#0b1f3a"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.font = `bold 128px ${FONT}`; ctx.fillText("꾹일렉트로닉스", 512, 112, 960);
@@ -604,9 +501,9 @@
     }
 
     /* ── 시점과 조작 ── */
-    const VIEWS = { home: { yaw: -0.06, pitch: 0.68, dist: 13.3, at: [0.05, 0.3, 0.15] }, front: { yaw: 0, pitch: 0.24, dist: 15, at: [0, 0.3, 0.1] }, top: { yaw: 0, pitch: 1.5, dist: 15.5, at: [0, 0, 0.15] },
+    const VIEWS = { home: { yaw: -0.06, pitch: 0.57, dist: 14, at: [0.05, 0.55, -0.1] }, front: { yaw: 0, pitch: 0.24, dist: 15, at: [0, 0.3, 0.1] }, top: { yaw: 0, pitch: 1.5, dist: 15.5, at: [0, 0, 0.15] },
       left: { yaw: -0.95, pitch: 0.5, dist: 14.5, at: [0, 0.2, 0.1] }, back: { yaw: 2.6, pitch: 0.6, dist: 15, at: [0, 0.1, 0.1] },
-      sensor: { yaw: 0.35, pitch: 0.42, dist: 5.2, at: [SX + 0.1, H + 0.2, LZ] }, comp: { yaw: 3.75, pitch: 0.3, dist: 7.4, at: [CX - 0.3, CY + 1.4, CZ + 0.3] }, gauge: { yaw: 0.05, pitch: 0.2, dist: 3.2, at: [AX - 0.1, FY + 0.06, FZ] }, panel: { yaw: 0, pitch: 0.9, dist: 6.2, at: [PX, 0.3, PZ] } };
+      sensor: { yaw: 0.35, pitch: 0.42, dist: 5.2, at: [SX + 0.1, H + 0.2, LZ] }, comp: { yaw: 3.75, pitch: 0.34, dist: 5.9, at: [CX - 0.3, CY + 1.4, CZ + 0.3] }, cab: { yaw: -0.12, pitch: 0.42, dist: 12.4, at: [1.9, -0.25, -7.3] }, gauge: { yaw: 0.05, pitch: 0.2, dist: 3.2, at: [AX - 0.1, FY + 0.06, FZ] }, panel: { yaw: 0, pitch: 0.9, dist: 6.2, at: [PX, 0.3, PZ] } };
     const view = JSON.parse(JSON.stringify(VIEWS.home));
     function look() {
       view.pitch = Math.max(0.04, Math.min(1.5, view.pitch));
@@ -620,7 +517,7 @@
     function switchAt(e) {
       const r = el.getBoundingClientRect();
       ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera);
-      const hit = ray.intersectObjects([...hits, ...ductHits])[0];
+      const hit = ray.intersectObjects([...hits, ...ductHits, ...panel.hits])[0];
       return hit ? hit.object.userData.key : null;
     }
     const release = () => { if (pressing) { onSwitch?.(pressing, false); pressing = null; } };
@@ -628,7 +525,7 @@
       el.setPointerCapture(e.pointerId);
       const key = touches.size || e.button || e.ctrlKey || e.shiftKey ? null : switchAt(e);
       // 덕트는 끌지 않고 눌렀다 뗄 때만 뚜껑을 여닫는다
-      tap = key === "lid" ? [e.clientX, e.clientY] : null;
+      tap = key === "lid" || /^poke/.test(key) ? [e.clientX, e.clientY, key] : null;
       if (key === "reg") { release(); turning = [e.clientX, setting]; return; }         // 손잡이를 잡고 좌우로 끌면 압력이 바뀐다
       if (key && !tap) { release(); pressing = key; onSwitch?.(key, true); return; }
       touches.set(e.pointerId, e); pinch = 0;
@@ -652,7 +549,7 @@
     });
     for (const type of ["pointerup", "pointercancel"]) el.addEventListener(type, e => {
       touches.delete(e.pointerId); pinch = 0; turning = null; release();
-      if (tap && type === "pointerup" && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 6) onSwitch?.("lid", true);
+      if (tap && type === "pointerup" && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 6) { if (tap[2] === "lid") onSwitch?.("lid", true); else panel.poke(tap[2]); }
       tap = null;
     });
     el.addEventListener("contextmenu", e => e.preventDefault());
@@ -679,12 +576,7 @@
       const on = { ...s, valve0: o.prcA, valve1: o.ejA, valve2: o.trfA, valve3: o.trfA, valve4: o.supA };
       for (const k in leds) for (const m of leds[k]) m.emissiveIntensity = on[k] ? 2.4 : 0;
       for (const k in lamps) lamps[k].emissiveIntensity = o[k] ? 1.5 : 0;
-      const clock = performance.now(), beat = Math.sin(clock / 1100 * Math.PI * 2);
-      for (const f of flares) {
-        for (const s of [f.halo, f.rays]) { s.visible = !!o[f.key]; s.position.copy(camera.position).sub(s.userData.home).setLength(0.24).add(s.userData.home); }       // 램프 앞쪽에 둔다
-        f.halo.scale.setScalar(0.82 * (1 + beat * 0.14)); f.halo.material.opacity = 0.82 + beat * 0.18;
-        f.rays.scale.setScalar(1.05); f.rays.material.rotation = -clock / 6000 * Math.PI * 2;
-      }
+      for (const [key, shine] of flares) shine(!!o[key], camera);
       for (const k in buttons) { const b = buttons[k]; b.position.y = held[k] ? (k === "emg" ? -0.045 : -0.04) : 0; if (b.userData.glow) b.userData.glow.emissiveIntensity = held[k] ? 0.8 : 0; }
       carriage.position.y = H + 1.2 - c.prc * 0.5;                    // 끝까지 내려오면 드릴 끝이 공작물에 닿는다
       if (o.motor) chuck.rotation.y += dt / 40;
@@ -703,6 +595,7 @@
       if (tank < 0.6) filling = true; else if (tank >= 0.72) filling = false;
       if (filling) { tank += dt / 50000; for (const [w, r] of wheels) w.rotation.z -= dt * 0.0025 / r; }
 
+      panel.update(performance.now(), camera, filling, !!(rig.out.motor || rig.out.conv) || Object.values(rig.cyl).some(v => v > 0.02 && v < 0.98));
       lever.rotation.y = held.man ? 0.6 : -0.6;
       const real = performance.now(), lidStep = Math.min(50, real - lidAt) / 450; lidAt = real;
       lidK = Math.max(0, Math.min(1, lidK + (lidOn ? -lidStep : lidStep)));
@@ -734,9 +627,10 @@
       zoom(f) { view.dist *= f; look(); },
       labels(on) { labels.visible = on; },
       lid(on) { lidOn = on; },
+      panel,
       info: () => renderer.info.render,
       // 검사용: 스위치가 화면의 어디에 있는지
-      switchPoint(key) { look(); camera.updateMatrixWorld(); const r = el.getBoundingClientRect(), v = hits.find(h => h.userData.key === key).getWorldPosition(new T.Vector3()).project(camera); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }
+      switchPoint(key) { look(); camera.updateMatrixWorld(); const r = el.getBoundingClientRect(), v = [...hits, ...panel.hits].find(h => h.userData.key === key).getWorldPosition(new T.Vector3()).project(camera); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }
     };
   }
   g.createView3d = createView3d;
