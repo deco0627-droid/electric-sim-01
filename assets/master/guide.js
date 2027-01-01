@@ -62,7 +62,43 @@ const STEPS_2 = [
   { act: ["trip", true], on: "", lamp: "PL0 BZ", text: "운전 중 과부하로 EOCR이 동작하면 모두 정지하고 BZ·PL0이 동작한다." },
   { act: ["trip", false], on: "K2", lamp: "", text: "EOCR을 RESET하면 BZ·PL0이 꺼지고 다시 운전할 수 있는 상태가 된다." }
 ];
-const GUIDE_STEPS = (typeof TASK !== "undefined" ? TASK : +(globalThis.MASTER_TASK || 1)) === 2 ? STEPS_2 : STEPS_1;
+/* 3번: Y-Δ 기동 정·역 운전. SS1 OFF 정방향/ON 역방향, SS2 OFF Y-Δ/ON Δ */
+const steps3 = () => {
+  const run = (dir, delta) => {
+    const [mc, k, pl, name] = dir === "fwd" ? ["MC1", "K3", "PL1", "정방향"] : ["MC2", "K4", "PL2", "역방향"];
+    const wait = { act: "PB1", on: `K1 ${k} T1`, lamp: "PL0", text: `PB1을 누르면 K1·${k}·T1이 동작하고 PL0이 켜진 채 T1 시간 동안 대기한다.` };
+    return delta ? [wait,
+      { act: "wait", timer: "T1", on: `K1 K2 ${k} T1 T2 ${mc} MC4`, lamp: `PL0 ${pl} PL4`, text: `T1 설정시간 후 ${mc}·MC4가 동작해 ${name} Δ결선으로 바로 기동한다.` }
+    ] : [wait,
+      { act: "wait", timer: "T1", on: `K1 K2 ${k} T1 T2 ${mc} MC3`, lamp: `PL0 ${pl} PL3`, text: `T1 설정시간 후 ${mc}·MC3이 동작해 ${name} Y결선으로 기동한다.` },
+      { act: "wait", timer: "T2", on: `K1 K2 ${k} T1 T2 ${mc} MC4`, lamp: `PL0 ${pl} PL4`, text: "T2 설정시간 후 MC3이 꺼지고 MC4가 동작해 Δ결선으로 기동이 완료된다." }
+    ];
+  };
+  const stop = (ls, extra = {}) => [
+    { ...extra, act: [ls, true], on: "K1", lamp: "PL0", text: `${ls} 위치에 도달하면(${ls} ON) 전동기는 정지한다. K1·PL0은 남는다.` },
+    { act: "PB0", on: "", lamp: "", text: "PB0를 눌러 자기유지를 푼다." },
+    { act: [ls, false], on: "", lamp: "", text: `${ls}를 원래 위치(OFF)로 돌린다.` }
+  ];
+  const titled = (part, list) => [{ ...list[0], part }, ...list.slice(1)];
+  const pb0 = { act: "PB0", on: "", lamp: "", text: "운전 중 PB0를 누르면 전동기는 정지한다." };
+  return [
+    { part: "가) 동작 조건", act: "init", on: "", lamp: "", head: "SS1·SS2·LS1·LS2를 끄고 EOCR을 정상으로 두세요.", text: "전원 공급 후 조건: EOCR ON(정상), LS1·LS2 OFF (SS1·SS2 OFF = Y-Δ 정방향)" },
+    ...titled("나) Y-Δ 기동 정방향", run("fwd")), ...stop("LS1"),
+    ...titled("나) PB0 정지", run("fwd")), pb0,
+    { part: "다) Δ 기동 정방향", act: ["SS2", true], on: "", lamp: "", text: "SS2를 켜서 Δ 기동 모드를 선택한다." },
+    ...run("fwd", true), pb0,
+    { part: "라) Δ 기동 역방향", act: ["SS1", true], on: "", lamp: "", text: "SS1을 켜서 역방향을 선택한다." },
+    ...run("rev", true), ...stop("LS2"),
+    { part: "라) Y-Δ 기동 역방향", act: ["SS2", false], on: "", lamp: "", text: "SS2를 꺼서 Y-Δ 기동 모드로 바꾼다." },
+    ...run("rev"), pb0,
+    { part: "마) EOCR 동작", act: ["SS1", false], on: "", lamp: "", text: "SS1을 꺼서 정방향으로 돌린다." },
+    ...run("fwd"),
+    { act: ["trip", true], on: "", lamp: "BZ", text: "운전 중 EOCR이 동작하면 모두 정지하고 BZ가 울린다." },
+    { act: ["trip", false], on: "", lamp: "", text: "EOCR을 RESET하면 BZ가 멈추고 다시 운전할 수 있다." }
+  ];
+};
+const GUIDE_TASK = typeof TASK !== "undefined" ? TASK : +(globalThis.MASTER_TASK || 1);
+const GUIDE_STEPS = GUIDE_TASK === 3 ? steps3() : GUIDE_TASK === 2 ? STEPS_2 : STEPS_1;
 
 /* 2번 과제 PLC 동작: lamp는 켜져야 할 PL_A~E, bit는 PLC 비트, n·m은 설정값(D0000·D0001) */
 const L = s => s.split("").map(c => "PL_" + c).join(" ");
@@ -102,6 +138,61 @@ const PLC_STEPS_2 = plcSteps([
   { act: ["SS_B", false], n: 0, m: 0, text: "SS_B를 끈다. PLC 2번 동작이 끝난다." }
 ]);
 
+/* 3번 과제 PLC 동작. off는 꺼져 있어야 하는 비트, any는 램프를 따지지 않는 단계 */
+const PLC3_STEPS_1 = plcSteps([
+  { part: "PLC 1번 · 준비", act: "init", text: "전원 공급 후 SS_A~C를 모두 OFF로 둔다." },
+  { act: ["SS_A", true], bit: "M0000", text: "SS_A를 켜면(SS_B는 OFF) PLC 1번 동작이 준비된다." },
+  { part: "차례 점등", act: "PB_A", lamp: L("C"), text: "PB_A를 누르는 순간 PL_C가 켜진다." },
+  { act: "wait", lamp: L("BCD"), text: "2초 뒤 PL_B·PL_D가 더해진다." },
+  { act: "wait", lamp: L("ABCDE"), text: "4초 뒤 PL_A·PL_E까지 모두 켜진다." },
+  { part: "점멸", act: "wait", bit: "T0002", text: "6초부터 점멸이 시작되어 1초 동안 꺼진다." },
+  { act: "wait", lamp: L("ABCDE"), text: "1초 뒤 다시 켜진다. 이것을 되풀이한다." },
+  { part: "차례 소등", act: "PB_B", lamp: L("BCD"), text: "점멸 중에 PB_B를 누르면 PL_A·PL_E가 바로 꺼진다." },
+  { act: "wait", lamp: L("C"), text: "2초 뒤 PL_B·PL_D가 꺼진다." },
+  { act: "wait", off: "M0001", text: "4초 뒤 PL_C까지 꺼지고 동작이 끝난다." },
+  { part: "강제 정지", act: "PB_A", lamp: L("C"), text: "PB_A를 눌러 다시 시작한다." },
+  { act: "PB_C", off: "M0001", text: "PB_C를 눌렀다 떼면 바로 모두 꺼진다." },
+  { act: ["SS_A", false], text: "SS_A를 끈다. PLC 1번 동작이 끝난다." }
+]);
+const PLC3_STEPS_2 = plcSteps([
+  { part: "PLC 2번 · 준비", act: "init", text: "전원 공급 후 SS_A~C를 모두 OFF로 둔다." },
+  { act: ["SS_B", true], bit: "M0010", n: 0, text: "SS_B를 켜면(SS_A는 OFF) PLC 2번 동작이 준비된다." },
+  { part: "숫자 설정", act: "PB_A", n: 1, lamp: L("A"), text: "PB_A를 눌렀다 떼면 숫자가 1이 되고 PL_A가 켜진다." },
+  { act: "PB_A", n: 2, lamp: L("AB"), text: "PB_A를 한 번 더 눌러 2를 만든다." },
+  { act: "PB_A", n: 3, lamp: L("ABC"), text: "PB_A를 한 번 더 눌러 3을 만든다." },
+  { act: "PB_B", n: 2, lamp: L("AB"), text: "PB_B를 눌렀다 떼면 1 줄어 2가 된다." },
+  { act: "PB_A", n: 3, lamp: L("ABC"), text: "PB_A를 눌러 다시 3을 만든다." },
+  { part: "카운트다운", act: "PB_C", n: 3, bit: "M0011", lamp: L("ABC"), text: "PB_C를 누르면 카운트다운이 시작된다." },
+  { act: "wait", n: 2, lamp: L("AB"), text: "2초 뒤 숫자가 2가 되고 PL_C가 꺼진다." },
+  { part: "일시 정지", act: ["SS_C", true], any: true, text: "SS_C를 켜면 카운트다운이 멈춘다." },
+  { act: ["SS_C", false], any: true, text: "SS_C를 끄면 이어서 줄어든다." },
+  { part: "완료", act: "wait", n: 0, bit: "M0012", lamp: L("ABCDE"), text: "0이 되면 다섯 램프가 3번 깜박인다." },
+  { act: "wait", n: 0, off: "M0012", text: "점멸이 끝나면 모두 꺼진다." },
+  { act: ["SS_B", false], n: 0, text: "SS_B를 끈다. PLC 2번 동작이 끝난다." }
+]);
+
+/* 1번 과제 PLC 동작 */
+const PLC1_STEPS_1 = plcSteps([
+  { part: "PLC 1번 · 준비", act: "init", text: "전원 공급 후 SS_A~C를 모두 OFF로 둔다." },
+  { act: ["SS_A", true], bit: "M0000", text: "SS_A를 켜면(SS_B는 OFF) PLC 1번 동작이 준비된다." },
+  { part: "차례 점등", act: "PB_A", lamp: L("A"), text: "PB_A를 누르면 PL_A가 켜진다." },
+  { act: "wait", lamp: L("AB"), text: "2초 뒤 PL_B가 더해진다." },
+  { act: "wait", lamp: L("ABC"), text: "4초 뒤 PL_C가 더해진다." },
+  { act: "wait", lamp: L("ABCD"), text: "6초 뒤 PL_D가 더해진다." },
+  { act: "wait", lamp: L("ABCDE"), text: "8초 뒤 PL_E까지 모두 켜진다." },
+  { part: "정지", act: "PB_B", off: "M0001", text: "PB_B를 누르면 모두 꺼진다." },
+  { act: ["SS_A", false], text: "SS_A를 끈다. PLC 1번 동작이 끝난다." }
+]);
+const PLC1_STEPS_2 = plcSteps([
+  { part: "PLC 2번 · 준비", act: "init", text: "전원 공급 후 SS_A~C를 모두 OFF로 둔다." },
+  { act: ["SS_B", true], bit: "M0010", text: "SS_B를 켜면(SS_A는 OFF) PLC 2번 동작이 준비된다." },
+  { part: "교대 점멸", act: "PB_A", lamp: L("ACE"), text: "PB_A를 누르면 PL_A·C·E가 켜진다." },
+  { act: "wait", lamp: L("BD"), text: "2초 뒤 PL_B·D로 바뀐다." },
+  { act: "wait", lamp: L("ACE"), text: "다시 2초 뒤 PL_A·C·E로 바뀐다. 이것을 되풀이한다." },
+  { part: "정지", act: "PB_B", off: "M0011", text: "PB_B를 누르면 모두 꺼진다." },
+  { act: ["SS_B", false], text: "SS_B를 끈다. PLC 2번 동작이 끝난다." }
+]);
+
 const PLC_LAMPS = ["PL_A", "PL_B", "PL_C", "PL_D", "PL_E"];
 const GUIDE_LAMPS = ["PL0", "PL1", "PL2", "PL3", "PL4", "BZ"];
 const guideName = act => act[0] === "trip" ? (act[1] ? "EOCR 트립" : "EOCR 복귀") : `${act[0]} ${act[1] ? "ON" : "OFF"}`;
@@ -111,7 +202,7 @@ const plcWord = (m, d) => m.plc?.words[d] || 0;
 const guideMatch = (step, m) => {
   if (m.short) return false;
   if (!step.plc) return sameSet(step.on, Object.keys(m.on).filter(k => m.on[k])) && sameSet(step.lamp, GUIDE_LAMPS.filter(k => m.out[k]));
-  return sameSet(step.lamp, PLC_LAMPS.filter(k => m.out[k])) && (!step.bit || !!m.plc?.bits[step.bit]) &&
+  return (step.any || sameSet(step.lamp, PLC_LAMPS.filter(k => m.out[k]))) && (!step.bit || !!m.plc?.bits[step.bit]) && (!step.off || !m.plc?.bits[step.off]) &&
     (step.n === undefined || plcWord(m, "D0000") === step.n) && (step.m === undefined || plcWord(m, "D0001") === step.m);
 };
 const isButton = act => typeof act === "string" && act.startsWith("PB");
@@ -141,7 +232,8 @@ function makeGuide(host, m, refresh, targets, sets = { "시퀀스": GUIDE_STEPS 
     const momentary = step && isButton(step.act);
     if (momentary && m.in[step.act]) pressed = true;
     // 버튼을 오래 눌러 타이머가 먼저 지나간 경우: 맞는 기다리기 단계로 건너뛴다.
-    if (momentary && pressed) {
+    // PLC 안내는 뒤 단계의 램프가 지금과 같을 수 있어 건너뛰지 않는다
+    if (momentary && pressed && !step.plc) {
       for (let j = at + 1; steps[j]?.act === "wait"; j++) if (guideMatch(steps[j], m)) { go(j); step = steps[j]; break; }
     }
     let acted = false;
@@ -165,11 +257,11 @@ function makeGuide(host, m, refresh, targets, sets = { "시퀀스": GUIDE_STEPS 
     if (!powered) body = `<strong>전원을 투입하세요.</strong><button type="button" class="rg-press" data-go="power">👆 전원</button>`;
     else if (!step) body = `<strong>🎉 모든 동작을 확인했습니다!</strong>`;
     else {
-      const running = step.plc && step.act === "wait" && ["M0001", "M0002", "M0012"].some(d => m.plc?.bits[d]);
+      const running = step.plc && step.act === "wait" && ["M0001", "M0002", "M0011", "M0012"].some(d => m.plc?.bits[d]);
       const busy = !step.plc && (["T1", "T2"].find(n => n === step.timer && m.on[n] && m.elapsed[n] < m.set[n]) ||
         (step.act !== "wait" && acted && ["T1", "T2"].find(n => m.on[n] && m.elapsed[n] < m.set[n])));
       const name = next ? (Array.isArray(step.act) ? guideName(step.act) : `${step.act} 누르기`) : "";
-      const head = step.act === "init" ? `<strong>${step.plc ? "SS_A~C를 모두 끄세요." : "SS1~SS3·SEN을 끄고 EOCR을 정상으로 두세요."}</strong>`
+      const head = step.act === "init" ? `<strong>${step.head || (step.plc ? "SS_A~C를 모두 끄세요." : "SS1~SS3·SEN을 끄고 EOCR을 정상으로 두세요.")}</strong>`
         : next ? `<strong>${name}</strong><button type="button" class="rg-press" data-go="${next}">👆 ${name}</button>`
         : running ? `<strong>⏳ 다음 램프 변화를 기다리기</strong>`
         : busy ? `<strong>⏳ ${busy} 설정시간 기다리기 — ${(m.set[busy] - m.elapsed[busy]).toFixed(1)}초</strong>`
@@ -178,7 +270,7 @@ function makeGuide(host, m, refresh, targets, sets = { "시퀀스": GUIDE_STEPS 
       const title = `<small>${at ? `${at}번 동작` : "시작 전"}</small>${head}`;
       if (step.plc) body = `${title}
         <div class="rg-lamps"><span>램프</span>${PLC_LAMPS.map(n => `<em class="${lamps.includes(n) ? "lit" : ""}" style="--c:#fef9c3">${n}</em>`).join("")}</div>
-        ${step.n === undefined ? "" : `<div class="rg-lamps"><span>설정</span><em class="lit" style="--c:#fde047">N = ${step.n}</em><em class="lit" style="--c:#fde047">M = ${step.m}</em></div>`}`;
+        ${step.n === undefined ? "" : `<div class="rg-lamps"><span>설정</span>${(step.m === undefined ? [`숫자 = ${step.n}`] : [`N = ${step.n}`, `M = ${step.m}`]).map(v => `<em class="lit" style="--c:#fde047">${v}</em>`).join("")}</div>`}`;
       else body = `${title}
         <div class="rg-lamps"><span>계전기</span>${want.length ? want.map(n => `<em class="lit" style="--c:#fde047">${n}</em>`).join("") : "<em>모두 소자</em>"}</div>
         <div class="rg-lamps"><span>램프</span>${GUIDE_LAMPS.map(n => `<em class="${lamps.includes(n) ? "lit" : ""}" style="--c:${n === "BZ" ? "#fbbf24" : "#f87171"}">${n}</em>`).join("")}</div>`;
@@ -219,4 +311,4 @@ function makeGuide(host, m, refresh, targets, sets = { "시퀀스": GUIDE_STEPS 
   }));
   return { update, restart: () => { go(0); shown = -1; html = ""; } };
 }
-if (typeof module !== "undefined") module.exports = { GUIDE_STEPS, PLC_STEPS_1, PLC_STEPS_2, guideMatch };
+if (typeof module !== "undefined") module.exports = { GUIDE_STEPS, PLC_STEPS_1, PLC_STEPS_2, PLC3_STEPS_1, PLC3_STEPS_2, PLC1_STEPS_1, PLC1_STEPS_2, guideMatch };

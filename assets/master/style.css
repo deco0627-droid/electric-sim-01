@@ -268,3 +268,4 @@ body.testing #refbar, body.testing #refplc { display: none; }
 .plcsvg .pd { fill: #111827; } .plcsvg .pt, .plcsvg .lamp { fill: #fff; stroke: #111827; stroke-width: 1.8; }
 .plcsvg .tb { fill: #fef3c7; stroke: #92400e; stroke-width: 1.4; }
 .rg-sets { display: flex; gap: 6px; } .rg-sets button { flex: 1; padding: 5px 6px; font-size: 13px; }
+.ext.motor[data-dir="rev"] .blades { animation-direction: reverse; }

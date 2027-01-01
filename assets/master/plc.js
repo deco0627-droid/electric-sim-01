@@ -1,5 +1,7 @@
-/* ── 2번 과제 PLC: 레더를 스캔해서 실행하고, 타임차트와 램프는 그 결과로 그린다 ── */
+/* ── 과제별 PLC: 레더를 스캔해서 실행하고, 타임차트와 램프는 그 결과로 그린다 ── */
 (function () {
+  const NO = typeof TASK !== "undefined" ? TASK : +(globalThis.MASTER_TASK || 1);
+  const T3 = NO === 3, T1 = NO === 1;
   const OUTS = ["P0020", "P0021", "P0022", "P0023", "P0024"];
   const EDGES = ["P0008", "P000B", "P0006", "P0009"];
   const NAMES = {
@@ -10,16 +12,26 @@
     T0000: "A: 2초", T0001: "A: 6초", T0002: "A: 10초", T0003: "B: 4초", T0004: "B: 8초", T0005: "B: 10초", T0010: "1초",
     D0000: "N 반복", D0001: "M 램프수", D0002: "램프 위치", D0003: "회차"
   };
+  if (T1) Object.assign(NAMES, {
+    M0001: "차례 점등", M0011: "교대 점멸",
+    T0000: "2초", T0001: "4초", T0002: "6초", T0003: "8초", T0006: "A·C·E 2초", T0007: "B·D 2초"
+  });
+  if (T3) Object.assign(NAMES, {
+    M0001: "점등 동작", M0002: "소등 순서", M0004: "PB-C 뗌", M0011: "카운트다운", M0012: "완료 점멸", M0013: "점멸 ON",
+    M0100: "점등 신호", M0101: "A·E", M0102: "B·D", M0103: "C",
+    T0000: "2초", T0001: "4초", T0002: "6초", T0003: "소등 2초", T0004: "소등 4초", T0006: "꺼짐 1초", T0007: "켜짐 1초",
+    T0010: "감소 2초", T0011: "ON 1초", T0012: "OFF 1초", D0000: "숫자", D0001: "점멸 수"
+  });
 
   // 접점: a(평상시 열림) b(평상시 닫힘) r(누르는 순간 한 스캔) f(뗄 때 한 스캔), cmp(비교). 타이머 설정 k는 0.1초 단위.
   const a = d => ({ d, t: "a" }), b = d => ({ d, t: "b" }), r = d => ({ d, t: "r" }), f = d => ({ d, t: "f" });
   const cmp = (op, x, y) => ({ t: "cmp", op, x, y });
   const s = (...c) => ({ s: c }), p = (...c) => ({ p: c });
   const coil = d => ({ d }), ton = (d, k) => ({ d, k });
-  const inc = d => ({ fn: "INCP", d }), mov = (v, d) => ({ fn: "MOV", v, d });
+  const inc = d => ({ fn: "INCP", d }), dec = d => ({ fn: "DECP", d }), mov = (v, d) => ({ fn: "MOV", v, d });
   // sec: 0 공통, 1 타임차트 1, 2 타임차트 2, 3 출력. 화면에는 0 + 고른 타임차트 + 3을 보여 준다.
   const lampRung = (out, relay, pos) => ({ sec: 3, note: NAMES[out] + " 출력", in: p(a(relay), s(a("M0012"), cmp("=", "D0002", pos))), out: [coil(out)] });
-  const RUNGS = [
+  const RUNGS_2 = [
     { sec: 0, note: "SS-A ON, SS-B OFF : 1번 모드", in: s(a("P000A"), b("P0007")), out: [coil("M0000")] },
     { sec: 0, note: "SS-A OFF, SS-B ON : 2번 모드", in: s(b("P000A"), a("P0007")), out: [coil("M0010")] },
 
@@ -43,9 +55,62 @@
     lampRung("P0020", "M0100", 1), lampRung("P0021", "M0101", 2), lampRung("P0022", "M0102", 3), lampRung("P0023", "M0101", 4), lampRung("P0024", "M0100", 5)
   ];
 
+  // 3번 과제: 1은 가운데부터 점등·점멸·바깥부터 소등, 2는 증감 카운터와 카운트다운
+  const countRung = (out, relay, n) => ({ sec: 3, note: NAMES[out] + " 출력", in: p(a(relay), s(a("M0010"), cmp(">=", "D0000", n)), a("M0013")), out: [coil(out)] });
+  const RUNGS_3 = [
+    RUNGS_2[0], RUNGS_2[1],
+
+    { sec: 1, note: "PB-C를 떼는 순간 한 번 (정지 신호)", in: f("P0006"), out: [coil("M0004")] },
+    { sec: 1, note: "PB-A를 누르면 점등 동작 기억. PB-C를 떼거나 소등이 끝나면 해제", in: s(p(r("P0008"), a("M0001")), a("M0000"), b("M0004"), b("T0004")), out: [coil("M0001")] },
+    { sec: 1, note: "점멸이 시작된 뒤 PB-B를 누르면 소등 순서 시작", in: s(p(s(r("P000B"), a("T0002")), a("M0002")), a("M0001")), out: [coil("M0002")] },
+    { sec: 1, note: "점등 시간 재기", in: a("M0001"), out: [ton("T0000", 20), ton("T0001", 40), ton("T0002", 60)] },
+    { sec: 1, note: "소등 시간 재기", in: a("M0002"), out: [ton("T0003", 20), ton("T0004", 40)] },
+    { sec: 1, note: "점멸 : 꺼져 있는 1초", in: s(a("T0002"), b("T0007")), out: [ton("T0006", 10)] },
+    { sec: 1, note: "점멸 : 켜져 있는 1초", in: a("T0006"), out: [ton("T0007", 10)] },
+    { sec: 1, note: "점등 신호 : 6초 전에는 계속, 그 뒤에는 점멸, 소등 순서에서는 계속", in: p(b("T0002"), a("T0006"), a("M0002")), out: [coil("M0100")] },
+    { sec: 1, note: "C : 시작하자마자", in: s(a("M0001"), a("M0100")), out: [coil("M0103")] },
+    { sec: 1, note: "B·D : 2초부터, 소등 순서에서는 2초 뒤 꺼짐", in: s(a("M0001"), a("T0000"), a("M0100"), b("T0003")), out: [coil("M0102")] },
+    { sec: 1, note: "A·E : 4초부터, 소등 순서가 시작되면 바로 꺼짐", in: s(a("M0001"), a("T0001"), a("M0100"), b("M0002")), out: [coil("M0101")] },
+
+    { sec: 2, note: "PB-A를 뗄 때마다 숫자 1 더하기 (최대 5)", in: s(f("P0008"), a("M0010"), b("M0011"), b("M0012"), cmp("<", "D0000", 5)), out: [inc("D0000")] },
+    { sec: 2, note: "PB-B를 뗄 때마다 숫자 1 빼기 (최소 0)", in: s(f("P000B"), a("M0010"), b("M0011"), b("M0012"), cmp(">", "D0000", 0)), out: [dec("D0000")] },
+    { sec: 2, note: "2번 모드가 아니면 숫자 지우기", in: b("M0010"), out: [mov(0, "D0000")] },
+    { sec: 2, note: "카운트다운 2초 (SS-C를 켜면 멈춤)", in: s(a("M0011"), b("P0009"), b("T0010")), out: [ton("T0010", 20)] },
+    { sec: 2, note: "2초마다 숫자 1 빼기", in: a("T0010"), out: [dec("D0000")] },
+    { sec: 2, note: "숫자가 0이 되면 완료 점멸 3회", in: s(p(s(a("M0011"), cmp("=", "D0000", 0)), a("M0012")), a("M0010"), cmp("<", "D0001", 3)), out: [coil("M0012")] },
+    { sec: 2, note: "PB-C를 누르면 카운트다운 시작", in: s(p(s(r("P0006"), b("M0012")), a("M0011")), a("M0010"), cmp(">", "D0000", 0)), out: [coil("M0011")] },
+    { sec: 2, note: "점멸 : 켜져 있는 1초", in: s(a("M0012"), b("T0012")), out: [ton("T0011", 10)] },
+    { sec: 2, note: "점멸 : 꺼져 있는 1초", in: a("T0011"), out: [ton("T0012", 10)] },
+    { sec: 2, note: "점멸 횟수 세기", in: a("T0012"), out: [inc("D0001")] },
+    { sec: 2, note: "점멸 중이 아니면 횟수 지우기", in: b("M0012"), out: [mov(0, "D0001")] },
+    { sec: 2, note: "완료 점멸 신호", in: s(a("M0012"), b("T0011")), out: [coil("M0013")] },
+
+    countRung("P0020", "M0101", 1), countRung("P0021", "M0102", 2), countRung("P0022", "M0103", 3), countRung("P0023", "M0102", 4), countRung("P0024", "M0101", 5)
+  ];
+  // 1번 과제: 자기유지와 타이머만 쓰는 기초 동작 (1: 차례로 점등, 2: 교대 점멸)
+  const basicRung = (out, ...c) => ({ sec: 3, note: NAMES[out] + " 출력", in: p(...c), out: [coil(out)] });
+  const odd = () => s(a("M0011"), b("T0006")), even = () => a("T0006");
+  const RUNGS_1 = [
+    RUNGS_2[0], RUNGS_2[1],
+
+    { sec: 1, note: "PB-A를 누르면 시작해서 계속 유지, PB-B를 누르면 해제", in: s(p(a("P0008"), a("M0001")), a("M0000"), b("P000B")), out: [coil("M0001")] },
+    { sec: 1, note: "2초 간격으로 시간 재기", in: a("M0001"), out: [ton("T0000", 20), ton("T0001", 40), ton("T0002", 60), ton("T0003", 80)] },
+
+    { sec: 2, note: "PB-A를 누르면 점멸 시작, PB-B를 누르면 해제", in: s(p(a("P0008"), a("M0011")), a("M0010"), b("P000B")), out: [coil("M0011")] },
+    { sec: 2, note: "점멸 : A·C·E가 켜지는 2초", in: s(a("M0011"), b("T0007")), out: [ton("T0006", 20)] },
+    { sec: 2, note: "점멸 : B·D가 켜지는 2초", in: a("T0006"), out: [ton("T0007", 20)] },
+
+    basicRung("P0020", a("M0001"), odd()),
+    basicRung("P0021", s(a("M0001"), a("T0000")), even()),
+    basicRung("P0022", s(a("M0001"), a("T0001")), odd()),
+    basicRung("P0023", s(a("M0001"), a("T0002")), even()),
+    basicRung("P0024", s(a("M0001"), a("T0003")), odd())
+  ];
+  const RUNGS = T1 ? RUNGS_1 : T3 ? RUNGS_3 : RUNGS_2;
+
   const newPlc = () => ({ bits: {}, prev: {}, acc: {}, on: {}, words: {}, fired: new Map(), flow: new Map() });
   const val = (plc, x) => typeof x === "number" ? x : plc.words[x] || 0;
-  const OPS = { "=": (x, y) => x === y, "<": (x, y) => x < y, ">": (x, y) => x > y, "<=": (x, y) => x <= y };
+  const OPS = { ">=": (x, y) => x >= y, "=": (x, y) => x === y, "<": (x, y) => x < y, ">": (x, y) => x > y, "<=": (x, y) => x <= y };
   // 한 스캔. input = {P0008: true, ...}, ms = 직전 스캔부터 흐른 시간
   function scan(plc, input, ms) {
     const bits = plc.bits;
@@ -69,7 +134,7 @@
       for (const o of rung.out) {
         if (o.fn) {
           if (o.fn === "MOV") { if (v) plc.words[o.d] = o.v; }
-          else if (v && !plc.fired.get(o)) plc.words[o.d] = val(plc, o.d) + 1;
+          else if (v && !plc.fired.get(o)) plc.words[o.d] = val(plc, o.d) + (o.fn === "DECP" ? -1 : 1);
           plc.fired.set(o, v);
         } else if (o.k) {
           // 타이머는 켜진 스캔부터 0으로 시작해서 다음 스캔부터 시간을 더한다
@@ -110,7 +175,29 @@
     }
     return { t0: -2, end: t, script, parts };
   })();
-  const CHARTS = { 1: chart1, 2: chart2 };
+  const chart1c = {
+    t0: -2, end: 31,
+    script: [["P000A", -1.5, 99], ["P0008", 0, 0.4], ["P000B", 3, 3.4], ["P000B", 11.4, 11.8], ["P0008", 18, 18.4], ["P0006", 27.2, 27.6]],
+    parts: [{ from: -2, to: 31 }]
+  };
+  const chart2c = (() => {
+    const script = [["P0007", -1.5, 999], ["P0009", 13, 17]];
+    let at = 0;
+    for (const [d, times] of [["P0008", 4], ["P000B", 1], ["P0008", 3]]) for (let i = 0; i < times; i++, at += 0.7) script.push([d, at, at + 0.3]);
+    script.push(["P0006", 8, 8.4]);
+    return { t0: -2, end: 31, script, parts: [{ from: -2, to: 31 }] };
+  })();
+  const chart1a = {
+    t0: -2, end: 23,
+    script: [["P000A", -1.5, 99], ["P0008", 0, 0.4], ["P000B", 12, 12.4], ["P0008", 15, 15.4], ["P000B", 20, 20.4]],
+    parts: [{ from: -2, to: 23 }]
+  };
+  const chart2a = {
+    t0: -2, end: 15,
+    script: [["P0007", -1.5, 99], ["P0008", 0, 0.4], ["P000B", 12, 12.4]],
+    parts: [{ from: -2, to: 15 }]
+  };
+  const CHARTS = T1 ? { 1: chart1a, 2: chart2a } : T3 ? { 1: chart1c, 2: chart2c } : { 1: chart1, 2: chart2 };
   const inputAt = (mode, ms) => Object.fromEntries(CHARTS[mode].script.filter(([, on, off]) => ms >= Math.round(on * 1000) && ms < Math.round(off * 1000)).map(([d]) => [d, true]));
   // 시나리오 전체를 레더로 돌려 각 신호가 켜진 구간을 만든다
   function record(mode) {
@@ -128,7 +215,7 @@
 
   globalThis.PLCSIM = { newPlc, cycle }; // 제어판 동작시험(core.js)에서 같은 레더를 돌린다
   if (typeof module !== "undefined") module.exports = { RUNGS, NAMES, OUTS, CHARTS, newPlc, scan, cycle, record, inputAt };
-  if (typeof document === "undefined" || typeof TASK === "undefined" || TASK !== 2) return;
+  if (typeof document === "undefined" || typeof TASK === "undefined" || ![1, 2, 3].includes(TASK)) return;
 
   /* ── 화면 ── */
   const section = document.getElementById("tab-plc");
@@ -227,12 +314,14 @@
 
   /* 타임차트: 구간(part) 하나를 화면 폭에 맞춰 그린다 */
   const CX = 104, CR = 12, CHARTW = 940, CH = 36;
-  const ROWS = {
+  const ROWS = T1 ? { 1: ["P000A", "P0008", "P000B", ...OUTS], 2: ["P0007", "P0008", "P000B", ...OUTS] } : {
     1: ["P0006", "P0008", "P000A", "P000B", ...OUTS],
     2: ["P0006", "P0007", "P0008", "P0009", "P000B", ...OUTS]
   };
   const planned = { 1: record(1), 2: record(2) };
-  const EDGE = { P0008: "fall", P000B: "fall", P0009: "fall", P0006: "rise" }; // PB-A, PB-B, SS-C, PB-C
+  // PB-A, PB-B, SS-C, PB-C 중 어느 순간에 동작하는지
+  const EDGE_MAP = T1 ? { 1: { P0008: "rise", P000B: "rise" }, 2: { P0008: "rise", P000B: "rise" } } : T3 ? { 1: { P0008: "rise", P000B: "rise", P0006: "fall" }, 2: { P0008: "fall", P000B: "fall", P0006: "rise" } }
+    : { 1: { P0008: "fall", P000B: "fall", P0009: "fall", P0006: "rise" }, 2: { P0008: "fall", P000B: "fall", P0009: "fall", P0006: "rise" } };
   function chart(rec, now, auto) {
     const c = CHARTS[mode], rows = ROWS[mode];
     const part = auto ? c.parts.find(x => now < x.to) || c.parts[c.parts.length - 1] : { from: 0, to: 32 };
@@ -246,6 +335,7 @@
       const text = cls === "done" && kind === "lamp" && !r.open && r.b <= upto && w >= 26 ? `<text class="len" x="${tx(from) + w / 2}" y="${y + 23}">${Math.round(len)}초</text>` : "";
       return `<rect class="${cls} ${kind}" x="${tx(from)}" y="${y + 7}" width="${w}" height="${CH - 14}" rx="${kind === "pb" ? 3 : Math.min(11, w / 2)}"/>${text}`;
     }).join("")).join("");
+    const EDGE = EDGE_MAP[mode];
     const arrows = (source, cls, upto) => rows.map((d, i) => !EDGE[d] ? "" : (source[d] || []).map(run => {
       const rise = EDGE[d] === "rise", at = rise ? run.a : run.b;
       if (at > upto || at < part.from || at > part.to || (!rise && run.open)) return "";
@@ -253,14 +343,21 @@
       return `<path class="edge ${EDGE[d]} ${cls}" d="M${x} ${y + 5} V${y + 31} M${x - 5} ${rise ? y + 14 : y + 22} L${x} ${rise ? y + 5 : y + 31} L${x + 5} ${rise ? y + 14 : y + 22} Z"/>`;
     }).join("")).join("");
     const grid = [];
-    for (let t = Math.ceil(part.from / 2) * 2; t <= part.to; t += 2) grid.push(`<path class="grid" d="M${tx(t)} 24 V${chartH - 24}"/><text class="sec" x="${tx(t)}" y="${chartH - 8}">${t < 0 ? "" : t - (auto && mode === 2 ? Math.max(0, Math.ceil(part.from / 2) * 2) : 0)}</text>`);
+    for (let t = Math.ceil(part.from / 2) * 2; t <= part.to; t += 2) grid.push(`<path class="grid" d="M${tx(t)} 24 V${chartH - 24}"/><text class="sec" x="${tx(t)}" y="${chartH - 8}">${t < 0 ? "" : t - (auto && NO === 2 && mode === 2 ? Math.max(0, Math.ceil(part.from / 2) * 2) : 0)}</text>`);
     const band = (a0, a1, cls, name) => `<rect class="band ${cls}" x="${tx(a0)}" y="4" width="${(a1 - a0) * px}" height="${chartH - 28}"/><text class="bandt ${cls}" x="${tx((a0 + a1) / 2)}" y="19">${name}</text>`;
     let bands = "", skip = "";
-    if (auto && mode === 1) {
+    if (auto && T3 && mode === 1) {
+      bands = band(0, 6, "ta", "차례 점등") + band(6, 11.4, "tb", "점멸") + band(11.4, 15.4, "ta", "차례 소등") + band(18, 27.6, "tb", "다시 시작 후 정지");
+      if (now >= 3) skip = `<text class="skip" x="${tx(3) + 22}" y="${30 + 3 * CH + 23}">무시</text>`;
+    }
+    if (auto && T1 && mode === 1) bands = band(0, 12, "ta", "차례 점등") + band(15, 20, "tb", "다시 시작");
+    if (auto && T1 && mode === 2) bands = [0, 4, 8].map(a0 => band(a0, a0 + 2, "ta", "A·C·E") + band(a0 + 2, a0 + 4, "tb", "B·D")).join("");
+    if (auto && T3 && mode === 2) bands = band(0, 8, "ta", "숫자 설정") + band(8, 13, "tb", "카운트다운") + band(13, 17, "ta", "일시 정지") + band(17, 23, "tb", "카운트다운") + band(23, 29, "ta", "완료 점멸");
+    if (auto && NO === 2 && mode === 1) {
       bands = band(0, 10, "ta", "패턴 A") + band(13.6, 23.6, "tb", "패턴 B") + band(26, 29.5, "tb", "B 도중 종료");
       skip = [[5.2, 2], [19.6, 1]].map(([t, row]) => now >= t ? `<text class="skip" x="${tx(t) + 22}" y="${30 + row * CH + 23}">무시</text>` : "").join("");
     }
-    if (auto && mode === 2) {
+    if (auto && NO === 2 && mode === 2) {
       for (let i = 0; i < part.n; i++) bands += band(part.go + i * part.m, part.go + (i + 1) * part.m, i % 2 ? "tb" : "ta", `${i + 1}회`);
       bands += `<text class="case" x="8" y="19">N=${part.n} · M=${part.m}</text>`;
     }
@@ -282,12 +379,39 @@
       ["초기화", "", "SS-C를 켰다가 끄면(▼ 하강 엣지) N, M이 0이 됩니다."]]
   };
 
+  const DESC_3 = {
+    1: [["준비", "", "SS-A는 ON, SS-B는 OFF. 이 상태가 아니면 모든 동작이 처음으로 돌아갑니다."],
+      ["차례 점등", "ta", "PB-A를 누르는 순간(▲ 상승 엣지) PL-C가 켜지고, 2초 뒤 PL-B·D, 4초 뒤 PL-A·E가 더해집니다."],
+      ["점멸", "tb", "6초부터 다섯 램프가 1초 꺼짐, 1초 켜짐을 되풀이합니다."],
+      ["차례 소등", "ta", "점멸 중에 PB-B를 누르면(▲) PL-A·E가 바로 꺼지고, 2초 뒤 B·D, 4초 뒤 C가 꺼집니다. 점멸 전의 PB-B는 무시합니다."],
+      ["정지", "", "PB-C를 눌렀다 떼는 순간(▼ 하강 엣지) 모두 꺼집니다."]],
+    2: [["준비", "", "SS-A는 OFF, SS-B는 ON. 이 상태가 아니면 숫자가 지워집니다."],
+      ["숫자 설정", "ta", "PB-A를 뗄 때마다(▼) 1 증가(최대 5), PB-B를 뗄 때마다(▼) 1 감소합니다. 숫자만큼 PL-A부터 켜집니다."],
+      ["카운트다운", "tb", "PB-C를 누르는 순간(▲) 2초마다 숫자가 1씩 줄고 램프가 하나씩 꺼집니다."],
+      ["일시 정지", "ta", "SS-C를 켜 두는 동안 멈춥니다. 끄면 2초를 다시 재고 이어서 줄어듭니다."],
+      ["완료", "", "0이 되면 다섯 램프가 1초 간격으로 3번 깜박입니다."]]
+  };
+  const DESC_1 = {
+    1: [["준비", "", "SS-A는 ON, SS-B는 OFF."],
+      ["차례 점등", "ta", "PB-A를 누르면 PL-A가 켜지고, 2초마다 PL-B, C, D, E가 하나씩 더해져 계속 켜져 있습니다."],
+      ["정지", "tb", "PB-B를 누르면 모두 꺼집니다."]],
+    2: [["준비", "", "SS-A는 OFF, SS-B는 ON."],
+      ["교대 점멸", "ta", "PB-A를 누르면 PL-A·C·E와 PL-B·D가 2초씩 번갈아 켜지는 것을 되풀이합니다."],
+      ["정지", "tb", "PB-B를 누르면 모두 꺼집니다."]]
+  };
+  const working = () => ["M0001", "M0011", "M0012"].some(d => plc.bits[d]);
+  function stateText(bits, word) {
+    if (bits.M0000) return !working() ? "대기 중: PB-A를 누르세요." : bits.M0002 ? "바깥쪽부터 차례로 끄는 중" : plc.bits.T0002 ? "점멸 중: PB-B(차례 소등) 또는 PB-C(정지)" : `차례 점등 중 (${(plc.acc.T0002 / 1000).toFixed(1)}초)`;
+    if (bits.M0010) return bits.M0012 ? "카운트 완료: 점멸 중" : bits.M0011 ? (bits.P0009 ? "일시 정지 (SS-C를 끄면 이어서)" : `카운트다운 중: ${word("D0000")}`) : "PB-A(+1), PB-B(−1)로 숫자를 정하고 PB-C를 누르세요.";
+    return "SS-A를 ON 하면 1번, SS-B를 ON 하면 2번 동작이 준비됩니다.";
+  }
+
   /* 실행 */
   let plc, rec, t, playing = false, auto = true, manual = {}, speed = 1, mode = 1;
   function showMode(next) {
     mode = next;
     drawLadder(mode);
-    $(".plcdesc").innerHTML = `<h3>동작 설명</h3><ul>${DESC[mode].map(([k, cls, text]) => `<li><b class="${cls}">${k}</b> ${text}</li>`).join("")}</ul>`;
+    $(".plcdesc").innerHTML = `<h3>동작 설명</h3><ul>${(T1 ? DESC_1 : T3 ? DESC_3 : DESC)[mode].map(([k, cls, text]) => `<li><b class="${cls}">${k}</b> ${text}</li>`).join("")}</ul>`;
     $$("#plcbar [data-mode]").forEach(b => b.classList.toggle("on", +b.dataset.mode === mode));
     section.classList.toggle("mode2", mode === 2);
   }
@@ -318,11 +442,13 @@
       el.textContent = plc.on[d] ? `${d}  ${(plc.acc[d] / 1000).toFixed(1)}/${el.dataset.k0 / 10}초` : `TON ${d} ${el.dataset.k0}`;
     });
     $$("#plcladder [data-w]").forEach(el => el.textContent = `${el.dataset.text} [${word(el.dataset.w)}]`);
-    $("#plccount").innerHTML = mode !== 2 ? "" : [["N 반복 횟수", word("D0000"), "D0000"], ["M 램프 개수", word("D0001"), "D0001"], ["지금 회차", bits.M0012 ? word("D0003") : "-", "D0003"]]
+    $("#plccount").innerHTML = mode !== 2 || T1 ? "" : (T3 ? [["현재 숫자", word("D0000"), "D0000"], ["완료 점멸", word("D0001"), "D0001"]] : [["N 반복 횟수", word("D0000"), "D0000"], ["M 램프 개수", word("D0001"), "D0001"], ["지금 회차", bits.M0012 ? word("D0003") : "-", "D0003"]])
       .map(([k, v, d]) => `<div><small>${k}</small><b>${v}</b><small>${d}</small></div>`).join("");
     $("#plcchart").innerHTML = chart(rec, t, auto);
     $("#plcplay").textContent = playing ? "⏸ 멈춤" : "▶ 자동 재생";
-    $("#plcstate").textContent = bits.M0000 ? (bits.M0001 ? `패턴 A 동작 중 (${(plc.acc.T0002 / 1000).toFixed(1)}초)`
+    $("#plcstate").textContent = T1 ? (bits.M0000 ? (bits.M0001 ? "차례 점등 중: PB-B를 누르면 정지" : "대기 중: PB-A를 누르세요.")
+        : bits.M0010 ? (bits.M0011 ? "교대 점멸 중: PB-B를 누르면 정지" : "대기 중: PB-A를 누르세요.") : "SS-A를 ON 하면 1번, SS-B를 ON 하면 2번 동작이 준비됩니다.")
+      : T3 ? stateText(bits, word) : bits.M0000 ? (bits.M0001 ? `패턴 A 동작 중 (${(plc.acc.T0002 / 1000).toFixed(1)}초)`
         : bits.M0002 ? `패턴 B 동작 중 (${(plc.acc.T0005 / 1000).toFixed(1)}초)` : "대기 중: PB-A 또는 PB-B를 눌렀다 떼세요.")
       : bits.M0010 ? (bits.M0012 ? `${word("D0003")}회차 / ${word("D0000")}회, ${NAMES[OUTS[word("D0002") - 1]] || ""} 점등` : "대기 중: PB-A로 N, PB-B로 M을 정하고 PB-C를 누르세요.")
         : "SS-A를 ON 하면 1번, SS-B를 ON 하면 2번 동작이 준비됩니다.";

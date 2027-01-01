@@ -12,7 +12,8 @@ function justify(widths) {
 }
 const LAYOUT = {
   1: { a: ["EOCR", "F1", "F2", "T1", "T2", "PLC"], b: ["MC1", "MC2", "MC3", "MC4", "K1", "K2", "K3", "K4"], top: ["TB4A", "TB4", "TB4S"] },
-  2: { a: ["T1", "T2", "F1", "F2", "EOCR", "PLC"], b: ["K1", "K2", "K3", "K4", "MC1", "MC2", "MC3", "MC4"], top: ["TB4", "TB4A", "TB4S"] }
+  2: { a: ["T1", "T2", "F1", "F2", "EOCR", "PLC"], b: ["K1", "K2", "K3", "K4", "MC1", "MC2", "MC3", "MC4"], top: ["TB4", "TB4A", "TB4S"] },
+  3: { a: ["EOCR", "F1", "F2", "T1", "T2", "PLC"], b: ["K1", "K2", "K3", "K4", "MC1", "MC2", "MC3", "MC4"], top: ["TB4", "TB4A", "TB4S"] }
 }[TASK];
 const widthOf = n => n === "PLC" ? 690 : n[0] === "F" ? 110 : n[0] === "T" ? 180 : n[0] === "K" ? 136 : 248;
 const CX = {};   // 기구 가운데 x
@@ -168,12 +169,28 @@ function drawPlugs() {
 }
 // [이름, 종류, x, y, 연결 단자대 칸, 색]
 const DEVICES = TASK === 1 ? [
-  ["PB1", "pb", 330, -170, [T("TB4:7"), T("TB4:8")], "#16a34a"], ["PB0", "pb", 520, -170, [T("TB4:9"), T("TB4:10")], "#dc2626"],
-  ["BZ", "bz", 760, -170, [T("TB4:11")], ""], ["PL0", "lamp", 940, -170, [T("TB4:12")], "#ef4444"],
-  ["PL1", "lamp", 1150, -170, [T("TB4:13")], "#ef4444"], ["PL2", "lamp", 1330, -170, [T("TB4:14")], "#ef4444"], ["PL3", "lamp", 1510, -170, [T("TB4:15"), T("TB4:16")], "#ef4444"],
+  // 윗줄은 TB4 핀 순서(PLC 램프 → 시퀀스 → PLC 누름버튼). 기구가 많아 0.8배로 그린다.
+  ...["PL_A", "PL_B", "PL_C", "PL_D", "PL_E"].map((n, i) => [n, "lamp", 75 + i * 132, -170, (i === 4 ? ["TB4:5", "TB4:6"] : [`TB4:${i + 1}`]).map(T), "#f8fafc", 0.8]),
+  ...["PB_A", "PB_B", "PB_C"].map((n, i) => [n, "pb", 1659 + i * 132, -170, (i === 2 ? ["TB4:19", "TB4:20"] : [`TB4:${17 + i}`]).map(T), "#2563eb", 0.8]),
+  ...["SS_A", "SS_B", "SS_C"].map((n, i) => [n, "ss", 150 + i * 190, 1960, (i === 2 ? ["TB5:3", "TB5:4"] : [`TB5:${i + 1}`]).map(T), ""]),
+  ["PB1", "pb", 735, -170, [T("TB4:7"), T("TB4:8")], "#16a34a", 0.8], ["PB0", "pb", 867, -170, [T("TB4:9"), T("TB4:10")], "#dc2626", 0.8],
+  ["BZ", "bz", 999, -170, [T("TB4:11")], "", 0.8], ["PL0", "lamp", 1131, -170, [T("TB4:12")], "#ef4444", 0.8],
+  ["PL1", "lamp", 1263, -170, [T("TB4:13")], "#ef4444", 0.8], ["PL2", "lamp", 1395, -170, [T("TB4:14")], "#ef4444", 0.8], ["PL3", "lamp", 1527, -170, [T("TB4:15"), T("TB4:16")], "#ef4444", 0.8],
   ["SEN", "ss", 1080, 1960, [T("TB5:13"), T("TB5:14")], ""], ["PL4", "lamp", 1260, 1960, [T("TB5:15"), T("TB5:16")], "#ef4444"],
   ["SS1", "ss", 1480, 1960, [T("TB5:17"), T("TB5:18")], ""], ["SS2", "ss", 1660, 1960, [T("TB5:19")], ""], ["SS3", "ss", 1840, 1960, [T("TB5:20")], ""]
-] : (() => {
+] : TASK === 3 ? (() => {
+  // 3번 과제
+  const row = (y, x0, step, list) => list.map(([name, type, poles, color = ""], i) => [name, type, x0 + i * step, y, poles.map(T), color]);
+  return [
+    ...row(-170, 150, 170, [["PB_A", "pb", ["TB4:1"], "#2563eb"], ["PB_B", "pb", ["TB4:2"], "#2563eb"], ["PB_C", "pb", ["TB4:3", "TB4:4"], "#2563eb"],
+      ["PL0", "lamp", ["TB4:5"], "#ef4444"], ["PL1", "lamp", ["TB4:6"], "#ef4444"], ["PL2", "lamp", ["TB4:7"], "#ef4444"], ["PL3", "lamp", ["TB4:8"], "#ef4444"], ["PL4", "lamp", ["TB4:9", "TB4:10"], "#ef4444"],
+      ["SS1", "ss", ["TB4:11", "TB4:12", "TB4:13"]], ["LS1", "ss", ["TB4:14", "TB4:15"]], ["LS2", "ss", ["TB4:16", "TB4:17"]]]),
+    ...row(1960, 115, 161, [["BZ", "bz", ["TB5:1", "TB5:2"]], ["SS2", "ss", ["TB5:3", "TB5:4", "TB5:5", "TB5:6"]],
+      ["PB1", "pb", ["TB5:7", "TB5:8"], "#16a34a"], ["PB0", "pb", ["TB5:9", "TB5:10"], "#dc2626"],
+      ["PL_A", "lamp", ["TB5:11"], "#f8fafc"], ["PL_B", "lamp", ["TB5:12"], "#f8fafc"], ["PL_C", "lamp", ["TB5:13"], "#f8fafc"], ["PL_D", "lamp", ["TB5:14"], "#f8fafc"], ["PL_E", "lamp", ["TB5:15", "TB5:16"], "#f8fafc"],
+      ["SS_A", "ss", ["TB5:17"]], ["SS_B", "ss", ["TB5:18"]], ["SS_C", "ss", ["TB5:19", "TB5:20"]]])
+  ];
+})() : (() => {
   // 2번 과제: 위 줄은 TB4·SS단자, 아래 줄은 TB5의 핀 순서대로 놓는다
   const row = (y, x0, step, list) => list.map(([name, type, poles, color = ""], i) => [name, type, x0 + i * step, y, poles.map(T), color]);
   return [
@@ -188,13 +205,14 @@ const DEVICES = TASK === 1 ? [
 })();
 
 function drawDevices() {
-  return DEVICES.map(([name, type, x, y, poles, color]) => {
+  return DEVICES.map(([name, type, x, y, poles, color, scale = 1]) => {
     let s = `<g class="ext ${type}" data-dev="${name}">`;
     poles.forEach((p, i) => {
       const pin = PINS[p + (y < 0 ? "a" : "b")];
       s += `<path d="M${x + (i - (poles.length - 1) / 2) * 24} ${y + (y < 0 ? 75 : -80)} C${x} ${(y + pin.y) / 2} ${pin.x} ${(y + pin.y) / 2} ${pin.x} ${pin.y}" fill="none" stroke="#94a3b8" stroke-width="7" opacity=".85"/>`;
     });
     // 카탈로그의 컨트롤 박스와 조작기구 사진
+    if (scale !== 1) s += `<g transform="translate(${x} ${y}) scale(${scale}) translate(${-x} ${-y})">`;
     if (type === "bz") s += `<circle class="halo" cx="${x}" cy="${y}" r="96" fill="#fde047"/>`;
     s += photoBox(x - 78, y - 78, 156, 156, 30);
     if (type === "pb") s += `<g class="face">${photoPart(color === "#dc2626" ? "pbRed" : "pbGreen", x, y, 52, "", color === "#2563eb" ? "filter:hue-rotate(95deg)" : "")}</g>`;
@@ -202,7 +220,7 @@ function drawDevices() {
     if (type === "lamp") s += photoPart(glass, x, y, 52, "lens") + lampGlow(x, y, 52, glass);
     if (type === "bz") s += photoBuzzer(x, y, 52);
     if (type === "ss") s += photoSelector(x, y, 47) + num(x - 28, y - 55, "OFF", 17, "#111827") + num(x + 28, y - 55, "ON", 17, "#111827");
-    return s + num(x, y + (y < 0 ? -92 : 112), name, 32, "#f8fafc") + `</g>`;
+    return s + num(x, y + (y < 0 ? -92 : 112), name, 32, "#f8fafc") + (scale !== 1 ? "</g>" : "") + `</g>`;
   }).join("") + drawMotorSet();
 }
 /* 전동기와 기동 리액터(시험에서는 생략하는 부분): TB2→전동기, TB3→리액터→전동기. 선은 회로도처럼 점에서 만난다. */
@@ -213,7 +231,12 @@ function drawMotorSet() {
   const cable = (d, color, feed = "") => `<g class="feed" data-feed="${feed}"><path d="${d}" fill="none" stroke="#e2e8f0" stroke-width="12" stroke-linejoin="round"/><path class="core" d="${d}" fill="none" stroke="${color}" stroke-width="7" stroke-linejoin="round"/></g>`;
   const pe = d => cable(d, "#16a34a") + `<path d="${d}" fill="none" stroke="#facc15" stroke-width="7" stroke-dasharray="14 14"/>`;
   let wires = "", dots = "";
-  colors.forEach((color, i) => {
+  if (TASK === 3) colors.forEach((color, i) => {
+    const u = pin(`TB5U:${i + 1}`), v = pin(`TB5V:${i + 1}`), ux = M.x + (i - 1) * 46, vx = M.x + 250 + i * 40, low = M.y + 160 + i * 22;
+    wires += cable(`M${u.x} ${u.y} V1790 L${ux} 1850 V${M.y - 55}`, color, "tb2") +
+      cable(`M${v.x} ${v.y} V${1750 + i * 14} L${vx} 1850 V${low + 40} H${ux} V${M.y + 55}`, color, "tb3");
+  });
+  else colors.forEach((color, i) => {
     const u = pin(`TB5U:${i + 1}`), v = pin(`TB5V:${i + 1}`), ux = M.x + (i - 1) * 46, lx = L.x - L.w / 2 + 70 + i * 80, join = 2090 + i * 24;
     wires += cable(`M${u.x} ${u.y} V1790 L${ux} 1850 V${M.y - 55}`, color, "run") +
       cable(`M${v.x} ${v.y} V1785 L${lx} 1840 V${L.y - L.h / 2 + 14}`, color, "reactor") +
@@ -223,16 +246,16 @@ function drawMotorSet() {
   // 접지: 전동기 외함과 리액터 철심
   const up = pin("TB5U:4"), vp = pin("TB5V:4"), gm = M.x + 120, gl = L.x + L.w / 2 + 40;
   const earth = (x, y) => `<path d="M${x - 26} ${y}h52M${x - 17} ${y + 12}h34M${x - 8} ${y + 24}h16" stroke="#f8fafc" stroke-width="6" fill="none"/>`;
-  const ground = pe(`M${up.x} ${up.y} V1800 L${gm} 1860 V${M.y - 40} H${M.x + 90}`) + pe(`M${vp.x} ${vp.y} V1780 L${gl} 1850 V${L.y + 120}`) +
+  const ground = TASK === 3 ? pe(`M${up.x} ${up.y} V1800 L${M.x - 150} 1860 V${M.y} H${M.x - 90}`) + earth(M.x - 150, M.y + 2) : pe(`M${up.x} ${up.y} V1800 L${gm} 1860 V${M.y - 40} H${M.x + 90}`) + pe(`M${vp.x} ${vp.y} V1780 L${gl} 1850 V${L.y + 120}`) +
     pe(`M${gl} ${L.y + 70} H${L.x + L.w / 2 - 20}`) + earth(gl, L.y + 122);
   // 도는 팬: motor.svg의 팬 자리(중심 72,96 · 반지름 39)에 겹쳐 그리고 동작할 때만 보인다.
   const k = 200 / 210, fx = M.x - 140 + (280 - 260 * k) / 2 + 72 * k, fy = M.y - 100 + 96 * k;
   const blade = a => `<path d="M0 0C8 -14 18 -26 28 -22C24 -12 14 -3 0 0Z" transform="rotate(${a})" fill="#e2e8f0" stroke="#475569"/>`;
   const fan = `<g class="spin" transform="translate(${fx} ${fy}) scale(${k})"><circle r="39" fill="#1e293b"/><g class="blades">${[0, 1, 2, 3, 4, 5, 6].map(i => blade(i * 360 / 7)).join("")}<circle r="31" fill="none" stroke="#fde047" stroke-width="3" stroke-dasharray="40 57"/></g><circle r="7" fill="#f8fafc" stroke="#475569"/></g>`;
   const left = Math.min(STRIP_AT.TB5U[0] - 14, M.x - 200); // 상태 글자가 잘리지 않게
-  MOTOR_VIEW = [left, 1530, L.x + L.w / 2 + 90 - left, M.y + 195 - 1530];
+  MOTOR_VIEW = TASK === 3 ? [left, 1530, M.x + 380 - left, M.y + 312 - 1530] : [left, 1530, L.x + L.w / 2 + 90 - left, M.y + 195 - 1530];
   return `<g class="ext motor" data-dev="M">${ground}${wires}${dots}
-    <image href="assets/motor.svg" x="${M.x - 140}" y="${M.y - 100}" width="280" height="200"/>${fan}${num(M.x, M.y + 138, "전동기 M", 30, "#f8fafc")}<text class="motor-state" x="${M.x}" y="${M.y + 178}" text-anchor="middle" font-size="28" font-weight="900" fill="#fde047">정지</text></g>
-    <g class="ext reactor" data-dev="L"><rect class="halo" x="${L.x - L.w / 2}" y="${L.y - L.h / 2 + 20}" width="${L.w}" height="${L.h - 40}" rx="30" fill="#f97316"/>
-    <image href="assets/master/reactor.svg" x="${L.x - L.w / 2}" y="${L.y - L.h / 2}" width="${L.w}" height="${L.h}"/>${num(L.x, L.y + L.h / 2 + 108, "리액터 L", 30, "#f8fafc")}</g>`;
+    <image href="assets/motor.svg" x="${M.x - 140}" y="${M.y - 100}" width="280" height="200"/>${fan}${num(M.x - (TASK === 3 ? 200 : 0), M.y + 138, "전동기 M", 30, "#f8fafc")}<text class="motor-state" x="${M.x}" y="${M.y + (TASK === 3 ? 295 : 178)}" text-anchor="middle" font-size="28" font-weight="900" fill="#fde047">정지</text></g>
+    ` + (TASK === 3 ? "" : `<g class="ext reactor" data-dev="L"><rect class="halo" x="${L.x - L.w / 2}" y="${L.y - L.h / 2 + 20}" width="${L.w}" height="${L.h - 40}" rx="30" fill="#f97316"/>
+    <image href="assets/master/reactor.svg" x="${L.x - L.w / 2}" y="${L.y - L.h / 2}" width="${L.w}" height="${L.h}"/>${num(L.x, L.y + L.h / 2 + 108, "리액터 L", 30, "#f8fafc")}</g>`);
 }

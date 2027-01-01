@@ -4,7 +4,8 @@ const TASK = (() => {
   if (typeof location === "undefined") return +(globalThis.MASTER_TASK || 1);
   let saved = null;
   try { saved = localStorage.getItem("master_task"); } catch (e) {}
-  return +(new URLSearchParams(location.search).get("no") || saved) === 2 ? 2 : 1;
+  const no = +(new URLSearchParams(location.search).get("no") || saved);
+  return no === 2 || no === 3 ? no : 1;
 })();
 
 /* 제어회로: [기구, 종류, 위 단자, 아래 단자, 위 노드, 아래 노드, x, y] · 종류 a/b=접점, ta/tb=한시접점, coil=코일·램프
@@ -20,9 +21,11 @@ const TASKS = {
   TB5V: { name: "TB3 (4P)", labels: ["U2", "V2", "W2", "PE"] },
   TB5: { name: "TB5 (20P)", labels: ["SS_A", "SS_B", "SS_C", "공통", "", "", "", "", "", "", "", "", "SEN", "SEN", "PL4", "공통", "공통", "SS→K1", "SS→K2", "SS3"] }
 },
+    plc: { input: ["TB4:17", "TB4:18", "TB4:19", "TB5:1", "TB5:2", "TB5:3"], output: ["TB4:1", "TB4:2", "TB4:3", "TB4:4", "TB4:5"], com: { pb: "TB4:20", ss: "TB5:4", lamp: "TB4:6" } },
     ext: {
       PB1: ["TB4:7", "TB4:8"], PB0: ["TB4:9", "TB4:10"], SEN: ["TB5:13", "TB5:14"], ss: ["TB5:17", "TB5:18", "TB5:19", "TB5:20"],
-      lamp: { PL0: ["TB4:12", "TB4:16"], BZ: ["TB4:11", "TB4:16"], PL1: ["TB4:13", "TB4:16"], PL2: ["TB4:14", "TB4:16"], PL3: ["TB4:15", "TB4:16"], PL4: ["TB5:15", "TB5:16"] }
+      lamp: { PL0: ["TB4:12", "TB4:16"], BZ: ["TB4:11", "TB4:16"], PL1: ["TB4:13", "TB4:16"], PL2: ["TB4:14", "TB4:16"], PL3: ["TB4:15", "TB4:16"], PL4: ["TB5:15", "TB5:16"],
+        PL_A: ["TB4:1", "TB4:6"], PL_B: ["TB4:2", "TB4:6"], PL_C: ["TB4:3", "TB4:6"], PL_D: ["TB4:4", "TB4:6"], PL_E: ["TB4:5", "TB4:6"] }
     },
     ladder: [
   ["EOCR", "coil", "EOCR:6", "EOCR:12", "P", "N", 510, 600],
@@ -91,6 +94,7 @@ const TASKS = {
       TB5V: { name: "TB3 (4P)", labels: ["U2", "V2", "W2", "PE"] },
       TB5: { name: "TB5 (20P)", labels: ["PB_A", "PB_B", "PB_C", "공통", "PB1", "PB1", "PB0", "PB0", "PL_A", "PL_B", "PL_C", "PL_D", "PL_E", "공통", "SEN", "SEN", "PL4", "공통", "", ""] }
     },
+    plc: { input: ["TB5:1", "TB5:2", "TB5:3", "TB4S:1", "TB4S:2", "TB4S:3"], output: ["TB5:9", "TB5:10", "TB5:11", "TB5:12", "TB5:13"], com: { pb: "TB5:4", ss: "TB4S:4", lamp: "TB5:14" } },
     ext: {
       PB1: ["TB5:5", "TB5:6"], PB0: ["TB5:7", "TB5:8"], SEN: ["TB5:15", "TB5:16"], ss: ["TB4:1", "TB4:2", "TB4:3", "TB4:4"],
       lamp: { PL0: ["TB4:7", "TB4:12"], BZ: ["TB4:11", "TB4:12"], PL1: ["TB4:8", "TB4:12"], PL2: ["TB4:9", "TB4:12"], PL3: ["TB4:10", "TB4:12"], PL4: ["TB5:17", "TB5:18"],
@@ -154,6 +158,86 @@ const TASKS = {
   ["MC4", "a", "MC4:4", "MC4:10", "T", "l4", 1845, 140],
   ["PL4", "coil", "TB5:17", "TB5:18", "l4", "N", 1845, 600]
 ]
+  },
+  3: {
+    strips: {
+      TB4: { name: "TB4 (20P)", labels: ["PB_A", "PB_B", "PB_C", "공통", "PL0", "PL1", "PL2", "PL3", "PL4", "공통", "SS1 C", "SS1 정", "SS1 역", "LS1", "LS1", "LS2", "LS2", "", "", ""] },
+      TB4A: { name: "TB1 전원 (4P)", labels: ["L1", "L2", "L3", "PE"] },
+      TB4S: { name: "예비 (4P)", labels: ["", "", "", ""] },
+      TB5U: { name: "TB2 (4P)", labels: ["U", "V", "W", "PE"] },
+      TB5V: { name: "TB3 (4P)", labels: ["X", "Y", "Z", "SP"] },
+      TB5: { name: "TB5 (20P)", labels: ["BZ", "BZ", "SS2 b", "SS2 b", "SS2 a", "SS2 a", "PB1", "PB1", "PB0", "PB0", "PL_A", "PL_B", "PL_C", "PL_D", "PL_E", "공통", "SS_A", "SS_B", "SS_C", "공통"] }
+    },
+    ext: {
+      PB1: ["TB5:7", "TB5:8"], PB0: ["TB5:9", "TB5:10"],
+      ss1: ["TB4:11", "TB4:12", "TB4:13"], ss2b: ["TB5:3", "TB5:4"], ss2a: ["TB5:5", "TB5:6"], ls1: ["TB4:14", "TB4:15"], ls2: ["TB4:16", "TB4:17"],
+      lamp: { PL0: ["TB4:5", "TB4:10"], PL1: ["TB4:6", "TB4:10"], PL2: ["TB4:7", "TB4:10"], PL3: ["TB4:8", "TB4:10"], PL4: ["TB4:9", "TB4:10"], BZ: ["TB5:1", "TB5:2"],
+        PL_A: ["TB5:11", "TB5:16"], PL_B: ["TB5:12", "TB5:16"], PL_C: ["TB5:13", "TB5:16"], PL_D: ["TB5:14", "TB5:16"], PL_E: ["TB5:15", "TB5:16"] }
+    },
+    plc: { input: ["TB4:1", "TB4:2", "TB4:3", "TB5:17", "TB5:18", "TB5:19"], output: ["TB5:11", "TB5:12", "TB5:13", "TB5:14", "TB5:15"], com: { pb: "TB4:4", ss: "TB5:20", lamp: "TB5:16" } },
+    // 주회로: MC2는 전원 쪽 L1·L3를 바꿔 역회전, MC3는 Y, MC4는 Δ(U-Z, V-X, W-Y). TB3 4번(SP)은 비워 둔다.
+    main: [
+      ["L1", "TB4A:1", "EOCR:1", "F2:1", "F1:1"], ["L2", "TB4A:2", "EOCR:2"], ["L3", "TB4A:3", "EOCR:3", "F2:3", "F1:3"],
+      ["PE", "TB4A:4", "TB5U:4", "PLC:PE"],
+      ["L1", "EOCR:7", "MC1:1", "MC2:3"], ["L2", "EOCR:8", "MC1:2", "MC2:2"], ["L3", "EOCR:9", "MC1:3", "MC2:1"],
+      ["L1", "MC1:7", "MC2:7", "MC4:1", "TB5U:1"], ["L2", "MC1:8", "MC2:8", "MC4:2", "TB5U:2"], ["L3", "MC1:9", "MC2:9", "MC4:3", "TB5U:3"],
+      ["L1", "MC4:7", "MC3:7", "TB5V:3"], ["L2", "MC4:8", "MC3:8", "TB5V:1"], ["L3", "MC4:9", "MC3:9", "TB5V:2"],
+      ["L2", "MC3:1", "MC3:2", "MC3:3"],
+      ["CTRL", "F1:2", "PLC:L"], ["CTRL", "F1:4", "PLC:N"]
+    ],
+    ladder: [
+  ["EOCR", "coil", "EOCR:6", "EOCR:12", "P", "N", 510, 600],
+  ["EOCR", "eb", "EOCR:10", "EOCR:4", "P", "T", 690, 70],
+  ["EOCR", "ea", "EOCR:10", "EOCR:5", "P", "Q", 580, 140],
+  ["BZ", "coil", "TB5:1", "TB5:2", "Q", "N", 580, 600],
+
+  ["PB1", "a", "TB5:7", "TB5:8", "T", "A", 760, 140],
+  ["K1", "a", "K1:9", "K1:5", "T", "A", 840, 140],
+  ["PB0", "b", "TB5:9", "TB5:10", "A", "B", 760, 240],
+  ["K1", "coil", "K1:14", "K1:13", "B", "N", 660, 600],
+  ["K3", "a", "K3:9", "K3:5", "B", "C", 730, 370],
+  ["K4", "a", "K4:9", "K4:5", "B", "C", 800, 370],
+  ["T1", "coil", "T1:2", "T1:7", "C", "N", 730, 600],
+  ["T1", "ta", "T1:8", "T1:6", "B", "D", 955, 370],
+  ["K2", "coil", "K2:14", "K2:13", "D", "N", 885, 600],
+  ["T2", "coil", "T2:2", "T2:7", "D", "N", 955, 600],
+
+  ["SS1", "b", "TB4:11", "TB4:12", "B", "E", 1050, 370],
+  ["SS1", "a", "TB4:11", "TB4:13", "B", "F", 1230, 370],
+  ["K2", "a", "K2:10", "K2:6", "E", "e1", 1050, 465],
+  ["MC2", "b", "MC2:5", "MC2:11", "e1", "e2", 1050, 525],
+  ["MC1", "coil", "MC1:6", "MC1:12", "e2", "N", 1050, 600],
+  ["LS1", "b", "TB4:14", "TB4:15", "E", "g1", 1135, 465],
+  ["K4", "b", "K4:10", "K4:2", "g1", "g2", 1135, 525],
+  ["K3", "coil", "K3:14", "K3:13", "g2", "N", 1135, 600],
+  ["K2", "a", "K2:11", "K2:7", "F", "f1", 1230, 465],
+  ["MC1", "b", "MC1:5", "MC1:11", "f1", "f2", 1230, 525],
+  ["MC2", "coil", "MC2:6", "MC2:12", "f2", "N", 1230, 600],
+  ["LS2", "b", "TB4:16", "TB4:17", "F", "h1", 1315, 465],
+  ["K3", "b", "K3:10", "K3:2", "h1", "h2", 1315, 525],
+  ["K4", "coil", "K4:14", "K4:13", "h2", "N", 1315, 600],
+
+  ["K2", "a", "K2:9", "K2:5", "T", "G", 1450, 140],
+  ["T2", "tb", "T2:8", "T2:5", "G", "m1", 1420, 370],
+  ["SS2", "b", "TB5:3", "TB5:4", "m1", "m2", 1420, 440],
+  ["MC4", "b", "MC4:5", "MC4:11", "m2", "m3", 1420, 525],
+  ["MC3", "coil", "MC3:6", "MC3:12", "m3", "N", 1420, 600],
+  ["SS2", "a", "TB5:5", "TB5:6", "G", "H", 1500, 440],
+  ["T2", "ta", "T2:8", "T2:6", "G", "H", 1580, 370],
+  ["MC3", "b", "MC3:5", "MC3:11", "H", "n1", 1500, 525],
+  ["MC4", "coil", "MC4:6", "MC4:12", "n1", "N", 1500, 600],
+
+  ["K1", "a", "K1:10", "K1:6", "T", "l0", 1635, 140],
+  ["PL0", "coil", "TB4:5", "TB4:10", "l0", "N", 1635, 600],
+  ["MC1", "a", "MC1:4", "MC1:10", "T", "l1", 1685, 140],
+  ["PL1", "coil", "TB4:6", "TB4:10", "l1", "N", 1685, 600],
+  ["MC2", "a", "MC2:4", "MC2:10", "T", "l2", 1740, 140],
+  ["PL2", "coil", "TB4:7", "TB4:10", "l2", "N", 1740, 600],
+  ["MC3", "a", "MC3:4", "MC3:10", "T", "l3", 1795, 140],
+  ["PL3", "coil", "TB4:8", "TB4:10", "l3", "N", 1795, 600],
+  ["MC4", "a", "MC4:4", "MC4:10", "T", "l4", 1848, 140],
+  ["PL4", "coil", "TB4:9", "TB4:10", "l4", "N", 1848, 600]
+]
   }
 };
 const { strips: TB_STRIPS, ext: EXT, ladder: LADDER } = TASKS[TASK];
@@ -175,7 +259,7 @@ LADDER.forEach((e, i) => {
 });
 
 /* 주회로·접지·PLC 전원: [선 색, 단자...] */
-const MAIN_NETS = [
+const MAIN_NETS = TASKS[TASK].main || [
   ["L1", "TB4A:1", "EOCR:1", "F2:1", "F1:1"],
   ["L2", "TB4A:2", "EOCR:2"],
   ["L3", "TB4A:3", "EOCR:3", "F2:3", "F1:3"],
@@ -188,14 +272,14 @@ const MAIN_NETS = [
   ["CTRL", "F1:2", "PLC:L"], ["CTRL", "F1:4", "PLC:N"]
 ];
 
-/* 2번 과제 PLC 입출력: [기구, 레더 번지, PLC 단자, 단자대 칸]. 번지는 plc.js의 레더와 같아야 한다.
+/* PLC 입출력: [기구, 레더 번지, PLC 단자, 단자대 칸]. 번지는 plc.js의 레더와 같아야 한다.
    입력은 DC 24V(COM0←24V, 스위치 공통←24G), 램프는 AC 220V(COM0·COM1←L, 램프 공통←N). */
-const PLC_IO = TASK !== 2 ? null : (() => {
-  const row = ([name, term, tb]) => [name, "P000" + term.slice(-1), "PLC:" + term, T(tb)];
+const PLC_IO = !TASKS[TASK].plc ? null : (() => {
+  const { input, output, com } = TASKS[TASK].plc;
   return {
-    input: [["PB_A", "P08", "TB5:1"], ["PB_B", "P0B", "TB5:2"], ["PB_C", "P06", "TB5:3"], ["SS_A", "P0A", "TB4S:1"], ["SS_B", "P07", "TB4S:2"], ["SS_C", "P09", "TB4S:3"]].map(row),
-    output: [["PL_A", "P20", "TB5:9"], ["PL_B", "P21", "TB5:10"], ["PL_C", "P22", "TB5:11"], ["PL_D", "P23", "TB5:12"], ["PL_E", "P24", "TB5:13"]].map(([name, term, tb]) => [name, "P00" + term.slice(1), "PLC:" + term, T(tb)]),
-    com: { pb: T("TB5:4"), ss: "TB4S:4", lamp: T("TB5:14") }
+    input: [["PB_A", "P08"], ["PB_B", "P0B"], ["PB_C", "P06"], ["SS_A", "P0A"], ["SS_B", "P07"], ["SS_C", "P09"]].map(([name, term], i) => [name, "P000" + term.slice(-1), "PLC:" + term, T(input[i])]),
+    output: [["PL_A", "P20"], ["PL_B", "P21"], ["PL_C", "P22"], ["PL_D", "P23"], ["PL_E", "P24"]].map(([name, term], i) => [name, "P00" + term.slice(1), "PLC:" + term, T(output[i])]),
+    com: { pb: T(com.pb), ss: T(com.ss), lamp: T(com.lamp) }
   };
 })();
 if (PLC_IO) {
@@ -241,7 +325,7 @@ const RELAYS = ["K1", "K2", "K3", "K4"], MCS = ["MC1", "MC2", "MC3", "MC4"], TIM
 class Machine {
   constructor(wires) {
     this.wires = wires;
-    this.in = { power: false, trip: false, PB0: false, PB1: false, SS1: false, SS2: false, SS3: false, SEN: false };
+    this.in = { power: false, trip: false, PB0: false, PB1: false, SS1: false, SS2: false, ...(TASK === 3 ? { LS1: false, LS2: false } : { SS3: false, SEN: false }) };
     PLC_IO?.input.forEach(([name]) => { this.in[name] = false; });
     this.set = { T1: 3, T2: 3 };
     this.reset();
@@ -270,13 +354,22 @@ class Machine {
       join(`${t}:8`, on[t] && this.elapsed[t] >= this.set[t] ? `${t}:6` : `${t}:5`);
     });
     // 외부 기구(컨트롤 박스)
-    const wire = ([a, b]) => join(T(a), T(b)), [com, k1, k2, ss3] = EXT.ss;
+    const wire = ([a, b]) => join(T(a), T(b));
     if (i.PB1) wire(EXT.PB1);
     if (!i.PB0) wire(EXT.PB0);
-    if (i.SS1 && !i.SS2) wire([com, k1]);
-    if (!i.SS1 && i.SS2) wire([com, k2]);
-    if (i.SS3) wire([com, ss3]);
-    if (!i.SEN) wire(EXT.SEN);
+    if (TASK === 3) { // SS1은 공통 하나에 정(b)·역(a), SS2는 접점 두 개가 따로
+      const [com, fwd, rev] = EXT.ss1;
+      wire([com, i.SS1 ? rev : fwd]);
+      wire(i.SS2 ? EXT.ss2a : EXT.ss2b);
+      if (!i.LS1) wire(EXT.ls1);
+      if (!i.LS2) wire(EXT.ls2);
+    } else {
+      const [com, k1, k2, ss3] = EXT.ss;
+      if (i.SS1 && !i.SS2) wire([com, k1]);
+      if (!i.SS1 && i.SS2) wire([com, k2]);
+      if (i.SS3) wire([com, ss3]);
+      if (!i.SEN) wire(EXT.SEN);
+    }
     if (PLC_IO) {
       PLC_IO.input.forEach(([name, , , tb]) => { if (i[name]) join(tb, name.startsWith("SS") ? PLC_IO.com.ss : PLC_IO.com.pb); });
       // 출력 릴레이 접점: P20~P23은 COM0, P24는 COM1
@@ -312,11 +405,19 @@ class Machine {
       run: motor("TB5U"), reactor: motor("TB5V"),
       brake: !!this.on.MC4 && u.same("TB5V:1", "TB5V:2") && u.same("TB5V:2", "TB5V:3")
     };
+    if (TASK === 3) { // run=Δ 운전, reactor=Y 기동
+      const phases = [1, 2, 3].map(n => [1, 2, 3].find(k => live(`TB5U:${n}`, `TB4A:${k}`)) || 0).join("");
+      const supplied = phases === "123" || phases === "321";
+      this.out.dir = phases === "321" ? "rev" : "fwd";
+      this.out.run = supplied && u.same("TB5V:3", "TB5U:1") && u.same("TB5V:1", "TB5U:2") && u.same("TB5V:2", "TB5U:3");
+      this.out.reactor = supplied && u.same("TB5V:1", "TB5V:2") && u.same("TB5V:2", "TB5V:3");
+      this.out.brake = false;
+    }
   }
   // 배선된 대로 PLC 입력을 읽어 plc.js의 레더를 돌린다. 출력이 바뀌면 true
   runPlc(ms) {
     const sim = globalThis.PLCSIM;
-    if (!PLC_IO || !sim) return false;
+    if (!PLC_IO || !sim) return false; // PLC 프로그램
     const outputs = () => PLC_IO.output.map(([, addr]) => this.plc?.bits[addr] ? 1 : 0).join("");
     const before = outputs();
     if (!this.across("PLC:L", "PLC:N")) this.plc = null;
@@ -339,6 +440,7 @@ class Machine {
   }
   motorText() {
     const o = this.out;
+    if (TASK === 3) return o.run || o.reactor ? `${o.dir === "rev" ? "역방향" : "정방향"} ${o.run ? "Δ결선 운전" : "Y결선 기동"}` : "정지";
     if (o.run && o.reactor) return "전전압 운전 (리액터 투입 중)";
     if (o.run) return "전전압 운전";
     if (o.reactor) return "리액터 저전압 기동";

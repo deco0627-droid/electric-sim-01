@@ -111,7 +111,7 @@ function paintLinks(p) {
   });
   // SS1–SS2 사이는 컨트롤 박스 안 점퍼라 제어판 단자가 없다. 양쪽 단자가 결선되면 함께 칠한다.
   const wired = (id, node) => p.uf.same(key(id), key(NETS.find(n => n.node === node).pins.find(q => q !== id)));
-  [[T(EXT.ss[1]), "n1", 750], [T(EXT.ss[2]), "n2", 835]].forEach(([out, node, x]) => {
+  if (EXT.ss) [[T(EXT.ss[1]), "n1", 750], [T(EXT.ss[2]), "n2", 835]].forEach(([out, node, x]) => {
     if (wired(T(EXT.ss[0]), "T") && wired(out, node)) links.push(`<polyline class="hl ctrl" points="${x},160 ${x},220"/>`);
   });
   const wrong = p.wrong.map(([a, b]) => {
@@ -191,7 +191,7 @@ $("#zoomFit").onclick = () => setZoom(0);
 
 /* ── 조작 버튼(동작시험·시뮬레이션 공용) ── */
 function controls(bar, machine, refresh) {
-  const toggles = [["power", "전원"], ["SS1", "SS1"], ["SS2", "SS2"], ["SS3", "SS3"], ["SEN", "SEN"], ["trip", "EOCR 트립"]];
+  const toggles = [["power", "전원"], ["SS1", "SS1"], ["SS2", "SS2"], ...(TASK === 3 ? ["LS1", "LS2"] : ["SS3", "SEN"]).map(n => [n, n]), ["trip", "EOCR 트립"]];
   bar.innerHTML = toggles.map(([k, n]) => `<button type="button" data-t="${k}">${n}</button>`).join("") +
     `<button type="button" data-p="PB1">PB1 기동</button><button type="button" data-p="PB0">PB0 정지</button>` +
     ["T1", "T2"].map(t => `<label>${t}<input type="number" min="1" max="30" value="${machine.set[t]}" data-set="${t}">초</label>`).join("");
@@ -220,7 +220,7 @@ function stateText(m) {
   if (m.short) return "⚠ 합선(단락)! 배선을 확인하세요.";
   const coils = Object.keys(m.on).filter(k => m.on[k]);
   const timers = ["T1", "T2"].filter(t => m.on[t]).map(t => `${t} ${m.elapsed[t].toFixed(1)}/${m.set[t]}초`);
-  const w = m.plc?.words, plc = m.plc?.bits.M0010 ? ` · PLC 2번: N=${w.D0000 || 0} M=${w.D0001 || 0}` : m.plc?.bits.M0000 ? " · PLC 1번" : "";
+  const w = m.plc?.words, plc = m.plc?.bits.M0010 && TASK === 3 ? ` · PLC 2번: 숫자=${w.D0000 || 0}` : m.plc?.bits.M0010 && TASK === 1 ? " · PLC 2번" : m.plc?.bits.M0010 ? ` · PLC 2번: N=${w.D0000 || 0} M=${w.D0001 || 0}` : m.plc?.bits.M0000 ? " · PLC 1번" : "";
   return `${plc ? plc.slice(3) + " · " : ""}전동기: ${m.motorText()} · 여자: ${coils.join(" ") || "없음"}${timers.length ? " · " + timers.join(", ") : ""}`;
 }
 
@@ -251,10 +251,11 @@ const turning = m => !!(m.out.run || m.out.reactor || m.out.brake);
 function paintMotor(root, m, active) {
   const o = m.out, state = active && turning(m);
   // 전압이 걸린 쪽 동력선만 밝게
-  $$(`${root} [data-feed]`).forEach(g => g.classList.toggle("on", active && !!(g.dataset.feed === "run" ? o.run : o.reactor || o.brake)));
+  $$(`${root} [data-feed]`).forEach(g => g.classList.toggle("on", active && !!({ run: o.run, tb2: o.run || o.reactor, tb3: o.run }[g.dataset.feed] ?? (o.reactor || o.brake))));
   $$(`${root} [data-dev="M"]`).forEach(g => {
     g.classList.toggle("live", state);
     g.dataset.speed = o.run ? "full" : o.reactor ? "low" : "brake";
+    g.dataset.dir = o.dir || "fwd";
   });
   $$(`${root} [data-dev="L"]`).forEach(g => g.classList.toggle("live", active && !!(o.reactor || o.brake)));
   $$(`${root} .motor-state`).forEach(t => { t.textContent = active ? m.motorText() : "정지"; });
@@ -321,7 +322,8 @@ $("#motorzoom button").onclick = () => { zoomClosed = true; updateMotorZoom(); }
 // 안내에서 다음에 조작할 곳: 조작 버튼과 도면·기구
 const barTargets = (bar, key) => $$(`#${bar} [data-t="${key}"], #${bar} [data-p="${key}"]`);
 const panelGuide = makeGuide($("#panelguide"), panelMachine, refreshPanel, key => [...barTargets("testbar", key), ...$$(`#devices [data-dev="${key}"]`)],
-  PLC_IO ? { "시퀀스": GUIDE_STEPS, "PLC 1번": PLC_STEPS_1, "PLC 2번": PLC_STEPS_2 } : undefined);
+  TASK === 2 ? { "시퀀스": GUIDE_STEPS, "PLC 1번": PLC_STEPS_1, "PLC 2번": PLC_STEPS_2 }
+    : TASK === 3 ? { "시퀀스": GUIDE_STEPS, "PLC 1번": PLC3_STEPS_1, "PLC 2번": PLC3_STEPS_2 } : { "시퀀스": GUIDE_STEPS, "PLC 1번": PLC1_STEPS_1, "PLC 2번": PLC1_STEPS_2 });
 $$("#devices .ext").forEach(g => {
   const n = g.dataset.dev;
   if (/^PB/.test(n)) hold(g, n, panelMachine, refreshPanel);
@@ -428,6 +430,14 @@ setInterval(() => {
 }, 100);
 
 /* ── 내부회로도·동작사항 ── */
+const OPS_3 = `<h3>Y-Δ 기동 (SS2 OFF)</h3>
+  <p>PB1을 누르면 K1·K3·T1이 동작하고 PL0이 켜진 채 T1 시간 동안 대기합니다.<br>T1 뒤 K2·T2, MC1·MC3이 동작해 <b>Y결선</b>으로 기동합니다(PL1·PL3).<br>T2 뒤 MC3이 꺼지고 MC4가 동작해 <b>Δ결선</b>으로 운전합니다(PL1·PL4).</p>
+  <h3>Δ 기동 (SS2 ON)</h3>
+  <p>T1 뒤 바로 MC1·MC4가 동작해 Δ결선으로 기동합니다(PL1·PL4).</p>
+  <h3>역방향 (SS1 ON)</h3>
+  <p>위 동작에서 LS1→LS2, MC1→MC2, K3→K4, PL1→PL2로 바뀝니다.</p>
+  <h3>정지 · 과부하</h3>
+  <p><b>LS1 / LS2</b> — 해당 방향의 전동기가 정지합니다. K1·PL0은 남고, LS를 풀면 T1부터 다시 시작합니다.<br><b>PB0</b> — 모두 정지.<br><b>EOCR 트립</b> — 모두 정지하고 BZ가 동작합니다. 복귀하면 다시 운전할 수 있습니다.</p>`;
 (function inner() {
   const t = (x, y, s, size = 13) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="800" fill="#111827">${s}</text>`;
   const line = d => `<path d="${d}" fill="none" stroke="#111827" stroke-width="2"/>`;
@@ -458,12 +468,12 @@ setInterval(() => {
     ${card("타이머 T1·T2 (8P)", pair("assets/relays/timer.svg", "타이머", timer), "전원 2-7, 순시 a접점 1-3<br>한시 a접점 8-6, 한시 b접점 8-5")}
     ${card("14핀 릴레이 K1~K4", pair("assets/master/relay14.jpg", "14핀 릴레이", relay), "공통 9~12, a접점 5~8, b접점 1~4<br>코일 13-14")}
     ${card("14핀 소켓", '<img src="assets/master/socket14.jpg" alt="14핀 소켓">', "위 8·7·6·5 / 4·3·2·1<br>아래 14·13 / 12·11·10·9")}
-    ${card("PLC (XBC-DR32H)", '<img src="assets/master/plc.jpg" alt="PLC 단자">', TASK === 2 ? "입력 P06~P0B, 출력 P20~P24. 배선은 ① 제어판의 PLC 결선도를 보세요." : "이 시퀀스에서는 전원(L·N)과 접지(PE)만 배선합니다.")}
+    ${card("PLC (XBC-DR32H)", '<img src="assets/master/plc.jpg" alt="PLC 단자">', PLC_IO ? "입력 P06~P0B, 출력 P20~P24. 배선은 ① 제어판의 PLC 결선도를 보세요." : "이 시퀀스에서는 전원(L·N)과 접지(PE)만 배선합니다.")}
   </div>`;
 })();
 $("#tab-ops").innerHTML = `<div class="doc"><h2>동작사항 요약</h2>
-  <p><b>처음 상태</b> — EOCR 정상, SEN OFF, SS1~SS3 OFF</p>
-${TASK === 1 ? `  <h3>리액터(저전압) 기동 — SS1</h3>
+  <p><b>처음 상태</b> — EOCR 정상, ${TASK === 3 ? "LS1·LS2 OFF" : "SEN OFF, SS1~SS3 OFF"}</p>
+${TASK === 3 ? OPS_3 : TASK === 1 ? `  <h3>리액터(저전압) 기동 — SS1</h3>
   <p>SS1 ON → K1 여자. PB1을 누르면 MC1·MC2·K4·T1이 동작하고 PL1·PL2가 켜집니다(리액터 기동).<br>T1 시간이 지나면 MC3·T2가 동작하고 PL3이 켜집니다(전전압).<br>T2 시간이 지나면 MC2와 PL2가 꺼져 리액터가 분리됩니다.</p>
   <h3>전전압 기동 — SS2</h3>
   <p>SS2 ON → K2 여자. PB1을 누르면 MC1·MC3·K4·T2가 동작하고 PL1·PL3이 켜집니다.</p>
@@ -476,7 +486,7 @@ ${TASK === 1 ? `  <h3>리액터(저전압) 기동 — SS1</h3>
   <h3>정지 · 감속 · 과부하</h3>
   <p><b>PB0</b> — 전동기 정지.<br><b>SS3</b> — 운전 중에 켜면 K3이 동작해 운전이 풀리고 T2가 동작합니다. T2 시간이 지나면 MC4·PL4가 동작합니다(감속).<br><b>SEN</b> — 감속 중 리액터 과열을 감지하면 MC4·PL4가 멈추고, 해제하면 다시 감속합니다.<br><b>EOCR 트립</b> — 모두 정지하고 BZ와 PL0이 동작합니다. 복귀하면 다시 운전할 수 있습니다.</p>
 `}
-  <p>PB_A~C, PL_A~E, SS_A~C는 PLC에 연결하는 기구라 이 시퀀스 동작에는 들어가지 않습니다.${TASK === 2 ? " PLC 결선은 ① 제어판의 <b>PLC 결선도</b>, 동작은 <b>⑤ PLC</b> 탭에서 확인하세요." : ""}</p></div>`;
+  <p>PB_A~C, PL_A~E, SS_A~C는 PLC에 연결하는 기구라 이 시퀀스 동작에는 들어가지 않습니다. PLC 결선은 ① 제어판의 <b>PLC 결선도</b>, 동작은 <b>⑤ PLC</b> 탭에서 확인하세요.</p></div>`;
 
 /* ── 시퀀스 핀 번호 수정: 기호를 누르고 번호를 고르면 정답배선·채점·시뮬레이션까지 함께 바뀐다 ── */
 (function pinEditor() {
