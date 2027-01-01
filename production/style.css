@@ -1,0 +1,145 @@
+/* 한국전기안전공사 '전기안전체' (공공누리 제1유형: 출처표시). 영문·숫자는 O·S·B가 D·5·8처럼 보여 기본 글꼴로 쓴다 */
+@font-face { font-family: "ElectricalSafety"; src: url("../assets/course/fonts/ElectricalSafety-Regular.woff") format("woff"); font-weight: 400; font-display: swap; unicode-range: U+0000-002F, U+003A-0040, U+005B-0060, U+007B-10FFFF; }
+@font-face { font-family: "ElectricalSafety"; src: url("../assets/course/fonts/ElectricalSafety-Bold.woff") format("woff"); font-weight: 700 900; font-display: swap; unicode-range: U+0000-002F, U+003A-0040, U+005B-0060, U+007B-10FFFF; }
+:root { --bg: #f4f6f8; --card: #fff; --line: #d5dbe3; --text: #1d2733; --soft: #5b6777; --bad: #b3261e; --good: #1b7a3d; --btn: #fff; --btnLine: #8795a6; --why: #fff4e5; --link: #0b4f9c; }
+/* 시뮬레이터 화면은 전기기능장과 같은 어두운 색 (도면 페이지는 인쇄하므로 밝게 둔다) */
+body.app { --bg: #0f172a; --card: #152036; --line: #334155; --text: #e2e8f0; --soft: #a3b1c6; --bad: #fca5a5; --good: #4ade80; --btn: #1e293b; --btnLine: #475569; --why: #2b2412; --link: #93c5fd; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 15px/1.5 "ElectricalSafety", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--link); }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; background: #020617; color: #fff; border-bottom: 1px solid #334155; }
+h1 { margin: 0; font-size: 19px; color: #facc15; }
+h3 { margin: 6px 0; font-size: 14px; }
+main { max-width: 1100px; margin: 0 auto; padding: 14px; }
+.app main { max-width: none; padding: 10px 12px; }
+footer { padding: 8px 16px 16px; font-size: 12px; color: var(--soft); }
+#drop { flex: 1 1 300px; padding: 6px 14px; border: 2px dashed #64748b; border-radius: 8px; cursor: pointer; }
+#drop small { color: #a3b1c6; margin-left: 8px; }
+#drop.over { border-color: #facc15; background: #1e293b; }
+#info { margin: 0 0 8px; }
+.warn { color: var(--bad); }
+.hint, small { font-size: 13px; color: var(--soft); }
+.panel { margin-bottom: 10px; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+summary { cursor: pointer; font-weight: bold; }
+summary small { font-weight: normal; }
+.maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0 24px; }
+.maps label { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.maps label span { flex: 1; font-size: 13px; }
+select { width: 180px; padding: 3px; font: inherit; font-size: 13px; background: var(--btn); color: var(--text); border: 1px solid var(--btnLine); border-radius: 4px; }
+button { padding: 7px 13px; border: 2px solid var(--btnLine); border-radius: 8px; background: var(--btn); color: var(--text); cursor: pointer; font: inherit; user-select: none; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, summary:focus-visible { outline: 3px solid #38bdf8; outline-offset: 1px; }
+.gap { flex: 1; }
+
+/* 동작 안내 | 시뮬레이션 | 레더도 */
+.work { display: grid; gap: 10px; margin-bottom: 10px; grid-template-columns: 250px minmax(0, 1fr) minmax(0, .72fr); grid-template-areas: "guide stage ladder"; }
+.work > .panel { margin: 0; min-width: 0; }
+#guide { grid-area: guide; display: flex; flex-direction: column; }
+#stage { grid-area: stage; }
+#ladderBox { grid-area: ladder; display: flex; flex-direction: column; }
+#ladder { flex: 1 1 0; min-height: 420px; }
+@media (max-width: 1299px) { .work { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-areas: "stage ladder" "guide ladder"; } }
+@media (max-width: 899px) { .work { grid-template-columns: minmax(0, 1fr); grid-template-areas: "guide" "stage" "ladder"; } #ladder { flex: none; height: 60vh; } }
+
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tabs button { padding: 5px 0; font-size: 13px; border-width: 1px; white-space: nowrap; }
+.tabs .sel, .views .sel { background: #facc15; border-color: #facc15; color: #111827; font-weight: bold; }
+.now { margin: 8px 0; padding: 8px 10px; min-height: 84px; border-radius: 8px; background: #1e3a5f; border: 1px solid #3b82f6; }
+.now b { font-size: 12px; color: #bfdbfe; }
+.now p { margin: 0; font-weight: bold; }
+.now small { display: block; margin-top: 4px; color: #e2e8f0; }
+.now.ok { background: #14432a; border-color: #16a34a; } .now.ok b { color: #bbf7d0; }
+.now.wrong { background: #4c1d1d; border-color: #ef4444; } .now.wrong b { color: #fecaca; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; }
+.row button { white-space: nowrap; flex: 1 0 100%; }
+.go { flex: 1; background: #facc15; border-color: #facc15; color: #111827; font-weight: bold; touch-action: none; }
+.go.emg { background: #dc2626; border-color: #dc2626; color: #fff; }
+.go.down { box-shadow: inset 0 0 0 3px #fff; }
+.steps { flex: 1; margin: 8px 0 0; padding: 0; list-style: none; overflow: auto; max-height: 62vh; }
+.steps li { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; font-size: 14px; line-height: 1.3; }
+.steps i { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #334155; color: #e2e8f0; font-style: normal; font-size: 13px; line-height: 24px; text-align: center; }
+.steps small { display: block; font-size: 12px; }
+.steps .done i { background: #16a34a; color: #fff; }
+.steps .cur { background: #3b3410; } .steps .cur i { background: #facc15; color: #111827; }
+.steps .miss { background: #4c1d1d; } .steps .miss i { background: #ef4444; color: #fff; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+.controls button { padding: 6px 11px; }
+[data-pb] { touch-action: none; }
+[data-pb].down { background: #16a34a; border-color: #16a34a; color: #fff; }
+[data-pb=man].down { background: #b45309; border-color: #b45309; }
+[data-pb=emg] { border-color: #ef4444; color: #fca5a5; }
+[data-pb=emg].down { background: #dc2626; border-color: #dc2626; color: #fff; }
+.speed { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; }
+#valve.shut { background: #dc2626; border-color: #dc2626; color: #fff; }
+.speed input { width: 150px; accent-color: #facc15; }
+.views { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 8px; }
+.views button { padding: 3px 9px; font-size: 13px; border-width: 1px; }
+.views label { font-size: 13px; }
+span.only3d { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-left: 8px; }
+#rig3d { width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 6px; background: #b9bfc6; }
+#rig3d canvas { display: block; cursor: grab; touch-action: none; }
+#rig { background: #fff; border-radius: 6px; }
+#events { margin: 4px 0; padding-left: 20px; min-height: 1.5em; font-size: 13px; }
+
+svg text { font-family: "ElectricalSafety", "Malgun Gothic", sans-serif; }
+#rig svg { display: block; width: 100%; height: auto; }
+.table { fill: #dfe4ea; }
+.cap { font-size: 13px; fill: #1d2733; }
+.tiny { font-size: 11px; fill: #3d4a5a; }
+.body { fill: #b9c2cd; stroke: #5b6777; }
+.rod { fill: #8d99a8; }
+.head { fill: #c0392b; }
+.arm { fill: none; stroke: #8d99a8; stroke-width: 8; }
+.tube { fill: #f7f8fa; stroke: #5b6777; stroke-width: 5; }
+.station { fill: #cdd5de; stroke: #5b6777; stroke-dasharray: 5 4; }
+.belt { fill: #2f6f73; stroke: #333f4d; stroke-width: 4; }
+.flow { stroke: #8fd0d3; stroke-width: 3; stroke-dasharray: 12 18; }
+.metal { fill: #aab4bf; stroke: #4a5563; stroke-width: 3; }
+.plastic { fill: #f0a030; stroke: #8a5a10; stroke-width: 3; }
+.hole { fill: #2a323c; }
+.drill { fill: #5d7fb3; }
+.blade { stroke: #fff; stroke-width: 3; fill: none; }
+.blade.spin { animation: spin .35s linear infinite; }
+@keyframes spin { to { transform: rotate(90deg); } }
+.sensor { fill: #4a5563; stroke: #fff; stroke-width: 2; }
+.sensor.on { fill: #ffd400; stroke: #b06a00; }
+.bin { fill: #2a323c; }
+.binText { font-size: 14px; fill: #fff; }
+.binSub { font-size: 11px; fill: #cdd5de; }
+.pole { fill: #5b6777; }
+.lamp { stroke: #333f4d; }
+.lamp.red { fill: #6b2a27; } .lamp.red.on { fill: #ff3b30; }
+.lamp.yellow { fill: #6b5a1e; } .lamp.yellow.on { fill: #ffd60a; }
+.lamp.green { fill: #24512f; } .lamp.green.on { fill: #30d158; }
+
+
+/* 레더도 (흰 종이) */
+.sheet { overflow: auto; background: #fff; border-radius: 6px; overscroll-behavior: contain; }
+.sheet svg { display: block; }
+.w { stroke: #263445; stroke-width: 1.6; fill: none; }
+.w.on { stroke: #16a34a; stroke-width: 3.2; }
+.glow { fill: none; }
+.glow.on { fill: #8fe3a5; }
+.box { fill: #eef3fa; stroke: #263445; }
+.box.on { fill: #a9e6b8; }
+.mark { fill: #fff1a8; }
+.dev { font-size: 13px; font-weight: bold; fill: #0b4f9c; }
+.name { font-size: 11px; fill: #4a5563; }
+.val { font-size: 12px; font-weight: bold; fill: #b45309; }
+.num { font-size: 11px; fill: #64748b; }
+.edge { font-size: 14px; }
+.title { font-size: 14px; font-weight: bold; fill: #1b7a3d; }
+.note { font-size: 12px; fill: #1b7a3d; }
+.bad { font-size: 22px; font-weight: bold; fill: #b3261e; }
+.tiny.light { fill: #fff; }
+
+#grade { background: #2563eb; border-color: #2563eb; color: #fff; font-weight: bold; }
+#score { font-weight: bold; }
+.item { margin: 6px 0; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; }
+.item ul { margin: 4px 0; padding-left: 18px; }
+.item.pass summary { color: var(--good); }
+.item.fail summary, li.no { color: var(--bad); }
+.why { white-space: pre-wrap; font-size: 13px; color: var(--text); background: var(--why); border-left: 3px solid #f0a030; padding: 2px 8px; margin: 2px 0; }
+button.jump { display: inline; padding: 0 5px; border: 0; border-radius: 4px; background: #facc15; color: #111827; font-size: 12px; font-weight: bold; }

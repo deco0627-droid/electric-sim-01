@@ -677,7 +677,7 @@
 
 
     /* 메인 화면: GIF 위에 투명 버튼을 겹쳐 종목을 고른다 */
-    #main-menu { --mm-content-width: min(47vw, 940px, max(150px, calc((100vh - 330px) * 16 / 9))); position: fixed; inset: 0; z-index: 10000; overflow-y: auto; background: #ededed; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1.4vh, 14px); padding: 12px; }
+    #main-menu { --mm-content-width: min(40vw, 808px, max(150px, calc((100vh - 330px) * 16 / 9))); position: fixed; inset: 0; z-index: 10000; overflow-y: auto; background: #ededed; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(6px, 1.4vh, 14px); padding: 12px; }
     #main-menu.hidden { display: none; }
     #main-menu .mm-stage { position: relative; width: var(--mm-content-width); aspect-ratio: 16 / 9; }
     #main-menu .mm-art { position: absolute; top: 11.7%; height: 77.2%; width: 29.2%; object-fit: fill; border-radius: 10%/7%; box-shadow: 0 8px 18px rgba(0,0,0,.18); user-select: none; -webkit-user-drag: none; }
@@ -687,7 +687,7 @@
     #main-menu .mm-labels { position: relative; width: var(--mm-content-width); height: 2.4em; font-size: clamp(11px, 1.9vw, 24px); }
     #main-menu .mm-label { font-size: .82em !important; position: absolute; top: 0; width: 29.2%; text-align: center; font-weight: 900; color: #1e293b; background: transparent; border: 0; padding: 0; cursor: pointer; font-family: inherit; font-size: inherit; line-height: 1.3; letter-spacing: -0.02em; white-space: nowrap; }
     #main-menu .mm-label:hover { color: #2563eb; }
-    #main-menu .mm-visits { position: relative; flex: none; width: var(--mm-content-width); height: 18px; margin-right: calc(var(--mm-content-width) * .96); }
+    #main-menu .mm-visits { position: relative; flex: none; width: var(--mm-content-width); height: 18px; margin-right: calc(var(--mm-content-width) * 1.286); }
     #main-menu .mm-visits img { position: absolute; top: 0; height: 16px; margin-left: 14.6%; transform: translateX(-50%); }
     #main-menu .mm-total { display: flex; flex: none; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; font-weight: 800; color: #475569; }
     #main-menu .mm-total img { height: 16px; }
@@ -720,16 +720,17 @@
     #main-menu .mm-msg { position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; font-weight: 700; padding: 9px 18px; border-radius: 8px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
     #main-menu .mm-msg.show { opacity: 1; }
     /* 전자기능사(4번째 칸): 앞의 세 칸은 그림 기준, 네 번째는 그 오른쪽에 같은 간격으로 */
-    #main-menu :is(.mm-stage, .mm-labels, .mm-mascots) { flex: none; margin-right: calc(var(--mm-content-width) * .96); }
-    #main-menu .mm-card4 { position: absolute; left: 99.4%; top: 11.7%; height: 77.2%; width: 29.2%; border-radius: 10%/7%; box-shadow: 0 8px 18px rgba(0,0,0,.18); transition: transform .15s, box-shadow .15s; }
+    #main-menu :is(.mm-stage, .mm-labels, .mm-mascots) { flex: none; margin-right: calc(var(--mm-content-width) * 1.286); }
+    #main-menu .mm-card4 { position: absolute; left: 131.55%; top: 11.7%; height: 77.2%; width: 29.2%; border-radius: 10%/7%; box-shadow: 0 8px 18px rgba(0,0,0,.18); transition: transform .15s, box-shadow .15s; }
     #main-menu .mm-card4 img { display: block; width: 100%; height: 100%; object-fit: fill; border-radius: inherit; }
     #main-menu .mm-card4:hover { transform: translateY(-4px); box-shadow: 0 0 0 3px rgba(37,99,235,0.55), 0 12px 22px rgba(0,0,0,.2); }
     #main-menu a.mm-label { text-decoration: none; }
     /* 전기기능장(6번째 칸, 마지막) */
-    #main-menu .mm-card4.mm-card5 { left: 163.7%; }
+    #main-menu .mm-card4.mm-card5 { left: 195.85%; }
     #main-menu .mm-card5 img { object-fit: cover; }
     /* 전기공사산업기사 과정형(5번째 칸) */
-    #main-menu .mm-card4.mm-card6 { left: 131.55%; }
+    #main-menu .mm-card4.mm-card6 { left: 163.7%; }
+    #main-menu .mm-card4.mm-card7 { left: 99.4%; }
     @media (max-width: 600px) { #main-menu .mm-label { white-space: normal; word-break: break-all; } #main-menu .mm-labels { height: 3.4em; } }
     /* 종목별 3D 캐릭터: 꾹 누르면 크게 나온다 */
     #main-menu .mm-mascot { background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; touch-action: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; transition: transform .2s; }
@@ -1078,6 +1079,7 @@
       <button type="button" class="mm-hit" data-exam="elec" style="left:3.125%" aria-label="전기기능사"></button>
       <button type="button" class="mm-hit" data-exam="elevator" style="left:35.15%" aria-label="승강기기능사"></button>
       <button type="button" class="mm-hit" data-exam="railway" style="left:67.3%" aria-label="철도전기신호기능사"></button>
+      <a class="mm-card4 mm-card7" href="production/index.html" aria-label="생산자동화기능사"><img src="assets/menu_production.svg" alt="돌아가는 공기 압축기와 공압 실린더" draggable="false"></a>
       <a class="mm-card4" href="electronics.html" aria-label="전자기능사"><img src="assets/menu_electronics.svg" alt="납땜 중인 전자회로 기판" draggable="false"></a>
       <a class="mm-card4 mm-card6" href="course.html" aria-label="전기공사산업기사 과정형 평가 (비밀번호 필요)"><img src="assets/menu_course.svg" alt="안전모를 쓰고 분전반 작업 중인 전기공사 기술자" draggable="false"></a>
       <a class="mm-card4 mm-card5" href="master.html" aria-label="전기기능장"><img src="assets/menu_master.gif" alt="PLC와 시퀀스 회로" draggable="false"></a>
@@ -1086,24 +1088,26 @@
       <button type="button" class="mm-label" data-exam="elec" style="left:3.125%">전기기능사</button>
       <button type="button" class="mm-label" data-exam="elevator" style="left:35.15%">승강기기능사</button>
       <button type="button" class="mm-label" data-exam="railway" style="left:67.3%">철도전기신호기능사</button>
-      <a class="mm-label" href="electronics.html" style="left:99.4%">전자기능사</a>
-      <a class="mm-label" href="course.html" style="left:131.55%">전기공사산업기사</a>
-      <a class="mm-label" href="master.html" style="left:163.7%">전기기능장</a>
+      <a class="mm-label" href="production/index.html" style="left:99.4%">생산자동화기능사</a>
+      <a class="mm-label" href="electronics.html" style="left:131.55%">전자기능사</a>
+      <a class="mm-label" href="course.html" style="left:163.7%">전기공사산업기사</a>
+      <a class="mm-label" href="master.html" style="left:195.85%">전기기능장</a>
     </div>
     <div class="mm-visits" aria-label="과목별 방문자">
       <img id="visit-menu-elec" alt="전기기능사 방문자" style="left:3.125%">
       <img id="visit-menu-elevator" alt="승강기기능사 방문자" style="left:35.15%">
       <img id="visit-menu-railway" alt="철도전기신호기능사 방문자" style="left:67.3%">
-      <img id="visit-menu-electronics" alt="전자기능사 방문자" style="left:99.4%">
-      <img id="visit-menu-master" alt="전기기능장 방문자" style="left:163.7%">
+      <img id="visit-menu-electronics" alt="전자기능사 방문자" style="left:131.55%">
+      <img id="visit-menu-master" alt="전기기능장 방문자" style="left:195.85%">
     </div>
     <div class="mm-mascots" role="group" aria-label="종목별 캐릭터">
       <button type="button" class="mm-mascot" data-kk="elec" style="left:3.125%;--blink:-0s" aria-label="전기기능사 캐릭터 (꾹 누르기)" title="꾹~ 눌러보세요"></button>
       <button type="button" class="mm-mascot" data-kk="elevator" style="left:35.15%;--blink:-0.8s" aria-label="승강기기능사 캐릭터 (꾹 누르기)" title="꾹~ 눌러보세요"></button>
       <button type="button" class="mm-mascot" data-kk="railway" style="left:67.3%;--blink:-1.7s" aria-label="철도전기신호기능사 캐릭터 (꾹 누르기)" title="꾹~ 눌러보세요"></button>
-      <button type="button" class="mm-mascot" data-kk="electronics" style="left:99.4%;--blink:-2.3s" aria-label="전자기능사 캐릭터 (꾹 누르기)" title="꾹~ 눌러보세요"></button>
-      <button type="button" class="mm-mascot" data-kk="course" style="left:131.55%;--blink:-3.1s" aria-label="전기공사산업기사 캐릭터 (꾹 누르기)" title="꾹~ 눌러보세요"></button>
-      <button type="button" class="mm-mascot" data-kk="master" style="left:163.7%;--blink:-3.9s" aria-label="전기기능장 캐릭터 (꾹 누르기)" title="꾹~ 눌러보세요"></button>
+      <button type="button" class="mm-mascot" data-kk="production" style="left:99.4%;--blink:-2s" aria-label="생산자동화기능사 캐릭터 (꾹 누르기)" title="꾹~ 눌러보세요"></button>
+      <button type="button" class="mm-mascot" data-kk="electronics" style="left:131.55%;--blink:-2.3s" aria-label="전자기능사 캐릭터 (꾹 누르기)" title="꾹~ 눌러보세요"></button>
+      <button type="button" class="mm-mascot" data-kk="course" style="left:163.7%;--blink:-3.1s" aria-label="전기공사산업기사 캐릭터 (꾹 누르기)" title="꾹~ 눌러보세요"></button>
+      <button type="button" class="mm-mascot" data-kk="master" style="left:195.85%;--blink:-3.9s" aria-label="전기기능장 캐릭터 (꾹 누르기)" title="꾹~ 눌러보세요"></button>
     </div>
     <button type="button" class="mm-credit" id="kkuk-press" title="꾹~ 눌러보세요"><span class="by">Made by</span><span class="who">꾹</span><i class="kkuk-gauge"></i></button>
     <div class="mm-total">총 방문 · 오늘 <img id="visit-menu-today" alt="오늘 총 방문자"> 누적 <img id="visit-menu-total" alt="누적 총 방문자"></div>
@@ -4404,12 +4408,13 @@ document.querySelectorAll("#rail-screen [data-rail]").forEach(b => b.addEventLis
   document.querySelectorAll("#rail-screen section").forEach(x => { x.hidden = x.id !== b.dataset.rail; });
 }));
 /* ── 종목별 캐릭터: 꾹이와 같은 3D 몸체에 안전모와 도구만 다르다 ── */
-const KK_HAT = { elec: ["#fde047", "#ca8a04"], elevator: ["#fb923c", "#c2410c"], railway: ["#ffffff", "#94a3b8"], electronics: ["#60a5fa", "#1d4ed8"], master: ["#c084fc", "#6b21a8"], course: ["#2dd4bf", "#0f766e"] };
+const KK_HAT = { elec: ["#fde047", "#ca8a04"], elevator: ["#fb923c", "#c2410c"], railway: ["#ffffff", "#94a3b8"], electronics: ["#60a5fa", "#1d4ed8"], master: ["#c084fc", "#6b21a8"], course: ["#2dd4bf", "#0f766e"], production: ["#f472b6", "#be185d"] };
 const KK_MSG = {
   elec: "전기가 통했다!\n전기기능사 합격까지 화이팅!", elevator: "합격층까지\n논스톱으로 올라가자!",
   railway: "신호는 초록불!\n합격역으로 출발~", electronics: "냉납 없이 반짝반짝!\n전자기능사 합격!",
   master: "명장의 손끝에서 착착!\n전기기능장 합격!",
-  course: "빈칸까지 완벽하게!\n과정형 평가 합격!"
+  course: "빈칸까지 완벽하게!\n과정형 평가 합격!",
+  production: "공압 빵빵, 순서 착착!\n생산자동화기능사 합격!"
 };
 const kkSvg = (cls, body) => `<svg class="${cls}" viewBox="${cls === "kk-hat" ? "-80 -135 160 140" : "-150 -135 300 280"}" aria-hidden="true">${body}</svg>`;
 function kkHat(kind) {
@@ -4423,6 +4428,7 @@ function kkTool(kind) {
   if (kind === "elevator") return kkSvg("kk-tool", `<g transform="translate(96 -34)"><rect width="52" height="122" rx="6" fill="#cbd5e1" stroke="#475569" stroke-width="4"/><rect x="9" y="7" width="34" height="22" rx="3" fill="#111"/><text class="glow" x="26" y="25" font-size="19" font-weight="900" fill="#ef4444" text-anchor="middle">▲</text><rect x="8" y="36" width="36" height="80" fill="#fde68a"/><rect class="door dl" x="8" y="36" width="18" height="80" fill="#94a3b8" stroke="#475569" stroke-width="3"/><rect class="door dr" x="26" y="36" width="18" height="80" fill="#94a3b8" stroke="#475569" stroke-width="3"/></g><g transform="translate(-112 6) rotate(-35)"><rect x="-7" y="-6" width="14" height="66" rx="7" fill="#dc2626"/><path d="M-20-30a22 22 0 1 0 40 0l-10 4v14h-20v-14Z" fill="#94a3b8" stroke="#475569" stroke-width="3"/></g>`);
   if (kind === "railway") return kkSvg("kk-tool", `<g><animateTransform attributeName="transform" type="rotate" values="-12 -96 12;10 -96 12;-12 -96 12" dur="1s" repeatCount="indefinite"/><path d="M-96 12v-84" stroke="#78350f" stroke-width="7" stroke-linecap="round"/><path d="M-96-72c-16-10-30 10-48 0v36c18 10 32-10 48 0Z" fill="#22c55e" stroke="#15803d" stroke-width="3"/></g><g transform="translate(66 6)"><g class="train"><rect width="84" height="46" rx="14" fill="#f8fafc" stroke="#475569" stroke-width="3"/><rect x="0" y="26" width="84" height="8" fill="#0284c7"/><path d="M10 8h18v15H10ZM34 8h18v15H34ZM58 8h18v15H58Z" fill="#7dd3fc"/><circle cx="20" cy="49" r="7" fill="#1f2937"/><circle cx="64" cy="49" r="7" fill="#1f2937"/></g></g><path d="M58 64h92" stroke="#78716c" stroke-width="6"/>`);
   if (kind === "course") return kkSvg("kk-tool", `<g transform="translate(104 20) rotate(8)"><rect x="-34" y="-46" width="68" height="92" rx="7" fill="#a16207"/><rect x="-27" y="-36" width="54" height="74" rx="3" fill="#f8fafc"/><rect x="-14" y="-53" width="28" height="14" rx="4" fill="#475569"/><path d="M-17-18h12M-17 2h12M-17 22h12" stroke="#334155" stroke-width="5"/><path class="glow checks" d="M2-18l6 7 14-15M2 2l6 7 14-15M2 22l6 7 14-15" fill="none" stroke="#16a34a" stroke-width="6" stroke-linecap="round"/></g>`);
+  if (kind === "production") return kkSvg("kk-tool", `<g transform="translate(110 72)"><rect x="-40" y="4" width="80" height="34" rx="17" fill="#1e88b0" stroke="#0d4a66" stroke-width="4"/><circle cx="-22" cy="44" r="8" fill="#1f2937"/><circle cx="22" cy="44" r="8" fill="#1f2937"/><g transform="translate(-14 -18)"><circle r="21" fill="#e2e8f0" stroke="#111827" stroke-width="6"/><path d="M0-17v34M-17 0h34" stroke="#475569" stroke-width="5"><animateTransform attributeName="transform" type="rotate" from="0" to="360" dur=".7s" repeatCount="indefinite"/></path></g><rect x="6" y="-22" width="30" height="26" rx="5" fill="#27469a"/></g><g transform="translate(-118 20) rotate(-14)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -26;0 0" dur="1.4s" repeatCount="indefinite"/><rect x="-5" y="-62" width="10" height="44" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/><rect x="-18" y="-72" width="36" height="14" rx="4" fill="#c0392b"/></g><rect x="-17" y="-24" width="34" height="74" rx="6" fill="#94a3b8" stroke="#475569" stroke-width="4"/><circle class="glow" cy="-6" r="6" fill="#facc15"/></g>`);
   if (kind === "master") return kkSvg("kk-tool", `<g transform="translate(108 14)"><path d="M-20-44L0-8 20-44" fill="none" stroke="#dc2626" stroke-width="14" stroke-linejoin="round"/><circle class="glow" r="30" cy="18" fill="#facc15" stroke="#b45309" stroke-width="5"/><path d="M0 0l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1Z" fill="#fff7ed"/></g><g transform="translate(-112 0) rotate(-12)"><rect x="-32" y="-28" width="64" height="86" rx="7" fill="#1f2937" stroke="#0f172a" stroke-width="3"/><rect x="-22" y="-18" width="44" height="30" rx="3" fill="#bae6fd"/><path d="M-18-4h10v-8h12v16h10v-8h6" fill="none" stroke="#0369a1" stroke-width="3"/><circle class="glow" cx="-16" cy="28" r="5" fill="#22c55e"/><circle cx="0" cy="28" r="5" fill="#f59e0b"/><circle cx="16" cy="28" r="5" fill="#ef4444"/><path d="M-20 44h40" stroke="#94a3b8" stroke-width="6"/></g>`);
   return kkSvg("kk-tool", `<g><rect x="-62" y="94" width="152" height="34" rx="6" fill="#14532d"/><rect x="-62" y="86" width="152" height="34" rx="6" fill="#16a34a"/><path d="M-46 104h34M22 104h16" stroke="#fbbf24" stroke-width="4"/><rect x="42" y="92" width="30" height="20" rx="3" fill="#111827"/><circle class="glow" cx="-48" cy="96" r="5" fill="#ef4444"/><circle cx="80" cy="104" r="5" fill="#fde047"/><circle cx="6" cy="103" r="9" fill="#e2e8f0"/></g>
     <g class="iron"><path d="M122-4C158 14 152 74 126 96" fill="none" stroke="#334155" stroke-width="6" stroke-linecap="round"/><g transform="translate(12 101) rotate(50)"><path d="M0 0l-4-18h8Z" fill="#a16207"/><rect x="-6" y="-66" width="12" height="49" rx="3" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/><rect x="-12" y="-80" width="24" height="16" rx="4" fill="#94a3b8"/><rect x="-15" y="-150" width="30" height="74" rx="13" fill="#2563eb" stroke="#1e3a8a" stroke-width="3"/><path d="M-15-96h30M-15-86h30" stroke="#1e3a8a" stroke-width="3"/></g></g>
@@ -4464,6 +4470,7 @@ function kkRelay(list) {
     ["elec", "⚡ 전기 찜질 간다!", "⚡", "#fde047"],
     ["elevator", "▲ 엘리베이터 가동!", "⚙️", "#fb923c"],
     ["railway", "🚄 동력 받고 출발!", "🚦", "#4ade80"],
+    ["production", "💨 공압 충전 완료!", "💨", "#f472b6"],
     ["electronics", "✨ 신호 받아 납땜!", chip, "#60a5fa"],
     ["course", "🎖 중간 마스터!", "📐", "#2dd4bf"],
     ["master", "👑 최고의 명장!", "", "#facc15"]
@@ -4478,7 +4485,7 @@ function kkRelay(list) {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const away = () => document.hidden || menu.classList.contains("hidden") || !!document.getElementById("kkuk") || !!document.getElementById("intro");
   const clear = () => { btns.forEach(b => b.classList.remove("relay-on")); card?.classList.remove("relay-shine"); };
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { btns[5].classList.add("relay-on"); card?.classList.add("relay-shine"); return; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { btns[btns.length - 1].classList.add("relay-on"); card?.classList.add("relay-shine"); return; }
   const center = b => [b.offsetLeft + b.offsetWidth / 2, b.offsetTop + b.offsetHeight * .52];
   // 포물선을 그리며 다음 아이에게 날아간다
   async function pass(i) {

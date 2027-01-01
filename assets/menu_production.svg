@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 292 437">
+<defs>
+<linearGradient id="bg" x2="0" y2="1"><stop stop-color="#dbe9f4"/><stop offset="1" stop-color="#bfd3e4"/></linearGradient>
+<linearGradient id="tank" x2="0" y2="1"><stop stop-color="#5fc3e0"/><stop offset=".35" stop-color="#1e88b0"/><stop offset="1" stop-color="#0d4a66"/></linearGradient>
+<linearGradient id="motor" x2="0" y2="1"><stop stop-color="#5b7fd6"/><stop offset=".45" stop-color="#27469a"/><stop offset="1" stop-color="#14275c"/></linearGradient>
+<linearGradient id="metal" x2="1"><stop stop-color="#f4f6f8"/><stop offset=".5" stop-color="#a9b2bb"/><stop offset="1" stop-color="#68727c"/></linearGradient>
+</defs>
+<style>
+.spin{animation:spin .9s linear infinite}.fast{animation:spin .34s linear infinite}
+.belt{stroke-dasharray:9 7;animation:belt .35s linear infinite}
+.air{stroke-dasharray:8 14;animation:air .6s linear infinite}
+.shake{animation:shake .16s linear infinite}
+.needle{animation:needle 2.6s ease-in-out infinite}
+.rod{animation:rod 2.6s ease-in-out infinite}
+.puff{transform-box:fill-box;transform-origin:center;opacity:0;animation:puff 1.5s ease-out infinite}
+.lamp{animation:lamp 1.3s steps(2,jump-none) infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes belt{to{stroke-dashoffset:-16}}
+@keyframes air{to{stroke-dashoffset:-22}}
+@keyframes shake{50%{transform:translate(0,-1.6px)}}
+@keyframes needle{0%,100%{transform:rotate(-55deg)}50%{transform:rotate(55deg)}}
+@keyframes rod{0%,20%,100%{transform:translateX(0)}50%,70%{transform:translateX(54px)}}
+@keyframes puff{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:.95}100%{opacity:0;transform:translate(26px,-40px) scale(1.5)}}
+@keyframes lamp{50%{opacity:.35}}
+</style>
+<rect width="292" height="437" rx="30" fill="url(#bg)"/>
+<!-- 공압 실린더: 콤프레셔의 공기를 받아 전진·후진한다 -->
+<g transform="translate(0 6)">
+<g class="rod"><rect x="130" y="66" width="70" height="12" rx="4" fill="url(#metal)"/><rect x="196" y="50" width="16" height="44" rx="4" fill="#c0392b"/></g>
+<rect x="46" y="50" width="104" height="44" rx="6" fill="url(#metal)" stroke="#5b6777" stroke-width="3"/>
+<rect x="40" y="46" width="18" height="52" rx="4" fill="#8d99a8"/><rect x="138" y="46" width="18" height="52" rx="4" fill="#8d99a8"/>
+<circle class="lamp" cx="98" cy="50" r="6" fill="#ffd400" stroke="#8a6400" stroke-width="2"/>
+</g>
+<path d="M262 300C292 250 284 130 220 128S60 150 49 108" fill="none" stroke="#2b93ea" stroke-width="11" stroke-linecap="round"/>
+<path class="air" d="M262 300C292 250 284 130 220 128S60 150 49 108" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/>
+<!-- 콤프레셔 -->
+<ellipse cx="146" cy="404" rx="122" ry="11" fill="#0f2740" opacity=".16"/>
+<circle cx="72" cy="382" r="22" fill="#1d1f22"/><circle cx="72" cy="382" r="8" fill="#959ca4"/>
+<path d="M214 352v46M204 400h22" stroke="#1d1f22" stroke-width="9" stroke-linecap="round"/>
+<g class="shake">
+<rect x="28" y="286" width="228" height="86" rx="43" fill="url(#tank)"/>
+<rect x="76" y="308" width="138" height="34" rx="4" fill="#f4f4ee"/><rect x="76" y="336" width="138" height="6" fill="#c81e1e"/>
+<text x="145" y="330" font-family="'Malgun Gothic',sans-serif" font-size="17" font-weight="900" fill="#0b1f3a" text-anchor="middle">꾹일렉트로닉스</text>
+<rect x="52" y="274" width="182" height="14" rx="4" fill="#1f2937"/>
+<!-- 압축기 실린더와 방열핀 -->
+<rect x="62" y="230" width="74" height="46" rx="8" fill="#8d96a0"/>
+<g fill="url(#metal)"><rect x="66" y="178" width="66" height="7" rx="3"/><rect x="66" y="190" width="66" height="7" rx="3"/><rect x="66" y="202" width="66" height="7" rx="3"/><rect x="66" y="214" width="66" height="7" rx="3"/></g>
+<rect x="84" y="176" width="30" height="58" fill="#7b848e" opacity=".7"/><rect x="70" y="162" width="58" height="18" rx="5" fill="#69727c"/>
+<!-- 모터 -->
+<rect x="156" y="222" width="82" height="50" rx="10" fill="url(#motor)"/>
+<path d="M166 224v46M178 224v46M190 224v46M202 224v46M214 224v46M226 224v46" stroke="#0f1d44" stroke-width="3" opacity=".55"/>
+<rect x="176" y="208" width="34" height="16" rx="3" fill="#1f2937"/>
+<!-- 벨트와 풀리 -->
+<path class="belt" d="M99 207L198 231M99 279L198 265" fill="none" stroke="#111827" stroke-width="7"/>
+<g transform="translate(99 243)"><circle r="37" fill="none" stroke="#111827" stroke-width="9"/><g class="spin" stroke="#cbd5e1" stroke-width="6" stroke-linecap="round"><path d="M0 0V-32M0 0L30-10M0 0L19 26M0 0L-19 26M0 0L-30-10"/></g><circle r="9" fill="#e2e8f0" stroke="#475569" stroke-width="3"/></g>
+<g transform="translate(198 248)"><circle r="17" fill="#334155" stroke="#111827" stroke-width="5"/><g class="fast" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"><path d="M-11 0h22M0-11v22"/></g></g>
+<path d="M114 166C150 140 150 200 146 274" fill="none" stroke="#c9a04e" stroke-width="7" stroke-linecap="round"/>
+<!-- 압력계 -->
+<path d="M248 282v18" stroke="#b7892f" stroke-width="8"/>
+<circle cx="248" cy="262" r="24" fill="#fbfbf7" stroke="#1f2937" stroke-width="5"/>
+<path d="M233 273A18 18 0 1 1 263 273" fill="none" stroke="#94a3b8" stroke-width="3"/><path d="M241 245A18 18 0 0 1 255 245" fill="none" stroke="#22a45a" stroke-width="5"/>
+<g transform="translate(248 262)"><path class="needle" d="M0 4V-17" stroke="#c81e1e" stroke-width="3.5" stroke-linecap="round"/><circle r="4" fill="#111827"/></g>
+</g>
+<g fill="#fff" stroke="#93c5fd" stroke-width="2">
+<circle class="puff" cx="128" cy="160" r="10"/><circle class="puff" style="animation-delay:.5s" cx="134" cy="164" r="8"/><circle class="puff" style="animation-delay:1s" cx="122" cy="158" r="7"/>
+</g>
+</svg>
