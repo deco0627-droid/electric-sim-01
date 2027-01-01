@@ -102,7 +102,7 @@ function tbSlice(x, y, sx, sw, h) {
 }
 function strip(id, x, cy) {
   const labels = TB_STRIPS[id].labels, n = labels.length, k = POLE / 53.5, h = 207 * k, y = cy - h / 2, cap = 70 * k;
-  let s = tbSlice(x, y, 0, 70, h);
+  let s = `<g data-strip="${id}">` + tbSlice(x, y, 0, 70, h);
   for (let done = 0; done < n; done += 10) s += tbSlice(x + cap + done * POLE, y, 70, 53.5 * Math.min(10, n - done), h);
   s += tbSlice(x + cap + n * POLE, y, 599, 70, h);
   s += num(x + cap + n * POLE / 2, y - 10, TB_STRIPS[id].name, 24, "#111827");
@@ -113,7 +113,7 @@ function strip(id, x, cy) {
     const size = label.length > 4 ? 12 : 16;
     s += num(px, cy - 1, label, size, "#111827") + num(px, cy + 15, i + 1, 13, "#64748b");
   });
-  return { art: s, end: x + 2 * cap + n * POLE };
+  return { art: s + "</g>", end: x + 2 * cap + n * POLE };
 }
 
 const STRIP_AT = {};
@@ -204,12 +204,16 @@ const DEVICES = TASK === 1 ? [
   ];
 })();
 
+// 외부 기구에서 단자대까지의 전선 (위쪽 기구는 위 나사, 아래쪽 기구는 아래 나사)
+function deviceCable(x, y, pole, i, count) {
+  const pin = PINS[pole + (y < 0 ? "a" : "b")];
+  return `M${x + (i - (count - 1) / 2) * 24} ${y + (y < 0 ? 75 : -80)} C${x} ${(y + pin.y) / 2} ${pin.x} ${(y + pin.y) / 2} ${pin.x} ${pin.y}`;
+}
 function drawDevices() {
   return DEVICES.map(([name, type, x, y, poles, color, scale = 1]) => {
     let s = `<g class="ext ${type}" data-dev="${name}">`;
     poles.forEach((p, i) => {
-      const pin = PINS[p + (y < 0 ? "a" : "b")];
-      s += `<path d="M${x + (i - (poles.length - 1) / 2) * 24} ${y + (y < 0 ? 75 : -80)} C${x} ${(y + pin.y) / 2} ${pin.x} ${(y + pin.y) / 2} ${pin.x} ${pin.y}" fill="none" stroke="#94a3b8" stroke-width="7" opacity=".85"/>`;
+      s += `<path class="lead" d="${deviceCable(x, y, p, i, poles.length)}" fill="none" stroke="#94a3b8" stroke-width="7" opacity=".85"/>`;
     });
     // 카탈로그의 컨트롤 박스와 조작기구 사진
     if (scale !== 1) s += `<g transform="translate(${x} ${y}) scale(${scale}) translate(${-x} ${-y})">`;

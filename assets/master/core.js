@@ -249,18 +249,21 @@ const PIN_EDIT = (() => {
   try { return JSON.parse(localStorage.getItem(PIN_STORE)) || {}; } catch (e) { return {}; }
 })();
 const T = id => PIN_EDIT.tb?.[id] || id;
-LADDER.forEach((e, i) => {
+const ORIGINAL_PINS = LADDER.map(e => [e[2], e[3]]);
+const setLadderPins = () => LADDER.forEach((e, i) => {
   const own = PIN_EDIT.el?.[i];
-  [2, 3].forEach(c => { if (e[c]) e[c] = own ? own[c - 2] : T(e[c]); });
+  ORIGINAL_PINS[i].forEach((pin, c) => { if (pin) e[c + 2] = own ? own[c] : T(pin); });
 });
+setLadderPins();
 /* 자리를 바꿀 수 있는 단자대(전원·전동기 단자대는 주회로에 고정). TB4S는 회로도 번호 표기가 겹치지 않게 그 안에서만 바꾼다. */
 const SWAP_STRIPS = ["TB4", "TB5", "TB4S"];
 const swapGroup = id => { const head = id.split(":")[0]; return !SWAP_STRIPS.includes(head) ? "" : head === "TB4S" ? "S" : "M"; };
 const OLD_LABELS = SWAP_STRIPS.map(s => [s, [...TB_STRIPS[s].labels]]);
-OLD_LABELS.forEach(([s, labels]) => labels.forEach((label, i) => {
+const placeLabels = () => OLD_LABELS.forEach(([s, labels]) => labels.forEach((label, i) => {
   const [head, n] = T(`${s}:${i + 1}`).split(":");
   TB_STRIPS[head].labels[n - 1] = label;
 }));
+placeLabels();
 
 /* 주회로·접지·PLC 전원: [선 색, 단자...] */
 const MAIN_NETS = TASKS[TASK].main || [
@@ -298,7 +301,8 @@ if (PLC_IO) {
 const key = id => id.replace(/^(TB[0-9A-Z]+:\d+)[ab]$/, "$1").replace(/^EOCR:11$/, "EOCR:10");
 
 // 정답 결선망: [{ color, pins: [...] }]
-const NETS = (() => {
+const NETS = [], NET_OF = {};
+function buildNets() {
   const nodes = { P: ["F2:2"], N: ["F2:4"] };
   LADDER.forEach(([, , p1, p2, n1, n2]) => {
     [[p1, n1], [p2, n2]].forEach(([p, n]) => {
@@ -307,10 +311,29 @@ const NETS = (() => {
     });
   });
   const ctrl = Object.entries(nodes).filter(([, pins]) => pins.length > 1).map(([node, pins]) => ({ node, color: "CTRL", pins }));
-  return [...MAIN_NETS.map(([color, ...pins]) => ({ color, pins })), ...ctrl];
-})();
-const NET_OF = {};
-NETS.forEach((net, i) => net.pins.forEach(p => { NET_OF[p] = i; }));
+  NETS.splice(0, NETS.length, ...MAIN_NETS.map(([color, ...pins]) => ({ color, pins })), ...ctrl);
+  Object.keys(NET_OF).forEach(k => { delete NET_OF[k]; });
+  NETS.forEach((net, i) => net.pins.forEach(p => { NET_OF[p] = i; }));
+}
+buildNets();
+
+/* 고친 핀 번호를 새로고침 없이 반영한다. 돌려주는 함수는 옮긴 단자대 칸의 예전 이름을 새 이름으로 바꾼다. */
+function applyPinEdit(data) {
+  const ids = OLD_LABELS.flatMap(([s, labels]) => labels.map((_, i) => `${s}:${i + 1}`));
+  const moved = new Map(ids.map(id => [T(id), data.tb?.[id] || id]));
+  const mv = pin => pin.replace(/^((?:TB4S?|TB5):\d+)([ab]?)$/, (_, id, side) => (moved.get(id) || id) + side);
+  PIN_EDIT.el = data.el;
+  PIN_EDIT.tb = data.tb;
+  setLadderPins();
+  placeLabels();
+  MAIN_NETS.forEach(net => net.forEach((pin, i) => { if (i) net[i] = mv(pin); }));
+  if (PLC_IO) {
+    [...PLC_IO.input, ...PLC_IO.output].forEach(row => { row[3] = mv(row[3]); });
+    Object.keys(PLC_IO.com).forEach(k => { PLC_IO.com[k] = mv(PLC_IO.com[k]); });
+  }
+  buildNets();
+  return mv;
+}
 
 function makeUF() {
   const up = new Map();

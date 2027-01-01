@@ -493,13 +493,29 @@ ${TASK === 3 ? OPS_3 : TASK === 1 ? `  <h3>리액터(저전압) 기동 — SS1</
   const ref = $("#refseq"), bar = $("#pinbar");
   bar.innerHTML = `<button type="button" id="pinedit">✏ 핀 번호 수정</button><button type="button" id="pinreset">↺ 원래 번호</button><p hidden>번호를 고칠 기호를 누르세요.</p>`;
   const ids = SWAP_STRIPS.flatMap(s => TB_STRIPS[s].labels.map((_, i) => `${s}:${i + 1}`));
-  const save = data => {
-    const moved = new Map(ids.map(id => [T(id), data.tb?.[id] || id]));
-    const mv = pin => pin.replace(/^(TB4S?:\d+|TB5:\d+)([ab])$/, (_, id, side) => (moved.get(id) || id) + side);
-    localStorage.setItem(STORE, JSON.stringify(wires.map(([a, b, c]) => [mv(a), mv(b), c])));
+  const save = (data, message = "핀 번호를 바꿨습니다. 정답배선·채점·시뮬레이션에도 반영됩니다.") => {
     localStorage.setItem(PIN_STORE, JSON.stringify(data));
-    sessionStorage.setItem("master_pins_reload", "1");
-    location.reload();
+    const mv = applyPinEdit(data);
+    wires = wires.map(([a, b, c]) => [mv(a), mv(b), c]);
+    simWires.splice(0, simWires.length, ...answerWires());
+    DEVICES.forEach(device => { device[4] = device[4].map(mv); });
+    repaintPins();
+    say(message);
+  };
+  // 번호가 적힌 곳만 다시 그린다: 단자대 이름표, 외부 기구 전선, 회로도 번호, PLC 결선도
+  const repaintPins = () => {
+    $$("#board [data-strip]").forEach(g => { g.outerHTML = strip(g.dataset.strip, ...STRIP_AT[g.dataset.strip]).art; });
+    DEVICES.forEach(([name, , x, y, poles]) => {
+      $$(`#devices [data-dev="${name}"] path.lead`).forEach((path, i) => path.setAttribute("d", deviceCable(x, y, poles[i], i, poles.length)));
+    });
+    $$("#refseq [data-el], #simseq [data-el]").forEach(g => {
+      const [, , p1, p2] = LADDER[+g.dataset.el];
+      g.querySelectorAll(".dp").forEach((text, c) => { text.textContent = pinText([p1, p2][c]); });
+    });
+    if (seqMap) seqMap.pins = diagramPins();
+    if (PLC_IO) $("#refplc").innerHTML = plcDiagram();
+    redraw();
+    refreshSim();
   };
   // 지금 x 칸과 y 칸에 있는 것을 맞바꾼다(map = 원래 칸 → 지금 칸).
   const swapInto = (map, x, y) => {
@@ -533,10 +549,8 @@ ${TASK === 3 ? OPS_3 : TASK === 1 ? `  <h3>리액터(저전압) 기동 — SS1</
     if (swapGroup(from) !== group) return say("예비·SS 단자대(TB4S)는 그 단자대 안에서만 맞바꿀 수 있습니다.");
     const tb = { ...PIN_EDIT.tb };
     swapInto(tb, from, id);
-    sessionStorage.setItem("master_swapping", "1");
-    save({ el: { ...PIN_EDIT.el }, tb });
+    save({ el: { ...PIN_EDIT.el }, tb }, `${pinText(from)} ↔ ${pinText(id)} 단자를 맞바꿨습니다. 전선과 회로도 번호도 함께 옮겼습니다.`);
   }, true);
-  if (sessionStorage.getItem("master_swapping")) { sessionStorage.removeItem("master_swapping"); setSwap(true); }
   $("#pinedit").onclick = e => {
     const on = ref.classList.toggle("editing");
     e.target.classList.toggle("on", on);
@@ -626,5 +640,4 @@ if (PLC_IO) {
 try { wires = (JSON.parse(localStorage.getItem(STORE)) || []).filter(([a, b]) => PINS[a] && PINS[b]); } catch (e) { wires = []; }
 redraw();
 refreshSim();
-if (sessionStorage.getItem("master_pins_reload")) { sessionStorage.removeItem("master_pins_reload"); say("핀 번호를 바꿨습니다. 정답배선·채점·시뮬레이션에도 반영됩니다."); }
-else if (wires.length) modal("<h2>이전에 하던 배선이 있습니다</h2>", { "▶ 이어서 하기": null, "🆕 새로 시작": () => { wires = []; redraw(); } });
+if (wires.length) modal("<h2>이전에 하던 배선이 있습니다</h2>", { "▶ 이어서 하기": null, "🆕 새로 시작": () => { wires = []; redraw(); } });
