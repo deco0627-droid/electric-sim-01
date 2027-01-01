@@ -112,6 +112,24 @@ footer { max-width: 900px; margin: 0 auto; padding: 14px 12px 18px; text-align: 
 .printsrc { display: none; }
 .viewflat { display: none; }
 .video { display: block; width: min(100%, 360px); aspect-ratio: 9 / 16; margin: 0 auto; border: 0; border-radius: 10px; background: #000; }
+/* 가로 화면: 풀이 영상은 왼쪽, 정답 회로는 오른쪽에 두고 비교한다 */
+@media screen and (orientation: landscape) and (min-width: 560px) {
+  #t-ans:not([hidden]):has(.video) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; max-width: none; }
+  #t-ans:has(.video) .paper { margin: 0; max-width: none; padding: 10px 14px; }
+  #t-ans:has(.video) .paper:first-child { position: sticky; top: 8px; }
+  #t-ans:has(.video) .video { width: min(340px, 27vw, calc((100vh - 130px) * 9 / 16)); }
+  #t-ans:has(.video) .scroll > svg { min-width: 0; }
+}
+@media screen and (orientation: landscape) and (max-height: 500px) { /* 핸드폰 가로 */
+  #t-ans:has(.video) .paper:first-child h3 { display: none; }
+  #t-ans:has(.video) .video { width: min(30vw, calc((100vh - 36px) * 9 / 16)); }
+}
+@media screen and (orientation: portrait) and (max-width: 700px) { /* 핸드폰 세로: 영상을 작게 위에 고정하고 아래에서 회로를 민다 */
+  #t-ans:has(.video) .paper:first-child { position: sticky; top: 0; z-index: 2; margin: 0 0 6px; padding: 6px; box-shadow: 0 6px 14px rgba(0,0,0,.45); }
+  #t-ans:has(.video) .paper:first-child h3 { display: none; }
+  #t-ans:has(.video) .video { width: calc(44vh * 9 / 16); }
+  #t-ans:has(.video) .paper.wide { padding: 10px; }
+}
 svg text.pl { paint-order: stroke; stroke: #fff; stroke-width: 6px; } .dl { stroke: #475569; stroke-width: 3; }
 a.home { color: #facc15; font-weight: 800; border: 2px solid #facc15; border-radius: 8px; padding: 7px 12px; text-decoration: none; }
 #lock { max-width: 340px; margin: 12vh auto; padding: 26px; display: flex; flex-direction: column; gap: 10px; text-align: center; background: #fff; color: #0f172a; border-radius: 16px; }
