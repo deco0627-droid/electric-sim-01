@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>범용선반 실습 시뮬레이터</title>
+<link rel="stylesheet" href="../production/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="app">
+<header><h1>범용선반 실습 시뮬레이터</h1>
+  <label>도면 <select id="task"></select></label>
+  <label>공차 <select id="level"></select></label>
+  <button id="again">처음부터</button>
+  <span class="gap"></span>
+  <label class="chk"><input type="checkbox" id="voice"> 윤부장 목소리</label>
+  <label class="chk"><input type="checkbox" id="sound"> 기계 소리</label>
+  <button id="rulesBtn">⚠ 안전수칙</button>
+  <button data-help>❔ 도움말</button>
+  <a href="../index.html">처음 화면</a>
+</header>
+<main>
+  <div class="lwork">
+    <section class="panel" id="guide">
+      <div class="lhead"><b>작업 순서</b><span id="count"></span><span class="gap"></span><span id="safety"></span></div>
+      <div class="now" id="now"></div>
+      <div class="row2"><button class="go" id="demo">윤부장 시범</button><button id="demoAll">끝까지 시범</button><button id="skip">건너뛰기</button></div>
+      <ol class="steps" id="steps"></ol>
+    </section>
+    <section class="panel" id="stage">
+      <div class="views">
+        <button data-view="home">전체</button><button data-view="work">척·공작물</button><button data-view="tip">날끝</button><button data-view="head">주축대</button><button data-view="apron">왕복대</button><button data-view="tail">심압대</button><button data-view="top">위</button><button data-view="cart">공구 수레</button><button data-view="teacher">윤부장</button>
+        <button data-zoom="0.85" aria-label="확대">＋</button><button data-zoom="1.18" aria-label="축소">－</button>
+        <label><input type="checkbox" id="labels" checked> 이름표</label>
+        <span class="gap"></span>
+        <label>배속 <select id="rate"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></label>
+      </div>
+      <div class="view3d"><div id="scene"></div><div id="say" role="status" hidden></div><button class="tip3d" data-help>끌기 <b>회전</b> · Ctrl+끌기 <b>이동</b> · 휠 <b>확대</b> · 부품은 직접 <b>클릭·끌기</b></button><button id="bigStop" aria-label="비상정지">비상정지<small>스페이스바</small></button></div>
+      <div class="under">
+        <div><div class="lhead"><b>가공 단면</b><span class="gap"></span><label><input type="checkbox" id="close"> 날끝 확대</label></div><canvas id="section"></canvas></div>
+        <div><div class="lhead"><b>도면</b><span class="gap"></span><button id="mine" class="small">내 도면 만들기</button></div><div id="sheet"></div></div>
+      </div>
+    </section>
+    <section class="panel" id="ctl">
+      <div class="dro"><div><span>X φ</span><output id="rx"></output></div><div><span>Z</span><output id="rz"></output></div><div class="st" id="heat"></div><div class="st"><span id="rpmNow"></span><span id="cutNow"></span></div></div>
+      <div class="pad">
+        <div class="ax"><b>한 칸</b><span class="seg" id="inc"><button data-inc="1">1</button><button data-inc="0.1">0.1</button><button data-inc="0.01">0.01</button><button data-inc="0.001">0.001</button></span><small>▲ 안쪽 · ◀ 척쪽</small></div>
+        <div class="ax"><b>X 가로</b><button data-jog="x:-10">▲▲</button><button data-jog="x:-1">▲</button><button data-jog="x:1">▼</button><button data-jog="x:10">▼▼</button><input type="number" step="0.001" id="toX" aria-label="X 목표 지름" placeholder="지름"><button data-to="x">이동</button></div>
+        <div class="ax"><b>Z 왕복</b><button data-jog="z:-10">◀◀</button><button data-jog="z:-1">◀</button><button data-jog="z:1">▶</button><button data-jog="z:10">▶▶</button><input type="number" step="0.001" id="toZ" aria-label="Z 목표" placeholder="길이"><button data-to="z">이동</button></div>
+        <div class="ax"><b>0점</b><input type="number" step="0.001" id="setX" aria-label="잰 지름" placeholder="잰 지름"><button id="doX">X 맞추기</button><button id="doZ">Z 0</button><label class="chk"><input type="checkbox" id="fine"> 천천히 밀기</label></div>
+      </div>
+      <div class="ax feeds"><button id="fz">자동 이송 ◀ 척쪽</button><button id="fx">자동 이송 ▲ 안쪽</button><button id="fo">이송 풀기</button></div>
+      <div class="ax"><b>Z 정지</b><input type="number" step="0.001" id="stopZ" aria-label="Z 정지 값" placeholder="없음"><small>여기서 이송이 풀립니다</small></div>
+
+      <details data-tab="safe" name="ctl"><summary>안전·정리</summary><div class="body">
+        <button id="ppeBtn">복장 점검</button><button id="gateBtn"></button><button id="lightBtn"></button><button id="cleanBtn">칩 치우기 (솔)</button>
+        <div class="ax"><b>서랍</b><span class="seg" id="drawers"><button data-d="3">측정기</button><button data-d="2">바이트</button><button data-d="1">드릴·센터</button><button data-d="0">척·청소</button></span></div><button id="cab1Btn"></button><button id="cab2Btn"></button><button id="tankBtn"></button>
+        <ul id="log"></ul></div></details>
+      <details data-tab="power" name="ctl"><summary>전원·주축</summary><div class="body">
+        <button id="powerBtn"></button><button id="estopBtn"></button><button id="guardBtn"></button><button id="coolBtn"></button>
+        <label>회전수 <select id="rpm"></select></label><label>이송 <select id="feed"></select></label>
+        <span class="seg" id="lever"><button data-l="1">정회전</button><button data-l="0">중립</button><button data-l="-1">역회전</button></span><button id="brakeBtn">발 브레이크 (누르기)</button>
+        <p class="hint" id="calc"></p></div></details>
+      <details data-tab="chuck" name="ctl"><summary>척·공작물</summary><div class="body">
+        <button id="guard2"></button><button id="keyBtn"></button><button id="turnBtn">척 손으로 돌리기 (120°)</button>
+        <div class="ax stock"><b>크기</b><label>재질 <select id="sMat"></select></label><label>지름 φ <input type="number" id="sD" step="1" min="20" max="100"></label><label>길이 <input type="number" id="sL" step="1" min="40" max="400"></label><button id="sReset">도면 기본값</button></div>
+        <label>나온 길이 <input type="number" id="out" step="1" min="20" max="300"> mm</label><p id="sNote" class="hint" role="status"></p><button id="loadBtn">공작물 넣기</button><button id="flipBtn">돌려 물리기</button><button id="unloadBtn">빼기</button>
+        <button data-tight="2">조이기 (누르고 있기)</button><button data-tight="-3">풀기 (누르고 있기)</button><div class="bar"><i id="torque"></i><span id="torqueT"></span></div>
+        <button id="tapBtn">다이얼 게이지로 확인</button><span id="runout"></span>
+        <p class="hint">선반에서는 바이스 대신 <b>척</b>이 공작물을 뭅니다. 척 핸들은 조이고 나면 바로 뽑습니다.</p></div></details>
+      <details data-tab="tool" name="ctl"><summary>공구대</summary><div class="body">
+        <div class="tools" id="tools"></div>
+        <label>날 높이 차이 <input type="range" id="height" min="-2" max="2" step="0.05"><b id="heightT"></b></label><p class="hint">주축 중심과 같으면 0입니다. 주축을 세우고 맞춥니다.</p></div></details>
+      <details data-tab="slide" name="ctl"><summary>복식 공구대 (테이퍼)</summary><div class="body">
+        <label>각도 <input type="number" id="alpha" step="0.001" min="-60" max="60">°</label><button id="doA">맞추기</button>
+        <div class="ax"><b>복식</b><button data-jog="c:-10">◀◀ 당김</button><button data-jog="c:-1">◀</button><button data-jog="c:1">▶</button><button data-jog="c:10">밀기 ▶▶</button></div><div class="ax"><input type="number" step="0.001" min="0" max="90" id="toC" aria-label="복식 목표"><button data-to="c">이동</button><output id="cNow"></output></div></div></details>
+      <details data-tab="feed" name="ctl"><summary>이송 기어·나사</summary><div class="body">
+        <label>이송·피치 <select id="feed2"></select></label><button id="nutBtn"></button><p class="hint">이송을 ‘나사’로 바꾸면 하프 너트를 쓸 수 있습니다. 릴리프 홈에서 반드시 풉니다.</p></div></details>
+      <details data-tab="tail" name="ctl"><summary>심압대</summary><div class="body">
+        <label>공구 <select id="tailTool"></select></label><button id="clampBtn"></button>
+        <div class="ax"><b>심압대</b><button data-jog="t:-100">◀◀</button><button data-jog="t:-10">◀</button><button data-jog="t:10">▶</button><button data-jog="t:100">▶▶</button><button id="tailNear">단면 앞까지</button></div>
+        <div class="ax"><b>심압축</b><button data-jog="q:10">◀◀ 밀기</button><button data-jog="q:1">◀</button><button data-jog="q:-1">▶</button><button data-jog="q:-10">당김 ▶▶</button><button id="quillBack">끝까지 당기기</button></div><div id="tailNow" class="hint"></div></div></details>
+      <details data-tab="measure" name="ctl"><summary>재기·채점</summary><div class="body">
+        <button id="measureBtn">측정기로 재기</button><button id="gradeBtn">채점하기</button><div id="measured"></div></div></details>
+    </section>
+  </div>
+  <section class="panel" id="report" hidden></section>
+</main>
+<footer>교육용 시뮬레이터입니다. 실제 장비는 반드시 담당 교사의 지도를 받아 다루세요. 절삭 조건은 학습용 기본값이며, 실제로는 공구 제조사의 표를 따릅니다.<br>본 저작물은 '한국전기안전공사'에서 작성하여 공공누리 제1유형으로 개방한 '전기안전체'를 이용하였으며, 해당 저작물은 한국전기안전공사(www.kesco.or.kr)에서 무료로 다운받으실 수 있습니다.</footer>
+
+<dialog id="ppeDlg" class="help"><h2>복장 점검</h2><p>입을 것은 입고, 뺄 것은 뺍니다. 처음 상태에는 잘못된 것이 섞여 있습니다.</p><div id="ppeList"></div><form method="dialog"><button>확인</button></form></dialog>
+<dialog id="accDlg" class="help acc"><h2></h2><p></p><form method="dialog"><button>원인을 알았습니다</button></form></dialog>
+<dialog id="mineDlg" class="help"><h2>내 도면 만들기</h2><p>오른쪽 끝(심압대 쪽)부터 차례로 지름과 그 단의 길이를 적습니다.</p><table id="mineRows"></table><p><label>재질 <select id="mineMat"></select></label> <label>끝 모따기 C <input type="number" id="mineC" min="0" max="3" step="0.5" value="1"></label></p><p class="warn" id="mineErr"></p><form method="dialog"><button value="no">취소</button> <button id="mineOk" type="button">이 도면으로 시작</button></form></dialog>
+<dialog id="rules" class="help"><h2>선반 안전수칙</h2><div class="rules">
+  <section><h3>시작하기 전</h3><ul><li>보안경과 안전화를 착용하고, 소매 단추를 채웁니다.</li><li><b>장갑을 끼지 않습니다.</b> 반지·시계·목걸이도 뺍니다.</li><li>긴 머리는 묶어 모자 안에 넣습니다.</li><li>바닥의 기름과 칩, 걸려 넘어질 물건을 치웁니다.</li><li>비상정지 버튼의 위치와 동작을 확인합니다.</li></ul></section>
+  <section><h3>공작물과 공구</h3><ul><li><b>척 핸들은 조인 뒤 손에서 놓기 전에 뽑습니다.</b></li><li>공작물은 단단히 물리고, 길게 나오면 심압대로 받칩니다.</li><li>날끝을 주축 중심 높이에 맞춥니다.</li><li>베드와 왕복대 위의 공구·측정기를 치웁니다.</li><li>공구와 공작물은 주축을 세우고 바꿉니다.</li></ul></section>
+  <section><h3>돌리는 동안</h3><ul><li>척 커버를 닫고, 척 정면을 피해 옆에 섭니다.</li><li>도는 공작물에 손이나 측정기를 대지 않습니다.</li><li>회전 중에 변속하지 않습니다.</li><li>기계에 기대지 않고, 자리를 비우지 않습니다.</li><li>소리나 떨림이 이상하면 바로 비상정지를 누릅니다.</li></ul></section>
+  <section><h3>끝낸 뒤</h3><ul><li>완전히 멈춘 것을 눈으로 확인하고 잽니다.</li><li>칩은 솔이나 갈고리로 치웁니다. 맨손으로 만지지 않습니다.</li><li>전원을 끄고 주변을 정리합니다.</li></ul></section></div>
+  <p class="hint">참고: 캐나다 산업안전보건센터(CCOHS) 「Metalworking Machines – Lathes」의 내용을 우리말로 다시 정리했습니다.</p><form method="dialog"><button>닫기</button></form></dialog>
+<script src="../production/vendor/three.min.js"></script>
+<script src="../production/stage3d.js"></script>
+<script src="../production/help.js"></script>
+<script src="profile.js"></script>
+<script src="machine.js"></script>
+<script src="tasks.js"></script>
+<script src="sheet.js"></script>
+<script src="teacher3d.js"></script>
+<script src="store3d.js"></script>
+<script src="view3d.js"></script>
+<script src="app.js"></script>
+<script src="../assets/visits.js"></script>
+</body>
+</html>

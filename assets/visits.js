@@ -1,9 +1,11 @@
-/* 방문자 카운터: 총합(오늘/누적)과 과목별 누적. index.html, electronics.html, master.html이 함께 쓴다.
+/* 방문자 카운터: 총합(오늘/누적)과 과목별 누적. index.html, electronics.html, master.html,
+   course.html, production/, lathe/ 가 함께 쓴다. 파일을 직접 열어 볼 때(file://)는 세지 않는다.
    내 기기 제외: 주소 끝에 ?me=1 을 붙여 한 번 접속하면 그 브라우저는 숫자만 읽고 올리지 않는다. (?me=0 해제) */
 (function () {
   const BASE = "deco0627droid-electric-sim-01-";
-  const EXAMS = { elec: "전기기능사", elevator: "승강기기능사", railway: "철도신호기능사", electronics: "전자기능사", master: "전기기능장" };
-  const direct = (location.pathname.match(/(electronics|master)\.html$/) || [])[1]; // 메인을 거치지 않고 따로 열리는 과목 페이지
+  const EXAMS = { elec: "전기기능사", elevator: "승강기기능사", railway: "철도신호기능사", electronics: "전자기능사", master: "전기기능장", course: "전기공사산업기사", production: "생산자동화기능사", lathe: "범용선반" };
+  // 메인을 거치지 않고 따로 열리는 과목 페이지
+  const direct = (location.pathname.match(/(electronics|master|course)\.html$/) || location.pathname.match(/\/(production|lathe)\/[^/]*$/) || [])[1];
   let mine = false;
   try {
     const me = new URLSearchParams(location.search).get("me");
@@ -11,6 +13,7 @@
     if (me === "0") localStorage.removeItem("visit_owner");
     mine = localStorage.getItem("visit_owner") === "1";
   } catch (e) {}
+  if (location.protocol === "file:") mine = true;
   const seen = key => { try { return !!sessionStorage.getItem(key); } catch (e) { return false; } };
   const mark = key => { try { sessionStorage.setItem(key, "1"); } catch (e) {} };
   const url = (id, count) => `https://visitor-badge.laobi.icu/badge?page_id=${BASE}${id}${count && !mine ? "" : "&query_only=true"}`;
@@ -28,8 +31,9 @@
   mark("visit_total");
   const d = new Date();
   const day = `day-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  show(img("visit-badge-today"), url(day, countTotal));
-  show(img("visit-badge-total"), url("total", countTotal));
+  // 배지 자리가 없는 페이지도 세어야 하므로 보이지 않는 그림으로 요청한다.
+  show(img("visit-badge-today") || new Image(), url(day, countTotal));
+  show(img("visit-badge-total") || new Image(), url("total", countTotal));
   [["visit-badge-today", "visit-menu-today", day], ["visit-badge-total", "visit-menu-total", "total"]].forEach(([from, to, id]) => {
     const src = img(from), sync = () => show(img(to), url(id, false) + `&t=${Date.now()}`);
     if (src) src.addEventListener("load", sync, { once: true });
@@ -49,9 +53,10 @@
       show(img("visit-rail-today"), url(day, false) + `&t=${Date.now()}`);
       show(img("visit-rail-total"), url("total", false) + `&t=${Date.now()}`);
     }
-    const label = rail ? null : img("visit-exam-name"), badge = img(rail ? "visit-rail-exam" : "visit-badge-exam");
+    const label = rail ? null : img("visit-exam-name"), badge = img(rail ? "visit-rail-exam" : "visit-badge-exam") || new Image();
     if (label) label.textContent = EXAMS[exam];
-    if (badge) { badge.onload = () => refresh(exam); show(badge, url(`exam-${exam}`, count)); }
+    badge.onload = () => refresh(exam);
+    show(badge, url(`exam-${exam}`, count));
   }
   Object.keys(EXAMS).forEach(refresh);
   if (direct) enter(direct);
