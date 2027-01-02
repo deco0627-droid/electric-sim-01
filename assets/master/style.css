@@ -275,3 +275,5 @@ body.testing #refbar, body.testing #refplc { display: none; }
 .plcsvg .tb { fill: #fef3c7; stroke: #92400e; stroke-width: 1.4; }
 .rg-sets { display: flex; gap: 6px; } .rg-sets button { flex: 1; padding: 5px 6px; font-size: 13px; }
 .ext.motor[data-dir="rev"] .blades { animation-direction: reverse; }
+/* 핸드폰 세로: 탭이 한 줄에 다 안 들어가 끝이 잘리므로 한 줄에 4개씩 놓는다 */
+@media (max-width: 600px) { nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } nav button { padding: 8px 1px; overflow: hidden; } }

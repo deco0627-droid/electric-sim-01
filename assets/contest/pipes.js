@@ -120,7 +120,7 @@ const saddle = ([x, y, vertical]) => `<g transform="translate(${x} ${y}) rotate(
 function pipeDiagram() {
   let s = `<defs><radialGradient id="pg-steel" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#64748b"/></radialGradient>
     <linearGradient id="pg-case" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient></defs>
-    <rect x="220" y="60" width="800" height="800" fill="#f1f5f9"/>`;
+    <rect x="220" y="60" width="850" height="800" fill="#f1f5f9"/>`;
   const dim = ([xs, y, texts]) => `<path d="M${xs[0]} ${y} H${xs[xs.length - 1]} ${xs.map(x => `M${x} ${y - 7} v14`).join(" ")}" class="dim"/>` +
     texts.map((t, i) => `<text class="dimt" x="${(xs[i] + xs[i + 1]) / 2}" y="${y - 6}">${t}</text>`).join("");
   s += PIPE.dims.map(dim).join("");
@@ -159,5 +159,5 @@ function pipeDiagram() {
   PIPE.marks.forEach(([t, x, y]) => {
     s += `<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="#111827" stroke-width="2"/><text class="pn" x="${x}" y="${y + 4.5}">${t}</text>`;
   });
-  return `<svg class="pipes" viewBox="220 60 800 800" role="img" aria-label="배관 및 기구 배치도">${s}</svg>`;
+  return `<svg class="pipes" viewBox="${Y23 ? 255 : 220} 60 800 800" role="img" aria-label="배관 및 기구 배치도">${s}</svg>`;
 }

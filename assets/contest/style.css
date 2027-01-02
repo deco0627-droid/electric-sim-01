@@ -83,3 +83,10 @@ footer { flex-wrap: wrap; } footer .license { flex-basis: 100%; text-align: cent
   .doc { background: #fff; border: 0; color: #000; padding: 0; } .doc th, .doc tr.group td, .doc tr.total td { background: #eee; }
   .doc input, .doc select { background: #fff; color: #000; border: 0; }
 }
+
+/* 핸드폰: 표는 화면 너비에 맞춘다 */
+@media (max-width: 600px) {
+  .doc { overflow-x: auto; padding-left: 10px; padding-right: 10px; }
+  .doc table { font-size: 12px; } .doc th, .doc td { padding: 3px; word-break: keep-all; overflow-wrap: anywhere; }
+  .doc input[type=number] { width: 48px; } .doc select { max-width: 100%; width: 170px; font-size: 12px; }
+}
