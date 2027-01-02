@@ -90,24 +90,25 @@
       const d = view.dist * Math.max(1, 1.5 / camera.aspect), [x, y, z] = view.at;
       camera.position.set(x + Math.sin(view.yaw) * Math.cos(view.pitch) * d, y + Math.sin(view.pitch) * d, z + Math.cos(view.yaw) * Math.cos(view.pitch) * d); camera.lookAt(x, y, z);
     }
-    const el = renderer.domElement, ray = new T.Raycaster(), touches = new Map(), down = new Map(); let pinch = 0;
+    const el = renderer.domElement, ray = new T.Raycaster(), touches = new Map(), down = new Map();
+    const pan = (mx, my) => { const k = view.dist * 0.611 / el.clientHeight; view.at[0] = Math.max(-4, Math.min(4, view.at[0] - mx * k)); view.at[1] = Math.max(-3, Math.min(3, view.at[1] + my * k)); };
     function pick(e) { const r = el.getBoundingClientRect(); camera.updateMatrixWorld(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera); return ray.intersectObjects(hits)[0]?.object.userData.key; }
     el.addEventListener("pointerdown", e => {
       el.setPointerCapture(e.pointerId);
       const key = e.ctrlKey ? null : pick(e);
       if (key) { const lock = e.shiftKey || e.button === 2; if (!lock) down.set(e.pointerId, key); onSwitch(key, true, lock); return; }
-      touches.set(e.pointerId, e); pinch = 0;
+      touches.set(e.pointerId, e);
     });
     el.addEventListener("pointermove", e => {
       const prev = touches.get(e.pointerId);
       if (!prev) { if (e.pointerType === "mouse" && !down.size) el.style.cursor = pick(e) ? "pointer" : "grab"; return; }
       touches.set(e.pointerId, e); const mx = e.clientX - prev.clientX, my = e.clientY - prev.clientY;
-      if (touches.size > 1) { const [a, b] = [...touches.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (pinch) view.dist *= pinch / d; pinch = d; }
-      else if (e.ctrlKey || e.buttons & 2) { const k = view.dist * 0.611 / el.clientHeight; view.at[0] = Math.max(-4, Math.min(4, view.at[0] - mx * k)); view.at[1] = Math.max(-3, Math.min(3, view.at[1] + my * k)); }
+      if (touches.size > 1) { const o = [...touches].find(([id]) => id !== e.pointerId)[1], far = p => Math.hypot(p.clientX - o.clientX, p.clientY - o.clientY); view.dist *= (far(prev) || 1) / (far(e) || 1); pan(mx / 2, my / 2); }
+      else if (e.ctrlKey || e.buttons & 2) pan(mx, my);
       else { view.yaw -= mx * 0.006; view.pitch += my * 0.006; }
       look();
     });
-    for (const type of ["pointerup", "pointercancel"]) el.addEventListener(type, e => { touches.delete(e.pointerId); pinch = 0; const k = down.get(e.pointerId); if (k) { down.delete(e.pointerId); onSwitch(k, false); } });
+    for (const type of ["pointerup", "pointercancel"]) el.addEventListener(type, e => { touches.delete(e.pointerId); const k = down.get(e.pointerId); if (k) { down.delete(e.pointerId); onSwitch(k, false); } });
     el.addEventListener("contextmenu", e => e.preventDefault());
     el.addEventListener("wheel", e => { e.preventDefault(); view.dist *= e.deltaY > 0 ? 1.08 : 0.92; look(); }, { passive: false });
 

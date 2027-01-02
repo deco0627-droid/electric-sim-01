@@ -148,6 +148,7 @@ button.jump { display: inline; padding: 0 5px; border: 0; border-radius: 4px; ba
 .view3d { position: relative; }
 .tip3d { position: absolute; left: 8px; bottom: 8px; padding: 3px 10px; border: 0; border-radius: 99px; background: rgba(15, 23, 42, .78); color: #e2e8f0; font-size: 12px; }
 .tip3d b { color: #facc15; }
+.finger { display: none; } @media (hover: none) and (pointer: coarse) { .mouse { display: none; } .finger { display: inline; } }
 .help { width: min(760px, 94vw); max-height: 88vh; padding: 16px 20px; border: 2px solid #475569; border-radius: 12px; background: #152036; color: #e2e8f0; }
 .help::backdrop { background: rgba(2, 6, 23, .7); }
 .help h2 { margin: 0 0 6px; color: #facc15; font-size: 20px; }

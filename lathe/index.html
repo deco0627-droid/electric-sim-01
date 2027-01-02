@@ -35,7 +35,7 @@
         <span class="gap"></span>
         <label>배속 <select id="rate"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option></select></label>
       </div>
-      <div class="view3d"><div id="scene"></div><div id="say" role="status" hidden></div><button class="tip3d" data-help>끌기 <b>회전</b> · Ctrl+끌기 <b>이동</b> · 휠 <b>확대</b> · 부품은 직접 <b>클릭·끌기</b></button><button id="bigStop" aria-label="비상정지">비상정지<small>스페이스바</small></button></div>
+      <div class="view3d"><div id="scene"></div><div id="say" role="status" hidden></div><button class="tip3d" data-help><span class="mouse">끌기 <b>회전</b> · Ctrl+끌기 <b>이동</b> · 휠 <b>확대</b></span><span class="finger">한 손가락 <b>회전</b> · 두 손가락 <b>이동·확대</b></span> · 부품은 직접 <b>클릭·끌기</b></button><button id="bigStop" aria-label="비상정지">비상정지<small>스페이스바</small></button></div>
       <div class="under">
         <div><div class="lhead"><b>가공 단면</b><span class="gap"></span><label><input type="checkbox" id="close"> 날끝 확대</label></div><canvas id="section"></canvas></div>
         <div><div class="lhead"><b>도면</b><span class="gap"></span><button id="mine" class="small">내 도면 만들기</button></div><div id="sheet"></div></div>
@@ -86,7 +86,7 @@
   </div>
   <section class="panel" id="report" hidden></section>
 </main>
-<footer>교육용 시뮬레이터입니다. 실제 장비는 반드시 담당 교사의 지도를 받아 다루세요. 절삭 조건은 학습용 기본값이며, 실제로는 공구 제조사의 표를 따릅니다.<br>본 저작물은 '한국전기안전공사'에서 작성하여 공공누리 제1유형으로 개방한 '전기안전체'를 이용하였으며, 해당 저작물은 한국전기안전공사(www.kesco.or.kr)에서 무료로 다운받으실 수 있습니다.</footer>
+<footer>교육용 시뮬레이터입니다. 실제 장비는 반드시 담당 교사의 지도를 받아 다루세요. 절삭 조건은 학습용 기본값이며, 실제로는 공구 제조사의 표를 따릅니다. 김부장 목소리는 AI로 만든 음성입니다.<br>본 저작물은 '한국전기안전공사'에서 작성하여 공공누리 제1유형으로 개방한 '전기안전체'를 이용하였으며, 해당 저작물은 한국전기안전공사(www.kesco.or.kr)에서 무료로 다운받으실 수 있습니다.</footer>
 
 <dialog id="ppeDlg" class="help"><h2>복장 점검</h2><p>입을 것은 입고, 뺄 것은 뺍니다. 처음 상태에는 잘못된 것이 섞여 있습니다.</p><div id="ppeList"></div><form method="dialog"><button>확인</button></form></dialog>
 <dialog id="accDlg" class="help acc"><h2></h2><p></p><form method="dialog"><button>원인을 알았습니다</button></form></dialog>
@@ -101,6 +101,8 @@
 <script src="../production/stage3d.js"></script>
 <script src="../production/help.js"></script>
 <script src="../production/voice.js"></script>
+<script src="spoken.js"></script>
+<script src="voice/lines.js"></script>
 <script src="profile.js"></script>
 <script src="machine.js"></script>
 <script src="tasks.js"></script>

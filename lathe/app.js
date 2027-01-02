@@ -12,7 +12,7 @@
   const taskList = () => { $("task").innerHTML = [...TASKS, ...(mine ? [mine] : [])].map(v => opt(v.id, `[${v.level}] ${v.name}`)).join(""); $("task").value = t.id; };
 
   /* ── 선생님 말과 소리 ── */
-  const voice = createVoice({ box: $("voice"), first: /injoon|인준/i }), speak = text => voice.speak(text);
+  const voice = createVoice({ box: $("voice"), folder: "voice/", lines: globalThis.VOICE_LINES, spoken: SPOKEN }), speak = text => voice.speak(text);
   let sayEnd; function teach(kind, text) { view?.teacher.say(text, kind); speak(text); const e = $("say"); e.hidden = false; e.className = kind; e.innerHTML = `<b>김부장</b> ${text}`; clearTimeout(sayEnd); sayEnd = setTimeout(() => { e.hidden = true; }, 5000 + text.length * 100); }
   let au = null;
   function audio() {
@@ -80,7 +80,7 @@
     const was = t; t = v; if (was.mat !== v.mat || was.D !== v.D || was.L !== v.L || was.S !== v.S) { layout(); const k = steps.findIndex(s => s.group === "물리기"); at = Math.min(at, k); said = -1; ctx.graded = false; }
     teach("ok", `${MATS[t.mat].short} φ${t.D}×${t.L} 소재를 척에 넣었다.`); };
   for (const id of ["sMat", "sD", "sL", "out"]) $(id).oninput = stockNote; $("sReset").onclick = () => { const b = size0(); $("sMat").value = b.mat; $("sD").value = b.D; $("sL").value = b.L; $("out").value = b.S; stockNote(); };
-  const take = (k, v) => { if (k === "tool") { const was = m.tool; m.setTool(v); if (m.tool === v && was !== v) teach("ok", `${TOOLS[v].name}를 공구대에 끼웠다.`); } else if (k === "tail") { m.setTail(v); if (m.tail.tool === v) teach("ok", `심압대에 ${TAILS[v].name}를 끼웠다.`); } else if (v.startsWith("measure")) measure(); else if (v === "dial" || v === "mallet") m.tap(); else if (v === "key") m.setKey(!m.key); else if (v === "brush") m.clean(); else teach("say", "쓰고 나면 닦아서 제자리에 둔다."); };
+  const take = (k, v) => { if (k === "tool") { const was = m.tool; m.setTool(v); if (m.tool === v && was !== v) teach("ok", `${TOOLS[v].name}를 공구대에 끼웠다.`); } else if (k === "tail") { m.setTail(v); if (m.tail.tool === v) teach("ok", `심압대에 ${TAILS[v].name}${v === "center" ? "를" : "을"} 끼웠다.`); } else if (v.startsWith("measure")) measure(); else if (v === "dial" || v === "mallet") m.tap(); else if (v === "key") m.setKey(!m.key); else if (v === "brush") m.clean(); else teach("say", "쓰고 나면 닦아서 제자리에 둔다."); };
   const user = fn => (...a) => { if (demo.on) { demo.stop(); all = false; } fn(...a); };
   const cycle = (key, n) => { if (key === "gear") m.setRpm(RPMS[Math.max(0, Math.min(RPMS.length - 1, RPMS.indexOf(m.rpmSet) + Math.sign(n)))]); else { const L = [...FEEDS, ...PITCHES.map(p => "P" + p)], i = L.indexOf(m.pitchSet ? "P" + m.pitchSet : m.feedSet); setFeed(String(L[Math.max(0, Math.min(L.length - 1, i + Math.sign(n)))])); } };
   const setFeed = v => v[0] === "P" ? m.setPitch(+v.slice(1)) : m.setFeed(+v);
@@ -159,7 +159,7 @@
   window.simRun = s => { for (let i = 0; i < s * 50; i++) tick(0.02); paint(); }; window.simState = () => ({ at, step: steps[at]?.title, view, demo, steps, ctx, t }); window.simAll = () => { all = true; };
 
   createHelp([
-    ["3D 화면 움직이기", [["끌기", "화면 회전"], ["Ctrl+끌기", "상하좌우 이동 (오른쪽 버튼으로 끌어도 됩니다)"], ["휠", "확대·축소 (핸들 위에서는 핸들이 돌아갑니다)"], ["두 손가락", "휴대폰·태블릿에서 확대·축소"]]],
+    ["3D 화면 움직이기", [["끌기", "화면 회전"], ["Ctrl+끌기", "상하좌우 이동 (오른쪽 버튼으로 끌어도 됩니다)"], ["휠", "확대·축소 (핸들 위에서는 핸들이 돌아갑니다)"], ["두 손가락", "벌리거나 오므리면 확대·축소, 함께 밀면 상하좌우 이동 (휴대폰·태블릿)"]]],
     ["3D에서 직접 만지기", [["핸들 끌기", "왕복대·가로·복식·심압축 핸들을 끌거나 휠로 돌립니다. 한 번에 움직이는 양은 오른쪽의 ‘한 칸’입니다"], ["누르기", "주축 레버, 비상정지, 척 커버, 척 핸들, 이송 레버, 하프 너트, 심압대 고정, 펜스 문, 절삭유, 작업등"], ["서랍과 수납장", "공구 수레의 서랍과 기계 밑의 문을 누르면 열립니다. 안의 공구나 소재를 누르면 바로 끼우거나 물립니다"], ["척 핸들 끌기", "꽂은 뒤 오른쪽으로 끌면 조이고, 왼쪽으로 끌면 풉니다"], ["누르고 있기", "발 브레이크"], ["노란 화살표", "지금 순서에서 만질 부품"]]],
     ["가공하기", [["공작물 크기", "‘척·공작물’에서 재질, 지름, 길이, 나온 길이를 적고 ‘공작물 넣기’를 누릅니다. 회전수와 작업 순서도 그 크기에 맞춰 바뀝니다"], ["김부장 시범", "지금 순서를 김부장이 대신 보여 줍니다. 아무 조작이나 하면 시범이 멈춥니다"], ["Z 정지", "자동 이송이 이 값에서 저절로 풀립니다"], ["X 맞추기", "마이크로미터로 잰 지름을 넣으면 DRO가 실제 지름을 가리킵니다"], ["열과 절삭유", "마른 채로 깎으면 날끝이 뜨거워져 연기가 나고 날이 닳습니다. 더운 공작물은 부풀어 있어 식으면 치수가 작아집니다"], ["가공 단면", "빨간 점선이 도면의 완성 모양입니다"]]],
     ["단축키", [["← →", "왕복대(Z)"], ["↑ ↓", "가로 이송(X). ↑가 안쪽"], ["Shift+화살표", "열 칸씩"], ["[ ]", "한 칸의 크기 바꾸기"], ["스페이스바", "비상정지"], ["?", "도움말"]]]

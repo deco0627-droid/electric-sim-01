@@ -115,10 +115,10 @@
   }
 
   /* ── 윤부장의 안내: 동작 안내가 바뀌면 화면의 말풍선과 목소리로 알려 준다 ── */
-  const voice = createVoice({ box: $("voice"), first: /hyunsu|현수/i, pitch: 0.65, key: "production-voice" });
+  const voice = createVoice({ box: $("voice"), folder: "voice/", lines: globalThis.VOICE_LINES, spoken: SPOKEN, key: "production-voice" });
   let heard = null, since = 0, wasRunning = false, sayEnd;
   function teach(text, kind = "") {
-    view3d?.panel.talk(text); voice.speak(text.replace(/이\(가\)/g, "이"));
+    view3d?.panel.talk(text); voice.speak(text);
     const e = $("say"); e.hidden = false; e.className = kind; e.innerHTML = "<b>윤부장</b>"; e.append(text); clearTimeout(sayEnd); sayEnd = setTimeout(() => { e.hidden = true; }, 4000 + text.length * 90);
   }
   function announce(now) {
@@ -245,7 +245,7 @@
   requestAnimationFrame(frame);
 
   createHelp([
-    ["3D 화면 움직이기", [["끌기", "화면 회전"], ["Ctrl+끌기", "상하좌우 이동 (오른쪽 버튼으로 끌어도 됩니다)"], ["휠", "확대·축소"], ["두 손가락", "휴대폰·태블릿에서 벌리거나 오므려 확대·축소"], ["전체·센서·제어반 …", "정해 둔 시점으로 바로 이동"]]],
+    ["3D 화면 움직이기", [["끌기", "화면 회전"], ["Ctrl+끌기", "상하좌우 이동 (오른쪽 버튼으로 끌어도 됩니다)"], ["휠", "확대·축소"], ["두 손가락", "벌리거나 오므리면 확대·축소, 함께 밀면 상하좌우 이동 (휴대폰·태블릿)"], ["전체·센서·제어반 …", "정해 둔 시점으로 바로 이동"]]],
     ["3D에서 눌러 보기", [["PB1~PB3", "조작함 버튼. 누르고 있는 동안 켜집니다"], ["비상정지", "누르면 잠기고, 다시 누르면 풀립니다"], ["수동/자동 레버", "누르면 돌아갑니다"], ["덕트", "누르면 뚜껑을 떼거나 덮습니다"], ["압력 손잡이", "좌우로 끌거나 휠을 굴려 0~0.7 MPa로 조절"], ["빨간 밸브 레버", "공기를 막거나 엽니다"], ["윤부장", "톡톡 건드려 보세요. 설비가 움직이면 제어반 문을 닫습니다. 위의 ‘윤부장 목소리’로 소리를 켜고 끕니다"], ["열린 제어반", "문이 열렸을 때 만지면 감전!"]]],
     ["프로그램 돌려 보기", [["파일 열기", "XG5000에서 저장한 .xgwx 파일을 고르거나 끌어다 놓습니다"], ["입출력 매칭", "내 프로그램의 주소를 설비에 연결합니다"], ["동작내용", "왼쪽 단계가 ✔로 바뀌며, 멈추면 원인이 되는 레더 줄을 알려 줍니다"], ["노란 줄 번호", "누르면 레더도의 그 줄로 갑니다"], ["채점하기", "공개문제 ①의 6개 항목을 자동으로 실행합니다"]]],
     ["단축키", [["?", "이 도움말 열기"], ["Esc", "도움말 닫기"]]]

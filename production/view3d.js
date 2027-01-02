@@ -513,7 +513,7 @@
       camera.lookAt(ax, ay, az);
     }
     const el = renderer.domElement, touches = new Map(), ray = new T.Raycaster();
-    let pinch = 0, pressing = null, tap = null, turning = null, setting = 0.5;
+    let pressing = null, tap = null, turning = null, setting = 0.5;
     function switchAt(e) {
       const r = el.getBoundingClientRect();
       ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), camera);
@@ -521,14 +521,22 @@
       return hit ? hit.object.userData.key : null;
     }
     const release = () => { if (pressing) { onSwitch?.(pressing, false); pressing = null; } };
+    // 화면을 상하좌우로 옮긴다: 끌린 만큼(px)
+    function pan(mx, my) {
+      const k = view.dist * Math.max(1, 1.6 / camera.aspect) * 0.611 / ch, sy = Math.sin(view.yaw), cy = Math.cos(view.yaw), up = my * k, side = mx * k;
+      view.at[0] += -cy * side - sy * Math.sin(view.pitch) * up; view.at[1] += Math.cos(view.pitch) * up; view.at[2] += sy * side - cy * Math.sin(view.pitch) * up;
+      [[-8, 8], [-4, 4], [-9, 6]].forEach(([a, b], i) => { view.at[i] = Math.max(a, Math.min(b, view.at[i])); });
+    }
+    let held = null;                                          // 부품을 누르고 있는 손가락
     el.addEventListener("pointerdown", e => {
       el.setPointerCapture(e.pointerId);
+      if (held && held.pointerId !== e.pointerId) { release(); turning = null; touches.set(held.pointerId, held); held = null; }      // 두 번째 손가락이 닿으면 화면을 옮기려는 것이다
       const key = touches.size || e.button || e.ctrlKey || e.shiftKey ? null : switchAt(e);
       // 덕트는 끌지 않고 눌렀다 뗄 때만 뚜껑을 여닫는다
       tap = key === "lid" || /^poke/.test(key) ? [e.clientX, e.clientY, key] : null;
-      if (key === "reg") { release(); turning = [e.clientX, setting]; return; }         // 손잡이를 잡고 좌우로 끌면 압력이 바뀐다
-      if (key && !tap) { release(); pressing = key; onSwitch?.(key, true); return; }
-      touches.set(e.pointerId, e); pinch = 0;
+      if (key === "reg") { release(); turning = [e.clientX, setting]; held = e; return; }         // 손잡이를 잡고 좌우로 끌면 압력이 바뀐다
+      if (key && !tap) { release(); pressing = key; held = e; onSwitch?.(key, true); return; }
+      touches.set(e.pointerId, e);
     });
     el.addEventListener("pointermove", e => {
       if (turning) { onSwitch?.("reg", turning[1] + (e.clientX - turning[0]) * 0.003); return; }
@@ -537,18 +545,14 @@
       touches.set(e.pointerId, e);
       const mx = e.clientX - prev.clientX, my = e.clientY - prev.clientY;
       if (touches.size > 1) {
-        const [a, b] = [...touches.values()], d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-        if (pinch) view.dist *= pinch / d;
-        pinch = d;
+        const o = [...touches].find(([id]) => id !== e.pointerId)[1], far = p => Math.hypot(p.clientX - o.clientX, p.clientY - o.clientY); view.dist *= (far(prev) || 1) / (far(e) || 1); pan(mx / 2, my / 2);                     // 두 손가락: 벌리면 확대, 함께 밀면 이동
       } else if (e.ctrlKey || e.shiftKey || e.buttons & 2) {        // Ctrl(또는 오른쪽 버튼)로 끌면 화면이 상하좌우로 따라온다
-        const k = view.dist * Math.max(1, 1.6 / camera.aspect) * 0.611 / ch, sy = Math.sin(view.yaw), cy = Math.cos(view.yaw), up = my * k, side = mx * k;
-        view.at[0] += -cy * side - sy * Math.sin(view.pitch) * up; view.at[1] += Math.cos(view.pitch) * up; view.at[2] += sy * side - cy * Math.sin(view.pitch) * up;
-        [[-8, 8], [-4, 4], [-9, 6]].forEach(([a, b], i) => { view.at[i] = Math.max(a, Math.min(b, view.at[i])); });
+        pan(mx, my);
       } else { view.yaw -= mx * 0.008; view.pitch += my * 0.008; }
       look();
     });
     for (const type of ["pointerup", "pointercancel"]) el.addEventListener(type, e => {
-      touches.delete(e.pointerId); pinch = 0; turning = null; release();
+      touches.delete(e.pointerId); turning = null; held = null; release();
       if (tap && type === "pointerup" && Math.hypot(e.clientX - tap[0], e.clientY - tap[1]) < 6) { if (tap[2] === "lid") onSwitch?.("lid", true); else panel.poke(tap[2]); }
       tap = null;
     });
