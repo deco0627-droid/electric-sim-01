@@ -479,6 +479,12 @@ root.addEventListener("click", e => {
   else if (b.id === "undow" && !test) { wires.pop(); redraw(); }
   else if (b.id === "clearw" && !test) confirmTwice("clear", "배선을 모두 지우", () => { wires = []; redraw(); say("배선을 모두 지웠습니다."); });
   else if (b.id === "load" && !test) confirmTwice("load", "지금 배선을 정답 배선으로 바꾸", () => { wires = D.answer.map(([x, y]) => [x, y, "AUTO"]); redraw(); say(`정답 배선 ${wires.length}가닥을 불러왔습니다.`); });
+  else if (b.id === "mainwire" && !test) {
+    // 주회로·접지(퓨즈 1차측까지)만. 단자대는 정답 배선처럼 제어판 안쪽 나사를 쓴다
+    const screw = id => id.startsWith("TB5") ? id + "b" : id.startsWith("TB6") ? id + "a" : id;
+    const list = D.main.filter(([c]) => c !== "CTRL").flatMap(([, ...ids]) => ids.slice(1).map((id, i) => [screw(ids[i]), screw(id)]));
+    mainWire.start(b, mainWire.pending(list, wires, pinKey), ([x, y]) => { wires.push([x, y, "AUTO"]); redraw(); }, say);
+  }
   else if (b.id === "gradew") showGrade();
   else if (b.id === "test") setTesting(!test);
   else if (b.id === "pinreset" && !test) { choice = {}; applyPins(); say("핀 번호를 기본값으로 되돌렸습니다."); }

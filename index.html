@@ -1219,6 +1219,7 @@
       <button id="loadJsonBtn" class="btn-file" title="저장된 .json 파일 불러오기">📂 불러오기</button>
       <input id="loadJsonInput" type="file" accept=".json" style="display:none;" />
       <button id="loadPreset01Btn" style="border-color:#22c55e; color:#86efac;" title="도면 01번 정답 배선 즉시 불러오기">📥 정답 회로 불러오기</button>
+      <button type="button" id="mainWireBtn" title="퓨즈 1차측까지 주회로를 10초 동안 이어 보여 줍니다. 다시 누르면 바로 완성" style="border-color:#f97316; color:#fdba74;">⚡ 주회로 자동 연결</button>
       <button id="exportLayoutBtn" style="display:none; border-color:#f59e0b; color:#fcd34d;" title="현재 기구 배치를 영구 기본값 코드로 내보내기 (관리자용)">⚙ 배치 고정값 내보내기</button>
     </div>
     <div class="controls" id="saddle-tools" style="display:none;">
@@ -2458,6 +2459,7 @@
 
   <script src="assets/visits.js"></script>
   <script src="assets/buzzer.js"></script>
+  <script src="assets/mainwire.js"></script>
   <script src="assets/phone-help.js"></script>
   <div id="gradeModal">
     <div class="card">
@@ -17261,6 +17263,24 @@ function loadPresetForCurrent() {
 }
 function loadPreset01() { loadPresetForCurrent(); }
 document.getElementById("loadPreset01Btn")?.addEventListener("click", loadPresetForCurrent);
+
+/* 주회로만 자동 연결(assets/mainwire.js) */
+document.getElementById("mainWireBtn").addEventListener("click", e => {
+  const d = currentDrawing();
+  // 승강기 배선 데이터에는 선 색 구분이 없어 주회로 단자끼리 잇는 전선을 고른다
+  const list = d.startsWith("EV")
+    ? (d === "EV01" ? PRESET_EV01_WIRES : evSeqPresetWires(evSeqModel())).filter(([a, b]) => isEvMainPin(a) && isEvMainPin(b))
+    : elecAnswerWires().filter(w => w[2] !== "CTRL");
+  if (!list.length) return setStatus("이 도면에는 연결할 주회로가 없습니다.", true);
+  const found = list.filter(([a, b]) => pinMap[a] && pinMap[b]);
+  const todo = mainWire.pending(found, wires.map(w => [w.from, w.to]), id => id.replace(/^(TB\d_[LR]:\d+)[TB]$/, "$1"));
+  mainWire.start(e.currentTarget, todo, ([a, b, mode]) => {
+    const p1 = pinMap[a], p2 = pinMap[b], st = STYLES[mode] || STYLES.CTRL;
+    if (!p1 || !p2) return;
+    wires.push({ from: p1.id, to: p2.id, stroke: st.stroke, width: st.width, path: buildPath(p1, p2) });
+    renderWires();
+  }, setStatus);
+});
 
 
 function normPair(a, b) { return [a, b].slice().sort().join("|"); }

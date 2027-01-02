@@ -164,6 +164,12 @@ $("#erase").onclick = e => { erasing = !erasing; e.target.classList.toggle("on",
 $("#undo").onclick = () => { wires.pop(); redraw(); };
 $("#clear").onclick = () => wires.length && modal("<p>배선을 모두 지울까요?</p>", { "지우기": () => { wires = []; redraw(); }, "취소": null });
 $("#answer").onclick = () => modal("<p>정답 회로를 불러올까요?<br>지금 배선은 대체됩니다.</p>", { "불러오기": () => { wires = answerWires().map(([a, b]) => [a, b, "AUTO"]); redraw(); say(`정답 회로를 불러왔습니다 (${wires.length}가닥). [▶ 동작시험]을 눌러 보세요.`); }, "취소": null });
+/* 주회로·접지(퓨즈 1차측까지)만 자동 연결 (assets/mainwire.js) */
+$("#mainwire").onclick = e => {
+  const strip = p => p.startsWith("TB4") ? p + "b" : p.startsWith("TB5") ? p + "a" : p;
+  const list = MAIN_NETS.filter(([color]) => color !== "CTRL").flatMap(([, ...pins]) => pins.slice(1).map((p, i) => [strip(pins[i]), strip(p)]));
+  mainWire.start(e.currentTarget, mainWire.pending(list, wires, key), ([a, b]) => { wires.push([a, b, "AUTO"]); redraw(); }, say);
+};
 $("#grade").onclick = () => {
   const p = progress(), list = a => a.length ? `<ul>${a.map(x => `<li>${x.replace(/(TB\w+:\d+)[ab]/g, "$1")}</li>`).join("")}</ul>` : "";
   modal(`<h2>채점 결과</h2><p>연결 ${p.done} / ${p.total}</p><p>❌ 덜 이어진 곳 ${p.missing.length}군데</p>${list(p.missing)}<p>⚠ 도면과 다른 전선 ${p.wrong.length}개</p>${list(p.wrong.map(([a, b]) => `${a} ↔ ${b}`))}`, { "닫기": null });
