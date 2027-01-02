@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>기능경기대회 연습 · 전동기 및 자동제어</title>
+<link rel="stylesheet" href="assets/master/style.css">
+<link rel="stylesheet" href="assets/contest/style.css">
+</head>
+<body>
+<header>
+  <h1>기능경기대회 <small>전동기 및 자동제어 · 학생부</small></h1>
+  <select id="yearsel" aria-label="과제 연도 선택"></select>
+  <nav>
+    <button type="button" data-tab="panel" class="on">① 제어판</button>
+    <button type="button" data-tab="pipe">② 배관도</button>
+    <button type="button" data-tab="inner">③ 내부회로도</button>
+    <button type="button" data-tab="sim">④ 시뮬레이션</button>
+    <button type="button" data-tab="plc">⑤ PLC 프로그램</button>
+    <button type="button" data-tab="ops">📋 동작사항</button>
+    <button type="button" data-tab="score">✅ 채점표</button>
+    <button type="button" data-tab="parts">🧰 재료목록</button>
+  </nav>
+  <a class="btn home" href="index.html">메인 화면</a>
+</header>
+
+<section id="tab-panel">
+  <div class="bar" id="tools">
+    <button type="button" data-color="AUTO" class="on">자동</button><button type="button" data-color="L1">L1 갈</button><button type="button" data-color="L2">L2 흑</button><button type="button" data-color="L3">L3 회</button><button type="button" data-color="PE">PE 녹황</button><button type="button" data-color="CTRL">황색</button>
+    <span class="gap"></span>
+    <button type="button" id="erase">✂ 선 삭제</button><button type="button" id="undo">↩ 취소</button><button type="button" id="clear">🗑 전체 삭제</button>
+    <button type="button" id="swap">🔀 단자 자리 바꾸기</button><button type="button" id="swapreset">↺ 단자 원래대로</button><button type="button" id="tbnames">🏷 단자 이름 수정</button><button type="button" id="answer">📥 정답 회로 불러오기</button><button type="button" id="grade">📝 채점하기</button><button type="button" id="test">▶ 동작시험</button>
+    <span class="gap"></span>
+    <button type="button" id="zoomOut">－</button><button type="button" id="zoomFit">전체 보기</button><button type="button" id="zoomIn">＋ 크게</button>
+  </div>
+  <div class="bar test-only" id="testbar"></div>
+  <p id="msg" aria-live="polite">단자 두 곳을 차례로 누르면 전선이 연결됩니다. 한 단자에는 2가닥까지.</p>
+  <div class="work">
+    <div id="boardwrap"><svg id="board" viewBox="30 0 1940 1800" role="img" aria-label="기능경기대회 제어판"></svg></div>
+    <aside><h2 id="progress"></h2><div id="pinbar"></div><div id="refbar" hidden><button type="button" data-ref="refseq" class="on">시퀀스 회로</button><button type="button" data-ref="refplc">PLC 결선도</button></div><div id="refplc" hidden></div><div id="refseq"></div><div id="panelguide"></div></aside>
+  </div>
+</section>
+<section id="tab-pipe" hidden></section>
+<section id="tab-inner" hidden></section>
+<section id="tab-sim" hidden><div class="bar" id="simbar"></div><p class="state" id="simstate"></p><div class="simwork"><div id="simseq"></div><div id="simguide"></div></div></section>
+<section id="tab-plc" hidden></section>
+<section id="tab-ops" hidden></section>
+<section id="tab-score" hidden></section>
+<section id="tab-parts" hidden></section>
+
+<div id="motorzoom" hidden><div class="mz-head"><b>🔍 전동기 확대</b><span></span><button type="button" title="닫기">✕</button></div><svg></svg></div>
+<div id="modal" hidden><div></div></div>
+<footer><span id="count">전선: 0개</span><button type="button" id="buzzer-toggle"></button>
+  <span class="license">본 저작물은 '한국전기안전공사'에서 작성하여 공공누리 제1유형으로 개방한 '전기안전체'를 이용하였으며, 해당 저작물은 한국전기안전공사(www.kesco.or.kr)에서 무료로 다운받으실 수 있습니다.</span></footer>
+
+<script src="assets/contest/core.js"></script>
+<script src="assets/contest/board.js"></script>
+<script src="assets/contest/diagram.js"></script>
+<script src="assets/contest/pipes.js"></script>
+<script src="assets/contest/guide.js"></script>
+<script src="assets/contest/plcwire.js"></script>
+<script src="production/bunzip2.js"></script>
+<script src="production/xgwx.js"></script>
+<script src="production/ladder.js"></script>
+<script src="production/plc.js"></script>
+<script src="production/editor.js"></script>
+<script src="production/chart.js"></script>
+<script src="assets/contest/plc.js"></script>
+<script src="assets/contest/app.js"></script>
+<script src="assets/contest/docs.js"></script>
+<script src="assets/buzzer.js"></script>
+<script src="assets/visits.js"></script>
+</body>
+</html>

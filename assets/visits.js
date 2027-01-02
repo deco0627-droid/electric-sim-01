@@ -1,11 +1,11 @@
 /* 방문자 카운터: 총합(오늘/누적)과 과목별 누적. index.html, electronics.html, master.html,
-   course.html, production/, lathe/ 가 함께 쓴다. 파일을 직접 열어 볼 때(file://)는 세지 않는다.
+   course.html, contest.html, production/, lathe/ 가 함께 쓴다. 파일을 직접 열어 볼 때(file://)는 세지 않는다.
    내 기기 제외: 주소 끝에 ?me=1 을 붙여 한 번 접속하면 그 브라우저는 숫자만 읽고 올리지 않는다. (?me=0 해제) */
 (function () {
   const BASE = "deco0627droid-electric-sim-01-";
-  const EXAMS = { elec: "전기기능사", elevator: "승강기기능사", railway: "철도신호기능사", electronics: "전자기능사", master: "전기기능장", course: "전기공사산업기사", production: "생산자동화기능사", lathe: "범용선반" };
+  const EXAMS = { elec: "전기기능사", elevator: "승강기기능사", railway: "철도신호기능사", electronics: "전자기능사", master: "전기기능장", course: "전기공사산업기사", production: "생산자동화기능사", lathe: "범용선반", contest: "기능경기대회" };
   // 메인을 거치지 않고 따로 열리는 과목 페이지
-  const direct = (location.pathname.match(/(electronics|master|course)\.html$/) || location.pathname.match(/\/(production|lathe)\/[^/]*$/) || [])[1];
+  const direct = (location.pathname.match(/(electronics|master|course|contest)\.html$/) || location.pathname.match(/\/(production|lathe)\/[^/]*$/) || [])[1];
   let mine = false;
   try {
     const me = new URLSearchParams(location.search).get("me");

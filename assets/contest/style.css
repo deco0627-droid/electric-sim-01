@@ -1,0 +1,85 @@
+/* 기능경기대회 페이지: assets/master/style.css 위에 덧입힌다. 글꼴은 전기안전체(숫자·영문은 맑은 고딕) */
+@font-face { font-family: "ElectricalSafety"; src: url("../course/fonts/ElectricalSafety-Regular.woff") format("woff"); font-weight: 400; font-display: swap; unicode-range: U+0000-002F, U+003A-0040, U+005B-0060, U+007B-10FFFF; }
+@font-face { font-family: "ElectricalSafety"; src: url("../course/fonts/ElectricalSafety-Bold.woff") format("woff"); font-weight: 700 900; font-display: swap; unicode-range: U+0000-002F, U+003A-0040, U+005B-0060, U+007B-10FFFF; }
+body, button, input, select, textarea, a.btn, svg text { font-family: "ElectricalSafety", "Malgun Gothic", system-ui, sans-serif; }
+#yearsel { font: inherit; font-weight: 800; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 2px solid #facc15; background: #1e293b; color: #facc15; cursor: pointer; }
+.seq .hb .move { transition: transform .15s; } .seq .hb.closed .move { transform: none; } .seq .hb:not(.closed) .move { transform: translateY(9px); }
+@media (orientation: landscape) and (min-width: 901px) { body.testing #board { width: min(100%, calc((100vh - 150px) * 2000 / 2740 * var(--fit, 1))); } }
+.ext.source { display: none; } body.testing .ext.source { display: inline; }
+.pipes { max-height: calc(100vh - 110px); }
+
+/* 채점표·재료목록 */
+.doc.wide { max-width: 980px; }
+.doc .sub { margin: 0; color: #fde68a; }
+.doc table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.doc th, .doc td { border: 1px solid #475569; padding: 3px 8px; text-align: center; }
+.doc td:first-child, .doc td:nth-child(3) { text-align: left; }
+#tab-parts td:first-child { text-align: center; }
+.doc th { background: #1e293b; }
+.doc tr.group td, .doc tr.total td { background: #1e3a5f; font-weight: 900; }
+.doc input[type=number], .doc input:not([type]), .doc input[type=date], .doc select { padding: 3px 6px; border: 1px solid #64748b; border-radius: 6px; background: #0f172a; color: #fff; font-size: 14px; }
+.doc input[type=number] { width: 70px; }
+.doc input[type=checkbox] { width: 18px; height: 18px; vertical-align: middle; }
+.who { display: flex; flex-wrap: wrap; gap: 14px; }
+.hint { font-size: 13px; color: #94a3b8; }
+
+/* PLC 탭 */
+.plcgrid { display: grid; grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); gap: 12px; align-items: start; }
+.plcinfo { max-height: calc(100vh - 110px); overflow: auto; padding: 10px 14px; background: #111c33; border: 1px solid #334155; border-radius: 12px; font-size: 14px; }
+.plcinfo h2 { margin: 0; font-size: 18px; } .plcinfo h3 { margin: 10px 0 4px; color: #93c5fd; } .plcinfo ul { margin: 0 0 6px; padding-left: 18px; }
+.plcinfo table { width: 100%; margin-bottom: 4px; border-collapse: collapse; font-size: 12px; text-align: center; } .plcinfo td, .plcinfo th { border: 1px solid #475569; padding: 2px; }
+@media (max-width: 1000px) { .plcgrid { grid-template-columns: minmax(0, 1fr); } .plcinfo { max-height: 44vh; } }
+.plcedit { min-width: 0; }
+.plcedit label.file { cursor: pointer; font-weight: 800; font-size: 14px; padding: 7px 12px; border-radius: 8px; border: 2px solid #475569; background: #1e293b; }
+.plcedit select { padding: 6px; border-radius: 6px; background: #1e293b; color: #fff; border: 2px solid #475569; }
+#plcio em { font-style: normal; font-size: 13px; font-weight: 900; padding: 4px 10px; border-radius: 99px; border: 2px solid #475569; color: #94a3b8; }
+#plcio em.on { background: #fde047; border-color: #fff; color: #111827; box-shadow: 0 0 10px #fde047; }
+#plcio button { touch-action: none; user-select: none; }
+.tools { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 5px; }
+.tools button { padding: 3px 8px; font-size: 13px; border-width: 1px; white-space: nowrap; }
+.tools small { font-size: 10px; }
+#plclink { margin: 0 0 6px; padding: 4px 10px; border: 1px solid #334155; border-radius: 6px; font-size: 13px; color: #94a3b8; }
+#plclink.on { border-color: #16a34a; color: #4ade80; font-weight: bold; }
+#plclink.bad { border-color: #ef4444; color: #fca5a5; }
+.edAsk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 5px; padding: 6px 8px; border: 2px solid #facc15; border-radius: 8px; }
+.edAsk[hidden] { display: none; }
+.edAsk label { display: flex; flex-wrap: wrap; flex: 1; align-items: center; gap: 6px; font-size: 13px; }
+.edAsk input { flex: 1; min-width: 140px; padding: 5px 8px; font: 14px Consolas, "Malgun Gothic", monospace; }
+.edAsk button { padding: 4px 10px; }
+.msg { margin: 0 0 4px; font-size: 13px; } .msg:empty { display: none; } .msg.warn, .warn { color: #fca5a5; }
+#ladder { height: max(440px, calc(100vh - 330px)); overflow: auto; background: #fff; border-radius: 6px; overscroll-behavior: contain; outline-offset: -3px; }
+#ladder:focus { outline: 3px solid #38bdf8; }
+#ladder svg { display: block; }
+#ladder svg text { font-family: "ElectricalSafety", "Malgun Gothic", sans-serif; }
+#ladder .w { stroke: #263445; stroke-width: 1.6; fill: none; } #ladder .w.on { stroke: #16a34a; stroke-width: 3.2; }
+#ladder .glow { fill: none; display: inline; } #ladder .glow.on { fill: #8fe3a5; }
+#ladder .box { fill: #eef3fa; stroke: #263445; } #ladder .box.on { fill: #a9e6b8; }
+#ladder .mark { fill: #fff1a8; } #ladder .dev { font-size: 13px; font-weight: bold; fill: #0b4f9c; } #ladder .name { font-size: 11px; fill: #4a5563; }
+#ladder .val { font-size: 12px; font-weight: bold; fill: #b45309; } #ladder .num { font-size: 11px; fill: #64748b; } #ladder .edge { font-size: 14px; }
+#ladder .title { font-size: 14px; font-weight: bold; fill: #1b7a3d; } #ladder .note { font-size: 12px; fill: #1b7a3d; } #ladder .bad { font-size: 22px; font-weight: bold; fill: #b3261e; }
+#ladder .cmp { font-weight: bold; fill: #0b4f9c; }
+#ladder .cursor { fill: rgba(56, 189, 248, .18); stroke: #0284c7; stroke-width: 2.5; }
+#ladder .sel { fill: rgba(250, 204, 21, .3); stroke: #ca8a04; stroke-width: 1.5; }
+#varBox { margin-top: 8px; }
+#vars table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#vars td, #vars th { padding: 2px 4px; border: 1px solid #334155; text-align: left; }
+#vars input { width: 100%; padding: 3px 5px; background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 4px; }
+.addVar { display: flex; gap: 6px; margin-top: 6px; } .addVar input { max-width: 200px; }
+
+/* 타임차트 */
+.chart { padding: 4px; margin: 4px 0 8px; background: #fff; border-radius: 6px; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .grid { stroke: #dbe2ea; } .chart .band { fill: #f4f7fa; } .chart .wrong { fill: #fecaca; }
+.chart .tick { font-size: 11px; fill: #64748b; } .chart .key { font-size: 13px; font-weight: bold; } .chart .key.in { fill: #1d4ed8; } .chart .key.out { fill: #0f766e; }
+.chart .wave { fill: none; stroke-width: 2.2; } .chart .wave.in { stroke: #1d4ed8; } .chart .wave.out { stroke: #0f766e; } .chart .wave.got { stroke: #ea580c; stroke-dasharray: 5 3; }
+#plcresult details { margin: 0 0 6px; padding: 6px 10px; border: 1px solid #475569; border-radius: 8px; }
+#plcresult details.pass { border-color: #16a34a; } #plcresult details.fail { border-color: #ef4444; }
+#plcresult .chart { max-width: 820px; } .score { font-weight: 900; color: #fde047; margin: 4px 0; } .legend { font-size: 13px; margin: 0; } .legend b { color: #fb923c; }
+
+footer { flex-wrap: wrap; } footer .license { flex-basis: 100%; text-align: center; font-size: 10px; color: #64748b; }
+@media print {
+  body { background: #fff; color: #000; }
+  header, footer button, #count, #motorzoom, .doc button { display: none !important; }
+  .doc { background: #fff; border: 0; color: #000; padding: 0; } .doc th, .doc tr.group td, .doc tr.total td { background: #eee; }
+  .doc input, .doc select { background: #fff; color: #000; border: 0; }
+}
