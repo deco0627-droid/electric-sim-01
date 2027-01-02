@@ -1591,43 +1591,29 @@
     </section>
 
     <section id="sheet-conduit" class="sheet">
-      <svg id="conduit-svg" viewBox="0 0 1000 780" width="1000" height="780" style="background:#fff; border:2px solid #94a3b8;">
-        <text id="conduit-title" x="500" y="24" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">
-          전기기능사 도면 01번 배관도 (50 구간 관선 제거 · 치수선 정렬 · 제어함 클릭 시 외부배선)
-        </text>
-        <g id="ctrl-box-main" style="cursor:pointer;">
-          <rect x="400" y="250" width="200" height="210" fill="#fef3c7" stroke="#1e293b" stroke-width="2.2" rx="3" />
-          <text x="500" y="344" text-anchor="middle" font-size="15" font-weight="800" fill="#1e293b">제어함</text>
-          <text x="500" y="366" text-anchor="middle" font-size="11" fill="#475569">400 × 420mm</text>
-          <text x="500" y="388" text-anchor="middle" font-size="10" font-weight="700" fill="#0284c7">[클릭: 외부 기구 배선]</text>
-        </g>
+      <svg id="conduit-svg" viewBox="0 0 1000 960" width="1000" height="960" style="background:#f8fafc; border:2px solid #94a3b8;">
+        <defs>
+          <radialGradient id="ec-steel" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#64748b"/></radialGradient>
+          <linearGradient id="ec-case" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient>
+          <linearGradient id="ec-gland" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f5f9"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+        </defs>
+        <text id="conduit-title" x="500" y="24" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">전기기능사 도면 01번 배관 및 기구 배치도</text>
+        <g id="dim-layer"></g>
         <g id="conduit-paths"></g>
-        <g transform="translate(275, 95)">
-          <polygon points="-8,-19 8,-19 19,-8 19,8 8,19 -8,19 -19,8 -19,-8" fill="#cbd5e1" stroke="#334155" stroke-width="2" stroke-linejoin="round" />
-          <polygon points="-6.5,-15 6.5,-15 15,-6.5 15,6.5 6.5,15 -6.5,15 -15,6.5 -15,-6.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1" stroke-linejoin="round" />
-          <path d="M 10,-15 L 15,-10 L 11,-6 L 6,-11 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1" />
-          <circle cx="10.8" cy="-10.8" r="1.4" fill="#1e293b" />
-          <path d="M -10,15 L -15,10 L -11,6 L -6,11 Z" fill="#cbd5e1" stroke="#334155" stroke-width="1" />
-          <circle cx="-10.8" cy="10.8" r="1.4" fill="#1e293b" />
-          <circle cx="0" cy="0" r="4.5" fill="none" stroke="#64748b" stroke-width="0.9" />
-          <circle cx="-7.5" cy="-7.5" r="3.8" fill="none" stroke="#64748b" stroke-width="0.8" />
-          <circle cx="7.5" cy="-7.5" r="3.2" fill="none" stroke="#64748b" stroke-width="0.8" />
-          <circle cx="-7.5" cy="7.5" r="3.2" fill="none" stroke="#64748b" stroke-width="0.8" />
-          <circle cx="7.5" cy="7.5" r="3.8" fill="none" stroke="#64748b" stroke-width="0.8" />
-        </g>
-        <g id="dim-layer" font-size="10" font-weight="700" fill="#0f172a" stroke="#475569" stroke-width="1"></g>
-        <g id="connector-layer"></g>
         <g id="saddle-layer"></g>
-        <g id="real-tb-layer"></g>
+        <g id="ctrl-box-main" style="cursor:pointer;"></g>
+        <g id="connector-layer"></g>
+        <g id="junction-layer"></g>
         <g id="ctrl-boxes"></g>
-        <rect x="30" y="732" width="940" height="32" fill="#f1f5f9" stroke="#cbd5e1" rx="4" />
-        <text x="50" y="752" font-size="11" font-weight="700" fill="#16a34a">━━ (1) PE 전선관</text>
-        <text x="185" y="752" font-size="11" font-weight="700" fill="#ea580c">╍╍ (2) 플렉시블(CD) 전선관</text>
-        <text x="380" y="752" font-size="11" font-weight="700" fill="#334155">━━ (3) 케이블</text>
-        <rect x="490" y="744" width="14" height="7" fill="#fff" stroke="#0f172a" stroke-width="1.6" />
-        <text x="510" y="752" font-size="11" font-weight="700" fill="#0f172a">새들 (자동 회전 · 클릭 추가/삭제)</text>
-        <rect x="750" y="743" width="9" height="9" fill="#94a3b8" stroke="#0f172a" stroke-width="1.3" />
-        <text x="765" y="752" font-size="11" font-weight="700" fill="#0f172a">커넥터</text>
+        <g id="real-tb-layer"></g>
+        <g id="mark-layer" style="pointer-events:none;"></g>
+        <text x="500" y="912" text-anchor="middle" font-size="11" fill="#475569">※ 치수 기준점은 제어함의 중심으로 한다.</text>
+        <rect x="30" y="920" width="940" height="32" fill="#f1f5f9" stroke="#cbd5e1" rx="4" />
+        <text x="50" y="940" font-size="11" font-weight="700" fill="#334155">① PE 전선관</text>
+        <text x="185" y="940" font-size="11" font-weight="700" fill="#334155">② 플렉시블 전선관</text>
+        <text x="350" y="940" font-size="11" font-weight="700" fill="#334155">③ 케이블</text>
+        <rect x="470" y="932" width="16" height="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.4" />
+        <text x="494" y="940" font-size="11" font-weight="700" fill="#0f172a">새들 (관을 클릭하면 추가 · 새들을 클릭하면 삭제)</text>
       </svg>
     </section>
 
@@ -2460,6 +2446,8 @@
   <script src="assets/visits.js"></script>
   <script src="assets/buzzer.js"></script>
   <script src="assets/mainwire.js"></script>
+  <script src="assets/elec-conduit.js"></script>
+  <script src="assets/elec-seq-layout.js"></script>
   <script src="assets/phone-help.js"></script>
   <div id="gradeModal">
     <div class="card">
@@ -5091,9 +5079,9 @@ function renderPanelSequence(dNum) {
 function applyDrawingUI(dNum) {
   const cfg = DRAWINGS[dNum];
   const ct = document.getElementById("conduit-title");
-  const hasConduit = (typeof CONDUIT_DATA !== "undefined") && !!CONDUIT_DATA[dNum];
+  const hasConduit = !!window.elecConduit?.has(dNum);
   if (hasConduit) {
-    if (ct) ct.textContent = `전기기능사 도면 ${dNum}번 배관도 (치수선 정렬 · 제어함 클릭 시 외부배선)`;
+    if (ct) ct.textContent = `전기기능사 도면 ${dNum}번 배관 및 기구 배치도 (제어함 클릭 시 외부배선)`;
     if (typeof renderConduitForDrawing === "function") renderConduitForDrawing(dNum);
   } else if (ct) {
     ct.textContent = `전기기능사 도면 ${dNum}번 배관도 (준비중 — 01번 배치로 표시)`;
@@ -5680,22 +5668,13 @@ renderPanelDevices("01");
 renderPanelSequence("01");
 
 /* ---------- 2. 배관도 ---------- */
-const conduitPaths = [
-  { d: "M 450 250 L 450 155 Q 450 95 390 95 L 185 95 Q 125 95 125 155 L 125 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 235 },
-  { d: "M 275 114 L 275 250", col: "#16a34a", dash: "", tag: "(1)", tx: 258, ty: 235 },
-  { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-  { d: "M 550 250 L 550 155 Q 550 95 610 95 L 690 95 Q 750 95 750 155 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 235 },
-  { d: "M 425 460 L 425 565 Q 425 610 380 610 L 270 610 Q 225 610 225 565 L 225 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 480 },
-  { d: "M 475 460 L 475 605 Q 475 645 435 645 L 220 645", col: "#16a34a", dash: "", tag: "(1)", tx: 482, ty: 480 },
-  { d: "M 525 460 L 525 666", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 480 },
-  { d: "M 575 460 L 575 565 Q 575 615 625 615 L 783 615", col: "#16a34a", dash: "", tag: "(1)", tx: 582, ty: 480 }
-];
 let saddles = [];
 function renderSaddles() {
   const layer = document.getElementById("saddle-layer"); layer.innerHTML = "";
   saddles.forEach((s, i) => {
     const g = el("g", { class: "saddle-item", transform: `translate(${s.x},${s.y}) rotate(${s.angle + 90})` }, layer);
-    el("rect", { x: -7, y: -3.2, width: 14, height: 6.4, fill: "#fff", stroke: "#0f172a", "stroke-width": 1.6, rx: 0.5 }, g);
+    el("rect", { x: -11, y: -4, width: 22, height: 8, fill: "url(#ec-gland)", stroke: "#0f172a", "stroke-width": 1.2, rx: 1.5 }, g);
+    [-8.5, 8.5].forEach(cx => el("circle", { cx, cy: 0, r: 1.5, fill: "#334155" }, g));
     g.addEventListener("click", (e) => { e.stopPropagation(); saddles.splice(i, 1); renderSaddles(); });
   });
 }
@@ -5711,834 +5690,36 @@ function getClosestPointAndAngle(pathEl, px, py) {
   const p2 = pathEl.getPointAtLength(Math.min(len, bestL + 2));
   return { x: bestPt.x, y: bestPt.y, angle: Math.atan2(p2.y - p1.y, p2.x - p1.x) * (180 / Math.PI) };
 }
-const cp = document.getElementById("conduit-paths");
-conduitPaths.forEach(p => {
-  const mainPath = el("path", { d: p.d, fill: "none", stroke: p.col, "stroke-width": 4.2, "stroke-dasharray": p.dash }, cp);
-  el("text", { x: p.tx, y: p.ty, "font-size": 10.5, "font-weight": "800", fill: p.col }, cp).textContent = p.tag;
-  const hit = el("path", { d: p.d, class: "conduit-hit" }, cp);
-  hit.addEventListener("click", (e) => {
-    const svg = document.getElementById("conduit-svg");
-    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-    const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
-    saddles.push(getClosestPointAndAngle(mainPath, loc.x, loc.y));
-    renderSaddles();
-  });
-});
 document.getElementById("saddleClear").addEventListener("click", () => { saddles = []; renderSaddles(); });
 
-const dLayer = document.getElementById("dim-layer");
-const addDimH = (x1, x2, y, label) => {
-  el("line", { x1, y1: y, x2, y2: y }, dLayer);
-  el("line", { x1, y1: y-4, x2: x1, y2: y+4 }, dLayer);
-  el("line", { x1: x2, y1: y-4, x2: x2, y2: y+4 }, dLayer);
-  el("text", { x: (x1+x2)/2, y: y-4, "text-anchor": "middle", stroke: "none", fill: "#0f172a" }, dLayer).textContent = label;
-};
-const addDimV = (x, y1, y2, label, side = "left") => {
-  el("line", { x1: x, y1, x2: x, y2 }, dLayer);
-  el("line", { x1: x-4, y1, x2: x+4, y2: y1 }, dLayer);
-  el("line", { x1: x-4, y1: y2, x2: x+4, y2: y2 }, dLayer);
-  el("text", { x: side === "left" ? x-6 : x+6, y: (y1+y2)/2 + 3, "text-anchor": side === "left" ? "end" : "start", stroke: "none", fill: "#0f172a" }, dLayer).textContent = label;
-};
-addDimH(125, 275, 195, "300"); addDimH(275, 450, 195, "350"); addDimH(450, 500, 195, "100");
-addDimH(500, 550, 195, "100"); addDimH(550, 750, 195, "400");
-addDimV(538, 73, 98, "50", "right");
-addDimV(386, 250, 275, "50"); addDimV(386, 275, 322, "95"); addDimV(386, 322, 388, "130");
-addDimV(386, 388, 435, "95"); addDimV(386, 435, 460, "50");
-addDimH(225, 425, 535, "400"); addDimH(425, 475, 535, "100"); addDimH(475, 525, 535, "100");
-addDimH(525, 575, 535, "100"); addDimH(575, 775, 535, "400");
-addDimH(195, 220, 668, "50"); addDimH(783, 808, 638, "50"); addDimV(552, 666, 691, "50", "right");
-
-const cLayer = document.getElementById("connector-layer");
-[[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[125,250],[275,250],[750,250],[225,456]]
-  .forEach(([x,y]) => el("rect", { x: x-5, y: y-4, width: 10, height: 8, fill: "#94a3b8", stroke: "#0f172a", "stroke-width": 1.2 }, cLayer));
-
-function drawRealisticTB(parent, name, cx, cy, isVertical = false) {
-  const w = 54, h = 26;
-  const g = el("g", { transform: `translate(${cx},${cy}) ${isVertical ? "rotate(90)" : ""}` }, parent);
-  el("rect", { x: -w/2, y: -h/2, width: w, height: h, fill: "#18181b", stroke: "#09090b", "stroke-width": 1.2, rx: 2 }, g);
-  el("rect", { x: -w/2, y: -h/2, width: 6, height: h, fill: "#27272a", rx: 1 }, g);
-  el("rect", { x: w/2-6, y: -h/2, width: 6, height: h, fill: "#27272a", rx: 1 }, g);
-  for (let i = 0; i < 4; i++) {
-    const sx = -15 + i * 10;
-    [-7, 7].forEach(sy => {
-      el("circle", { cx: sx, cy: sy, r: 3.4, fill: "url(#silver)", stroke: "#475569", "stroke-width": 0.6 }, g);
-      el("line", { x1: sx-2, y1: sy, x2: sx+2, y2: sy, stroke: "#334155", "stroke-width": 0.7 }, g);
-      el("line", { x1: sx, y1: sy-2, x2: sx, y2: sy+2, stroke: "#334155", "stroke-width": 0.7 }, g);
-    });
-    if (i < 3) el("rect", { x: sx + 4.4, y: -h/2+1, width: 1.4, height: h-2, fill: "#09090b" }, g);
-  }
-  el("rect", { x: -w/2+6, y: -3.2, width: w-12, height: 6.4, fill: "#f8fafc", stroke: "#cbd5e1", "stroke-width": 0.5 }, g);
-  el("text", { x: cx, y: isVertical ? cy - 33 : cy - 19, "text-anchor": "middle", "font-size": 10.5, "font-weight": "800", fill: "#0f172a" }, parent).textContent = name;
-}
-const tbLayer = document.getElementById("real-tb-layer");
-drawRealisticTB(tbLayer, "TB1", 500, 60, false);
-drawRealisticTB(tbLayer, "TB3", 182, 645, true);
-drawRealisticTB(tbLayer, "TB4", 525, 704, false);
-drawRealisticTB(tbLayer, "TB2", 821, 615, true);
-
-function drawControlBox(parent, cx, topY, topType, botType, topLbl, botLbl, side = "right") {
-  const w = 36, h = 74, x = cx - w / 2, g = el("g", { transform: `translate(${x},${topY})` }, parent);
-  el("rect", { x: 0, y: 0, width: w, height: h, fill: "#fff", stroke: "#0f172a", "stroke-width": 1.9, rx: 3 }, g);
-  [[4,4],[w-4,4],[4,h-4],[w-4,h-4]].forEach(([sx,sy]) => el("circle", { cx: sx, cy: sy, r: 1.6, fill: "#fff", stroke: "#0f172a", "stroke-width": 0.9 }, g));
-  const u = (cy, type) => {
-    el("circle", { cx: w/2, cy, r: 8.6, fill: "#fff", stroke: "#0f172a", "stroke-width": 1.7 }, g);
-    if (type === "PB_G") el("circle", { cx: w/2, cy, r: 6.1, fill: "#22c55e", stroke: "#0f172a", "stroke-width": 0.8 }, g);
-    if (type === "PB_R") el("circle", { cx: w/2, cy, r: 6.1, fill: "#ef4444", stroke: "#0f172a", "stroke-width": 0.8 }, g);
-    if (type.startsWith("LAMP_")) {
-      const col = type === "LAMP_Y" ? "#facc15" : type === "LAMP_G" ? "#22c55e" : type === "LAMP_W" ? "#e2e8f0" : "#ef4444";
-      el("circle", { cx: w/2, cy, r: 6.1, fill: col, stroke: "#0f172a", "stroke-width": 0.8 }, g);
-      el("line", { x1: w/2-4, y1: cy-4, x2: w/2+4, y2: cy+4, stroke: "#0f172a", "stroke-width": 1 }, g);
-      el("line", { x1: w/2+4, y1: cy-4, x2: w/2-4, y2: cy+4, stroke: "#0f172a", "stroke-width": 1 }, g);
-    }
-    if (type === "SS") {
-      el("circle", { cx: w/2, cy, r: 6.1, fill: "#f8fafc", stroke: "#0f172a", "stroke-width": 0.8 }, g);
-      el("path", { d: `M ${w/2-5} ${cy-5} L ${w/2+7} ${cy+7} L ${w/2+5.5} ${cy+9} L ${w/2-6.5} ${cy-3} Z`, fill: "#fff", stroke: "#0f172a", "stroke-width": 1 }, g);
-    }
-    if (type === "CAP") el("circle", { cx: w/2, cy, r: 5.8, fill: "#f8fafc", stroke: "#0f172a", "stroke-width": 0.8 }, g);
-    if (type === "BZ") {
-      el("circle", { cx: w/2, cy, r: 6.1, fill: "#fff", stroke: "#0f172a", "stroke-width": 0.8 }, g);
-      for (let i = -3.2; i <= 3.2; i += 2.1) el("line", { x1: w/2-4.5, y1: cy+i, x2: w/2+4.5, y2: cy+i, stroke: "#0f172a", "stroke-width": 0.8 }, g);
-      el("line", { x1: w/2, y1: cy-5.5, x2: w/2, y2: cy+5.5, stroke: "#0f172a", "stroke-width": 0.9 }, g);
-    }
-  };
-  u(23, topType); u(51, botType);
-  const tx = side === "right" ? w + 6 : -6, anc = side === "right" ? "start" : "end";
-  el("text", { x: tx, y: 27, "text-anchor": anc, "font-size": 10.5, "font-weight": "700", fill: "#0f172a" }, g).textContent = topLbl;
-  el("text", { x: tx, y: 55, "text-anchor": anc, "font-size": 10.5, "font-weight": "700", fill: "#0f172a" }, g).textContent = botLbl;
-}
-const cb = document.getElementById("ctrl-boxes");
-drawControlBox(cb, 125, 250, "PB_G", "PB_R", "PB1", "PB0", "right");
-drawControlBox(cb, 275, 250, "SS", "CAP", "SS", "CAP", "right");
-drawControlBox(cb, 225, 382, "LAMP_Y", "BZ", "YL", "BZ", "left");
-drawControlBox(cb, 750, 250, "LAMP_G", "LAMP_R", "GL", "RL", "right");
-
-/* ---------- 도면별 배관도(②) 데이터 및 렌더러 ---------- */
-const CONDUIT_DATA = {
-  "01": {
-    oct: { x: 275, y: 95 },
-    paths: conduitPaths,
-    dimsH: [
-      [125,275,195,"300"], [275,450,195,"350"], [450,500,195,"100"],
-      [500,550,195,"100"], [550,750,195,"400"],
-      [225,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
-      [525,575,535,"100"], [575,775,535,"400"],
-      [195,220,668,"50"], [783,808,638,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [552,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[125,250],[275,250],[750,250],[225,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB3", 182, 645, true],
-      ["TB4", 525, 704, false],
-      ["TB2", 821, 615, true]
-    ],
-    boxes: [
-      [125, 250, "PB_G", "PB_R", "PB1", "PB0", "right"],
-      [275, 250, "SS", "CAP", "SS", "CAP", "right"],
-      [225, 382, "LAMP_Y", "BZ", "YL", "BZ", "left"],
-      [750, 250, "LAMP_G", "LAMP_R", "GL", "RL", "right"]
-    ]
-  },
-  "02": {
-    oct: { x: 750, y: 95 },
-    paths: [
-      // 상단 좌: (1) PE -> YL / BZ
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 250 95 Q 190 95 190 155 L 190 250", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 235 },
-      // 상단 중: (3) 케이블 -> TB1
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      // 상단 우: (2) 플렉시블 -> 팔각박스 -> (1) GL/RL, (2) SS/CAP
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 731 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 235 },
-      { d: "M 750 114 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 734, ty: 235 },
-      { d: "M 769 95 L 860 95 Q 910 95 910 155 L 910 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 894, ty: 235 },
-      // 하단 좌1: (1) PE -> PB0/PB1
-      { d: "M 425 460 L 425 565 Q 425 610 380 610 L 235 610 Q 190 610 190 565 L 190 456", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 480 },
-      // 하단 좌2: (2) 플렉시블 -> TB3
-      { d: "M 475 460 L 475 605 Q 475 645 435 645 L 160 645", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 482, ty: 480 },
-      // 하단 우1: (1) PE -> TB4
-      { d: "M 525 460 L 525 666", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
-      // 하단 우2: (2) 플렉시블 -> TB2
-      { d: "M 575 460 L 575 565 Q 575 615 625 615 L 820 615", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [190,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"],
-      [550,750,195,"350"], [750,910,195,"300"],
-      [190,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
-      [525,575,535,"100"], [575,820,535,"400"],
-      [135,160,668,"50"], [820,845,638,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [552,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[190,250],[750,250],[910,250],[190,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB3", 122, 645, true],
-      ["TB4", 525, 704, false],
-      ["TB2", 858, 615, true]
-    ],
-    boxes: [
-      [190, 250, "LAMP_Y", "BZ", "YL", "BZ", "right"],
-      [190, 382, "PB_R", "PB_G", "PB0", "PB1", "right"],
-      [750, 250, "LAMP_G", "LAMP_R", "GL", "RL", "left"],
-      [910, 250, "SS", "CAP", "SS", "CAP", "left"]
-    ]
-  },
-  "03": {
-    oct: { x: 750, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 250 95 Q 190 95 190 155 L 190 250", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 731 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 235 },
-      { d: "M 750 114 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 734, ty: 235 },
-      { d: "M 769 95 L 860 95 Q 910 95 910 155 L 910 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 894, ty: 235 },
-      { d: "M 425 460 L 425 565 Q 425 610 380 610 L 235 610 Q 190 610 190 565 L 190 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 605 Q 475 645 435 645 L 160 645", col: "#16a34a", dash: "", tag: "(1)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 666", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 565 Q 575 615 625 615 L 820 615", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [190,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"],
-      [550,750,195,"350"], [750,910,195,"300"],
-      [190,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
-      [525,575,535,"100"], [575,820,535,"400"],
-      [135,160,668,"50"], [820,845,638,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [552,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[190,250],[750,250],[910,250],[190,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB2", 122, 645, true],
-      ["TB3", 525, 704, false],
-      ["TB4", 858, 615, true]
-    ],
-    boxes: [
-      [190, 250, "PB_R", "PB_G", "PB0", "PB1", "right"],
-      [190, 382, "SS", "CAP", "SS", "CAP", "right"],
-      [750, 250, "LAMP_Y", "BZ", "YL", "BZ", "left"],
-      [910, 250, "LAMP_R", "LAMP_G", "RL", "GL", "right"]
-    ]
-  },
-  "04": {
-    oct: { x: 725, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 310 95 Q 250 95 250 155 L 250 250", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 706 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 235 },
-      { d: "M 725 114 L 725 250", col: "#16a34a", dash: "", tag: "(1)", tx: 707, ty: 235 },
-      { d: "M 744 95 L 800 95 Q 875 95 875 155 L 875 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 857, ty: 235 },
-      { d: "M 425 460 L 425 565 Q 425 615 375 615 L 217 615", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 666", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 605 Q 525 645 565 645 L 780 645", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 565 Q 575 610 620 610 L 730 610 Q 775 610 775 565 L 775 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [250,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"], [550,725,195,"350"], [725,875,195,"300"],
-      [217,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,775,535,"400"],
-      [192,217,638,"50"], [780,805,668,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [552,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[250,250],[725,250],[875,250],[775,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB2", 179, 615, true],
-      ["TB3", 475, 704, false],
-      ["TB4", 818, 645, true]
-    ],
-    boxes: [
-      [250, 250, "LAMP_Y", "BZ", "YL", "BZ", "left"],
-      [725, 250, "LAMP_R", "LAMP_G", "RL", "GL", "right"],
-      [875, 250, "SS", "CAP", "SS", "CAP", "right"],
-      [775, 382, "PB_R", "PB_G", "PB0", "PB1", "right"]
-    ]
-  },
-  "05": {
-    oct: { x: 725, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 310 95 Q 250 95 250 155 L 250 250", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 706 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 235 },
-      { d: "M 725 114 L 725 250", col: "#16a34a", dash: "", tag: "(1)", tx: 707, ty: 235 },
-      { d: "M 744 95 L 800 95 Q 875 95 875 155 L 875 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 857, ty: 235 },
-      { d: "M 425 460 L 425 565 Q 425 615 375 615 L 217 615", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 666", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 605 Q 525 645 565 645 L 780 645", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 565 Q 575 610 620 610 L 730 610 Q 775 610 775 565 L 775 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [250,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"], [550,725,195,"350"], [725,875,195,"300"],
-      [217,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,775,535,"400"],
-      [192,217,638,"50"], [780,805,668,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [552,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[250,250],[725,250],[875,250],[775,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB3", 179, 615, true],
-      ["TB4", 475, 704, false],
-      ["TB2", 818, 645, true]
-    ],
-    boxes: [
-      [250, 250, "LAMP_R", "LAMP_G", "RL", "GL", "left"],
-      [725, 250, "SS", "CAP", "SS", "CAP", "right"],
-      [875, 250, "PB_R", "PB_G", "PB0", "PB1", "right"],
-      [775, 382, "LAMP_Y", "BZ", "YL", "BZ", "right"]
-    ]
-  },
-  "06": {
-    oct: { x: 725, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 310 95 Q 250 95 250 155 L 250 250", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 706 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 235 },
-      { d: "M 725 114 L 725 250", col: "#16a34a", dash: "", tag: "(1)", tx: 707, ty: 235 },
-      { d: "M 744 95 L 800 95 Q 875 95 875 155 L 875 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 857, ty: 235 },
-      { d: "M 425 460 L 425 565 Q 425 610 380 610 L 270 610 Q 225 610 225 565 L 225 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 605 Q 475 645 435 645 L 220 645", col: "#16a34a", dash: "", tag: "(1)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 666", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 565 Q 575 615 625 615 L 783 615", col: "#16a34a", dash: "", tag: "(1)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [250,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"], [550,725,195,"350"], [725,875,195,"300"],
-      [225,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,783,535,"400"],
-      [195,220,668,"50"], [783,808,638,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [552,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[250,250],[725,250],[875,250],[225,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB3", 182, 645, true],
-      ["TB4", 525, 704, false],
-      ["TB2", 821, 615, true]
-    ],
-    boxes: [
-      [250, 250, "LAMP_Y", "BZ", "YL", "BZ", "left"],
-      [725, 250, "LAMP_R", "LAMP_G", "RL", "GL", "right"],
-      [875, 250, "SS", "CAP", "SS", "CAP", "right"],
-      [225, 382, "PB_G", "PB_R", "PB1", "PB0", "left"]
-    ]
-  },
-  "07": {
-    oct: { x: 725, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 310 95 Q 250 95 250 155 L 250 250", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 706 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 235 },
-      { d: "M 725 114 L 725 250", col: "#16a34a", dash: "", tag: "(1)", tx: 707, ty: 235 },
-      { d: "M 744 95 L 800 95 Q 875 95 875 155 L 875 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 857, ty: 235 },
-      { d: "M 425 460 L 425 565 Q 425 610 380 610 L 270 610 Q 225 610 225 565 L 225 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 605 Q 475 645 435 645 L 220 645", col: "#16a34a", dash: "", tag: "(1)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 666", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 565 Q 575 615 625 615 L 783 615", col: "#16a34a", dash: "", tag: "(1)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [250,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"], [550,725,195,"350"], [725,875,195,"300"],
-      [225,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,783,535,"400"],
-      [195,220,668,"50"], [783,808,638,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [552,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[250,250],[725,250],[875,250],[225,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB2", 182, 645, true],
-      ["TB4", 525, 704, false],
-      ["TB3", 821, 615, true]
-    ],
-    boxes: [
-      [250, 250, "LAMP_Y", "BZ", "YL", "BZ", "left"],
-      [725, 250, "LAMP_R", "LAMP_G", "RL", "GL", "right"],
-      [875, 250, "SS", "CAP", "SS", "CAP", "right"],
-      [225, 382, "PB_R", "PB_G", "PB0", "PB1", "left"]
-    ]
-  },
-  "08": {
-    oct: { x: 275, y: 95 },
-    paths: [
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 690 95 Q 750 95 750 155 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 294 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 235 },
-      { d: "M 275 114 L 275 250", col: "#16a34a", dash: "", tag: "(1)", tx: 257, ty: 235 },
-      { d: "M 256 95 L 200 95 Q 125 95 125 155 L 125 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 107, ty: 235 },
-      { d: "M 425 460 L 425 565 Q 425 615 375 615 L 217 615", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 666", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 605 Q 525 645 565 645 L 780 645", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 565 Q 575 610 620 610 L 730 610 Q 775 610 775 565 L 775 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [125,275,195,"300"], [275,450,195,"350"], [450,500,195,"100"], [500,550,195,"100"], [550,750,195,"400"],
-      [217,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,775,535,"400"],
-      [192,217,638,"50"], [780,805,668,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [552,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[125,250],[275,250],[750,250],[775,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB2", 179, 615, true],
-      ["TB3", 475, 704, false],
-      ["TB4", 818, 645, true]
-    ],
-    boxes: [
-      [125, 250, "PB_R", "PB_G", "PB0", "PB1", "left"],
-      [275, 250, "SS", "CAP", "SS", "CAP", "right"],
-      [750, 250, "LAMP_G", "LAMP_R", "GL", "RL", "right"],
-      [775, 382, "LAMP_Y", "BZ", "YL", "BZ", "right"]
-    ]
-  },
-  "09": {
-    oct: { x: 275, y: 95 },
-    paths: [
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 690 95 Q 750 95 750 155 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 294 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 235 },
-      { d: "M 275 114 L 275 250", col: "#16a34a", dash: "", tag: "(1)", tx: 257, ty: 235 },
-      { d: "M 256 95 L 200 95 Q 125 95 125 155 L 125 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 107, ty: 235 },
-      { d: "M 425 460 L 425 565 Q 425 615 375 615 L 217 615", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 666", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 605 Q 525 645 565 645 L 780 645", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 565 Q 575 610 620 610 L 730 610 Q 775 610 775 565 L 775 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [125,275,195,"300"], [275,450,195,"350"], [450,500,195,"100"], [500,550,195,"100"], [550,750,195,"400"],
-      [217,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,775,535,"400"],
-      [192,217,638,"50"], [780,805,668,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [552,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[125,250],[275,250],[750,250],[775,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB3", 179, 615, true],
-      ["TB4", 475, 704, false],
-      ["TB2", 818, 645, true]
-    ],
-    boxes: [
-      [125, 250, "SS", "CAP", "SS", "CAP", "left"],
-      [275, 250, "LAMP_R", "LAMP_G", "RL", "GL", "right"],
-      [750, 250, "LAMP_Y", "BZ", "YL", "BZ", "right"],
-      [775, 382, "PB_R", "PB_G", "PB0", "PB1", "right"]
-    ]
-  },
-  "10": {
-    oct: { x: 750, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 250 95 Q 190 95 190 155 L 190 250", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 731 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 235 },
-      { d: "M 750 114 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 734, ty: 235 },
-      { d: "M 769 95 L 860 95 Q 910 95 910 155 L 910 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 894, ty: 235 },
-      { d: "M 425 460 L 425 565 Q 425 610 380 610 L 235 610 Q 190 610 190 565 L 190 456", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 605 Q 475 645 435 645 L 160 645", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 666", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 565 Q 575 615 625 615 L 820 615", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [190,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"],
-      [550,750,195,"350"], [750,910,195,"300"],
-      [190,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
-      [525,575,535,"100"], [575,820,535,"400"],
-      [135,160,668,"50"], [820,845,638,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [552,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[190,250],[750,250],[910,250],[190,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB3", 122, 645, true],
-      ["TB4", 525, 704, false],
-      ["TB2", 858, 615, true]
-    ],
-    boxes: [
-      [190, 250, "PB_R", "PB_G", "PB0", "PB1", "right"],
-      [190, 382, "PB_G", "CAP", "PB2", "CAP", "right"],
-      [750, 250, "LAMP_W", "LAMP_Y", "WL", "YL", "left"],
-      [910, 250, "LAMP_G", "LAMP_R", "GL", "RL", "left"]
-    ]
-  },
-  "11": {
-    oct: { x: 275, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 185 95 Q 125 95 125 155 L 125 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 235 },
-      { d: "M 275 114 L 275 250", col: "#16a34a", dash: "", tag: "(1)", tx: 258, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 690 95 Q 750 95 750 155 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 235 },
-      { d: "M 425 460 L 425 565 Q 425 610 380 610 L 270 610 Q 225 610 225 565 L 225 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 605 Q 475 645 435 645 L 220 645", col: "#16a34a", dash: "", tag: "(1)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 666", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 565 Q 575 615 625 615 L 783 615", col: "#16a34a", dash: "", tag: "(1)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [125,275,195,"300"], [275,450,195,"350"], [450,500,195,"100"],
-      [500,550,195,"100"], [550,750,195,"400"],
-      [225,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
-      [525,575,535,"100"], [575,775,535,"400"],
-      [195,220,668,"50"], [783,808,638,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [552,666,691,"50","right"],
-      [30,60,98,"50","left"], [30,98,250,"400","left"], [30,250,410,"420","left"],
-      [30,410,615,"400","left"], [30,615,700,"100","left"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[125,250],[275,250],[750,250],[225,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB2", 182, 645, true],
-      ["TB4", 525, 704, false],
-      ["TB3", 821, 615, true]
-    ],
-    boxes: [
-      [125, 250, "PB_G", "CAP", "PB2", "CAP", "right"],
-      [275, 250, "LAMP_G", "LAMP_R", "GL", "RL", "right"],
-      [225, 382, "PB_R", "PB_G", "PB0", "PB1", "right"],
-      [750, 250, "LAMP_W", "LAMP_Y", "WL", "YL", "right"]
-    ]
-  },
-  "12": {
-    oct: { x: 750, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 250 95 Q 190 95 190 155 L 190 250", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 731 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 235 },
-      { d: "M 750 114 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 734, ty: 235 },
-      { d: "M 769 95 L 860 95 Q 910 95 910 155 L 910 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 894, ty: 235 },
-      { d: "M 425 460 L 425 605 Q 425 645 380 645 L 155 645", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 666", col: "#16a34a", dash: "", tag: "(1)", tx: 459, ty: 480 },
-      { d: "M 525 460 L 525 565 Q 525 615 565 615 L 740 615", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 600 Q 575 650 630 650 L 830 650 Q 870 650 870 600 L 870 456", col: "#16a34a", dash: "", tag: "(1)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [190,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"],
-      [550,750,195,"350"], [750,910,195,"300"],
-      [155,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
-      [525,575,535,"100"], [575,870,535,"400"],
-      [122,155,668,"50"], [740,778,638,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [500,666,691,"50","right"],
-      [30,60,98,"50","left"], [30,98,250,"400","left"], [30,250,410,"420","left"],
-      [30,410,615,"400","left"], [30,615,700,"100","left"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[190,250],[750,250],[910,250],[870,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB3", 122, 645, true],
-      ["TB4", 475, 704, false],
-      ["TB2", 778, 615, true]
-    ],
-    boxes: [
-      [190, 250, "LAMP_G", "LAMP_R", "GL", "RL", "right"],
-      [750, 250, "PB_G", "CAP", "PB2", "CAP", "left"],
-      [910, 250, "PB_R", "PB_G", "PB0", "PB1", "left"],
-      [870, 382, "LAMP_W", "LAMP_Y", "WL", "YL", "left"]
-    ]
-  },
-  "13": {
-    oct: { x: 750, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 250 95 Q 190 95 190 155 L 190 250", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 731 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 235 },
-      { d: "M 750 114 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 734, ty: 235 },
-      { d: "M 769 95 L 860 95 Q 910 95 910 155 L 910 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 894, ty: 235 },
-      { d: "M 425 460 L 425 600 Q 425 650 370 650 L 170 650 Q 130 650 130 600 L 130 456", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 565 Q 475 615 435 615 L 260 615", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 666", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 605 Q 575 645 620 645 L 845 645", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [190,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"],
-      [550,750,195,"350"], [750,910,195,"300"],
-      [130,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
-      [525,575,535,"100"], [575,845,535,"400"],
-      [222,260,638,"50"], [845,878,668,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [550,666,691,"50","right"],
-      [30,60,98,"50","left"], [30,98,250,"400","left"], [30,250,410,"420","left"],
-      [30,410,615,"400","left"], [30,615,700,"100","left"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[190,250],[750,250],[910,250],[130,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB2", 222, 615, true],
-      ["TB4", 525, 704, false],
-      ["TB3", 878, 645, true]
-    ],
-    boxes: [
-      [190, 250, "LAMP_W", "LAMP_Y", "WL", "YL", "right"],
-      [750, 250, "LAMP_G", "LAMP_R", "GL", "RL", "left"],
-      [910, 250, "PB_G", "CAP", "PB2", "CAP", "left"],
-      [130, 382, "PB_R", "PB_G", "PB0", "PB1", "right"]
-    ]
-  },
-  "14": {
-    oct: { x: 750, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 250 95 Q 190 95 190 155 L 190 250", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 731 95", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 235 },
-      { d: "M 750 114 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 734, ty: 235 },
-      { d: "M 769 95 L 860 95 Q 910 95 910 155 L 910 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 894, ty: 235 },
-      { d: "M 425 460 L 425 600 Q 425 650 370 650 L 200 650 Q 160 650 160 600 L 160 456", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 655 Q 475 695 435 695 L 160 695", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 666", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 605 Q 575 645 620 645 L 845 645", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [190,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"],
-      [550,750,195,"350"], [750,910,195,"300"],
-      [160,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
-      [525,575,535,"100"], [575,845,535,"400"],
-      [110,160,718,"50"], [845,878,668,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [550,666,691,"50","right"],
-      [30,60,98,"50","left"], [30,98,250,"400","left"], [30,250,410,"420","left"],
-      [30,410,615,"400","left"], [30,615,700,"100","left"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[190,250],[750,250],[910,250],[160,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB3", 110, 695, true],
-      ["TB4", 525, 704, false],
-      ["TB2", 878, 645, true]
-    ],
-    boxes: [
-      [190, 250, "PB_G", "CAP", "PB2", "CAP", "right"],
-      [750, 250, "PB_R", "PB_G", "PB0", "PB1", "left"],
-      [910, 250, "LAMP_W", "LAMP_Y", "WL", "YL", "left"],
-      [160, 382, "LAMP_G", "LAMP_R", "GL", "RL", "right"]
-    ]
-  },
-  "15": {
-    oct: { x: 275, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 185 95 Q 125 95 125 155 L 125 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 235 },
-      { d: "M 275 114 L 275 250", col: "#16a34a", dash: "", tag: "(1)", tx: 258, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 690 95 Q 750 95 750 155 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 235 },
-      { d: "M 425 460 L 425 565 Q 425 610 380 610 L 270 610 Q 225 610 225 565 L 225 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 605 Q 475 645 435 645 L 220 645", col: "#16a34a", dash: "", tag: "(1)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 666", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 565 Q 575 615 625 615 L 783 615", col: "#16a34a", dash: "", tag: "(1)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [125,275,195,"300"], [275,450,195,"350"], [450,500,195,"100"],
-      [500,550,195,"100"], [550,750,195,"400"],
-      [225,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
-      [525,575,535,"100"], [575,775,535,"400"],
-      [195,220,668,"50"], [783,808,638,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [552,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[125,250],[275,250],[750,250],[225,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB3", 182, 645, true],
-      ["TB4", 525, 704, false],
-      ["TB2", 821, 615, true]
-    ],
-    boxes: [
-      [125, 250, "LAMP_R", "LAMP_G", "RL", "GL", "right"],
-      [275, 250, "LAMP_W", "LAMP_Y", "WL", "YL", "right"],
-      [225, 382, "PB_G", "CAP", "PB2", "CAP", "right"],
-      [750, 250, "PB_G", "PB_R", "PB1", "PB0", "right"]
-    ]
-  },
-  "16": {
-    oct: { x: 275, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 185 95 Q 125 95 125 155 L 125 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 235 },
-      { d: "M 275 114 L 275 250", col: "#16a34a", dash: "", tag: "(1)", tx: 258, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 690 95 Q 750 95 750 155 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 235 },
-      { d: "M 425 460 L 425 600 Q 425 645 385 645 L 220 645", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 666", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 630 Q 525 675 570 675 L 775 675", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 600 Q 575 625 600 625 L 750 625 Q 775 625 775 600 L 775 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [125,275,195,"300"], [275,450,195,"350"], [450,500,195,"100"],
-      [500,550,195,"100"], [550,750,195,"400"],
-      [225,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
-      [525,575,535,"100"], [575,775,535,"400"],
-      [195,220,645,"50"], [775,800,675,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [502,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[125,250],[275,250],[750,250],[775,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB2", 182, 645, true],
-      ["TB4", 475, 704, false],
-      ["TB3", 813, 675, true]
-    ],
-    boxes: [
-      [125, 250, "LAMP_R", "LAMP_G", "RL", "GL", "right"],
-      [275, 250, "LAMP_W", "LAMP_Y", "WL", "YL", "right"],
-      [775, 382, "PB_G", "CAP", "PB2", "CAP", "left"],
-      [750, 250, "PB_R", "PB_G", "PB0", "PB1", "left"]
-    ]
-  },
-  "17": {
-    oct: { x: 725, y: 95 },
-    paths: [
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 815 95 Q 875 95 875 155 L 875 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 568, ty: 235 },
-      { d: "M 725 114 L 725 250", col: "#16a34a", dash: "", tag: "(1)", tx: 742, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 516, ty: 235 },
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 310 95 Q 250 95 250 155 L 250 250", col: "#16a34a", dash: "", tag: "(1)", tx: 468, ty: 235 },
-      { d: "M 425 460 L 425 600 Q 425 645 385 645 L 220 645", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 666", col: "#16a34a", dash: "", tag: "(1)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 630 Q 525 675 570 675 L 775 675", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 600 Q 575 625 600 625 L 750 625 Q 775 625 775 600 L 775 456", col: "#16a34a", dash: "", tag: "(1)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [250,450,195,"400"], [450,500,195,"100"], [500,550,195,"100"], [550,725,195,"350"], [725,875,195,"300"],
-      [225,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"], [525,575,535,"100"], [575,775,535,"400"],
-      [195,220,645,"50"], [775,800,675,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [502,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[250,250],[725,250],[875,250],[775,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB2", 182, 645, true],
-      ["TB4", 475, 704, false],
-      ["TB3", 813, 675, true]
-    ],
-    boxes: [
-      [875, 250, "LAMP_R", "LAMP_G", "RL", "GL", "left"],
-      [725, 250, "LAMP_W", "LAMP_Y", "WL", "YL", "right"],
-      [775, 382, "PB_G", "CAP", "PB2", "CAP", "left"],
-      [250, 250, "PB_R", "PB_G", "PB0", "PB1", "left"]
-    ]
-  },
-  "18": {
-    oct: { x: 275, y: 95 },
-    paths: [
-      { d: "M 450 250 L 450 155 Q 450 95 390 95 L 185 95 Q 125 95 125 155 L 125 250", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 432, ty: 235 },
-      { d: "M 275 114 L 275 250", col: "#16a34a", dash: "", tag: "(1)", tx: 258, ty: 235 },
-      { d: "M 500 250 L 500 98", col: "#334155", dash: "", tag: "(3)", tx: 484, ty: 235 },
-      { d: "M 550 250 L 550 155 Q 550 95 610 95 L 690 95 Q 750 95 750 155 L 750 250", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 235 },
-      { d: "M 425 460 L 425 605 Q 425 645 385 645 L 220 645", col: "#16a34a", dash: "", tag: "(1)", tx: 432, ty: 480 },
-      { d: "M 475 460 L 475 666", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 482, ty: 480 },
-      { d: "M 525 460 L 525 630 Q 525 675 570 675 L 775 675", col: "#16a34a", dash: "", tag: "(1)", tx: 532, ty: 480 },
-      { d: "M 575 460 L 575 600 Q 575 625 600 625 L 750 625 Q 775 625 775 600 L 775 456", col: "#ea580c", dash: "8 4", tag: "(2)", tx: 582, ty: 480 }
-    ],
-    dimsH: [
-      [125,275,195,"300"], [275,450,195,"350"], [450,500,195,"100"],
-      [500,550,195,"100"], [550,750,195,"400"],
-      [225,425,535,"400"], [425,475,535,"100"], [475,525,535,"100"],
-      [525,575,535,"100"], [575,775,535,"400"],
-      [195,220,668,"50"], [775,800,675,"50"]
-    ],
-    dimsV: [
-      [538,73,98,"50","right"], [386,250,275,"50"], [386,275,322,"95"],
-      [386,322,388,"130"], [386,388,435,"95"], [386,435,460,"50"],
-      [502,666,691,"50","right"]
-    ],
-    connectors: [[450,250],[500,250],[550,250],[425,460],[475,460],[525,460],[575,460],[125,250],[275,250],[750,250],[775,456]],
-    tbs: [
-      ["TB1", 500, 60, false],
-      ["TB3", 182, 645, true],
-      ["TB4", 475, 704, false],
-      ["TB2", 813, 675, true]
-    ],
-    boxes: [
-      [125, 250, "PB_G", "CAP", "PB2", "CAP", "right"],
-      [275, 250, "LAMP_R", "LAMP_G", "RL", "GL", "right"],
-      [750, 250, "LAMP_W", "LAMP_Y", "WL", "YL", "right"],
-      [775, 382, "PB_R", "PB_G", "PB0", "PB1", "left"]
-    ]
-  }
-};
-
+/* ---------- 도면별 배관도(②) 렌더러 (배치 데이터: assets/elec-conduit.js) ---------- */
 function renderConduitForDrawing(dNum) {
-  const data = CONDUIT_DATA[dNum] || CONDUIT_DATA["01"];
-  const octG = document.querySelector('#conduit-svg g[transform^="translate("]');
-  if (octG && data.oct) octG.setAttribute("transform", `translate(${data.oct.x}, ${data.oct.y})`);
-
-  cp.innerHTML = "";
-  data.paths.forEach(p => {
-    const mainPath = el("path", { d: p.d, fill: "none", stroke: p.col, "stroke-width": 4.2, "stroke-dasharray": p.dash }, cp);
-    el("text", { x: p.tx, y: p.ty, "font-size": 10.5, "font-weight": "800", fill: p.col }, cp).textContent = p.tag;
-    const hit = el("path", { d: p.d, class: "conduit-hit" }, cp);
+  const art = window.elecConduit.render(dNum);
+  const layer = id => document.getElementById(id);
+  const cp = layer("conduit-paths");
+  cp.innerHTML = art.runs.map(r => r.art).join("");
+  art.runs.forEach(r => {
+    const hit = el("path", { d: r.d, class: "conduit-hit" }, cp);
     hit.addEventListener("click", (e) => {
-      const svg = document.getElementById("conduit-svg");
+      const svg = layer("conduit-svg");
       const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
       const loc = pt.matrixTransform(svg.getScreenCTM().inverse());
-      saddles.push(getClosestPointAndAngle(mainPath, loc.x, loc.y));
+      saddles.push(getClosestPointAndAngle(hit, loc.x, loc.y));
       renderSaddles();
     });
   });
-
-  dLayer.innerHTML = "";
-  data.dimsH.forEach(([x1, x2, y, lbl]) => addDimH(x1, x2, y, lbl));
-  data.dimsV.forEach(([x, y1, y2, lbl, side]) => addDimV(x, y1, y2, lbl, side || "left"));
-
-  cLayer.innerHTML = "";
-  data.connectors.forEach(([x, y]) => el("rect", { x: x - 5, y: y - 4, width: 10, height: 8, fill: "#94a3b8", stroke: "#0f172a", "stroke-width": 1.2 }, cLayer));
-
-  tbLayer.innerHTML = "";
-  data.tbs.forEach(([name, cx, cy, isV]) => drawRealisticTB(tbLayer, name, cx, cy, isV));
-
-  cb.innerHTML = "";
-  data.boxes.forEach(args => drawControlBox(cb, ...args));
+  layer("dim-layer").innerHTML = art.dims;
+  layer("ctrl-box-main").innerHTML = art.box;
+  layer("connector-layer").innerHTML = art.glands;
+  layer("junction-layer").innerHTML = art.junction;
+  layer("ctrl-boxes").innerHTML = art.boxes;
+  layer("real-tb-layer").innerHTML = art.tbs;
+  layer("mark-layer").innerHTML = art.marks;
 
   saddles = [];
   renderSaddles();
 }
+renderConduitForDrawing("01");
 
 /* ---------- 외부단자 모달 (실체 뒷면 SVG 클릭 투 클릭 배선) ---------- */
 const extModal = document.getElementById("ext-modal");
@@ -8986,7 +8167,7 @@ function nsControlCircuitSVG3(prefix, coilX) {
     ${nsJunctionDot(cx, 215)}
     ${nsBlockContactEOCRH(`${prefix}-c-eocr-nc`, O(53), O(99), 100, "")}
     <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 100 H${O(830)}"/>
-    ${nsJunctionDot(O(190), 100)}
+    ${nsJunctionDot(O(255), 100)}
     ${nsJunctionDot(O(385), 100)}
     ${nsJunctionDot(O(555), 100)}
     ${nsJunctionDot(O(770), 100)}
@@ -9004,10 +8185,9 @@ function nsControlCircuitSVG3(prefix, coilX) {
     <path id="${prefix}-w-bz-ret" class="wire ctrl" d="M${O(120)} 475 V515"/>
     ${nsJunctionDot(O(120), 515)}
 
-    <path id="${prefix}-w-x-no-top" class="wire ctrl" d="M${O(190)} 100 V161"/>
-    ${nsBlockContact(`${prefix}-c-x-no`, O(190), 165, 205, "no", "X")}
-    <path id="${prefix}-w-x-fr-line" class="wire ctrl" d="M${O(190)} 209 V330"/>
-    ${nsJunctionDot(O(190), 330)}
+    <path id="${prefix}-w-x-no-top" class="wire ctrl" d="M${O(255)} 100 V161"/>
+    ${nsBlockContact(`${prefix}-c-x-no`, O(255), 165, 205, "no", "X")}
+    <path id="${prefix}-w-x-fr-line" class="wire ctrl" d="M${O(255)} 209 V330"/>
     <path id="${prefix}-w-fr-bus-top" class="wire ctrl" d="M${O(190)} 330 H${O(385)}"/>
     ${nsJunctionDot(O(255), 330)}
     ${nsJunctionDot(O(385), 330)}
@@ -9423,16 +8603,11 @@ function nsControlCircuitSVG8(prefix, coilX) {
     ${nsBlockContactEOCR(`${prefix}-c-eocr-no`, O(60), 255, 295, "no", "EOCR")}
 
     <path id="${prefix}-w-eocr-no-bot" class="wire ctrl" d="M${O(60)} 299 V325"/>
-    ${nsJunctionDot(O(60), 325)}
-    <path id="${prefix}-w-eocr-ind-top" class="wire ctrl" d="M${O(60)} 325 V435"/>
-    ${nsBlockCoil(`${prefix}-ind-eocr`, O(60), 455, "EOCR", { cls: "lamp-yl" })}
-    <path id="${prefix}-w-eocr-ind-ret" class="wire ctrl" d="M${O(60)} 475 V515"/>
-    ${nsJunctionDot(O(60), 515)}
 
-    <path id="${prefix}-w-bz-top" class="wire ctrl" d="M${O(60)} 325 H${O(120)} V435"/>
-    ${nsBlockCoilRect(`${prefix}-coil-bz`, O(120), 455, 36, 36, "BZ", { cls: "bz-box" })}
-    <path id="${prefix}-w-bz-ret" class="wire ctrl" d="M${O(120)} 475 V515"/>
-    ${nsJunctionDot(O(120), 515)}
+    <path id="${prefix}-w-bz-top" class="wire ctrl" d="M${O(60)} 325 V435"/>
+    ${nsBlockCoilRect(`${prefix}-coil-bz`, O(60), 455, 36, 36, "BZ", { cls: "bz-box" })}
+    <path id="${prefix}-w-bz-ret" class="wire ctrl" d="M${O(60)} 475 V515"/>
+    ${nsJunctionDot(O(60), 515)}
 
     <text x="${O(335)}" y="138" text-anchor="middle" class="label">SS</text>
     <path id="${prefix}-w-ss-a-top" class="wire ctrl" d="M${O(190)} 100 V146"/>
@@ -9693,16 +8868,11 @@ function nsControlCircuitSVG10(prefix, coilX) {
     ${nsBlockContactEOCR(`${prefix}-c-eocr-no`, O(60), 255, 295, "no", "EOCR")}
 
     <path id="${prefix}-w-eocr-no-bot" class="wire ctrl" d="M${O(60)} 299 V325"/>
-    ${nsJunctionDot(O(60), 325)}
-    <path id="${prefix}-w-eocr-ind-top" class="wire ctrl" d="M${O(60)} 325 V435"/>
-    ${nsBlockCoil(`${prefix}-ind-eocr`, O(60), 455, "EOCR", { cls: "lamp-yl" })}
-    <path id="${prefix}-w-eocr-ind-ret" class="wire ctrl" d="M${O(60)} 475 V515"/>
-    ${nsJunctionDot(O(60), 515)}
 
-    <path id="${prefix}-w-yl-top" class="wire ctrl" d="M${O(60)} 325 H${O(130)} V435"/>
-    ${nsBlockCoil(`${prefix}-lamp-yl`, O(130), 455, "YL", { cls: "lamp-yl" })}
-    <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(130)} 475 V515"/>
-    ${nsJunctionDot(O(130), 515)}
+    <path id="${prefix}-w-yl-top" class="wire ctrl" d="M${O(60)} 325 V435"/>
+    ${nsBlockCoil(`${prefix}-lamp-yl`, O(60), 455, "YL", { cls: "lamp-yl" })}
+    <path id="${prefix}-w-yl-ret" class="wire ctrl" d="M${O(60)} 475 V515"/>
+    ${nsJunctionDot(O(60), 515)}
 
     <path id="${prefix}-w-pb0-feed" class="wire ctrl" d="M${O(101)} 100 H${O(140)}"/>
     ${nsBlockContactPBH(`${prefix}-c-pb0`, O(140), O(200), 100, "nc", "PB0", { color: "#dc2626", below: true })}
@@ -11102,16 +10272,11 @@ function nsControlCircuitSVG6(prefix, coilX) {
   return `
     <text x="${O(58)}" y="84" class="label">EOCR</text>
     ${nsBlockContactEOCRH(`${prefix}-c-eocr-nc`, O(53), O(99), 100, "")}
-    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 100 H${O(650)}"/>
+    <path id="${prefix}-w-bus-top" class="wire ctrl" d="M${O(101)} 100 H${O(570)}"/>
     ${nsJunctionDot(O(350), 100)}
     ${nsJunctionDot(O(430), 100)}
 
-    <path id="${prefix}-w-eocr-main" class="wire ctrl" d="M${cx} 215 H${O(65)} V435"/>
     ${nsJunctionDot(cx, 215)}
-    ${nsJunctionDot(O(65), 215)}
-    ${nsBlockCoilRect(`${prefix}-coil-eocr2`, O(65), 455, 36, 36, "EOCR")}
-    <path id="${prefix}-w-eocr-ret" class="wire ctrl" d="M${O(65)} 473 V515"/>
-    ${nsJunctionDot(O(65), 515)}
 
     <path id="${prefix}-w-eocr-a-top" class="wire ctrl" d="M${cx} 215 H${O(125)} V251"/>
     ${nsBlockContactEOCR(`${prefix}-c-eocr-no`, O(125), 255, 295, "no", "EOCR")}
@@ -11178,7 +10343,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
 
     <path id="${prefix}-w-merge-bus" class="wire ctrl" d="M${O(430)} 358 H${O(570)}"/>
     ${nsJunctionDot(O(430), 358)}
-    <path id="${prefix}-w-x-feedback" class="wire ctrl" d="M${O(570)} 358 H${O(610)} V220 H${O(650)}"/>
+    <path id="${prefix}-w-x-feedback" class="wire ctrl" d="M${O(570)} 358 V220"/>
     ${nsJunctionDot(O(570), 358)}
     <path id="${prefix}-w-x-label-top" class="wire ctrl" d="M${O(430)} 358 V376"/>
     ${nsBlockContact(`${prefix}-c-x-label`, O(430), 380, 420, "nc", "X")}
@@ -11194,11 +10359,12 @@ function nsControlCircuitSVG6(prefix, coilX) {
     <path id="${prefix}-w-fr-ret" class="wire ctrl" d="M${O(570)} 475 V515"/>
     ${nsJunctionDot(O(570), 515)}
 
-    <path id="${prefix}-w-x-no-top" class="wire ctrl" d="M${O(650)} 100 V161"/>
-    ${nsBlockContact(`${prefix}-c-x-no`, O(650), 165, 205, "no", "X")}
-    <path id="${prefix}-w-gate-bus" class="wire ctrl" d="M${O(650)} 209 V220 H${O(845)}"/>
+    <path id="${prefix}-w-x-no-top" class="wire ctrl" d="M${O(570)} 100 V161"/>
+    ${nsBlockContact(`${prefix}-c-x-no`, O(570), 165, 205, "no", "X")}
+    <path id="${prefix}-w-gate-bus" class="wire ctrl" d="M${O(570)} 209 V220 H${O(845)} H${O(780)}"/>
+    ${nsJunctionDot(O(570), 220)}
     ${nsJunctionDot(O(650), 220)}
-    ${nsJunctionDot(O(780), 220)}
+    ${nsJunctionDot(O(845), 220)}
 
     <path id="${prefix}-w-fr-nc-top" class="wire ctrl" d="M${O(650)} 220 V254"/>
     ${nsBlockContactFR(`${prefix}-c-fr-nc`, O(650), 258, 298, "nc", "FR")}
@@ -11219,7 +10385,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
     ${nsJunctionDot(O(780), 328)}
     ${nsBlockCoil(`${prefix}-coil-mc2`, O(780), 455, "MC2")}
     <path id="${prefix}-w-mc2-ret" class="wire ctrl" d="M${O(780)} 475 V515"/>
-    ${nsJunctionDot(O(780), 515)}
+    ${nsJunctionDot(O(910), 515)}
 
     <path id="${prefix}-w-gl-top" class="wire ctrl" d="M${O(780)} 328 H${O(910)} V435"/>
     ${nsBlockCoil(`${prefix}-lamp-gl`, O(910), 455, "GL", { cls: "lamp-gl" })}
@@ -11230,7 +10396,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
     <path id="${prefix}-w-t-on2-bot" class="wire ctrl" d="M${O(845)} 302 V328 H${O(780)}"/>
     ${nsJunctionDot(O(845), 328)}
 
-    <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 515 H${O(910)}"/>
+    <path id="${prefix}-w-ret-bus" class="wire ctrl" d="M${cx} 515 H${O(910)} H${O(780)}"/>
   `;
 }
 (function () {
@@ -11335,6 +10501,7 @@ function nsControlCircuitSVG6(prefix, coilX) {
   const ctrlSlot18 = document.getElementById("ns18-ctrl-circuit-slot");
   if (ctrlSlot18) ctrlSlot18.innerHTML = nsControlCircuitSVG18("ns18", 405);
 })();
+for (let i = 2; i <= 18; i++) window.elecSeqLayout.relayout(String(i).padStart(2, "0"));
 
 // EV01(승강기기능사 01번) 전용 주회로: MCCB(토글 가능)가 TB1·EOCR 사이에 실제로 들어가
 // 전원 투입 여부를 게이트한다. EOCR은 L1~L3 경로를 그대로 통과시키는 모니터링 전용 박스로만
@@ -17353,7 +16520,7 @@ function exportState() {
     drawing: currentDrawing(),
     updatedAt: new Date().toISOString(),
     wires: wires.map(w => ({ from: w.from, to: w.to, stroke: w.stroke, width: w.width, path: w.path })),
-    saddles: saddles.slice(),
+    saddles3d: saddles.slice(),
     extLinks: extLinks.slice(),
     labels,
     panelLayouts
@@ -17399,7 +16566,7 @@ function applyState(state) {
   }
   wires = Array.isArray(state.wires) ? state.wires.slice() : [];
   renderWires();
-  saddles = Array.isArray(state.saddles) ? state.saddles.slice() : [];
+  saddles = Array.isArray(state.saddles3d) ? state.saddles3d.slice() : [];
   renderSaddles();
   if (Array.isArray(state.extLinks)) {
     extLinks = state.extLinks.slice();
