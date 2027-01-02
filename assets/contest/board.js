@@ -1,7 +1,8 @@
 /* 제어판(500×450): 기구 배치, 단자 좌표, 배선, 동작시험 때 나타나는 계전기·외부 기구 */
 const BOARD = { w: 2000, h: 1800 };
 const PINS = {};      // "MC1:6" → {x, y, lane}
-const LANES = { A: 420, B: 915, C: 1398 };
+// 가로 통로 y. A·B는 PLC(세로 364~936) 바깥에 둬야 단자 위로 전선이 지나가지 않는다
+const LANES = { A: 335, B: 965, C: 1398 };
 const EDGE = { L: 124, R: 1876 };
 function justify(widths) {
   const gap = (EDGE.R - EDGE.L - widths.reduce((a, b) => a + b, 0)) / (widths.length - 1);
